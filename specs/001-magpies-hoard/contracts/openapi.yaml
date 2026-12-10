@@ -1,0 +1,843 @@
+openapi: 3.0.3
+info:
+  title: Magpies Hoard API
+  version: 1.0.0
+  description: >
+    REST API for Magpies Hoard — D&D 5e (2024 SRD) Character Creator & Live Character Sheet.
+    Designed strictly for tabletop players rolling real physical dice (no digital dice endpoints).
+servers:
+  - url: http://localhost:3001
+    description: Local / Docker Compose Backend
+tags:
+  - name: Health
+    description: Service health and readiness checks
+  - name: Auth
+    description: Google OAuth 2.0 (+ PKCE), email + password authentication, and current user session
+  - name: Rules
+    description: Official Wizards of the Coast D&D 5e (2024) SRD 5.2 CC-BY-4.0 rules catalog (source-tagged for future homebrew)
+  - name: Characters
+    description: Authenticated user character roster, builder save, live sheet updates, and rests
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: mh_session
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              path: { type: string }
+              message: { type: string }
+
+    UserDto:
+      type: object
+      required: [id, email, linkedProviders, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        displayName: { type: string, nullable: true }
+        linkedProviders:
+          type: array
+          items: { type: string, example: google }
+        createdAt: { type: string, format: date-time }
+
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 255 }
+        password: { type: string, minLength: 8, maxLength: 128 }
+        displayName: { type: string, maxLength: 80 }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 255 }
+        password: { type: string, minLength: 1, maxLength: 128 }
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user: { $ref: '#/components/schemas/UserDto' }
+        token:
+          type: string
+          description: JWT token for Swagger UI Bearer auth (browser SPA relies solely on HttpOnly mh_session cookie)
+
+    RulesFeatureDto:
+      type: object
+      required: [id, name, summary, description]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        summary: { type: string }
+        description: { type: string }
+        levelRequired: { type: integer, minimum: 1, maximum: 20 }
+        recharge: { type: string, nullable: true, enum: [short_rest, long_rest, null] }
+        maxUses: { type: integer, nullable: true, minimum: 1 }
+
+    RulesChoiceOptionDto:
+      type: object
+      required: [id, label, tooltip]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        tooltip: { type: string }
+
+    RulesChoiceGroupDto:
+      type: object
+      required: [id, label, count, options]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        count: { type: integer, minimum: 1 }
+        options:
+          type: array
+          items: { $ref: '#/components/schemas/RulesChoiceOptionDto' }
+
+    SpeciesDto:
+      type: object
+      required: [id, name, source, speedFt, size, lore, features, choices]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        source: { type: string, enum: [srd-2024, homebrew] }
+        speedFt: { type: integer, minimum: 5 }
+        size: { type: string }
+        lore: { type: string }
+        artworkKey: { type: string, nullable: true }
+        features: { type: array, items: { $ref: '#/components/schemas/RulesFeatureDto' } }
+        choices: { type: array, items: { $ref: '#/components/schemas/RulesChoiceGroupDto' } }
+
+    ClassDto:
+      type: object
+      required: [id, name, source, hitDie, keyStats, savingThrowProficiencies, spellSlotRecovery, lore, features, subclasses, choices]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        source: { type: string, enum: [srd-2024, homebrew] }
+        hitDie: { type: integer, enum: [6, 8, 10, 12] }
+        keyStats: { type: array, items: { type: string, enum: [STR, DEX, CON, INT, WIS, CHA] } }
+        savingThrowProficiencies: { type: array, items: { type: string, enum: [STR, DEX, CON, INT, WIS, CHA] } }
+        spellcastingAbility: { type: string, nullable: true, enum: [INT, WIS, CHA, null] }
+        spellSlotRecovery: { type: string, enum: [long_rest, short_rest, none] }
+        unarmoredDefenseAbility: { type: string, nullable: true, enum: [CON, WIS, null] }
+        lore: { type: string }
+        artworkKey: { type: string, nullable: true }
+        features: { type: array, items: { $ref: '#/components/schemas/RulesFeatureDto' } }
+        subclasses:
+          type: array
+          items:
+            type: object
+            required: [id, name, unlockLevel, summary, features]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              unlockLevel: { type: integer, example: 3 }
+              summary: { type: string }
+              features: { type: array, items: { $ref: '#/components/schemas/RulesFeatureDto' } }
+        choices: { type: array, items: { $ref: '#/components/schemas/RulesChoiceGroupDto' } }
+
+    BackgroundDto:
+      type: object
+      required: [id, name, source, originFeatName, originLore, features, abilityBonusOptions, skillProficiencies, choices]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        source: { type: string, enum: [srd-2024, homebrew] }
+        originFeatName: { type: string }
+        originLore: { type: string }
+        features: { type: array, items: { $ref: '#/components/schemas/RulesFeatureDto' } }
+        abilityBonusOptions: { type: array, items: { type: string, enum: [STR, DEX, CON, INT, WIS, CHA] } }
+        skillProficiencies: { type: array, items: { type: string } }
+        choices: { type: array, items: { $ref: '#/components/schemas/RulesChoiceGroupDto' } }
+
+    ItemDto:
+      type: object
+      required: [id, name, category, source, weightLb, properties]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        category: { type: string, enum: [weapon, armor, shield, gear, pack, tool] }
+        source: { type: string, enum: [srd-2024, homebrew] }
+        weightLb: { type: number, minimum: 0 }
+        properties:
+          type: object
+          properties:
+            damage: { type: string, nullable: true }
+            acBase: { type: integer, nullable: true }
+            armorType: { type: string, nullable: true, enum: [light, medium, heavy, shield, null] }
+            mastery: { type: string, nullable: true }
+            tooltip: { type: string }
+
+    SpellDto:
+      type: object
+      required: [id, name, level, school, castingTime, range, duration, components, classIds, description, source]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        level: { type: integer, minimum: 0, maximum: 9 }
+        school: { type: string }
+        castingTime: { type: string }
+        range: { type: string }
+        duration: { type: string }
+        components: { type: string }
+        classIds: { type: array, items: { type: string } }
+        description: { type: string }
+        source: { type: string, enum: [srd-2024, homebrew] }
+
+    AbilityScoreEntry:
+      type: object
+      required: [base, bonus, otherModifier, overrideScore]
+      properties:
+        base: { type: integer, minimum: 8, maximum: 15 }
+        bonus: { type: integer, minimum: 0, maximum: 2 }
+        otherModifier: { type: integer, minimum: -10, maximum: 10 }
+        overrideScore: { type: integer, minimum: 1, maximum: 30, nullable: true }
+
+    AbilityScoresMap:
+      type: object
+      required: [STR, DEX, CON, INT, WIS, CHA]
+      properties:
+        STR: { $ref: '#/components/schemas/AbilityScoreEntry' }
+        DEX: { $ref: '#/components/schemas/AbilityScoreEntry' }
+        CON: { $ref: '#/components/schemas/AbilityScoreEntry' }
+        INT: { $ref: '#/components/schemas/AbilityScoreEntry' }
+        WIS: { $ref: '#/components/schemas/AbilityScoreEntry' }
+        CHA: { $ref: '#/components/schemas/AbilityScoreEntry' }
+
+    StoryDto:
+      type: object
+      required: [useAlignment]
+      properties:
+        useAlignment: { type: boolean, default: false }
+        alignment:
+          type: string
+          nullable: true
+          enum: [LG, NG, CG, LN, TN, CN, LE, NE, CE, null]
+        hair: { type: string, maxLength: 60 }
+        skin: { type: string, maxLength: 60 }
+        eyes: { type: string, maxLength: 60 }
+        height: { type: string, maxLength: 60 }
+        age: { type: string, maxLength: 60 }
+        gender: { type: string, maxLength: 60 }
+        backstory: { type: string, maxLength: 5000 }
+
+    EquipmentEntry:
+      type: object
+      required: [itemId, name, quantity, equipped, category, weightLb]
+      properties:
+        itemId: { type: string }
+        name: { type: string }
+        quantity: { type: integer, minimum: 1 }
+        equipped: { type: boolean }
+        category: { type: string, enum: [weapon, armor, shield, gear, pack, tool] }
+        weightLb: { type: number, minimum: 0 }
+
+    CurrencyDto:
+      type: object
+      required: [gp, sp, cp]
+      properties:
+        gp: { type: integer, minimum: 0 }
+        sp: { type: integer, minimum: 0 }
+        cp: { type: integer, minimum: 0 }
+
+    SavingThrowOverridesDto:
+      type: object
+      properties:
+        STR: { type: boolean }
+        DEX: { type: boolean }
+        CON: { type: boolean }
+        INT: { type: boolean }
+        WIS: { type: boolean }
+        CHA: { type: boolean }
+
+    LiveStateDto:
+      type: object
+      required: [currentHp, tempHp, expendedHitDice, deathSaves, expendedSpellSlots, expendedFeatures, savingThrowProficiencyOverrides, currency]
+      properties:
+        currentHp: { type: integer, minimum: 0 }
+        tempHp: { type: integer, minimum: 0 }
+        expendedHitDice: { type: integer, minimum: 0, maximum: 20 }
+        deathSaves:
+          type: object
+          required: [successes, failures]
+          properties:
+            successes: { type: integer, minimum: 0, maximum: 3 }
+            failures: { type: integer, minimum: 0, maximum: 3 }
+        expendedSpellSlots:
+          type: object
+          additionalProperties: { type: integer, minimum: 0 }
+        expendedFeatures:
+          type: object
+          additionalProperties: { type: integer, minimum: 0 }
+        savingThrowProficiencyOverrides: { $ref: '#/components/schemas/SavingThrowOverridesDto' }
+        currency: { $ref: '#/components/schemas/CurrencyDto' }
+
+    PartialLiveStateDto:
+      type: object
+      description: Partial update payload for PATCH /api/characters/{id}/live-state
+      properties:
+        currentHp: { type: integer, minimum: 0 }
+        tempHp: { type: integer, minimum: 0 }
+        expendedHitDice: { type: integer, minimum: 0, maximum: 20 }
+        deathSaves:
+          type: object
+          properties:
+            successes: { type: integer, minimum: 0, maximum: 3 }
+            failures: { type: integer, minimum: 0, maximum: 3 }
+        expendedSpellSlots:
+          type: object
+          additionalProperties: { type: integer, minimum: 0 }
+        expendedFeatures:
+          type: object
+          additionalProperties: { type: integer, minimum: 0 }
+        savingThrowProficiencyOverrides: { $ref: '#/components/schemas/SavingThrowOverridesDto' }
+        currency: { $ref: '#/components/schemas/CurrencyDto' }
+
+    CharacterChoicesDto:
+      type: object
+      required: [speciesChoices, classChoices, backgroundChoices]
+      properties:
+        speciesChoices:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+        classChoices:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+        backgroundChoices:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+        subclassId: { type: string, nullable: true }
+
+    DerivedCharacterStatsDto:
+      type: object
+      required: [proficiencyBonus, maxHp, armorClass, initiative, speedFt, totalWeightLb, abilities, savingThrows, skills, passiveSenses, spellSlotsMax]
+      properties:
+        proficiencyBonus: { type: integer, minimum: 2, maximum: 6 }
+        maxHp: { type: integer, minimum: 1 }
+        armorClass: { type: integer, minimum: 1 }
+        initiative: { type: integer }
+        speedFt: { type: integer, minimum: 5 }
+        totalWeightLb: { type: number, minimum: 0 }
+        abilities:
+          type: object
+          additionalProperties:
+            type: object
+            required: [totalScore, modifier]
+            properties:
+              totalScore: { type: integer }
+              modifier: { type: integer }
+        savingThrows:
+          type: object
+          additionalProperties:
+            type: object
+            required: [bonus, proficient]
+            properties:
+              bonus: { type: integer }
+              proficient: { type: boolean }
+        skills:
+          type: object
+          additionalProperties:
+            type: object
+            required: [bonus, proficient, expertise, ability]
+            properties:
+              bonus: { type: integer }
+              proficient: { type: boolean }
+              expertise: { type: boolean }
+              ability: { type: string, enum: [STR, DEX, CON, INT, WIS, CHA] }
+        passiveSenses:
+          type: object
+          required: [perception, investigation, insight]
+          properties:
+            perception: { type: integer }
+            investigation: { type: integer }
+            insight: { type: integer }
+        spellSaveDc: { type: integer, nullable: true }
+        spellAttackBonus: { type: integer, nullable: true }
+        spellSlotsMax:
+          type: object
+          additionalProperties: { type: integer, minimum: 0 }
+
+    CreateCharacterRequest:
+      type: object
+      required: [name, speciesId, classId, level, backgroundId, choices, abilityScores, story, equipment, spells]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        speciesId: { type: string }
+        classId: { type: string }
+        level: { type: integer, minimum: 1, maximum: 20 }
+        backgroundId: { type: string }
+        choices: { $ref: '#/components/schemas/CharacterChoicesDto' }
+        abilityScores: { $ref: '#/components/schemas/AbilityScoresMap' }
+        story: { $ref: '#/components/schemas/StoryDto' }
+        equipment:
+          type: array
+          items: { $ref: '#/components/schemas/EquipmentEntry' }
+        spells:
+          type: object
+          required: [knownSpellIds, preparedSpellIds]
+          properties:
+            knownSpellIds: { type: array, items: { type: string } }
+            preparedSpellIds: { type: array, items: { type: string } }
+
+    CharacterSummaryDto:
+      type: object
+      required: [id, name, speciesId, speciesName, classId, className, level, backgroundId, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        speciesId: { type: string }
+        speciesName: { type: string }
+        classId: { type: string }
+        className: { type: string }
+        level: { type: integer, minimum: 1, maximum: 20 }
+        backgroundId: { type: string }
+        updatedAt: { type: string, format: date-time }
+
+    CharacterDetailDto:
+      allOf:
+        - $ref: '#/components/schemas/CreateCharacterRequest'
+        - type: object
+          required: [id, userId, liveState, derived, createdAt, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            userId: { type: string, format: uuid }
+            liveState: { $ref: '#/components/schemas/LiveStateDto' }
+            derived: { $ref: '#/components/schemas/DerivedCharacterStatsDto' }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+
+    RestRequest:
+      type: object
+      required: [restType]
+      properties:
+        restType:
+          type: string
+          enum: [short, long]
+        hitDiceSpent:
+          type: integer
+          minimum: 0
+          maximum: 20
+          description: Number of Hit Dice spent during a Short Rest
+        hitDiceHealed:
+          type: integer
+          minimum: 0
+          description: Optional physical-dice healing total entered by player during a Short Rest
+
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      summary: Health check endpoint
+      responses:
+        '200':
+          description: API and database are healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+
+  /api/openapi.json:
+    get:
+      tags: [Health]
+      summary: Raw OpenAPI 3.0.3 JSON specification
+      responses:
+        '200':
+          description: OpenAPI specification document
+          content:
+            application/json:
+              schema: { type: object }
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new player account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201':
+          description: Account created and session issued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409':
+          description: Email already registered
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Authenticated successfully
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '401':
+          description: Invalid credentials or OAUTH_ONLY_ACCOUNT
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Clear active session cookie
+      responses:
+        '204':
+          description: Logged out
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Get currently authenticated user
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserDto' }
+        '401':
+          description: Not authenticated
+
+  /api/auth/oauth/{provider}:
+    get:
+      tags: [Auth]
+      summary: Initiate OAuth 2.0 + PKCE login redirect (e.g., Google)
+      parameters:
+        - in: path
+          name: provider
+          required: true
+          schema: { type: string, enum: [google] }
+        - in: query
+          name: returnTo
+          required: false
+          schema: { type: string, example: /builder/summary }
+          description: Safe relative frontend path to return to after OAuth callback
+      responses:
+        '302':
+          description: Redirects browser to OAuth provider authorization screen with PKCE challenge and CSRF state cookie
+        '400':
+          description: Unsupported OAuth provider or invalid returnTo path
+
+  /api/auth/oauth/{provider}/callback:
+    get:
+      tags: [Auth]
+      summary: Handle OAuth 2.0 provider callback, verify PKCE/state, upsert user, and issue HttpOnly session cookie
+      parameters:
+        - in: path
+          name: provider
+          required: true
+          schema: { type: string, enum: [google] }
+        - in: query
+          name: code
+          required: true
+          schema: { type: string }
+        - in: query
+          name: state
+          required: true
+          schema: { type: string }
+      responses:
+        '302':
+          description: Sets HttpOnly signed session cookie and redirects to frontend returnTo path
+        '400':
+          description: Invalid or expired OAuth state/PKCE verification
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /api/rules/species:
+    get:
+      tags: [Rules]
+      summary: List all 9 SRD 5.2 (2024) species
+      responses:
+        '200':
+          description: Array of species definitions (source-tagged)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SpeciesDto' }
+
+  /api/rules/classes:
+    get:
+      tags: [Rules]
+      summary: List all 12 SRD 5.2 (2024) classes with 1 SRD subclass each
+      responses:
+        '200':
+          description: Array of class definitions including key stats and level progression
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ClassDto' }
+
+  /api/rules/backgrounds:
+    get:
+      tags: [Rules]
+      summary: List all 4 SRD 5.2 (2024) backgrounds and origins
+      responses:
+        '200':
+          description: Array of background definitions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/BackgroundDto' }
+
+  /api/rules/items:
+    get:
+      tags: [Rules]
+      summary: List SRD 5.2 equipment and items
+      parameters:
+        - in: query
+          name: category
+          schema: { type: string, enum: [weapon, armor, shield, gear, pack, tool] }
+      responses:
+        '200':
+          description: Array of equipment items
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ItemDto' }
+
+  /api/rules/spells:
+    get:
+      tags: [Rules]
+      summary: List SRD 5.2 spells (optionally filtered by classId or level)
+      parameters:
+        - in: query
+          name: classId
+          schema: { type: string }
+        - in: query
+          name: level
+          schema: { type: integer, minimum: 0, maximum: 9 }
+      responses:
+        '200':
+          description: Array of spell definitions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SpellDto' }
+
+  /api/characters:
+    get:
+      tags: [Characters]
+      summary: List authenticated user's saved characters ("My Characters")
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Owned character summaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CharacterSummaryDto' }
+        '401':
+          description: Not authenticated
+    post:
+      tags: [Characters]
+      summary: Create and save a new character from the 6-step builder
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCharacterRequest' }
+      responses:
+        '201':
+          description: Character created with computed derived stats and initialized live state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CharacterDetailDto' }
+        '400':
+          description: Invalid rules or Point Buy budget violation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Not authenticated
+
+  /api/characters/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Characters]
+      summary: Get full owned character detail for Live Character Sheet or editing
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Character detail with derived stats
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CharacterDetailDto' }
+        '401':
+          description: Not authenticated
+        '404':
+          description: Character not found or not owned by authenticated user
+    put:
+      tags: [Characters]
+      summary: Update an owned character's builder configuration or level
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCharacterRequest' }
+      responses:
+        '200':
+          description: Updated character detail
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CharacterDetailDto' }
+        '400':
+          description: Validation or rules error
+        '401':
+          description: Not authenticated
+        '404':
+          description: Character not found or not owned by user
+    delete:
+      tags: [Characters]
+      summary: Delete an owned character
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Character deleted
+        '401':
+          description: Not authenticated
+        '404':
+          description: Character not found or not owned by user
+
+  /api/characters/{id}/live-state:
+    patch:
+      tags: [Characters]
+      summary: Update live tabletop play state (HP, Death Saves, Saving Throw toggles, slots, equipment)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                level: { type: integer, minimum: 1, maximum: 20 }
+                liveState: { $ref: '#/components/schemas/PartialLiveStateDto' }
+                equipment:
+                  type: array
+                  items: { $ref: '#/components/schemas/EquipmentEntry' }
+                spells:
+                  type: object
+                  properties:
+                    knownSpellIds: { type: array, items: { type: string } }
+                    preparedSpellIds: { type: array, items: { type: string } }
+      responses:
+        '200':
+          description: Updated character detail with recomputed derived stats
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CharacterDetailDto' }
+        '400':
+          description: Invalid live state update
+        '401':
+          description: Not authenticated
+        '404':
+          description: Character not found or not owned by user
+
+  /api/characters/{id}/rest:
+    post:
+      tags: [Characters]
+      summary: Execute a Short Rest or Long Rest and persist recovered character state
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RestRequest' }
+      responses:
+        '200':
+          description: Updated character detail after rest recovery
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CharacterDetailDto' }
+        '400':
+          description: Invalid rest request
+        '401':
+          description: Not authenticated
+        '404':
+          description: Character not found or not owned by user
