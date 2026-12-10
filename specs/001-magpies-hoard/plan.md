@@ -2,7 +2,7 @@
 
 **Branch**: `001-magpies-hoard` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/001-magpies-hoard/spec.md` and Constitution `v1.3.0` from `/.specify/memory/constitution.md`.
+**Input**: Feature specification from `/specs/001-magpies-hoard/spec.md` and Constitution `v1.4.0` from `/.specify/memory/constitution.md`.
 
 ## Summary
 

@@ -6,7 +6,21 @@ Use this guide to boot the full containerized stack, inspect Swagger UI, and run
 
 ---
 
-## 1. Prerequisites & Environment Variables
+## 1. Git Flow Workflow (5-Developer Team & AI Agents)
+
+- **Permanent branches**: `main` (releases only, tagged `vX.Y.Z`) and `develop` (shared team integration). Never commit directly to `main` or `develop`.
+- **Start a ticket (`MH-xxx`)**:
+  ```bash
+  git checkout develop
+  git pull origin develop
+  git checkout -b feature/MH-101-species-selection
+  ```
+- **Finish a ticket**: Push your feature branch and open a Pull Request into `develop` (must pass GitHub Actions CI + 1 peer review).
+- **Releases & Hotfixes**: Cut `release/vX.Y.Z` from `develop` → merge into `main` (tag) + `develop`; cut `hotfix/<name>` from `main` → merge into `main` (patch tag) + `develop`.
+
+---
+
+## 2. Prerequisites & Environment Variables
 
 - **Docker Desktop** (with Docker Compose v2)
 - **Node.js 22 LTS** & **npm 10+** (for local unit/E2E test execution)

@@ -1,6 +1,7 @@
 # Epics, User Stories & Vertical-Slice Tickets: Magpies Hoard
 
 **Feature**: `001-magpies-hoard` | **Architecture**: 3-Layer MVVM (Frontend) + 3-Layer REST/Swagger (Backend) + PostgreSQL + Docker
+**Branching (Git Flow — 5 Developers & AI Agents)**: Every ticket below MUST be developed on its own branch created from `develop` (`feature/<ticket-id>-<short-name>`, e.g., `feature/MH-101-species-selection`) and merged back into `develop` via PR with passing CI + 1 peer review. Never commit directly to `main` or `develop`.
 **QA Protocol**: Every ticket is delivered as an end-to-end **vertical slice** using **Independent-Subagent Red-Green TDD** (spec-driven tests written & verified **Red** by a separate subagent before production code is written to reach **Green**), verified by **Vitest** (unit/ViewModel/API integration) + **Playwright** (`1280×840` visual & user-flow tests) + **ESLint/Prettier/TypeScript** + **GitHub Actions CI**.
 
 ---

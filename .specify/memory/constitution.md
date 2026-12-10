@@ -1,8 +1,8 @@
 <!--
 Sync Impact Report
-- Version change: 1.2.0 → 1.3.0 (MINOR: added OAuth 2.0 / Google login and user data encryption compliance)
+- Version change: 1.3.0 → 1.4.0 (MINOR: added Git Flow branching & 5-developer AI-agent workflow rules)
 - Modified principles: None
-- Added sections: None (expanded Technical & Architectural Constraints for OAuth 2.0 + PKCE, password hashing, and user data protection)
+- Added sections: None (expanded Development Workflow & Quality Gates with mandatory Git Flow branching rules and AI agent branch guardrails for a 5-developer team)
 - Removed sections: None
 - Follow-up TODOs: None
 -->
@@ -132,6 +132,26 @@ behavior and D&D 5e (2024) rules.
 
 ## Development Workflow & Quality Gates
 
+- **Git Flow Branching Strategy (5-Developer Team — NON-NEGOTIABLE)**:
+  All human developers and AI coding assistants MUST follow **Git Flow**:
+  - `main`: Production / release-ready branch ONLY. NEVER commit directly to `main`. Receives
+    merges ONLY from `release/*` or `hotfix/*` via Pull Request with passing CI and peer review,
+    and is tagged with SemVer (`vX.Y.Z`).
+  - `develop`: Shared integration branch for the 5-developer team. NEVER commit feature work
+    directly to `develop`. All vertical-slice tickets merge into `develop` via Pull Request.
+  - `feature/<ticket-id>-<short-name>` (e.g., `feature/MH-101-species-selection`): Branched from
+    `develop` for every single-responsibility vertical-slice ticket; merged back into `develop`
+    via PR once all QA gates pass and deleted after merge.
+  - `release/<version>` (e.g., `release/v1.0.0`): Branched from `develop` for release
+    stabilization and QA bugfixes only (no new features); merged into BOTH `main` (tagged) and
+    `develop`.
+  - `hotfix/<short-name>` (e.g., `hotfix/oauth-callback`): Branched from `main` for urgent
+    production fixes; merged into BOTH `main` (patch-tagged) and `develop`.
+  - **AI Agent Branch Guardrail**: Before editing files or making commits, every AI assistant MUST
+    verify the active branch (`git branch --show-current`). If on `main` or `develop`, it MUST
+    create or switch to the proper `feature/*`, `release/*`, or `hotfix/*` branch first.
+  - **Pull Request Gate**: Every PR into `develop` or `main` MUST pass all GitHub Actions CI QA
+    checks and receive at least 1 peer review approval from another developer on the team.
 - **Spec-Driven & Vertical-Slice Delivery**: Every feature MUST progress through Spec Kit
   (`spec.md` → `plan.md` → `epics-and-stories.md` → `tasks.md`) and be decomposed into **Epics →
   User Stories → small, single-responsibility vertical-slice tickets** spanning Backend
@@ -165,4 +185,4 @@ behavior and D&D 5e (2024) rules.
   adherence to these principles; any deliberate exception MUST be documented with explicit
   justification.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 1.4.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10

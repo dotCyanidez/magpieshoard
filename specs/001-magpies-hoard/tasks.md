@@ -6,7 +6,12 @@ description: "Dependency-ordered vertical-slice task list for Magpies Hoard (3-L
 # Tasks: Magpies Hoard — D&D 5e (2024) Character Creator & Live Sheet
 
 **Input**: Design documents from `/specs/001-magpies-hoard/`
-**Prerequisites**: `plan.md`, `spec.md`, `research.md`, `data-model.md`, `contracts/openapi.yaml`, `epics-and-stories.md`, `.specify/memory/constitution.md` (`v1.3.0`)
+**Prerequisites**: `plan.md`, `spec.md`, `research.md`, `data-model.md`, `contracts/openapi.yaml`, `epics-and-stories.md`, `.specify/memory/constitution.md` (`v1.4.0`)
+
+**Git Flow Branching (MANDATORY — 5-Developer Team & AI Agents)**:
+- **NEVER commit feature code directly to `main` or `develop`.**
+- Before starting any ticket (`MH-xxx`), verify `git branch --show-current`, pull latest `develop`, and branch: `git checkout -b feature/<ticket-id>-<short-name> develop` (e.g., `feature/MH-101-species-selection`).
+- Open a Pull Request into `develop` (requires passing CI + 1 peer review). Releases use `release/vX.Y.Z` → `main` + `develop`; urgent fixes use `hotfix/<name>` → `main` + `develop`.
 
 **Tests (MANDATORY — Constitution Principle V)**:
 Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
@@ -29,7 +34,7 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 - [ ] T002 [P] Configure strict TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`), ESLint with MVVM layer-boundary rules (forbidding `views/` from importing `models/` directly), and Prettier in `eslint.config.js` and `.prettierrc`
 - [ ] T003 [P] Configure Vitest (domain, backend unit/integration, frontend ViewModel) in `vitest.config.ts` and Playwright (`1280×840` viewport) in `apps/frontend/playwright.config.ts`
 - [ ] T004 [P] Create containerization files (`docker-compose.yml`, `apps/backend/Dockerfile`, `apps/frontend/Dockerfile`, `.env.example`) for PostgreSQL 16, Backend REST API + Swagger UI, and Frontend SPA
-- [ ] T005 [P] Create GitHub Actions QA workflow in `.github/workflows/ci.yml` running typecheck, lint, format check, Vitest unit/integration tests, Playwright E2E tests, and Docker build validation
+- [ ] T005 [P] Create GitHub Actions QA workflow in `.github/workflows/ci.yml` triggered on pushes/PRs targeting `develop`, `main`, `release/*`, and `hotfix/*`, running typecheck, lint, format check, Vitest unit/integration tests, Playwright E2E tests, and Docker build validation
 
 ---
 
@@ -203,6 +208,8 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 3. Implement Frontend 3-layer MVVM (`models/` → `viewmodels/` → `views/`).
 4. Run full slice QA gate (`typecheck`, `lint`, `Vitest`, `Playwright`) → confirm **GREEN** without weakening test assertions.
 
-### Implementation Strategy
-- **MVP First**: Complete Phases 1–3 (Setup + Foundation + US1) for an immediately demoable, visually faithful 6-step D&D 5e (2024) Character Builder.
-- **Incremental Vertical Delivery**: Add US2 (Auth + My Characters) → US3 (Live Sheet) → US4 (Rests) → US5 (Full SRD + Level 1–20), verifying every single vertical slice with both automated unit/integration tests and Playwright visual/user tests before moving to the next ticket.
+### Implementation Strategy (5-Developer Team with Git Flow)
+- **Initialize `develop` branch** from `main` before Epic 0 begins (`git checkout -b develop && git push -u origin develop`).
+- **MVP First**: Complete Phases 1–3 (Setup + Foundation + US1) via `feature/MH-001-*`, `feature/MH-002-*`, and `feature/MH-101-*`..`feature/MH-105-*` merged into `develop`.
+- **Parallel 5-Developer Execution**: Once Phase 2 (`MH-001`, `MH-002`) is merged into `develop`, all 5 developers can work concurrently on separate vertical-slice `feature/MH-xxx-*` branches (e.g., Dev 1: `MH-101`, Dev 2: `MH-102`, Dev 3: `MH-103`, Dev 4: `MH-104`, Dev 5: `MH-201`), merging into `develop` via PR + CI + peer review.
+- **Release Cut**: When ready for exam/milestone delivery, branch `release/v1.0.0` from `develop`, run `MH-502` final QA, merge into `main` (tag `v1.0.0`), and merge back into `develop`.
