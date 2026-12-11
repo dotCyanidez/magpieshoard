@@ -58,6 +58,12 @@ jobs:
       - name: Unit tests (Domain, Backend Services & ViewModels)
         run: npm run test:unit
 
+      - name: Domain test coverage (>= 85%)
+        run: npm run test:coverage
+
+      - name: Production dependency security audit
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Integration tests (REST API & Swagger)
         run: npm run test:integration
 

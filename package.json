@@ -17,11 +17,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:unit": "vitest run --project domain --project backend-unit --project frontend-viewmodels",
+    "test:coverage": "vitest run --project domain --coverage",
     "test:integration": "vitest run --project backend-integration",
     "test:e2e": "npm --workspace=@magpies-hoard/frontend run test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^9.21.0",
+    "@vitest/coverage-v8": "^3.2.7",
     "eslint": "^9.21.0",
     "eslint-plugin-react-hooks": "^5.1.0",
     "globals": "^15.15.0",
