@@ -1121,7 +1121,7 @@ button {
   margin: 0 12px;
   padding: 8px 8px 34px;
   border-radius: 4px;
-  border: 1.25px solid var(--mh-border-strong);
+  border: 2px solid var(--mh-border-strong);
   background-color: var(--mh-bg-card);
   transition:
     border-color 0.15s ease,
@@ -1193,7 +1193,7 @@ button {
 
 .mh-ribbon-card:hover .mh-ribbon-card__frame,
 .mh-ribbon-card--selected .mh-ribbon-card__frame {
-  border: 2px solid var(--mh-gold);
+  border-color: var(--mh-gold);
   background-color: #23211c;
 }
 
