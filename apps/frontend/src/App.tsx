@@ -1,9 +1,12 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { useAuthViewModel } from './viewmodels/authViewModel';
+import { useBuilderViewModel } from './viewmodels/builderViewModel';
 import { Footer } from './views/components/Footer';
 import { GlobalNav } from './views/components/GlobalNav';
 import { AuthModal } from './views/modals/AuthModal';
 import { HomePage } from './views/pages/HomePage';
+import { SpeciesDetailView } from './views/pages/builder/SpeciesDetailView';
+import { SpeciesGridView } from './views/pages/builder/SpeciesGridView';
 
 function PlaceholderRoute({ title }: { title: string }) {
   return (
@@ -17,29 +20,56 @@ function PlaceholderRoute({ title }: { title: string }) {
 }
 
 export function App() {
-  const { vm, state } = useAuthViewModel();
+  const { vm: authVm, state: authState } = useAuthViewModel();
+  const { vm: builderVm, state: builderState } = useBuilderViewModel();
 
   return (
     <BrowserRouter>
       <GlobalNav
-        user={state.user}
-        onOpenSignIn={() => vm.openModal('login')}
-        onSignOut={() => void vm.logout()}
+        user={authState.user}
+        onOpenSignIn={() => authVm.openModal('login')}
+        onSignOut={() => void authVm.logout()}
       />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route
+          path="/builder/species"
+          element={
+            <SpeciesGridView
+              speciesList={builderState.speciesList}
+              selectedSpeciesId={builderState.selectedSpeciesId}
+              isLoading={builderState.isLoading}
+              error={builderState.error}
+              onSelectSpecies={(id) => builderVm.selectSpecies(id)}
+            />
+          }
+        />
+        <Route
+          path="/builder/species/:speciesId"
+          element={
+            <SpeciesDetailView
+              speciesList={builderState.speciesList}
+              selectedSpecies={builderState.selectedSpecies}
+              speciesChoices={builderState.speciesChoices}
+              canContinue={builderState.canContinueFromSpecies}
+              isLoading={builderState.isLoading}
+              onSelectSpecies={(id) => builderVm.selectSpecies(id)}
+              onSetChoice={(groupId, optionId) => builderVm.setSpeciesChoice(groupId, optionId)}
+            />
+          }
+        />
         <Route path="/builder/*" element={<PlaceholderRoute title="Character Creator" />} />
         <Route path="/characters/*" element={<PlaceholderRoute title="My Characters" />} />
         <Route path="/homebrew/*" element={<PlaceholderRoute title="Homebrew Forge" />} />
       </Routes>
       <Footer />
       <AuthModal
-        state={state}
-        googleOAuthUrl={vm.getGoogleOAuthUrl('/characters')}
-        onClose={() => vm.closeModal()}
-        onModeChange={(mode) => vm.setMode(mode)}
-        onLogin={(email, password) => vm.login(email, password)}
-        onRegister={(email, password, displayName) => vm.register(email, password, displayName)}
+        state={authState}
+        googleOAuthUrl={authVm.getGoogleOAuthUrl('/characters')}
+        onClose={() => authVm.closeModal()}
+        onModeChange={(mode) => authVm.setMode(mode)}
+        onLogin={(email, password) => authVm.login(email, password)}
+        onRegister={(email, password, displayName) => authVm.register(email, password, displayName)}
       />
     </BrowserRouter>
   );

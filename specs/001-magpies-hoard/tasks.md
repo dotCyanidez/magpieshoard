@@ -68,9 +68,9 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 
 ### Vertical Slice MH-101: Step I — Species Selection
 
-- [ ] T013 [P] [US1] [TEST-SUBAGENT RED] Write Vitest API integration tests for `GET /api/rules/species`, ViewModel unit tests for species selection/choices, and Playwright E2E/visual test for Species Grid → 3-column Species Detail in `apps/backend/tests/integration/rules.species.test.ts`, `apps/frontend/tests/viewmodels/builderSpecies.test.ts`, and `apps/frontend/tests/e2e/builder-species.spec.ts`
-- [ ] T014 [US1] Implement `rules_species` seed (`srd-2024`), `RulesRepository.findSpecies`, `RulesService.listSpecies`, and `GET /api/rules/species` in `apps/backend/src/db/seed/species.json`, `apps/backend/src/repositories/rulesRepository.ts`, `apps/backend/src/services/rulesService.ts`, and `apps/backend/src/controllers/rulesController.ts`
-- [ ] T015 [US1] Implement `rulesModel.getSpecies`, `builderViewModel` species state/commands, and thin MVVM views (`SpeciesGridView.tsx`, `SpeciesDetailView.tsx` with seamless collapsibles & gold hover tips) in `apps/frontend/src/models/rulesModel.ts`, `apps/frontend/src/viewmodels/builderViewModel.ts`, and `apps/frontend/src/views/pages/builder/`
+- [x] T013 [P] [US1] [TEST-SUBAGENT RED] Write Vitest API integration tests for `GET /api/rules/species`, ViewModel unit tests for species selection/choices, and Playwright E2E/visual test for Species Grid → 3-column Species Detail in `apps/backend/tests/integration/rules.species.test.ts`, `apps/frontend/tests/viewmodels/builderSpecies.test.ts`, and `apps/frontend/tests/e2e/builder-species.spec.ts`
+- [x] T014 [US1] Implement `rules_species` seed (`srd-2024`), `RulesRepository.findSpecies`, `RulesService.listSpecies`, and `GET /api/rules/species` in `apps/backend/src/db/seed/species.json`, `apps/backend/src/repositories/rulesRepository.ts`, `apps/backend/src/services/rulesService.ts`, and `apps/backend/src/controllers/rulesController.ts`
+- [x] T015 [US1] Implement `rulesModel.getSpecies`, `builderViewModel` species state/commands, and thin MVVM views (`SpeciesGridView.tsx`, `SpeciesDetailView.tsx` with seamless collapsibles & gold hover tips) in `apps/frontend/src/models/rulesModel.ts`, `apps/frontend/src/viewmodels/builderViewModel.ts`, and `apps/frontend/src/views/pages/builder/`
 
 ### Vertical Slice MH-102: Step II — Class Selection, Starting Spells & Level Preview
 
