@@ -21,11 +21,12 @@ export function errorHandler(
   if (err instanceof HttpError) {
     res.status(err.statusCode).json({
       error: err.message,
+      message: err.message,
       ...(err.details !== undefined ? { details: err.details } : {}),
     });
     return;
   }
 
   console.error('[backend:error]', err);
-  res.status(500).json({ error: 'Internal server error' });
+  res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Internal server error' });
 }

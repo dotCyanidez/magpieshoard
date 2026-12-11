@@ -1,12 +1,26 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
+import { AuthController } from './controllers/authController.js';
 import { HealthController } from './controllers/healthController.js';
+import { createAuthMiddleware } from './middleware/authMiddleware.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { InMemoryUserRepository, type IUserRepository } from './repositories/userRepository.js';
+import { AuthService } from './services/authService.js';
 import { HealthService } from './services/healthService.js';
+import {
+  GoogleOAuthProviderClient,
+  MockOAuthProviderClient,
+  type IOAuthProviderClient,
+} from './services/oauthProvider.js';
 import { mountSwaggerUi } from './swagger/setupSwagger.js';
 
-export function createApp(): Express {
+export interface AppDependencies {
+  userRepo?: IUserRepository;
+  oauthClient?: IOAuthProviderClient;
+}
+
+export function createApp(deps: AppDependencies = {}): Express {
   const app = express();
 
   app.use(
@@ -24,6 +38,23 @@ export function createApp(): Express {
   const healthService = new HealthService();
   const healthController = new HealthController(healthService);
   app.use('/api', healthController.router);
+
+  const userRepo = deps.userRepo ?? new InMemoryUserRepository();
+  const useMockOAuth = process.env.OAUTH_MOCK_ENABLED === 'true' || !process.env.GOOGLE_CLIENT_ID;
+  const oauthClient =
+    deps.oauthClient ??
+    (useMockOAuth
+      ? new MockOAuthProviderClient()
+      : new GoogleOAuthProviderClient(
+          process.env.GOOGLE_CLIENT_ID ?? '',
+          process.env.GOOGLE_CLIENT_SECRET ?? '',
+          process.env.GOOGLE_CALLBACK_URL ?? 'http://localhost:3001/api/auth/oauth/google/callback',
+        ));
+
+  const authService = new AuthService(userRepo, oauthClient);
+  const requireAuth = createAuthMiddleware(authService);
+  const authController = new AuthController(authService, requireAuth);
+  app.use('/api/auth', authController.router);
 
   app.use(errorHandler);
   return app;
