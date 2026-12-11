@@ -1,6 +1,13 @@
+import type { UserDto } from '@magpies-hoard/domain';
 import { NavLink } from 'react-router-dom';
 
-export function GlobalNav() {
+export interface GlobalNavProps {
+  user: UserDto | null;
+  onOpenSignIn: () => void;
+  onSignOut: () => void;
+}
+
+export function GlobalNav({ user, onOpenSignIn, onSignOut }: GlobalNavProps) {
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? 'mh-nav__link mh-nav__link--active' : 'mh-nav__link';
 
@@ -26,9 +33,20 @@ export function GlobalNav() {
           </NavLink>
         </nav>
 
-        <NavLink to="/characters" className="mh-nav__account">
-          Sign in
-        </NavLink>
+        <div className="mh-nav__auth">
+          {user ? (
+            <>
+              <span className="mh-nav__user">{user.displayName ?? user.email}</span>
+              <button type="button" className="mh-nav__account" onClick={onSignOut}>
+                Sign out
+              </button>
+            </>
+          ) : (
+            <button type="button" className="mh-nav__account" onClick={onOpenSignIn}>
+              Sign in
+            </button>
+          )}
+        </div>
       </div>
     </header>
   );

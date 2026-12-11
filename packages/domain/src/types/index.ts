@@ -47,7 +47,21 @@ export interface HealthResponse {
   timestamp: string;
 }
 
+export interface UserDto {
+  id: string;
+  email: string;
+  displayName: string | null;
+  linkedProviders: string[];
+  createdAt: string;
+}
+
+export interface AuthResponse {
+  user: UserDto;
+  token: string;
+}
+
 export interface ApiErrorResponse {
   error: string;
+  message?: string;
   details?: unknown;
 }
