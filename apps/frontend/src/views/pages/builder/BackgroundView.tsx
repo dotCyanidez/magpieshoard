@@ -63,30 +63,26 @@ export function BackgroundView({
     if (backgroundList.length === 0) onLoadBackgrounds();
   }, [backgroundList.length, onLoadBackgrounds]);
 
+  const originOptions = backgroundList.map((bg) => ({
+    id: bg.id,
+    label: bg.name,
+    tooltip: `${bg.originFeatName} · ${bg.originLore}`,
+  }));
+
   return (
     <div className="mh-builder">
-      <BuilderStepBar activeStep="background" characterName={characterName} />
+      <BuilderStepBar
+        activeStep="background"
+        characterName={characterName}
+        onCharacterNameChange={onSetCharacterName}
+      />
 
       <main className="mh-builder__container">
         <header className="mh-builder__header">
-          <p className="mh-chapter-eyebrow">CHAPTER III &nbsp;—&nbsp; ORIGIN</p>
-          <h1 className="mh-builder__title">Choose a Background</h1>
-          <div className="mh-bg-picker" role="group" aria-label="Select Background">
-            {backgroundList.map((bg) => {
-              const active = selectedBackground?.id === bg.id;
-              return (
-                <button
-                  key={bg.id}
-                  type="button"
-                  className={active ? 'mh-spell-chip mh-spell-chip--active' : 'mh-spell-chip'}
-                  aria-pressed={active}
-                  onClick={() => onSelectBackground(bg.id)}
-                >
-                  {bg.name}
-                </button>
-              );
-            })}
-          </div>
+          <p className="mh-chapter-eyebrow">CHAPTER III &nbsp;—&nbsp; ORIGIN &amp; BIOGRAPHY</p>
+          <h1 className="mh-builder__title">
+            {selectedBackground ? selectedBackground.name : 'Choose a Background'}
+          </h1>
         </header>
 
         {isLoading && backgroundList.length === 0 && (
@@ -95,15 +91,15 @@ export function BackgroundView({
 
         <div className="mh-detail-3col mh-detail-3col--equal">
           {/* Box 1: Seamless Collapsible Background Features */}
-          <section className="mh-panel" aria-label="Background features">
-            <h2 className="mh-panel__heading">
-              {selectedBackground ? `${selectedBackground.name} features` : 'Background features'}
-            </h2>
-            <p className="mh-panel__sub">Open a feature when you want the details.</p>
-            {!selectedBackground ? (
-              <p className="mh-panel__muted">Pick a background above to inspect its traits.</p>
-            ) : (
-              <>
+          <section className="mh-panel mh-panel--stretch" aria-label="Background features">
+            <div>
+              <h2 className="mh-panel__heading">Background features</h2>
+              <p className="mh-panel__sub">Open a feature when you want the details.</p>
+              {!selectedBackground ? (
+                <p className="mh-panel__muted">
+                  Choose an origin under &ldquo;Select Origin&rdquo; to inspect its traits.
+                </p>
+              ) : (
                 <div className="mh-feature-list">
                   {selectedBackground.features.map((feature) => (
                     <SeamlessCollapsible
@@ -114,100 +110,92 @@ export function BackgroundView({
                       <p className="mh-feature-list__desc">{feature.description}</p>
                     </SeamlessCollapsible>
                   ))}
+                  <SeamlessCollapsible
+                    title="Skill Proficiencies"
+                    summary={selectedBackground.skillProficiencies.join(' & ')}
+                  >
+                    <p className="mh-feature-list__desc">
+                      You gain proficiency in {selectedBackground.skillProficiencies.join(' and ')}.
+                    </p>
+                  </SeamlessCollapsible>
                 </div>
-                <button
-                  type="button"
-                  className="mh-btn-secondary"
-                  style={{ marginTop: '16px', width: '100%', justifyContent: 'center' }}
-                  onClick={() => setLoreOpen(true)}
-                >
-                  Origin Lore ↗
-                </button>
-              </>
+              )}
+            </div>
+
+            {selectedBackground && (
+              <button type="button" className="mh-link-btn" onClick={() => setLoreOpen(true)}>
+                Origin Lore &nbsp;↗
+              </button>
             )}
           </section>
 
-          {/* Box 2: Interactive Background Choice Dropdowns */}
+          {/* Box 2: Select Origin + Background Choice Dropdowns */}
           <section className="mh-panel mh-panel--stretch" aria-label="Background choices">
             <div>
               <h2 className="mh-panel__heading">Your choices</h2>
-              <p className="mh-panel__sub">Just the decisions your origin needs.</p>
-              {!selectedBackground ? (
-                <p className="mh-panel__muted">
-                  Select a background to configure bonuses and gear.
-                </p>
-              ) : selectedBackground.choices.length === 0 ? (
-                <p className="mh-panel__muted">No extra choices required for this background.</p>
-              ) : (
-                <div className="mh-choice-list">
-                  {selectedBackground.choices.map((group) => (
-                    <ChoiceDropdown
-                      key={group.id}
-                      id={`bg-choice-${group.id}`}
-                      label={group.label}
-                      value={backgroundChoices[group.id] ?? ''}
-                      options={group.options}
-                      onChange={(optionId) => onSetChoice(group.id, optionId)}
-                    />
-                  ))}
-                </div>
-              )}
+              <p className="mh-panel__sub">Just the decisions your character needs.</p>
+
+              <div className="mh-choice-list">
+                <ChoiceDropdown
+                  id="bg-select-origin"
+                  label="Select Origin"
+                  value={selectedBackground?.id ?? ''}
+                  options={originOptions}
+                  onChange={onSelectBackground}
+                />
+
+                {selectedBackground?.choices.map((group) => (
+                  <ChoiceDropdown
+                    key={group.id}
+                    id={`bg-choice-${group.id}`}
+                    label={group.label}
+                    value={backgroundChoices[group.id] ?? ''}
+                    options={group.options}
+                    onChange={(optionId) => onSetChoice(group.id, optionId)}
+                  />
+                ))}
+              </div>
             </div>
             <p className="mh-panel__footnote">2024 5e Rules · Common choice presets</p>
           </section>
 
-          {/* Box 3: Your Story (Name, Alignment Toggle default No, 6 Appearance fields, Story Modal) */}
+          {/* Box 3: Your Story (V8 Alignment Toggle, 6 horizontal appearance rows, Story Modal + CTA) */}
           <section className="mh-panel mh-panel--stretch" aria-label="Your story">
-            <div className="mh-choice-list">
-              <div>
-                <h2 className="mh-panel__heading">Your story</h2>
-                <p className="mh-panel__sub">Name, look, and personal history.</p>
-              </div>
+            <div>
+              <h2 className="mh-panel__heading">Your story</h2>
 
-              <label className="mh-field">
-                <span className="mh-field__label">Character Name</span>
-                <input
-                  type="text"
-                  className="mh-field__input"
-                  maxLength={80}
-                  value={characterName}
-                  onChange={(e) => onSetCharacterName(e.target.value)}
-                  placeholder="e.g. Rowan Halstead"
-                />
-              </label>
-
-              <div className="mh-alignment-row">
-                <span className="mh-field__label">Do you use alignment?</span>
+              <div className="mh-alignment-block">
+                <p className="mh-alignment-block__label">Do you use alignment?</p>
                 <div className="mh-toggle-pair">
                   <button
                     type="button"
                     aria-pressed={story.useAlignment}
                     className={
-                      story.useAlignment ? 'mh-spell-chip mh-spell-chip--active' : 'mh-spell-chip'
+                      story.useAlignment ? 'mh-v8-toggle mh-v8-toggle--active' : 'mh-v8-toggle'
                     }
                     onClick={() => onSetUseAlignment(true)}
                   >
+                    {story.useAlignment && <span aria-hidden="true">✓ </span>}
                     Yes
                   </button>
                   <button
                     type="button"
                     aria-pressed={!story.useAlignment}
                     className={
-                      !story.useAlignment ? 'mh-spell-chip mh-spell-chip--active' : 'mh-spell-chip'
+                      !story.useAlignment ? 'mh-v8-toggle mh-v8-toggle--active' : 'mh-v8-toggle'
                     }
                     onClick={() => onSetUseAlignment(false)}
                   >
+                    {!story.useAlignment && <span aria-hidden="true">✓ </span>}
                     No
                   </button>
                 </div>
-              </div>
 
-              {story.useAlignment && (
-                <label className="mh-field">
-                  <span className="mh-field__label">Alignment</span>
+                {story.useAlignment && (
                   <select
                     aria-label="Alignment"
-                    className="mh-field__input"
+                    className="mh-field__input mh-select-v8"
+                    style={{ marginTop: '10px', width: '100%' }}
                     value={story.alignment ?? ''}
                     onChange={(e) =>
                       onSetAlignment((e.target.value || null) as AlignmentCode | null)
@@ -220,51 +208,52 @@ export function BackgroundView({
                       </option>
                     ))}
                   </select>
-                </label>
-              )}
+                )}
+              </div>
 
-              <div className="mh-appearance-grid">
+              <div className="mh-appearance-rows">
                 {(
                   [
-                    ['hair', 'Hair'],
-                    ['skin', 'Skin'],
-                    ['eyes', 'Eyes'],
-                    ['height', 'Height'],
-                    ['age', 'Age'],
-                    ['gender', 'Gender'],
+                    ['hair', 'Hair', 'Dark brown'],
+                    ['skin', 'Skin', 'Warm tan'],
+                    ['eyes', 'Eyes', 'Hazel'],
+                    ['height', 'Height', '6\'0"'],
+                    ['age', 'Age', '24'],
+                    ['gender', 'Gender', 'Male'],
                   ] as const
-                ).map(([key, label]) => (
-                  <label key={key} className="mh-field">
-                    <span className="mh-field__label">{label}</span>
+                ).map(([key, label, placeholder]) => (
+                  <label key={key} className="mh-appearance-row">
+                    <span className="mh-appearance-row__label">{label}</span>
                     <input
                       type="text"
-                      className="mh-field__input"
+                      className="mh-appearance-row__input"
                       maxLength={60}
+                      placeholder={placeholder}
                       value={story[key]}
                       onChange={(e) => onUpdateAppearance({ [key]: e.target.value })}
                     />
                   </label>
                 ))}
               </div>
-
-              <button
-                type="button"
-                className="mh-btn-secondary"
-                style={{ width: '100%', justifyContent: 'center' }}
-                onClick={() => setStoryOpen(true)}
-              >
-                Tell us your story ↗
-              </button>
             </div>
 
-            <button
-              type="button"
-              className="mh-btn-primary mh-detail-continue"
-              disabled={!canContinue}
-              onClick={() => navigate('/builder/abilities')}
-            >
-              Continue to Abilities →
-            </button>
+            <div className="mh-story-actions">
+              <button
+                type="button"
+                className="mh-btn-gold-outline"
+                onClick={() => setStoryOpen(true)}
+              >
+                Tell us your story &nbsp;↗
+              </button>
+              <button
+                type="button"
+                className="mh-btn-primary mh-detail-continue"
+                disabled={!canContinue}
+                onClick={() => navigate('/builder/abilities')}
+              >
+                Continue to Abilities &nbsp;→
+              </button>
+            </div>
           </section>
         </div>
       </main>

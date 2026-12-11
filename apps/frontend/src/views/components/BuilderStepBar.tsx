@@ -15,13 +15,18 @@ const STEPS: Array<{ key: BuilderStepKey; roman: string; label: string; path: st
 export interface BuilderStepBarProps {
   activeStep: BuilderStepKey;
   characterName?: string;
+  onCharacterNameChange?: (name: string) => void;
 }
 
 /**
- * V8 UX Rule: Top builder step bar shows ADVENTURER name + Steps I–VI + gold progress bar ONLY.
+ * V8 UX Rule: Top builder step bar shows inline-editable ADVENTURER name + Steps I–VI + gold progress bar.
  * Level 1 ▾ is exclusively placed next to the class name on Class Detail & Live Sheet.
  */
-export function BuilderStepBar({ activeStep, characterName }: BuilderStepBarProps) {
+export function BuilderStepBar({
+  activeStep,
+  characterName = '',
+  onCharacterNameChange,
+}: BuilderStepBarProps) {
   const activeIndex = STEPS.findIndex((s) => s.key === activeStep);
   const prevStep = activeIndex > 0 ? STEPS[activeIndex - 1] : null;
   const nextStep = activeIndex < STEPS.length - 1 ? STEPS[activeIndex + 1] : null;
@@ -31,8 +36,19 @@ export function BuilderStepBar({ activeStep, characterName }: BuilderStepBarProp
     <div className="mh-stepbar">
       <div className="mh-stepbar__wrap">
         <div className="mh-stepbar__adventurer">
-          <span className="mh-stepbar__adv-label">ADVENTURER</span>
-          <span className="mh-stepbar__adv-name">{characterName?.trim() || 'Rowan Halstead'}</span>
+          <label htmlFor="mh-adventurer-name" className="mh-stepbar__adv-label">
+            ADVENTURER
+          </label>
+          <input
+            id="mh-adventurer-name"
+            type="text"
+            aria-label="Character Name"
+            className="mh-stepbar__adv-input"
+            maxLength={80}
+            value={characterName}
+            placeholder="Rowan Halstead"
+            onChange={(e) => onCharacterNameChange?.(e.target.value)}
+          />
         </div>
 
         <nav className="mh-stepbar__row" aria-label="Character creation steps">

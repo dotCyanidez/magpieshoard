@@ -23,19 +23,23 @@ const CLASS_TAGLINE: Record<string, string> = {
 export interface ClassGridViewProps {
   classList: ClassDto[];
   selectedClassId: string | null;
+  characterName: string;
   isLoading: boolean;
   error: string | null;
   onLoadClasses: () => void;
   onSelectClass: (classId: string) => void;
+  onSetCharacterName: (name: string) => void;
 }
 
 export function ClassGridView({
   classList,
   selectedClassId,
+  characterName,
   isLoading,
   error,
   onLoadClasses,
   onSelectClass,
+  onSetCharacterName,
 }: ClassGridViewProps) {
   useEffect(() => {
     if (classList.length === 0) onLoadClasses();
@@ -43,7 +47,11 @@ export function ClassGridView({
 
   return (
     <div className="mh-builder">
-      <BuilderStepBar activeStep="class" />
+      <BuilderStepBar
+        activeStep="class"
+        characterName={characterName}
+        onCharacterNameChange={onSetCharacterName}
+      />
 
       <main className="mh-builder__container">
         <header className="mh-builder__header">

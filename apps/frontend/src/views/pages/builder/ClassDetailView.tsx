@@ -21,6 +21,7 @@ export interface ClassDetailViewProps {
   previewLevel: number;
   classChoices: Record<string, string>;
   selectedSpellIds: string[];
+  characterName: string;
   canContinue: boolean;
   isLoading: boolean;
   onLoadClasses: () => void;
@@ -29,6 +30,7 @@ export interface ClassDetailViewProps {
   onSetLevel: (level: number) => void;
   onSetChoice: (groupId: string, optionId: string) => void;
   onToggleSpell: (spellId: string) => void;
+  onSetCharacterName: (name: string) => void;
 }
 
 export function ClassDetailView({
@@ -38,6 +40,7 @@ export function ClassDetailView({
   previewLevel,
   classChoices,
   selectedSpellIds,
+  characterName,
   canContinue,
   isLoading,
   onLoadClasses,
@@ -46,6 +49,7 @@ export function ClassDetailView({
   onSetLevel,
   onSetChoice,
   onToggleSpell,
+  onSetCharacterName,
 }: ClassDetailViewProps) {
   const { classId } = useParams<{ classId: string }>();
   const navigate = useNavigate();
@@ -74,7 +78,11 @@ export function ClassDetailView({
 
   return (
     <div className="mh-builder">
-      <BuilderStepBar activeStep="class" />
+      <BuilderStepBar
+        activeStep="class"
+        characterName={characterName}
+        onCharacterNameChange={onSetCharacterName}
+      />
 
       <main className="mh-builder__container">
         {isLoading && !activeClass && <p className="mh-builder__status">Loading class...</p>}
@@ -109,17 +117,27 @@ export function ClassDetailView({
             <div className="mh-detail-3col mh-detail-3col--equal">
               {/* Column 1: Level-filtered Seamless Collapsible Class Features */}
               <section className="mh-panel" aria-label="Class features">
-                <h2 className="mh-panel__heading">Class features (Lv {previewLevel})</h2>
+                <h2 className="mh-panel__heading">Class features</h2>
                 <p className="mh-panel__sub">Open a feature when you want the details.</p>
 
                 <div className="mh-feature-list">
                   <SeamlessCollapsible
-                    title="Hit Die & Key Stats"
-                    summary={`d${activeClass.hitDie} · ★ ${activeClass.keyStats.join(' · ')}`}
+                    title="Hit Points"
+                    summary={`1d${activeClass.hitDie} per level · ${activeClass.hitDie} + CON modifier at Lv 1`}
                   >
                     <p className="mh-feature-list__desc">
-                      Saving throw proficiencies: {activeClass.savingThrowProficiencies.join(' & ')}
-                      .
+                      Your Hit Die is d{activeClass.hitDie}. At Level 1, your maximum Hit Points
+                      equal {activeClass.hitDie} plus your Constitution modifier.
+                    </p>
+                  </SeamlessCollapsible>
+                  <SeamlessCollapsible
+                    title="Saving Throws"
+                    summary={`Proficient in ${activeClass.savingThrowProficiencies.join(' and ')} saves`}
+                  >
+                    <p className="mh-feature-list__desc">
+                      You add your Proficiency Bonus to{' '}
+                      {activeClass.savingThrowProficiencies.join(' and ')} saving throws. Key stats:{' '}
+                      {activeClass.keyStats.join(', ')}.
                     </p>
                   </SeamlessCollapsible>
                   {visibleFeatures.map((feature) => (
@@ -190,10 +208,10 @@ export function ClassDetailView({
                 <p className="mh-panel__footnote">2024 5e Rules · Level 1–20 preview</p>
               </section>
 
-              {/* Column 3: A Little Lore */}
+              {/* Column 3: Your calling */}
               <section className="mh-panel mh-panel--stretch" aria-label="Class lore">
                 <div>
-                  <h2 className="mh-panel__heading">A little lore</h2>
+                  <h2 className="mh-panel__heading">Your calling</h2>
                   {artUrl && (
                     <div className="mh-lore-portrait">
                       <img src={artUrl} alt="" className="mh-lore-portrait__img" />
@@ -212,7 +230,7 @@ export function ClassDetailView({
                     Continue to Background &nbsp;→
                   </button>
                   <p className="mh-lore-quote">
-                    Your calling shapes how you meet the dark — never who you are.
+                    An oath sworn in steel and light — steady in the storm, unyielding at the table.
                   </p>
                 </div>
               </section>

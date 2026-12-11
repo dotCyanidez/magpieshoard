@@ -132,13 +132,14 @@ test.describe('MH-103 — Step III: Background, Character Name & Your Story (128
     await assertNoLevelSelector(page);
     await assertNoDigitalDiceControls(page);
 
-    // Select Soldier background
-    const soldierOption = page
-      .getByRole('button', { name: /Soldier/i })
-      .or(page.getByRole('link', { name: /Soldier/i }))
-      .first();
-    await expect(soldierOption).toBeVisible();
-    await soldierOption.click();
+    // Select Soldier background via V8 "Select Origin" dropdown (with gold hover tooltip)
+    const originDropdown = page.getByRole('combobox', { name: /Select Origin/i });
+    await expect(originDropdown).toBeVisible();
+    await originDropdown.click();
+    const soldierOpt = page.getByRole('option', { name: /^Soldier$/i });
+    await soldierOpt.hover();
+    await expect(page.getByRole('tooltip')).toContainText(/Savage Attacker/i);
+    await soldierOpt.click();
 
     // Expand a seamless collapsible Background feature (aria-expanded="true")
     const featureToggle = page

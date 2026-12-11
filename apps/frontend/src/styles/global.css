@@ -1481,3 +1481,135 @@ button {
   line-height: 1.5;
   color: var(--mh-text-primary);
 }
+
+/* V8 Inline Adventurer Input, Level 1 Pill & Background Story Panel */
+.mh-stepbar__adv-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--mh-border);
+  font-family: var(--mh-font-display);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--mh-text-primary);
+  padding: 0 0 2px;
+  min-width: 150px;
+}
+
+.mh-stepbar__adv-input:focus {
+  outline: none;
+  border-bottom-color: var(--mh-gold);
+}
+
+.mh-level-select {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-gold);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mh-alignment-block {
+  margin: 12px 0 18px;
+}
+
+.mh-alignment-block__label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mh-text-primary);
+}
+
+.mh-v8-toggle {
+  min-width: 68px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.mh-v8-toggle--active {
+  border-color: var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-gold);
+  font-weight: 700;
+}
+
+.mh-appearance-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mh-appearance-row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.mh-appearance-row__label {
+  font-size: 12px;
+  color: var(--mh-text-muted);
+}
+
+.mh-appearance-row__input {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 12px;
+}
+
+.mh-appearance-row__input:focus {
+  outline: none;
+  border-color: var(--mh-gold);
+}
+
+.mh-story-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mh-border);
+}
+
+.mh-btn-gold-outline {
+  width: 100%;
+  height: 40px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-gold);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-gold);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mh-btn-gold-outline:hover {
+  background-color: var(--mh-gold-wash);
+}
+
+.mh-link-btn {
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--mh-gold);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mh-link-btn:hover {
+  text-decoration: underline;
+}

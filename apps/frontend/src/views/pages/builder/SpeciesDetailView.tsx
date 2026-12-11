@@ -18,20 +18,24 @@ export interface SpeciesDetailViewProps {
   speciesList: SpeciesDto[];
   selectedSpecies: SpeciesDto | null;
   speciesChoices: Record<string, string>;
+  characterName: string;
   canContinue: boolean;
   isLoading: boolean;
   onSelectSpecies: (speciesId: string) => void;
   onSetChoice: (groupId: string, optionId: string) => void;
+  onSetCharacterName: (name: string) => void;
 }
 
 export function SpeciesDetailView({
   speciesList,
   selectedSpecies,
   speciesChoices,
+  characterName,
   canContinue,
   isLoading,
   onSelectSpecies,
   onSetChoice,
+  onSetCharacterName,
 }: SpeciesDetailViewProps) {
   const { speciesId } = useParams<{ speciesId: string }>();
   const navigate = useNavigate();
@@ -49,7 +53,11 @@ export function SpeciesDetailView({
 
   return (
     <div className="mh-builder">
-      <BuilderStepBar activeStep="species" />
+      <BuilderStepBar
+        activeStep="species"
+        characterName={characterName}
+        onCharacterNameChange={onSetCharacterName}
+      />
 
       <main className="mh-builder__container">
         {isLoading && !activeSpecies && (
