@@ -12,7 +12,7 @@
     "dev:backend": "npm --workspace=@magpies-hoard/backend run dev",
     "dev:frontend": "npm --workspace=@magpies-hoard/frontend run dev",
     "build": "npm --workspace=@magpies-hoard/domain run build && npm --workspace=@magpies-hoard/backend run build && npm --workspace=@magpies-hoard/frontend run build",
-    "typecheck": "npm --workspace=@magpies-hoard/domain run typecheck && npm --workspace=@magpies-hoard/backend run typecheck && npm --workspace=@magpies-hoard/frontend run typecheck",
+    "typecheck": "npm --workspace=@magpies-hoard/domain run build && npm --workspace=@magpies-hoard/backend run typecheck && npm --workspace=@magpies-hoard/frontend run typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

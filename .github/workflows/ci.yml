@@ -43,6 +43,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build workspaces (incl. shared domain)
+        run: npm run build
+
       - name: Typecheck (strict TypeScript)
         run: npm run typecheck
 
