@@ -3,8 +3,10 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import { AuthController } from './controllers/authController.js';
 import { HealthController } from './controllers/healthController.js';
+import { RulesController } from './controllers/rulesController.js';
 import { createAuthMiddleware } from './middleware/authMiddleware.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { JsonRulesRepository, type IRulesRepository } from './repositories/rulesRepository.js';
 import { InMemoryUserRepository, type IUserRepository } from './repositories/userRepository.js';
 import { AuthService } from './services/authService.js';
 import { HealthService } from './services/healthService.js';
@@ -13,11 +15,13 @@ import {
   MockOAuthProviderClient,
   type IOAuthProviderClient,
 } from './services/oauthProvider.js';
+import { RulesService } from './services/rulesService.js';
 import { mountSwaggerUi } from './swagger/setupSwagger.js';
 
 export interface AppDependencies {
   userRepo?: IUserRepository;
   oauthClient?: IOAuthProviderClient;
+  rulesRepo?: IRulesRepository;
 }
 
 export function createApp(deps: AppDependencies = {}): Express {
@@ -55,6 +59,11 @@ export function createApp(deps: AppDependencies = {}): Express {
   const requireAuth = createAuthMiddleware(authService);
   const authController = new AuthController(authService, requireAuth);
   app.use('/api/auth', authController.router);
+
+  const rulesRepo = deps.rulesRepo ?? new JsonRulesRepository();
+  const rulesService = new RulesService(rulesRepo);
+  const rulesController = new RulesController(rulesService);
+  app.use('/api/rules', rulesController.router);
 
   app.use(errorHandler);
   return app;

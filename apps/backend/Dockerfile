@@ -25,6 +25,7 @@ COPY --from=builder /app/packages/domain/package.json ./packages/domain/
 COPY --from=builder /app/packages/domain/dist ./packages/domain/dist
 COPY --from=builder /app/apps/backend/package.json ./apps/backend/
 COPY --from=builder /app/apps/backend/dist ./apps/backend/dist
+COPY --from=builder /app/apps/backend/src/db/seed ./apps/backend/src/db/seed
 COPY --from=builder /app/specs/001-magpies-hoard/contracts/openapi.yaml ./specs/001-magpies-hoard/contracts/openapi.yaml
 
 EXPOSE 3001

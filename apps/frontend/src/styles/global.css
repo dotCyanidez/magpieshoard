@@ -472,3 +472,268 @@ button {
   justify-content: center;
   margin-top: 4px;
 }
+
+/* Character Creator — Step Bar & Species Views (MH-101) */
+.mh-stepbar {
+  background-color: var(--mh-bg-recessed);
+  border-bottom: 1px solid var(--mh-border);
+}
+
+.mh-stepbar__inner {
+  max-width: var(--mh-max-width);
+  margin: 0 auto;
+  padding: 12px 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  overflow-x: auto;
+}
+
+.mh-stepbar__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mh-text-muted);
+  white-space: nowrap;
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+
+.mh-stepbar__item--active {
+  color: var(--mh-gold);
+  border-bottom-color: var(--mh-gold);
+}
+
+.mh-stepbar__roman {
+  font-family: var(--mh-font-display);
+  font-weight: 700;
+}
+
+.mh-builder__container {
+  max-width: var(--mh-max-width);
+  margin: 0 auto;
+  padding: 32px 32px 48px;
+}
+
+.mh-builder__header {
+  margin-bottom: 28px;
+}
+
+.mh-builder__title {
+  font-family: var(--mh-font-display);
+  font-size: 34px;
+  margin: 0 0 8px;
+  color: var(--mh-text-primary);
+}
+
+.mh-builder__subtitle {
+  margin: 0;
+  font-size: 15px;
+  color: var(--mh-text-muted);
+}
+
+.mh-builder__status {
+  color: var(--mh-text-muted);
+  font-size: 14px;
+}
+
+.mh-builder__breadcrumb {
+  margin-bottom: 18px;
+}
+
+.mh-back-link {
+  font-size: 13px;
+  color: var(--mh-text-muted);
+}
+
+.mh-back-link:hover {
+  color: var(--mh-gold);
+}
+
+.mh-species-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.mh-species-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: var(--mh-radius-md);
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-card);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mh-species-card:hover,
+.mh-species-card--selected {
+  border-color: var(--mh-gold);
+  background-color: var(--mh-gold-wash-subtle);
+}
+
+.mh-species-card__ribbon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--mh-text-muted);
+}
+
+.mh-species-card__badge {
+  color: var(--mh-gold);
+  font-weight: 700;
+}
+
+.mh-species-card__name {
+  margin: 0;
+  font-family: var(--mh-font-display);
+  font-size: 22px;
+  color: var(--mh-text-primary);
+}
+
+.mh-species-card__lore {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mh-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mh-species-card__meta {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 12px;
+  color: var(--mh-sage);
+  font-weight: 500;
+}
+
+.mh-detail-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.mh-detail-pills {
+  display: flex;
+  gap: 10px;
+}
+
+.mh-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  font-size: 12px;
+  color: var(--mh-text-primary);
+}
+
+.mh-detail-3col {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 0.95fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.mh-panel {
+  border-radius: var(--mh-radius-md);
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-card);
+  padding: 22px;
+}
+
+.mh-panel--lore {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 320px;
+}
+
+.mh-panel__title {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mh-gold);
+}
+
+.mh-panel__muted {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--mh-text-muted);
+}
+
+.mh-panel__lore {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--mh-text-primary);
+}
+
+.mh-feature-list__summary {
+  margin: 0 0 6px;
+  color: var(--mh-text-primary);
+  font-weight: 500;
+}
+
+.mh-feature-list__desc {
+  margin: 0;
+}
+
+.mh-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mh-choice-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mh-choice-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mh-info-badge {
+  font-size: 14px;
+  color: var(--mh-gold);
+  cursor: help;
+}
+
+.mh-choice-group__tip {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--mh-radius-sm);
+  border: 1px solid var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-text-primary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.mh-detail-continue {
+  width: 100%;
+  justify-content: center;
+}
+
+.mh-detail-continue:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

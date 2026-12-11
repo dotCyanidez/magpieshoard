@@ -60,6 +60,41 @@ export interface AuthResponse {
   token: string;
 }
 
+export interface RulesFeatureDto {
+  id: string;
+  name: string;
+  summary: string;
+  description: string;
+  levelRequired?: number;
+  recharge?: 'short_rest' | 'long_rest' | null;
+  maxUses?: number | null;
+}
+
+export interface RulesChoiceOptionDto {
+  id: string;
+  label: string;
+  tooltip: string;
+}
+
+export interface RulesChoiceGroupDto {
+  id: string;
+  label: string;
+  count: number;
+  options: RulesChoiceOptionDto[];
+}
+
+export interface SpeciesDto {
+  id: string;
+  name: string;
+  source: RuleSource;
+  speedFt: number;
+  size: string;
+  lore: string;
+  artworkKey: string | null;
+  features: RulesFeatureDto[];
+  choices: RulesChoiceGroupDto[];
+}
+
 export interface ApiErrorResponse {
   error: string;
   message?: string;

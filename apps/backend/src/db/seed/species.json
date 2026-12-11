@@ -1,0 +1,447 @@
+[
+  {
+    "id": "human",
+    "name": "Human",
+    "source": "srd-2024",
+    "speedFt": 30,
+    "size": "Medium or Small",
+    "lore": "Found throughout the multiverse, humans are as varied as they are numerous, striving to achieve as much as they can in the years they are given.",
+    "artworkKey": "species-human",
+    "features": [
+      {
+        "id": "human-resourceful",
+        "name": "Resourceful",
+        "summary": "Gain Heroic Inspiration whenever you finish a Long Rest.",
+        "description": "You gain Heroic Inspiration whenever you finish a Long Rest, allowing you to reroll a physical d20 test at the table."
+      },
+      {
+        "id": "human-skillful",
+        "name": "Skillful",
+        "summary": "Gain proficiency in one skill of your choice.",
+        "description": "You gain proficiency in one skill of your choice from the full 18-skill list."
+      },
+      {
+        "id": "human-versatile",
+        "name": "Versatile",
+        "summary": "Gain an extra Origin Feat of your choice.",
+        "description": "You gain an Origin feat of your choice (such as Skilled, Alert, or Tough) in addition to your Background feat."
+      }
+    ],
+    "choices": [
+      {
+        "id": "human-skill",
+        "label": "Skillful Proficiency",
+        "count": 1,
+        "options": [
+          {
+            "id": "perception",
+            "label": "Perception",
+            "tooltip": "Notice hidden creatures, traps, and subtle clues in your surroundings."
+          },
+          {
+            "id": "persuasion",
+            "label": "Persuasion",
+            "tooltip": "Influence others with tact, social grace, or good nature."
+          },
+          {
+            "id": "insight",
+            "label": "Insight",
+            "tooltip": "Read body language and sense whether someone is being truthful."
+          },
+          {
+            "id": "stealth",
+            "label": "Stealth",
+            "tooltip": "Move quietly and remain unseen when sneaking past danger."
+          }
+        ]
+      },
+      {
+        "id": "human-origin-feat",
+        "label": "Versatile Origin Feat",
+        "count": 1,
+        "options": [
+          {
+            "id": "alert",
+            "label": "Alert",
+            "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
+          },
+          {
+            "id": "tough",
+            "label": "Tough",
+            "tooltip": "Increase your Hit Point maximum by 2 for every character level."
+          },
+          {
+            "id": "skilled",
+            "label": "Skilled",
+            "tooltip": "Gain proficiency in any combination of three skills or tools."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "elf",
+    "name": "Elf",
+    "source": "srd-2024",
+    "speedFt": 30,
+    "size": "Medium",
+    "lore": "Created by the god Corellon, the first elves could change their forms at will and carry an ageless grace connected to magic and nature.",
+    "artworkKey": "species-elf",
+    "features": [
+      {
+        "id": "elf-darkvision",
+        "name": "Darkvision",
+        "summary": "See in dim light and darkness out to 60 feet.",
+        "description": "You have Darkvision with a range of 60 feet (or 120 feet if you choose the Drow lineage)."
+      },
+      {
+        "id": "elf-fey-ancestry",
+        "name": "Fey Ancestry",
+        "summary": "Advantage on saving throws to avoid or end the Charmed condition.",
+        "description": "You have Advantage on saving throws you make to avoid or end the Charmed condition."
+      },
+      {
+        "id": "elf-trance",
+        "name": "Trance",
+        "summary": "Magic cannot put you to sleep; finish a Long Rest in 4 hours.",
+        "description": "You don't need to sleep, and magic can't put you to sleep. You can finish a Long Rest in 4 hours of meditation."
+      }
+    ],
+    "choices": [
+      {
+        "id": "elf-lineage",
+        "label": "Elven Lineage",
+        "count": 1,
+        "options": [
+          {
+            "id": "high-elf",
+            "label": "High Elf",
+            "tooltip": "Learn the Prestidigitation cantrip and gain Detect Magic and Misty Step as you level."
+          },
+          {
+            "id": "wood-elf",
+            "label": "Wood Elf",
+            "tooltip": "Increase your Speed to 35 feet and learn Druidcraft, Longstrider, and Pass without Trace."
+          },
+          {
+            "id": "drow",
+            "label": "Drow",
+            "tooltip": "Extend Darkvision to 120 feet and learn Dancing Lights, Faerie Fire, and Darkness."
+          }
+        ]
+      },
+      {
+        "id": "elf-keen-senses",
+        "label": "Keen Senses Skill",
+        "count": 1,
+        "options": [
+          {
+            "id": "perception",
+            "label": "Perception",
+            "tooltip": "Sharpen your eyes and ears to spot hidden threats first."
+          },
+          {
+            "id": "insight",
+            "label": "Insight",
+            "tooltip": "Discern motives and emotional undercurrents in conversation."
+          },
+          {
+            "id": "survival",
+            "label": "Survival",
+            "tooltip": "Track quarry and navigate untamed wilderness safely."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "orc",
+    "name": "Orc",
+    "source": "srd-2024",
+    "speedFt": 30,
+    "size": "Medium",
+    "lore": "Orcs trace their creation to Gruumsh, a powerful god who gifted them legendary endurance, swift bursts of speed, and fierce determination.",
+    "artworkKey": "species-orc",
+    "features": [
+      {
+        "id": "orc-adrenaline-rush",
+        "name": "Adrenaline Rush",
+        "summary": "Dash as a Bonus Action and gain Temporary Hit Points.",
+        "description": "You can take the Dash action as a Bonus Action. When you do so, you gain Temporary Hit Points equal to your Proficiency Bonus."
+      },
+      {
+        "id": "orc-darkvision",
+        "name": "Darkvision",
+        "summary": "See in dim light and darkness out to 120 feet.",
+        "description": "You have Darkvision with a range of 120 feet."
+      },
+      {
+        "id": "orc-relentless-endurance",
+        "name": "Relentless Endurance",
+        "summary": "Drop to 1 HP instead of 0 HP once per Long Rest.",
+        "description": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead once per Long Rest."
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "dwarf",
+    "name": "Dwarf",
+    "source": "srd-2024",
+    "speedFt": 30,
+    "size": "Medium",
+    "lore": "Dwarves were raised from the earth in the elder days by a deity of the forge, renowned for stonecraft, resilience, and loyalty.",
+    "artworkKey": "species-dwarf",
+    "features": [
+      {
+        "id": "dwarf-darkvision",
+        "name": "Darkvision",
+        "summary": "See in dim light and darkness out to 120 feet.",
+        "description": "You have Darkvision with a range of 120 feet."
+      },
+      {
+        "id": "dwarf-resilience",
+        "name": "Dwarven Resilience",
+        "summary": "Resistance to Poison damage and Advantage on Poison saves.",
+        "description": "You have Resistance to Poison damage and Advantage on saving throws to avoid or end the Poisoned condition."
+      },
+      {
+        "id": "dwarf-toughness",
+        "name": "Dwarven Toughness",
+        "summary": "Hit Point maximum increases by 1 per level.",
+        "description": "Your Hit Point maximum increases by 1, and it increases by 1 every time you gain a level."
+      },
+      {
+        "id": "dwarf-stonecunning",
+        "name": "Stonecunning",
+        "summary": "Gain Tremorsense 60 ft. on stone surfaces as a Bonus Action.",
+        "description": "As a Bonus Action, gain Tremorsense with a range of 60 feet for 10 minutes while touching stone."
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "tiefling",
+    "name": "Tiefling",
+    "source": "srd-2024",
+    "speedFt": 30,
+    "size": "Medium or Small",
+    "lore": "Tieflings are either born in the Lower Planes or have fiendish ancestors who originated there, carrying a spark of planar magic in their blood.",
+    "artworkKey": "species-tiefling",
+    "features": [
+      {
+        "id": "tiefling-darkvision",
+        "name": "Darkvision",
+        "summary": "See in dim light and darkness out to 60 feet.",
+        "description": "You have Darkvision with a range of 60 feet."
+      },
+      {
+        "id": "tiefling-otherworldly-presence",
+        "name": "Otherworldly Presence",
+        "summary": "Know the Thaumaturgy cantrip.",
+        "description": "You know the Thaumaturgy cantrip and can cast it using your chosen spellcasting ability."
+      }
+    ],
+    "choices": [
+      {
+        "id": "tiefling-legacy",
+        "label": "Fiendish Legacy",
+        "count": 1,
+        "options": [
+          {
+            "id": "infernal",
+            "label": "Infernal",
+            "tooltip": "Gain Fire Resistance and learn Fire Bolt, Hellish Rebuke, and Darkness."
+          },
+          {
+            "id": "abyssal",
+            "label": "Abyssal",
+            "tooltip": "Gain Poison Resistance and learn Poison Spray, Ray of Sickness, and Hold Person."
+          },
+          {
+            "id": "chthonic",
+            "label": "Chthonic",
+            "tooltip": "Gain Necrotic Resistance and learn Chill Touch, False Life, and Ray of Enfeeblement."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dragonborn",
+    "name": "Dragonborn",
+    "source": "srd-2024",
+    "speedFt": 30,
+    "size": "Medium",
+    "lore": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons, inheriting draconic scales, pride, and elemental breath.",
+    "artworkKey": "species-dragonborn",
+    "features": [
+      {
+        "id": "dragonborn-breath-weapon",
+        "name": "Breath Weapon",
+        "summary": "Exhale destructive energy in a cone or line.",
+        "description": "When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy."
+      },
+      {
+        "id": "dragonborn-darkvision",
+        "name": "Darkvision",
+        "summary": "See in dim light and darkness out to 60 feet.",
+        "description": "You have Darkvision with a range of 60 feet."
+      },
+      {
+        "id": "dragonborn-draconic-flight",
+        "name": "Draconic Flight",
+        "summary": "At level 5, sprout spectral wings for 10 minutes once per Long Rest.",
+        "description": "When you reach character level 5, you can channel draconic magic to give yourself temporary flight as a Bonus Action."
+      }
+    ],
+    "choices": [
+      {
+        "id": "dragonborn-ancestry",
+        "label": "Draconic Ancestry",
+        "count": 1,
+        "options": [
+          {
+            "id": "gold",
+            "label": "Gold (Fire)",
+            "tooltip": "Your Breath Weapon and Damage Resistance use Fire damage."
+          },
+          {
+            "id": "silver",
+            "label": "Silver (Cold)",
+            "tooltip": "Your Breath Weapon and Damage Resistance use Cold damage."
+          },
+          {
+            "id": "blue",
+            "label": "Blue (Lightning)",
+            "tooltip": "Your Breath Weapon and Damage Resistance use Lightning damage."
+          },
+          {
+            "id": "green",
+            "label": "Green (Poison)",
+            "tooltip": "Your Breath Weapon and Damage Resistance use Poison damage."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gnome",
+    "name": "Gnome",
+    "source": "srd-2024",
+    "speedFt": 30,
+    "size": "Small",
+    "lore": "Gnomes are magical folk created by gods of invention, illusions, and life underground, blessed with sharp wits and boundless curiosity.",
+    "artworkKey": null,
+    "features": [
+      {
+        "id": "gnome-darkvision",
+        "name": "Darkvision",
+        "summary": "See in dim light and darkness out to 60 feet.",
+        "description": "You have Darkvision with a range of 60 feet."
+      },
+      {
+        "id": "gnome-cunning",
+        "name": "Gnomish Cunning",
+        "summary": "Advantage on Intelligence, Wisdom, and Charisma saving throws.",
+        "description": "You have Advantage on Intelligence, Wisdom, and Charisma saving throws."
+      }
+    ],
+    "choices": [
+      {
+        "id": "gnome-lineage",
+        "label": "Gnomish Lineage",
+        "count": 1,
+        "options": [
+          {
+            "id": "forest-gnome",
+            "label": "Forest Gnome",
+            "tooltip": "Know Minor Illusion and always have Speak with Animals prepared."
+          },
+          {
+            "id": "rock-gnome",
+            "label": "Rock Gnome",
+            "tooltip": "Know Mending and Prestidigitation and craft tiny clockwork devices."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "goliath",
+    "name": "Goliath",
+    "source": "srd-2024",
+    "speedFt": 35,
+    "size": "Medium",
+    "lore": "Towering over most folk, goliaths are distant descendants of giants who carry the elemental might of their giant ancestors.",
+    "artworkKey": null,
+    "features": [
+      {
+        "id": "goliath-powerful-build",
+        "name": "Powerful Build",
+        "summary": "Advantage on checks to end Grappled and count as Large for carrying.",
+        "description": "You have Advantage on saving throws to end the Grappled condition and count as one size larger when determining carrying capacity."
+      },
+      {
+        "id": "goliath-large-form",
+        "name": "Large Form",
+        "summary": "At level 5, grow to Large size for 10 minutes once per Long Rest.",
+        "description": "Starting at character level 5, you can change your size to Large as a Bonus Action for 10 minutes."
+      }
+    ],
+    "choices": [
+      {
+        "id": "goliath-ancestry",
+        "label": "Giant Ancestry",
+        "count": 1,
+        "options": [
+          {
+            "id": "cloud-giant",
+            "label": "Cloud's Jaunt",
+            "tooltip": "Teleport up to 30 feet to an unoccupied space you can see as a Bonus Action."
+          },
+          {
+            "id": "stone-giant",
+            "label": "Stone's Endurance",
+            "tooltip": "Use your Reaction to reduce incoming damage with a physical d12 + CON modifier."
+          },
+          {
+            "id": "frost-giant",
+            "label": "Frost's Chill",
+            "tooltip": "Deal extra Cold damage on a hit and reduce the target's Speed by 10 feet."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "halfling",
+    "name": "Halfling",
+    "source": "srd-2024",
+    "speedFt": 30,
+    "size": "Small",
+    "lore": "Cherished and guided by gods who value life, home, and hearth, halflings gravitate toward bucolic havens yet prove remarkably brave on adventure.",
+    "artworkKey": null,
+    "features": [
+      {
+        "id": "halfling-brave",
+        "name": "Brave",
+        "summary": "Advantage on saving throws to avoid or end the Frightened condition.",
+        "description": "You have Advantage on saving throws you make to avoid or end the Frightened condition."
+      },
+      {
+        "id": "halfling-luck",
+        "name": "Luck",
+        "summary": "Reroll a natural 1 on any d20 Test.",
+        "description": "When you roll a 1 on the d20 of a D20 Test, you can reroll the physical die, and you must use the new roll."
+      },
+      {
+        "id": "halfling-nimbleness",
+        "name": "Halfling Nimbleness",
+        "summary": "Move through the space of any creature larger than you.",
+        "description": "You can move through the space of any creature that is a size larger than you, though you can't stop in the same space."
+      }
+    ],
+    "choices": []
+  }
+]
