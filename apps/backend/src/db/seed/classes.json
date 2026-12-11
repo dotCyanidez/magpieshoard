@@ -1,0 +1,632 @@
+[
+  {
+    "id": "paladin",
+    "name": "Paladin",
+    "source": "srd-2024",
+    "hitDie": 10,
+    "keyStats": ["STR", "CON", "CHA"],
+    "savingThrowProficiencies": ["WIS", "CHA"],
+    "spellcastingAbility": "CHA",
+    "spellSlotRecovery": "long_rest",
+    "unarmoredDefenseAbility": null,
+    "lore": "Paladins are united by their oaths to stand against the forces of annihilation and corruption, wielding radiant magic and martial might.",
+    "artworkKey": "class-paladin",
+    "features": [
+      {
+        "id": "paladin-lay-on-hands",
+        "name": "Lay on Hands",
+        "summary": "Restore Hit Points from a healing pool equal to 5 × Paladin level.",
+        "description": "You have a pool of healing power that replenishes when you finish a Long Rest. As a Bonus Action, restore Hit Points equal to any amount remaining in the pool.",
+        "levelRequired": 1,
+        "recharge": "long_rest",
+        "maxUses": 1
+      },
+      {
+        "id": "paladin-spellcasting",
+        "name": "Spellcasting",
+        "summary": "Prepare divine Paladin spells starting at level 1.",
+        "description": "You draw on divine magic through prayer and meditation, using Charisma as your spellcasting ability.",
+        "levelRequired": 1
+      },
+      {
+        "id": "paladin-divine-smite",
+        "name": "Paladin's Smite",
+        "summary": "Always have Divine Smite prepared with one free casting per Long Rest.",
+        "description": "At level 2, you always have Divine Smite prepared and can cast it once without expending a spell slot per Long Rest.",
+        "levelRequired": 2,
+        "recharge": "long_rest",
+        "maxUses": 1
+      },
+      {
+        "id": "paladin-channel-divinity",
+        "name": "Channel Divinity",
+        "summary": "Channel divine energy for Divine Sense and Sacred Oath powers.",
+        "description": "At level 3, you gain the ability to channel divine energy directly from the Outer Planes, regaining expended uses on a Short or Long Rest.",
+        "levelRequired": 3,
+        "recharge": "short_rest",
+        "maxUses": 2
+      }
+    ],
+    "subclasses": [
+      {
+        "id": "oath-of-devotion",
+        "name": "Oath of Devotion",
+        "unlockLevel": 3,
+        "summary": "Uphold the loftiest ideals of justice, virtue, and order.",
+        "features": []
+      }
+    ],
+    "choices": [
+      {
+        "id": "paladin-skill",
+        "label": "Class Skill Proficiency",
+        "count": 1,
+        "options": [
+          {
+            "id": "athletics",
+            "label": "Athletics",
+            "tooltip": "Excel at climbing, jumping, swimming, and grappling."
+          },
+          {
+            "id": "persuasion",
+            "label": "Persuasion",
+            "tooltip": "Inspire allies and negotiate with noble poise."
+          },
+          {
+            "id": "insight",
+            "label": "Insight",
+            "tooltip": "Detect deception and read motives in conversation."
+          },
+          {
+            "id": "religion",
+            "label": "Religion",
+            "tooltip": "Recall lore about deities, rites, and sacred symbols."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fighter",
+    "name": "Fighter",
+    "source": "srd-2024",
+    "hitDie": 10,
+    "keyStats": ["STR", "DEX", "CON"],
+    "savingThrowProficiencies": ["STR", "CON"],
+    "spellcastingAbility": null,
+    "spellSlotRecovery": "none",
+    "unarmoredDefenseAbility": null,
+    "lore": "Fighters rule many battlefields, mastering every weapon and armor style with unmatched discipline and grit.",
+    "artworkKey": "class-fighter",
+    "features": [
+      {
+        "id": "fighter-second-wind",
+        "name": "Second Wind",
+        "summary": "Regain Hit Points as a Bonus Action using your physical d10.",
+        "description": "You have a limited well of physical and mental stamina. As a Bonus Action, regain 1d10 + Fighter level Hit Points.",
+        "levelRequired": 1,
+        "recharge": "short_rest",
+        "maxUses": 2
+      },
+      {
+        "id": "fighter-action-surge",
+        "name": "Action Surge",
+        "summary": "Take one additional Action on your turn once per Short Rest.",
+        "description": "Starting at level 2, push yourself beyond normal limits to take one extra Action on your turn.",
+        "levelRequired": 2,
+        "recharge": "short_rest",
+        "maxUses": 1
+      }
+    ],
+    "subclasses": [
+      {
+        "id": "champion",
+        "name": "Champion",
+        "unlockLevel": 3,
+        "summary": "Focus on raw physical power, athleticism, and expanded critical hits.",
+        "features": []
+      }
+    ],
+    "choices": [
+      {
+        "id": "fighter-fighting-style",
+        "label": "Fighting Style",
+        "count": 1,
+        "options": [
+          {
+            "id": "defense",
+            "label": "Defense",
+            "tooltip": "+1 bonus to Armor Class while wearing armor."
+          },
+          {
+            "id": "dueling",
+            "label": "Dueling",
+            "tooltip": "+2 bonus to damage rolls with a single one-handed melee weapon."
+          },
+          {
+            "id": "archery",
+            "label": "Archery",
+            "tooltip": "+2 bonus to attack rolls made with ranged weapons."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wizard",
+    "name": "Wizard",
+    "source": "srd-2024",
+    "hitDie": 6,
+    "keyStats": ["INT", "CON", "DEX"],
+    "savingThrowProficiencies": ["INT", "WIS"],
+    "spellcastingAbility": "INT",
+    "spellSlotRecovery": "long_rest",
+    "unarmoredDefenseAbility": null,
+    "lore": "Wizards are defined by their exhaustive study of magic's inner workings, recording arcane formulas in their spellbooks.",
+    "artworkKey": "class-wizard",
+    "features": [
+      {
+        "id": "wizard-spellcasting",
+        "name": "Spellcasting",
+        "summary": "Cast arcane spells prepared from your spellbook using Intelligence.",
+        "description": "As a student of arcane magic, you maintain a spellbook containing your known spells and prepare a daily selection.",
+        "levelRequired": 1
+      },
+      {
+        "id": "wizard-arcane-recovery",
+        "name": "Arcane Recovery",
+        "summary": "Recover expended spell slots during a Short Rest once per Long Rest.",
+        "description": "When you finish a Short Rest, recover expended spell slots with a combined level up to half your Wizard level (rounded up).",
+        "levelRequired": 1,
+        "recharge": "long_rest",
+        "maxUses": 1
+      }
+    ],
+    "subclasses": [
+      {
+        "id": "evoker",
+        "name": "Evoker",
+        "unlockLevel": 3,
+        "summary": "Shape elemental energy into potent spells while shielding allies.",
+        "features": []
+      }
+    ],
+    "choices": [
+      {
+        "id": "wizard-skill",
+        "label": "Class Skill Proficiency",
+        "count": 1,
+        "options": [
+          {
+            "id": "arcana",
+            "label": "Arcana",
+            "tooltip": "Recall lore about spells, magic items, and planes of existence."
+          },
+          {
+            "id": "investigation",
+            "label": "Investigation",
+            "tooltip": "Deduce hidden clues and inspect arcane mechanisms."
+          },
+          {
+            "id": "history",
+            "label": "History",
+            "tooltip": "Remember ancient kingdoms, legends, and historical events."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rogue",
+    "name": "Rogue",
+    "source": "srd-2024",
+    "hitDie": 8,
+    "keyStats": ["DEX", "INT", "CHA"],
+    "savingThrowProficiencies": ["DEX", "INT"],
+    "spellcastingAbility": null,
+    "spellSlotRecovery": "none",
+    "unarmoredDefenseAbility": null,
+    "lore": "Rogues rely on cunning, stealth, and their foes' vulnerabilities to strike decisively and slip away unseen.",
+    "artworkKey": "class-rogue",
+    "features": [
+      {
+        "id": "rogue-sneak-attack",
+        "name": "Sneak Attack",
+        "summary": "Deal extra d6 damage once per turn when you have Advantage or an ally nearby.",
+        "description": "You know how to strike subtly and exploit a foe's distraction for extra damage with Finesse or Ranged weapons.",
+        "levelRequired": 1
+      },
+      {
+        "id": "rogue-cunning-action",
+        "name": "Cunning Action",
+        "summary": "Dash, Disengage, or Hide as a Bonus Action starting at level 2.",
+        "description": "Your quick thinking and agility allow you to move and act quickly in combat.",
+        "levelRequired": 2
+      }
+    ],
+    "subclasses": [
+      {
+        "id": "thief",
+        "name": "Thief",
+        "unlockLevel": 3,
+        "summary": "Hone agility, Fast Hands, and stealth for daring heists.",
+        "features": []
+      }
+    ],
+    "choices": [
+      {
+        "id": "rogue-expertise",
+        "label": "Expertise Skill",
+        "count": 1,
+        "options": [
+          {
+            "id": "stealth",
+            "label": "Stealth",
+            "tooltip": "Double your Proficiency Bonus when sneaking past enemies."
+          },
+          {
+            "id": "sleight-of-hand",
+            "label": "Sleight of Hand",
+            "tooltip": "Double your Proficiency Bonus for nimble tricks and pickpocketing."
+          },
+          {
+            "id": "perception",
+            "label": "Perception",
+            "tooltip": "Double your Proficiency Bonus to spot traps and ambushes."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cleric",
+    "name": "Cleric",
+    "source": "srd-2024",
+    "hitDie": 8,
+    "keyStats": ["WIS", "CON", "STR"],
+    "savingThrowProficiencies": ["WIS", "CHA"],
+    "spellcastingAbility": "WIS",
+    "spellSlotRecovery": "long_rest",
+    "unarmoredDefenseAbility": null,
+    "lore": "Clerics draw power from the realms of the gods and harness it to heal allies, ward off evil, and work miracles.",
+    "artworkKey": "class-cleric",
+    "features": [
+      {
+        "id": "cleric-spellcasting",
+        "name": "Spellcasting",
+        "summary": "Prepare Cleric spells daily using Wisdom.",
+        "description": "You channel divine miracles through faith and prayer, preparing spells from the Cleric list each Long Rest.",
+        "levelRequired": 1
+      },
+      {
+        "id": "cleric-divine-order",
+        "name": "Divine Order",
+        "summary": "Dedicate yourself to either Protector (Heavy Armor/Martial) or Thaumaturge (extra cantrip).",
+        "description": "Choose your sacred calling at level 1 to specialize in frontline defense or divine scholarship.",
+        "levelRequired": 1
+      }
+    ],
+    "subclasses": [
+      {
+        "id": "life-domain",
+        "name": "Life Domain",
+        "unlockLevel": 3,
+        "summary": "Focus on vibrant positive energy that sustains and heals all life.",
+        "features": []
+      }
+    ],
+    "choices": [
+      {
+        "id": "cleric-order",
+        "label": "Divine Order",
+        "count": 1,
+        "options": [
+          {
+            "id": "protector",
+            "label": "Protector",
+            "tooltip": "Gain proficiency with Martial Weapons and training with Heavy Armor."
+          },
+          {
+            "id": "thaumaturge",
+            "label": "Thaumaturge",
+            "tooltip": "Learn one extra Cleric cantrip and add your Wisdom modifier to Arcana and Religion checks."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ranger",
+    "name": "Ranger",
+    "source": "srd-2024",
+    "hitDie": 10,
+    "keyStats": ["DEX", "WIS", "CON"],
+    "savingThrowProficiencies": ["STR", "DEX"],
+    "spellcastingAbility": "WIS",
+    "spellSlotRecovery": "long_rest",
+    "unarmoredDefenseAbility": null,
+    "lore": "Far from bustling cities, rangers keep their unending watch amid the wilderness, blending martial skill with primal magic.",
+    "artworkKey": "class-ranger",
+    "features": [
+      {
+        "id": "ranger-favored-enemy",
+        "name": "Favored Enemy",
+        "summary": "Always have Hunter's Mark prepared with free castings per Long Rest.",
+        "description": "You always have the Hunter's Mark spell prepared and can cast it without expending a spell slot twice per Long Rest.",
+        "levelRequired": 1,
+        "recharge": "long_rest",
+        "maxUses": 2
+      },
+      {
+        "id": "ranger-deft-explorer",
+        "name": "Deft Explorer",
+        "summary": "Gain Expertise in one skill and learn two additional languages at level 2.",
+        "description": "Your wilderness mastery grants keen expertise and familiarity with distant tongues.",
+        "levelRequired": 2
+      }
+    ],
+    "subclasses": [
+      {
+        "id": "hunter",
+        "name": "Hunter",
+        "unlockLevel": 3,
+        "summary": "Protect civilization from the perils of the wild with deadly precision.",
+        "features": []
+      }
+    ],
+    "choices": [
+      {
+        "id": "ranger-skill",
+        "label": "Class Skill Proficiency",
+        "count": 1,
+        "options": [
+          {
+            "id": "survival",
+            "label": "Survival",
+            "tooltip": "Track quarry and guide your party through harsh terrain."
+          },
+          {
+            "id": "nature",
+            "label": "Nature",
+            "tooltip": "Identify beasts, plants, and natural phenomena."
+          },
+          {
+            "id": "stealth",
+            "label": "Stealth",
+            "tooltip": "Scout ahead and ambush prey from cover."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "barbarian",
+    "name": "Barbarian",
+    "source": "srd-2024",
+    "hitDie": 12,
+    "keyStats": ["STR", "CON"],
+    "savingThrowProficiencies": ["STR", "CON"],
+    "spellcastingAbility": null,
+    "spellSlotRecovery": "none",
+    "unarmoredDefenseAbility": "CON",
+    "lore": "Barbarians are mighty warriors powered by primal forces of the multiverse that manifest as a Rage.",
+    "artworkKey": null,
+    "features": [
+      {
+        "id": "barbarian-rage",
+        "name": "Rage",
+        "summary": "Enter a primal Rage as a Bonus Action for damage resistance and extra melee damage.",
+        "description": "While raging, you have Resistance to Bludgeoning, Piercing, and Slashing damage and add Rage Damage to Strength attacks.",
+        "levelRequired": 1,
+        "recharge": "long_rest",
+        "maxUses": 2
+      },
+      {
+        "id": "barbarian-unarmored-defense",
+        "name": "Unarmored Defense",
+        "summary": "While not wearing armor, your base AC equals 10 + DEX + CON.",
+        "description": "You can use a Shield and still gain this benefit.",
+        "levelRequired": 1
+      }
+    ],
+    "subclasses": [
+      {
+        "id": "path-of-the-berserker",
+        "name": "Path of the Berserker",
+        "unlockLevel": 3,
+        "summary": "Channel untrammeled fury into devastating Frenzy strikes.",
+        "features": []
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "bard",
+    "name": "Bard",
+    "source": "srd-2024",
+    "hitDie": 8,
+    "keyStats": ["CHA", "DEX"],
+    "savingThrowProficiencies": ["DEX", "CHA"],
+    "spellcastingAbility": "CHA",
+    "spellSlotRecovery": "long_rest",
+    "unarmoredDefenseAbility": null,
+    "lore": "Invoking magic through music, dance, and verse, bards are expert at inspiring others, soothing hurts, and creating illusions.",
+    "artworkKey": null,
+    "features": [
+      {
+        "id": "bard-inspiration",
+        "name": "Bardic Inspiration",
+        "summary": "Grant an ally a d6 inspiration die as a Bonus Action.",
+        "description": "You can supernaturally inspire others through words, music, or dance.",
+        "levelRequired": 1,
+        "recharge": "long_rest",
+        "maxUses": 3
+      }
+    ],
+    "subclasses": [
+      {
+        "id": "college-of-lore",
+        "name": "College of Lore",
+        "unlockLevel": 3,
+        "summary": "Collect knowledge from every corner of the multiverse and cut foes with sharp wit.",
+        "features": []
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "druid",
+    "name": "Druid",
+    "source": "srd-2024",
+    "hitDie": 8,
+    "keyStats": ["WIS", "CON"],
+    "savingThrowProficiencies": ["INT", "WIS"],
+    "spellcastingAbility": "WIS",
+    "spellSlotRecovery": "long_rest",
+    "unarmoredDefenseAbility": null,
+    "lore": "Druids call on the forces of nature, harnessing primal magic to heal, transform into beasts, and wield elemental fury.",
+    "artworkKey": null,
+    "features": [
+      {
+        "id": "druid-primal-order",
+        "name": "Primal Order",
+        "summary": "Choose Magician (extra cantrip) or Warden (Medium Armor & Martial Weapons).",
+        "description": "Dedicate yourself to one of the sacred roles of the druidic circle.",
+        "levelRequired": 1
+      },
+      {
+        "id": "druid-wild-shape",
+        "name": "Wild Shape",
+        "summary": "Transform into a known Beast form as a Bonus Action at level 2.",
+        "description": "Assume the shape of beasts you have studied while retaining your mind.",
+        "levelRequired": 2,
+        "recharge": "short_rest",
+        "maxUses": 2
+      }
+    ],
+    "subclasses": [
+      {
+        "id": "circle-of-the-land",
+        "name": "Circle of the Land",
+        "unlockLevel": 3,
+        "summary": "Draw primal power from arid, polar, temperate, or tropical biomes.",
+        "features": []
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "monk",
+    "name": "Monk",
+    "source": "srd-2024",
+    "hitDie": 8,
+    "keyStats": ["DEX", "WIS"],
+    "savingThrowProficiencies": ["STR", "DEX"],
+    "spellcastingAbility": null,
+    "spellSlotRecovery": "none",
+    "unarmoredDefenseAbility": "WIS",
+    "lore": "Monks use rigorous combat training and mental discipline to align themselves with the multiverse and focus their internal power.",
+    "artworkKey": null,
+    "features": [
+      {
+        "id": "monk-martial-arts",
+        "name": "Martial Arts",
+        "summary": "Use Dexterity for Unarmed Strikes and Monk weapons, plus a Bonus Action Unarmed Strike.",
+        "description": "Your practice of martial arts gives you mastery of combat styles that use unarmed strikes and agile weapons.",
+        "levelRequired": 1
+      },
+      {
+        "id": "monk-unarmored-defense",
+        "name": "Unarmored Defense",
+        "summary": "While wearing no armor and no shield, your base AC equals 10 + DEX + WIS.",
+        "description": "Rely on reflexes and tranquil awareness to turn aside blows.",
+        "levelRequired": 1
+      }
+    ],
+    "subclasses": [
+      {
+        "id": "warrior-of-the-open-hand",
+        "name": "Warrior of the Open Hand",
+        "unlockLevel": 3,
+        "summary": "Master unarmed techniques that push, topple, and stagger opponents.",
+        "features": []
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "sorcerer",
+    "name": "Sorcerer",
+    "source": "srd-2024",
+    "hitDie": 6,
+    "keyStats": ["CHA", "CON"],
+    "savingThrowProficiencies": ["CON", "CHA"],
+    "spellcastingAbility": "CHA",
+    "spellSlotRecovery": "long_rest",
+    "unarmoredDefenseAbility": null,
+    "lore": "Sorcerers wield innate magic stamped into their very being by a bloodline, cosmic event, or planar blessing.",
+    "artworkKey": null,
+    "features": [
+      {
+        "id": "sorcerer-innate-sorcery",
+        "name": "Innate Sorcery",
+        "summary": "Unleash simmering magic as a Bonus Action for +1 Spell Save DC and Advantage on spell attacks.",
+        "description": "Twice per Long Rest, awaken your innate magic for 1 minute.",
+        "levelRequired": 1,
+        "recharge": "long_rest",
+        "maxUses": 2
+      }
+    ],
+    "subclasses": [
+      {
+        "id": "draconic-sorcery",
+        "name": "Draconic Sorcery",
+        "unlockLevel": 3,
+        "summary": "Channel ancient draconic resilience and elemental affinity.",
+        "features": []
+      }
+    ],
+    "choices": []
+  },
+  {
+    "id": "warlock",
+    "name": "Warlock",
+    "source": "srd-2024",
+    "hitDie": 8,
+    "keyStats": ["CHA", "CON"],
+    "savingThrowProficiencies": ["WIS", "CHA"],
+    "spellcastingAbility": "CHA",
+    "spellSlotRecovery": "short_rest",
+    "unarmoredDefenseAbility": null,
+    "lore": "Warlocks quest for knowledge hidden in the fabric of the multiverse, forging pacts with otherworldly patrons for Pact Magic.",
+    "artworkKey": null,
+    "features": [
+      {
+        "id": "warlock-pact-magic",
+        "name": "Pact Magic",
+        "summary": "Cast Warlock spells at your highest slot level; regain all slots on a Short Rest.",
+        "description": "Your arcane pact grants potent spell slots that recharge whenever you finish a Short or Long Rest.",
+        "levelRequired": 1,
+        "recharge": "short_rest",
+        "maxUses": 1
+      },
+      {
+        "id": "warlock-eldritch-invocations",
+        "name": "Eldritch Invocations",
+        "summary": "Unearth fragments of forbidden knowledge that imbue you with abiding magical abilities.",
+        "description": "Customize your Warlock with invocations such as Agonizing Blast or Pact of the Tome.",
+        "levelRequired": 1
+      }
+    ],
+    "subclasses": [
+      {
+        "id": "fiend-patron",
+        "name": "Fiend Patron",
+        "unlockLevel": 3,
+        "summary": "Draw dark resilience and fiery magic from a pact with the Lower Planes.",
+        "features": []
+      }
+    ],
+    "choices": []
+  }
+]

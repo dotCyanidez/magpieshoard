@@ -95,6 +95,45 @@ export interface SpeciesDto {
   choices: RulesChoiceGroupDto[];
 }
 
+export interface SubclassDto {
+  id: string;
+  name: string;
+  unlockLevel: number;
+  summary: string;
+  features: RulesFeatureDto[];
+}
+
+export interface ClassDto {
+  id: string;
+  name: string;
+  source: RuleSource;
+  hitDie: 6 | 8 | 10 | 12;
+  keyStats: readonly AbilityKey[];
+  savingThrowProficiencies: readonly AbilityKey[];
+  spellcastingAbility: 'INT' | 'WIS' | 'CHA' | null;
+  spellSlotRecovery: 'long_rest' | 'short_rest' | 'none';
+  unarmoredDefenseAbility: 'CON' | 'WIS' | null;
+  lore: string;
+  artworkKey: string | null;
+  features: RulesFeatureDto[];
+  subclasses: SubclassDto[];
+  choices: RulesChoiceGroupDto[];
+}
+
+export interface SpellDto {
+  id: string;
+  name: string;
+  level: number;
+  school: string;
+  castingTime: string;
+  range: string;
+  duration: string;
+  components: string;
+  classIds: string[];
+  description: string;
+  source: RuleSource;
+}
+
 export interface ApiErrorResponse {
   error: string;
   message?: string;

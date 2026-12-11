@@ -1,28 +1,48 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { SpeciesDto } from '@magpies-hoard/domain';
+import type { ClassDto, SpeciesDto, SpellDto } from '@magpies-hoard/domain';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+export interface SpellFilter {
+  classId?: string;
+  level?: number;
+}
+
 export interface IRulesRepository {
   findSpecies(): Promise<SpeciesDto[]>;
+  findClasses(): Promise<ClassDto[]>;
+  findSpells(filter?: SpellFilter): Promise<SpellDto[]>;
 }
 
 export class JsonRulesRepository implements IRulesRepository {
   private speciesCache: SpeciesDto[] | null = null;
+  private classesCache: ClassDto[] | null = null;
+  // shortcut: starter SRD 5.2 spell subset, expand to full ~339 SRD spells in MH-501
+  private spellsCache: SpellDto[] | null = null;
 
   public async findSpecies(): Promise<SpeciesDto[]> {
-    if (!this.speciesCache) {
-      const seedPath = this.resolveSeedFile('species.json');
-      const raw = fs.readFileSync(seedPath, 'utf-8');
-      this.speciesCache = JSON.parse(raw) as SpeciesDto[];
-    }
+    this.speciesCache ??= this.loadJson<SpeciesDto[]>('species.json');
     return this.speciesCache;
   }
 
-  private resolveSeedFile(filename: string): string {
+  public async findClasses(): Promise<ClassDto[]> {
+    this.classesCache ??= this.loadJson<ClassDto[]>('classes.json');
+    return this.classesCache;
+  }
+
+  public async findSpells(filter: SpellFilter = {}): Promise<SpellDto[]> {
+    this.spellsCache ??= this.loadJson<SpellDto[]>('spells.json');
+    return this.spellsCache.filter((spell) => {
+      if (filter.classId && !spell.classIds.includes(filter.classId)) return false;
+      if (filter.level !== undefined && spell.level !== filter.level) return false;
+      return true;
+    });
+  }
+
+  private loadJson<T>(filename: string): T {
     const candidates = [
       path.resolve(__dirname, '../db/seed', filename),
       path.resolve(process.cwd(), 'apps/backend/src/db/seed', filename),
@@ -31,7 +51,7 @@ export class JsonRulesRepository implements IRulesRepository {
 
     for (const candidate of candidates) {
       if (fs.existsSync(candidate)) {
-        return candidate;
+        return JSON.parse(fs.readFileSync(candidate, 'utf-8')) as T;
       }
     }
     throw new Error(`Rules seed file not found: ${filename}`);

@@ -5,6 +5,8 @@ import { Footer } from './views/components/Footer';
 import { GlobalNav } from './views/components/GlobalNav';
 import { AuthModal } from './views/modals/AuthModal';
 import { HomePage } from './views/pages/HomePage';
+import { ClassDetailView } from './views/pages/builder/ClassDetailView';
+import { ClassGridView } from './views/pages/builder/ClassGridView';
 import { SpeciesDetailView } from './views/pages/builder/SpeciesDetailView';
 import { SpeciesGridView } from './views/pages/builder/SpeciesGridView';
 
@@ -55,6 +57,40 @@ export function App() {
               isLoading={builderState.isLoading}
               onSelectSpecies={(id) => builderVm.selectSpecies(id)}
               onSetChoice={(groupId, optionId) => builderVm.setSpeciesChoice(groupId, optionId)}
+            />
+          }
+        />
+        <Route
+          path="/builder/class"
+          element={
+            <ClassGridView
+              classList={builderState.classList}
+              selectedClassId={builderState.selectedClassId}
+              isLoading={builderState.isLoading}
+              error={builderState.error}
+              onLoadClasses={() => void builderVm.loadClasses()}
+              onSelectClass={(id) => builderVm.selectClass(id)}
+            />
+          }
+        />
+        <Route
+          path="/builder/class/:classId"
+          element={
+            <ClassDetailView
+              classList={builderState.classList}
+              selectedClass={builderState.selectedClass}
+              spellList={builderState.spellList}
+              previewLevel={builderState.previewLevel}
+              classChoices={builderState.classChoices}
+              selectedSpellIds={builderState.selectedSpellIds}
+              canContinue={builderState.canContinueFromClass}
+              isLoading={builderState.isLoading}
+              onLoadClasses={() => void builderVm.loadClasses()}
+              onLoadSpells={(id) => void builderVm.loadSpells(id)}
+              onSelectClass={(id) => builderVm.selectClass(id)}
+              onSetLevel={(lv) => builderVm.setPreviewLevel(lv)}
+              onSetChoice={(groupId, optionId) => builderVm.setClassChoice(groupId, optionId)}
+              onToggleSpell={(spellId) => builderVm.toggleSpell(spellId)}
             />
           }
         />

@@ -122,6 +122,8 @@ const MOCK_SPECIES = [
 function createMockRulesModel(overrides: Partial<IRulesModel> = {}): IRulesModel {
   return {
     getSpecies: vi.fn().mockResolvedValue(MOCK_SPECIES),
+    getClasses: vi.fn().mockResolvedValue([]),
+    getSpells: vi.fn().mockResolvedValue([]),
     ...overrides,
   };
 }
