@@ -44,7 +44,7 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 
 **⚠️ CRITICAL**: No user story work begins until Phase 2 passes its foundation check.
 
-- [ ] T006 Initialize PostgreSQL Drizzle schema (`users` with nullable `password_hash`, `oauth_accounts` with unique `(provider, provider_account_id)`, `rules_species`, `rules_classes`, `rules_backgrounds`, `rules_items`, `rules_spells` with `source` & nullable `owner_user_id`, and `characters`) in `apps/backend/src/db/schema.ts` and migration runner in `apps/backend/src/db/migrate.ts`
+- [ ] T006 Initialize PostgreSQL Drizzle strict-3NF schema (matching `data-model.md` & Figma ER Diagram `14:2` in `KxYVZCg0kMeamkYS6hNq4x`: `users` with `display_name` & nullable `password_hash`, `oauth_accounts` with composite `UQ1(provider, provider_account_id)`, normalized SRD 5.2.1 tables with `source` & `owner_user_id`, `class_key_stats`, `characters`, `character_bio`, `character_live_state`, `character_ability_scores`, `character_choices`, `character_expended_features`, `character_spell_slots`, `character_save_overrides`, `character_creatures`, and Zone 5/6 lookup tables) in `apps/backend/src/db/schema.ts` and migration runner in `apps/backend/src/db/migrate.ts`
 - [ ] T007 [P] Create Express app shell with Zod request validation middleware, centralized error handler, `GET /api/health`, and Swagger UI mounting `specs/001-magpies-hoard/contracts/openapi.yaml` at `/api/docs` in `apps/backend/src/app.ts`, `apps/backend/src/swagger/setupSwagger.ts`, and `apps/backend/src/server.ts`
 - [ ] T008 [P] Define shared D&D 5e (2024) domain types and Zod validation schemas (quoting exact `data-model.md` constraints: name `1..80`, level `1..20`, base ability `8..15`, Point Buy `<= 27`, `useAlignment` default `false`, backstory max `5000`) in `packages/domain/src/types/index.ts` and `packages/domain/src/schemas/index.ts`
 - [ ] T009 [P] Create Hoard Dark Gold design tokens (`#12151A`, `#1B2026`, `#171B20`, `#D6AB61`, `#28241A`, `#829B8A`, `#34393D`, `#F0E9DB`, `#ADB0AC`), `DM Sans` + serif typography in `apps/frontend/src/styles/tokens.css` and `apps/frontend/src/styles/global.css`, and bundle V8 artwork assets in `apps/frontend/public/assets/`
@@ -142,10 +142,10 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 - [ ] T041 [US3] Implement pure domain spellcasting & slot recovery math (incl. Warlock Pact Magic & Unarmored Defense) in `packages/domain/src/rules/spells.ts` and `packages/domain/src/rules/combat.ts`
 - [ ] T042 [US3] Implement `characterSheetViewModel` inventory/currency/weight/spell/action commands and thin views (`InventoryTab.tsx`, `SpellsTab.tsx`, `ActionsTab.tsx`) in `apps/frontend/src/viewmodels/characterSheetViewModel.ts` and `apps/frontend/src/views/pages/sheet/`
 
-### Vertical Slice MH-303: 7-Tab Octagonal Rail & Deferred Placeholder Tabs (Tabs 5–7)
+### Vertical Slice MH-303: 7-Tab Octagonal Rail & Tabs 5–7 (`Feats, Traits & Proficiencies`, `Background`, `Extra`)
 
-- [ ] T043 [P] [US3] [TEST-SUBAGENT RED] Write Vitest ViewModel tests for 7-tab rail navigation and Playwright E2E/visual test clicking all 7 octagonal rail tabs (verifying Tabs 5–7 render clean placeholder views without errors) in `apps/frontend/tests/viewmodels/octagonalRail.test.ts` and `apps/frontend/tests/e2e/live-sheet-rail.spec.ts`
-- [ ] T044 [US3] Implement `OctagonalRail.tsx` (all 7 navigable tabs) and `DeferredRailTabView.tsx` (styled placeholder for Tabs 5–7 noting future clarification) in `apps/frontend/src/views/components/OctagonalRail.tsx` and `apps/frontend/src/views/pages/sheet/DeferredRailTabView.tsx`
+- [ ] T043 [P] [US3] [TEST-SUBAGENT RED] Write Vitest ViewModel tests for 7-tab rail navigation, `character_creatures` favorite toggle (`Mark as fav` ↔ `Unmark`), and Playwright E2E/visual test clicking all 7 octagonal rail tabs (verifying `09e`, `09f`, and `09g-v2` inline-collapsible creatures) in `apps/frontend/tests/viewmodels/octagonalRail.test.ts` and `apps/frontend/tests/e2e/live-sheet-rail.spec.ts`
+- [ ] T044 [US3] Implement `OctagonalRail.tsx` (all 7 navigable tabs) and Tabs 5–7 views (`FeatsTraitsTab.tsx` `09e`, `BackgroundBioTab.tsx` `09f`, `ExtraCreaturesTab.tsx` `09g-v2` with inline collapsible creature stat blocks & `Mark as fav` / `Unmark` toggle backed by `character_creatures`) in `apps/frontend/src/views/components/OctagonalRail.tsx` and `apps/frontend/src/views/pages/sheet/`
 
 **Checkpoint**: Live Character Sheet is fully playable at the table with persistent state across reloads.
 

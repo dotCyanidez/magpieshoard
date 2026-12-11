@@ -1,218 +1,194 @@
-# Data Model: Magpies Hoard
+# Data Model: Magpies Hoard (Strict 3NF Relational Schema)
 
-**Feature**: `001-magpies-hoard` | **Date**: 2026-12-10
+**Feature**: `001-magpies-hoard` | **Date**: 2026-12-11
+**Authoritative Visual ER Diagram**: Figma `KxYVZCg0kMeamkYS6hNq4x` — Frame `14:2` (`D&D 5e (2024) — Magpies Hoard 3NF ER Diagram (Extended)`, **61 Tables**, strict 1NF/2NF/3NF, Crow's Foot IE notation).
 
-All persistent entities live in PostgreSQL and are accessed strictly through the backend Data Access Layer (`repositories/`). Domain types and validation schemas are defined in `packages/domain` and shared across backend and frontend.
+All persistent entities live in PostgreSQL 16 (managed via Drizzle ORM migrations) and are accessed strictly through the backend Data Access Layer (`apps/backend/src/repositories/`). All derived D&D 5e (2024) statistics (`maxHp`, `armorClass`, `totalScore`, `modifier`, `proficiencyBonus`, `savingThrows`, `skills`, `passiveSenses`, `spellSaveDc`, `spellAttackBonus`) are computed deterministically in `packages/domain` — **never stored as stale truth** (Constitution Principle II & strict 3NF).
 
 ---
 
-## 1. Entity Relationship Overview
+## 1. Core Application ER Overview (Zone 1 — Strict 3NF)
 
 ```mermaid
 erDiagram
-    USERS ||--o{ OAUTH_ACCOUNTS : linked_to
+    USERS ||--o{ OAUTH_ACCOUNTS : links
     USERS ||--o{ CHARACTERS : owns
-    RULES_SPECIES ||--o{ CHARACTERS : selected_by
-    RULES_CLASSES ||--o{ CHARACTERS : selected_by
-    RULES_BACKGROUNDS ||--o{ CHARACTERS : selected_by
+    CHARACTERS ||--|| CHARACTER_BIO : has
+    CHARACTERS ||--|| CHARACTER_LIVE_STATE : tracks
+    CHARACTERS ||--o{ CHARACTER_ABILITY_SCORES : allocates
+    CHARACTERS ||--o{ CHARACTER_CHOICES : selects
+    CHARACTERS ||--o{ CHARACTER_PROFICIENCIES : gains
+    CHARACTERS ||--o{ CHARACTER_LANGUAGES : knows
+    CHARACTERS ||--o{ CHARACTER_FEATS : takes
+    CHARACTERS ||--o{ CHARACTER_EQUIPMENT : carries
+    CHARACTERS ||--o{ CHARACTER_MAGIC_ITEMS : attunes
+    CHARACTERS ||--o{ CHARACTER_SPELLS : prepares
+    CHARACTERS ||--o{ CHARACTER_SPELL_SLOTS : expends
+    CHARACTERS ||--o{ CHARACTER_EXPENDED_FEATURES : expends
+    CHARACTERS ||--o{ CHARACTER_SAVE_OVERRIDES : overrides
+    CHARACTERS ||--o{ CHARACTER_CREATURES : companions
 
     USERS {
         uuid id PK
-        varchar email UK
-        varchar password_hash "nullable (OAuth-only users)"
-        varchar display_name
+        varchar display_name "VARCHAR(80) NULL"
+        varchar email UK "VARCHAR(255) UQ"
+        varchar password_hash "VARCHAR(255) NULL (OAuth-only)"
         timestamptz created_at
         timestamptz updated_at
     }
 
     OAUTH_ACCOUNTS {
         uuid id PK
-        uuid user_id FK "NOT NULL, CASCADE DELETE"
-        varchar provider "google | extensible"
-        varchar provider_account_id
+        uuid user_id FK "-> users (CASCADE)"
+        varchar provider "UQ1 (google | extensible)"
+        varchar provider_account_id "UQ1 (OIDC sub)"
         timestamptz created_at
-    }
-
-    RULES_SPECIES {
-        varchar id PK
-        varchar name
-        varchar source "srd-2024 | homebrew"
-        uuid owner_user_id FK "nullable (null for SRD)"
-        int speed_ft "e.g. 30"
-        varchar size
-        text lore
-        varchar artwork_key "nullable"
-        jsonb features
-        jsonb choices
-    }
-
-    RULES_CLASSES {
-        varchar id PK
-        varchar name
-        varchar source "srd-2024 | homebrew"
-        uuid owner_user_id FK "nullable (null for SRD)"
-        int hit_die "6|8|10|12"
-        jsonb key_stats "e.g. ['STR','CON','CHA']"
-        jsonb saving_throw_proficiencies
-        varchar spellcasting_ability "nullable"
-        varchar spell_slot_recovery "long_rest | short_rest (Warlock) | none"
-        varchar unarmored_defense_ability "nullable (CON for Barbarian, WIS for Monk)"
-        text lore
-        varchar artwork_key "nullable"
-        jsonb features_by_level
-        jsonb subclasses "1 SRD 5.2 subclass per class at L3+"
-        jsonb choices
-        jsonb starting_equipment_options
-    }
-
-    RULES_BACKGROUNDS {
-        varchar id PK
-        varchar name
-        varchar source "srd-2024 | homebrew"
-        uuid owner_user_id FK "nullable (null for SRD)"
-        varchar origin_feat_name
-        text origin_lore
-        jsonb features
-        jsonb ability_bonus_options
-        jsonb skill_proficiencies
-        jsonb tool_or_gaming_options
-        jsonb equipment_options
-    }
-
-    RULES_ITEMS {
-        varchar id PK
-        varchar name
-        varchar category "weapon|armor|shield|gear|pack|tool"
-        varchar source "srd-2024 | homebrew"
-        uuid owner_user_id FK "nullable"
-        jsonb properties "damage, ac, weight, cost, mastery, tooltip"
-    }
-
-    RULES_SPELLS {
-        varchar id PK
-        varchar name
-        int level "0..9"
-        varchar school
-        varchar casting_time
-        varchar range
-        varchar duration
-        varchar components
-        jsonb class_ids
-        text description
-        varchar source "srd-2024 | homebrew"
-        uuid owner_user_id FK "nullable"
     }
 
     CHARACTERS {
         uuid id PK
-        uuid user_id FK "NOT NULL, CASCADE DELETE"
-        varchar name "1..80 chars"
-        varchar species_id FK
-        varchar class_id FK
-        int level "1..20"
-        varchar background_id FK
-        jsonb choices "species/class/background dropdown selections"
-        jsonb ability_scores "base(8..15), bonuses, otherMod, override"
-        jsonb story "useAlignment(bool), alignment, hair, skin, eyes, height, age, gender, backstory"
-        jsonb equipment "selected items, equipped flags, quantities"
-        jsonb spells "prepared/known spell IDs"
-        jsonb live_state "currentHp, tempHp, deathSaves, expendedSlots, expendedFeatures, saveProfOverrides"
+        uuid user_id FK "-> users (CASCADE)"
+        uuid campaign_id FK "NULL -> campaigns"
+        varchar name "VARCHAR(80)"
+        smallint level "1..20"
+        varchar species_index FK "-> species"
+        varchar subspecies_index FK "NULL -> subspecies"
+        varchar class_index FK "-> classes"
+        varchar subclass_index FK "NULL -> subclasses"
+        varchar background_index FK "-> backgrounds"
+        varchar alignment_index FK "NULL -> alignments"
         timestamptz created_at
         timestamptz updated_at
+    }
+
+    CHARACTER_BIO {
+        uuid character_id PK,FK "-> characters (CASCADE)"
+        boolean use_alignment "DEFAULT false"
+        varchar hair "VARCHAR(60) NULL"
+        varchar skin "VARCHAR(60) NULL"
+        varchar eyes "VARCHAR(60) NULL"
+        varchar height "VARCHAR(60) NULL"
+        varchar age "VARCHAR(60) NULL"
+        varchar gender "VARCHAR(60) NULL"
+        text backstory "NULL (max 5000)"
+    }
+
+    CHARACTER_LIVE_STATE {
+        uuid character_id PK,FK "-> characters (CASCADE)"
+        int current_hp ">= 0"
+        int temp_hp "DEFAULT 0"
+        smallint expended_hit_dice "0..20"
+        smallint death_save_successes "0..3"
+        smallint death_save_failures "0..3"
+        int gp "DEFAULT 0"
+        int sp "DEFAULT 0"
+        int cp "DEFAULT 0"
+        timestamptz updated_at
+    }
+
+    CHARACTER_ABILITY_SCORES {
+        uuid character_id PK,FK "-> characters"
+        varchar ability_score_index PK,FK "-> ability_scores"
+        smallint base_score "8..15 (Point Buy)"
+        smallint bonus "0..2 (2024 Background)"
+        smallint other_modifier "-10..10"
+        smallint override_score "NULL (1..30)"
+    }
+
+    CHARACTER_CHOICES {
+        uuid id PK
+        uuid character_id FK "-> characters"
+        varchar source_type "UQ1 (species|class|background)"
+        varchar choice_group_id "UQ1"
+        varchar selected_option_id "UQ1"
+    }
+
+    CHARACTER_EXPENDED_FEATURES {
+        uuid character_id PK,FK "-> characters"
+        varchar feature_index PK,FK "-> features"
+        smallint expended_uses "DEFAULT 0"
+    }
+
+    CHARACTER_SPELL_SLOTS {
+        uuid character_id PK,FK "-> characters"
+        smallint spell_level PK "1..9"
+        smallint expended_slots "DEFAULT 0"
+    }
+
+    CHARACTER_SAVE_OVERRIDES {
+        uuid character_id PK,FK "-> characters"
+        varchar ability_score_index PK,FK "-> ability_scores"
+        boolean is_proficient
+    }
+
+    CHARACTER_CREATURES {
+        uuid character_id PK,FK "-> characters"
+        varchar monster_index PK,FK "-> monsters"
+        varchar role "wildshape|familiar|companion"
+        boolean is_favorite "DEFAULT false"
     }
 ```
 
 ---
 
-## 2. Entity Specifications & Validation Rules
+## 2. All 6 Zones (61 Normalized Tables — Aligned with `dnd5eapi.co/api/2024` SRD 5.2.1)
 
-### 2.1 `User` (`users`) & `OAuthAccount` (`oauth_accounts`)
-- `users`:
-  - `id`: UUID v4 primary key.
-  - `email`: Required, normalized lowercase, valid email format, max 255 chars, unique constraint.
-  - `password_hash`: Nullable salted `scrypt` hash (`null` for OAuth-only users; required when registering via email/password); never returned in any DTO or API response.
-  - `display_name`: Optional string, max 80 chars.
-  - `created_at` / `updated_at`: UTC timestamps.
-- `oauth_accounts`:
-  - `id`: UUID v4 primary key.
-  - `user_id`: Required UUID FK → `users.id` (`ON DELETE CASCADE`).
-  - `provider`: Enum/string (`'google'`, extensible for future providers such as `'github'` or `'discord'`).
-  - `provider_account_id`: External subject identifier (`sub` from OIDC ID token); unique composite constraint `(provider, provider_account_id)`.
-  - Raw third-party OAuth access/refresh tokens are **not stored** (discarded after identity verification to minimize sensitive data at rest).
+### Zone 1 — Application: Users, Campaigns & Characters (19 Tables)
+- **Auth & Users:** `users` (`display_name`, nullable `password_hash` salted `scrypt`, never returned in DTOs), `oauth_accounts` (composite `UNIQUE(provider, provider_account_id)`, raw OAuth tokens discarded after verification).
+- **Campaigns (Extended / Post-v1):** `campaigns`, `campaign_members`.
+- **Character Core & Bio:** `characters` (strict 3NF — no stored `max_hp` or `armor_class`; every query scoped by `WHERE id = $1 AND user_id = $2`), `character_bio` (`1:1`, 6 atomic appearance columns + `use_alignment` default `false` + `backstory`).
+- **Character Build & Choices:** `character_ability_scores` (`base_score 8..15`, `bonus 0..2`, `other_modifier`, `override_score NULL`; Point Buy total `<= 27`), `character_choices`, `character_proficiencies` (`has_expertise`), `character_languages`, `character_feats` (surrogate `PK id UUID` supporting `feats.repeatable = true`), `character_equipment` (`quantity`, `equipped`), `character_magic_items` (`quantity`, `attuned`, `equipped`), `character_spells` (`is_prepared`, `is_always_prepared`).
+- **Character Live Play State:** `character_live_state` (`1:1`: `current_hp`, `temp_hp`, `expended_hit_dice`, `death_save_successes/failures`, atomic `gp/sp/cp`), `character_spell_slots`, `character_expended_features`, `character_save_overrides`, `character_creatures` (`role`, `is_favorite` — powers `09g-v2` Extra tab).
 
-### 2.2 `Rules Reference Entities` (`rules_species`, `rules_classes`, `rules_backgrounds`, `rules_items`, `rules_spells`)
-- **Homebrew Extensibility (`FR-019`)**: Every rules table includes:
-  - `source`: Enum (`'srd-2024'`, `'homebrew'`), defaulting to `'srd-2024'`.
-  - `owner_user_id`: Nullable UUID FK to `users.id` (`NULL` for global SRD entries; reserved for future user-owned homebrew entries).
-  - v1 seeds and serves `'srd-2024'` entries only; no homebrew creation endpoints exist in v1.
-- Each feature/choice item in JSONB includes a beginner-friendly `tooltip` and `summary` string for the V8 gold hover tips.
+### Zone 2 — Character Options: Species, Classes, Backgrounds & Feats (15 Tables)
+- **Entities:** `species` (`speed SMALLINT`, `size`, `lore`, `artwork_key`), `subspecies`, `traits`, `backgrounds` (`origin_lore`), `feats` (`repeatable`), `classes` (`hit_die`, `spell_slot_recovery`, `unarmored_defense_ability`, `lore`, `artwork_key`), `subclasses` (`unlock_level DEFAULT 3`), `features` (`recharge`, `max_uses`, `summary`).
+- **Junctions:** `species_traits`, `subspecies_traits`, `background_ability_scores`, `background_proficiencies`, `class_saving_throws`, `class_proficiencies`, `class_key_stats` (powers multiple `★ Typical Key Stat` badges, e.g., Paladin `STR/CON/CHA`).
 
-### 2.3 `Character` (`characters`)
-- `id`: UUID v4 primary key.
-- `user_id`: Required UUID FK → `users.id` (`ON DELETE CASCADE`). Every repository query for a single character MUST scope by `WHERE id = $1 AND user_id = $2`.
-- `name`: Required, trimmed string, length `1..80`.
-- `species_id`, `class_id`, `background_id`: Required references to valid rules entries.
-- `level`: Required integer, range `1..20` (default `1`).
-- `ability_scores` (JSONB validated by Zod):
-  - Six stats: `STR`, `DEX`, `CON`, `INT`, `WIS`, `CHA`.
-  - Per stat:
-    - `base`: Integer `8..15`. Total Point Buy cost across all 6 stats MUST be `<= 27` (costs: `8→0, 9→1, 10→2, 11→3, 12→4, 13→5, 14→7, 15→9`).
-    - `bonus`: Integer `0..2` (background/origin bonus allocation under 2024 rules: `+2/+1` or `+1/+1/+1` across the background's allowed abilities, summing to `<= 3`).
-    - `otherModifier`: Integer `-10..10` (default `0`, e.g., ASI or feat adjustments).
-    - `overrideScore`: Nullable integer `1..30` (default `null`).
-- `story` (JSONB):
-  - `useAlignment`: Boolean, **default `false`** (`FR-010`).
-  - `alignment`: Nullable enum (`LG|NG|CG|LN|TN|CN|LE|NE|CE`), cleared/ignored when `useAlignment` is `false`.
-  - Appearance fields: `hair`, `skin`, `eyes`, `height`, `age`, `gender` (each optional string, max 60 chars).
-  - `backstory`: Optional text, max 5000 chars.
-- `equipment` (JSONB array):
-  - Items with `{ itemId, name, quantity (int >= 1), equipped (bool), category, weightLb (number >= 0) }`.
-- `currency` (embedded in `live_state` or `equipment` summary): `{ gp: int >= 0, sp: int >= 0, cp: int >= 0 }` (default `{ gp: 0, sp: 0, cp: 0 }`).
-- `spells` (JSONB):
-  - `{ knownSpellIds: string[], preparedSpellIds: string[] }`.
-- `live_state` (JSONB):
-  - `currentHp`: Integer `0..maxHp`.
-  - `tempHp`: Integer `>= 0` (default `0`).
-  - `expendedHitDice`: Integer `0..level` (default `0`; decremented/spent during Short Rest, fully reset to `0` on Long Rest per 2024 rules).
-  - `deathSaves`: `{ successes: 0..3, failures: 0..3 }`.
-  - `expendedSpellSlots`: Record of spell level (`1..9`) → expended count (`0..maxSlotsForLevel`).
-  - `expendedFeatures`: Record of `featureId` → expended uses (`0..maxUses`).
-  - `savingThrowProficiencyOverrides`: Record of ability (`STR|DEX|CON|INT|WIS|CHA`) → boolean (interactive toggles on Live Sheet).
-  - `currency`: `{ gp: int >= 0, sp: int >= 0, cp: int >= 0 }`.
+### Zone 3 — Equipment & Magic Items (5 Tables)
+- `equipment` (`armor_type` `light|medium|heavy|shield`, `max_dex_bonus` for Medium Armor `+2` cap, `weight`, damage, mastery), `equipment_category_map`, `equipment_weapon_properties`, `equipment_pack_contents`, `magic_items` (strict 3NF — no redundant `is_variant`).
+
+### Zone 4 — Spells (4 Tables)
+- `spells`, `spell_components`, `spell_classes`, `spell_subclasses`.
+
+### Zone 5 — Creatures: Monsters & Animals (7 Tables)
+- `monsters` (strict 3NF — CR-derived `proficiency_bonus` & `xp` omitted), `monster_actions`, `monster_proficiencies`, `monster_damage_modifiers`, `monster_condition_immunities`, `monster_languages` (`→languages`), `monster_senses` (`sense_type`, `range_ft`).
+
+### Zone 6 — Core Rules & API Lookup Tables (11 Tables)
+- `ability_scores`, `skills`, `proficiencies`, `languages`, `damage_types`, `conditions`, `magic_schools`, `alignments`, `equipment_categories`, `weapon_properties`, `weapon_mastery_properties`.
+
+### Homebrew Extensibility (`FR-019`)
+All **9 core rules entity tables** (`species`, `classes`, `subclasses`, `backgrounds`, `feats`, `equipment`, `magic_items`, `spells`, `monsters`) carry:
+- `source VARCHAR(20) DEFAULT 'srd-2024'` (`'srd-2024' | 'homebrew'`)
+- `owner_user_id UUID NULL FK → users` (`NULL` for global SRD 5.2.1 records; reserved for future user-owned Homebrew).
 
 ---
 
-## 3. Derived Domain Calculations (`packages/domain` — never stored as stale truth)
+## 3. Incremental Migration Rollout by Epic (5-Developer Team)
 
-Computed deterministically from `Character` + `Rules Reference Entities`:
-- **Total Score**: `overrideScore ?? (base + bonus + otherModifier)`
+| Epic | Tables Migrated & Seeded |
+|---|---|
+| **Epic 0–1 (Builder MVP)** | Zone 6 lookups + Zone 2 (`species`, `classes`, `class_key_stats`, `subclasses`, `backgrounds`, `feats`, `features`, `traits`, junctions) + Zone 3 (`equipment`) + Zone 4 (`spells`) + Zone 1 (`users`, `oauth_accounts`, `characters`, `character_bio`, `character_ability_scores`, `character_choices`, `character_proficiencies`, `character_languages`, `character_feats`, `character_equipment`, `character_spells`) |
+| **Epic 3–4 (Live Sheet & Rests)** | `character_live_state`, `character_spell_slots`, `character_expended_features`, `character_save_overrides`, `character_creatures` + Zone 5 (`monsters`, `monster_actions`, `monster_languages`, `monster_senses`, etc.) |
+| **Post-v1 (Extended)** | `campaigns`, `campaign_members`, `magic_items`, `character_magic_items`, and Homebrew authoring UI |
+
+---
+
+## 4. Derived Domain Calculations (`packages/domain` — Never Stored)
+
+Computed deterministically from the 3NF tables:
+- **Total Score**: `override_score ?? (base_score + bonus + other_modifier)`
 - **Ability Modifier**: `Math.floor((totalScore - 10) / 2)`
-- **Proficiency Bonus**: `Math.ceil(level / 4) + 1` (`+2` at L1–4, `+3` at L5–8, `+4` at L9–12, `+5` at L13–16, `+6` at L17–20)
-- **Max HP**: Level 1 = `hitDie + conMod`; Levels 2..N = `(hitDie / 2 + 1 + conMod)` per level (minimum `+1` per level) + species bonuses (e.g., Dwarf Dwarven Toughness `+1/level`).
-- **Armor Class (AC)**: Derived from equipped armor/shield + DEX modifier (respecting light/medium/heavy armor caps), or class Unarmored Defense (`10 + DEX + CON` for Barbarian, `10 + DEX + WIS` for Monk) when unarmored, otherwise `10 + DEX`.
-- **Total Carried Weight**: Sum of `item.weightLb * item.quantity` across `equipment`.
-- **Saving Throws**: `abilityMod + (isProficient ? proficiencyBonus : 0)`
-- **Skills (18 D&D 5e skills)**: `governingAbilityMod + (isProficient ? proficiencyBonus : 0) + (hasExpertise ? proficiencyBonus : 0)`
-- **Passive Perception / Investigation / Insight**: `10 + skillBonus`
-- **Spell Save DC / Spell Attack Bonus**: `8 + profBonus + spellMod` / `profBonus + spellMod`
+- **Proficiency Bonus**: `Math.ceil(level / 4) + 1` (`+2`..`+6`)
+- **Max HP**: Level 1 = `hit_die + conMod`; Levels 2..N = `(hit_die / 2 + 1 + conMod)` per level (min `+1`) + species/feat bonuses.
+- **Armor Class (AC)**: Equipped armor (`armor_type` + `max_dex_bonus` + shield), or Unarmored Defense (`10 + DEX + CON/WIS`), else `10 + DEX`.
+- **Saving Throws / Skills / Passive Senses / Spell Save DC & Attack Bonus**: Derived from modifiers + `character_proficiencies` (`has_expertise`) + `character_save_overrides`.
 
 ---
 
-## 4. State Transitions
+## 5. State Transitions
 
-### 4.1 Builder Draft → Saved Character
-1. **Anonymous Draft** (stored locally in browser storage via `draftStorageModel`): user progresses through Steps I–VI without an account.
-2. **Auth Gate**: On `Finish & Open Sheet →`, if unauthenticated, user signs up or logs in; draft remains intact in storage.
-3. **Persisted Character**: Draft is submitted to `POST /api/characters`, validated against D&D 5e (2024) rules, saved to PostgreSQL with initialized `live_state` (`currentHp = maxHp`, `deathSaves = {0, 0}`), local draft cleared, and user navigated to Live Character Sheet.
-
-### 4.2 Live Sheet HP & Death Saves
-- **Damage**: Reduces `tempHp` first, then `currentHp` down to minimum `0`.
-- **At 0 HP**: Death Saves (`○○○ / ○○○`) become active; 3 successes → `Stabilized`, 3 failures → `Dead`.
-- **Healing (`> 0`)**: Increases `currentHp` up to `maxHp` and automatically resets `deathSaves` to `{ successes: 0, failures: 0 }`.
-
-### 4.3 Short Rest & Long Rest
-- **Short Rest**: Resets all features tagged `recharge: "short_rest"`; if class has `spell_slot_recovery = "short_rest"` (Warlock Pact Magic), resets `expendedSpellSlots` to `0`; optionally spends `hitDiceSpent` (up to `level - expendedHitDice`) with player-entered physical die total `hitDiceHealed` (never rolled digitally!) to heal `currentHp` up to `maxHp`.
-- **Long Rest**: Sets `currentHp = maxHp`, resets `deathSaves` to `{0, 0}`, resets `expendedHitDice` to `0` (per 2024 rules: all Hit Dice recover on Long Rest), resets all `expendedSpellSlots` to `0`, and resets all features tagged `short_rest` or `long_rest`.
-
-### 4.4 Level Change & Edit Preservation
-- On `PUT /api/characters/:id` or `PATCH /api/characters/:id/live-state` (`level` change), existing `live_state` is preserved and `currentHp` is clamped to `[0, newMaxHp]` (and `expendedHitDice` clamped to `[0, newLevel]`).
+- **Builder Draft → Saved Character**: Anonymous `localStorage` draft (`pendingAutoSave`) → Google OAuth (+ PKCE) or Email/Password auth → `POST /api/characters` writes `characters` + `character_bio` + `character_ability_scores` + `character_choices` + `character_live_state` (`current_hp = maxHp`, `death_save_* = 0`) in one PostgreSQL transaction.
+- **HP & Death Saves**: Damage reduces `temp_hp` first, then `current_hp` down to `0`; at `0` HP Death Saves activate (`0..3`); healing `> 0` caps at `maxHp` and clears Death Saves.
+- **Short Rest**: Resets `character_expended_features` where `features.recharge = 'short_rest'`; resets `character_spell_slots` if `classes.spell_slot_recovery = 'short_rest'` (Warlock); spends `hitDiceSpent` with player-entered physical die total `hitDiceHealed`.
+- **Long Rest**: Sets `current_hp = maxHp`, clears Death Saves, resets `expended_hit_dice = 0` (2024 rules), clears `character_spell_slots`, and resets `short_rest` & `long_rest` features.
+- **Edit / Level Change**: Preserves `character_live_state`, clamping `current_hp` to `[0, newMaxHp]` and `expended_hit_dice` to `[0, newLevel]`.

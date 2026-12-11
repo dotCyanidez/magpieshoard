@@ -18,7 +18,7 @@ Build **Magpies Hoard**, a desktop-first (`1280×840`) D&D 5e (2024 SRD) Charact
 - Backend (3-Layer REST): Express 5, `zod`, `swagger-ui-express`, `yaml`, `drizzle-orm`, `pg`, `jsonwebtoken`, Node `crypto.scrypt`, injectable `OAuthProviderClient` (Google OAuth 2.0 + PKCE)
 - Containerization: Docker + Docker Compose (`db`, `backend`, `frontend`)
 
-**Storage**: PostgreSQL 16 (users, source-tagged `srd-2024` rules catalog extensible for future homebrew, user-owned characters with JSONB builder choices & live play state)
+**Storage**: PostgreSQL 16 (strict 3NF **61-table** relational schema per Figma ER Diagram `KxYVZCg0kMeamkYS6hNq4x` frame `14:2` and `data-model.md`: `users`, `oauth_accounts`, normalized SRD 5.2.1 rules + `source`/`owner_user_id` homebrew columns, and normalized `characters` / `character_bio` / `character_live_state` / `character_ability_scores` / `character_choices` / `character_creatures`, rolled out incrementally by Epic)
 
 **Testing**:
 - **Vitest** (domain rules unit tests, frontend ViewModel unit tests, backend service unit tests)
