@@ -220,13 +220,18 @@ test.describe('MH-103 — Step III: Background, Character Name & Your Story (128
     // Select required background choices -> Continue to Abilities becomes enabled
     const abilityChoice = page.getByRole('combobox', { name: /Ability Score Increase/i });
     await expect(abilityChoice).toBeVisible();
-    await abilityChoice.selectOption('str-2-con-1');
+    await abilityChoice.click();
+    const strConOpt = page.getByRole('option', { name: /\+2 STR, \+1 CON/i });
+    await strConOpt.hover();
+    await expect(page.getByRole('tooltip')).toBeVisible();
+    await strConOpt.click();
 
     const equipmentChoice = page.getByRole('combobox', {
       name: /Starting Equipment Package/i,
     });
     await expect(equipmentChoice).toBeVisible();
-    await equipmentChoice.selectOption('soldier-kit');
+    await equipmentChoice.click();
+    await page.getByRole('option', { name: /Spear, Shortbow/i }).click();
 
     await expect(continueBtn).toBeEnabled();
 

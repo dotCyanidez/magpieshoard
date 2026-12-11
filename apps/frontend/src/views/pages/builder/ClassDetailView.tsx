@@ -2,7 +2,7 @@ import type { ClassDto, SpellDto } from '@magpies-hoard/domain';
 import { useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
-import { GoldHoverTip } from '../../components/GoldHoverTip';
+import { ChoiceDropdown } from '../../components/ChoiceDropdown';
 import { SeamlessCollapsible } from '../../components/SeamlessCollapsible';
 
 const LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -144,53 +144,16 @@ export function ClassDetailView({
                     <p className="mh-panel__muted">No required choices for {activeClass.name}.</p>
                   ) : (
                     <div className="mh-choice-list">
-                      {activeClass.choices.map((group) => {
-                        const currentVal = classChoices[group.id] ?? '';
-                        const selectedOpt = group.options.find((o) => o.id === currentVal);
-                        const tipText =
-                          selectedOpt?.tooltip ??
-                          group.options.map((o) => `${o.label}: ${o.tooltip}`).join(' · ');
-
-                        return (
-                          <div key={group.id} className="mh-choice-group">
-                            <div className="mh-choice-group__head">
-                              <label
-                                htmlFor={`class-choice-${group.id}`}
-                                className="mh-field__label mh-field__label--gold"
-                              >
-                                {group.label}
-                              </label>
-                              <GoldHoverTip tip={tipText}>
-                                <span
-                                  className="mh-info-badge"
-                                  tabIndex={0}
-                                  aria-label={`Tip for ${group.label}`}
-                                >
-                                  ⓘ
-                                </span>
-                              </GoldHoverTip>
-                            </div>
-
-                            <select
-                              id={`class-choice-${group.id}`}
-                              className="mh-field__input mh-select-v8"
-                              value={currentVal}
-                              onChange={(e) => onSetChoice(group.id, e.target.value)}
-                            >
-                              <option value="">Select {group.label}...</option>
-                              {group.options.map((option) => (
-                                <option key={option.id} value={option.id}>
-                                  {option.label}
-                                </option>
-                              ))}
-                            </select>
-
-                            {selectedOpt && (
-                              <p className="mh-choice-group__tip">{selectedOpt.tooltip}</p>
-                            )}
-                          </div>
-                        );
-                      })}
+                      {activeClass.choices.map((group) => (
+                        <ChoiceDropdown
+                          key={group.id}
+                          id={`class-choice-${group.id}`}
+                          label={group.label}
+                          value={classChoices[group.id] ?? ''}
+                          options={group.options}
+                          onChange={(optionId) => onSetChoice(group.id, optionId)}
+                        />
+                      ))}
                     </div>
                   )}
 

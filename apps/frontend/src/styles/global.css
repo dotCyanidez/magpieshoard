@@ -1337,3 +1337,120 @@ button {
   line-height: 1.45;
   color: var(--mh-gold);
 }
+
+/* V8 Custom ChoiceDropdown with Gold Side Tooltip on Option Hover */
+.mh-dropdown {
+  position: relative;
+}
+
+.mh-dropdown__trigger {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+
+.mh-dropdown__trigger:hover,
+.mh-dropdown__trigger--open {
+  border-color: var(--mh-gold);
+}
+
+.mh-dropdown__value {
+  color: var(--mh-text-primary);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mh-dropdown__placeholder {
+  color: var(--mh-text-muted);
+}
+
+.mh-dropdown__chevron {
+  color: var(--mh-gold);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mh-dropdown__popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+}
+
+.mh-dropdown__menu {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mh-dropdown__option {
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--mh-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.mh-dropdown__option--active {
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-gold);
+}
+
+.mh-dropdown__check {
+  font-weight: 700;
+  color: var(--mh-gold);
+}
+
+.mh-dropdown__tooltip {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 12px);
+  width: 248px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  z-index: 45;
+}
+
+.mh-dropdown__tooltip-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mh-gold);
+}
+
+.mh-dropdown__tooltip-body {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mh-text-primary);
+}

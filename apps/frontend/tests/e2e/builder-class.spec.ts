@@ -382,7 +382,11 @@ test.describe('MH-102 — Step II: Class Grid, Class Detail & Level Preview (128
 
     const choiceSelect = page.getByRole('combobox', { name: /Class Skill Proficiency/i });
     await expect(choiceSelect).toBeVisible();
-    await choiceSelect.selectOption('athletics');
+    await choiceSelect.click();
+    const athleticsOpt = page.getByRole('option', { name: /Athletics/i });
+    await athleticsOpt.hover();
+    await expect(page.getByRole('tooltip')).toBeVisible();
+    await athleticsOpt.click();
 
     await expect(continueBtn).toBeEnabled();
 

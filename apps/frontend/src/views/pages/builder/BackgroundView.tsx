@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { AppearanceFields } from '../../../viewmodels/builderViewModel';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
-import { GoldHoverTip } from '../../components/GoldHoverTip';
+import { ChoiceDropdown } from '../../components/ChoiceDropdown';
 import { SeamlessCollapsible } from '../../components/SeamlessCollapsible';
 import { OriginLoreModal } from '../../modals/OriginLoreModal';
 import { StoryModal } from '../../modals/StoryModal';
@@ -140,51 +140,16 @@ export function BackgroundView({
                 <p className="mh-panel__muted">No extra choices required for this background.</p>
               ) : (
                 <div className="mh-choice-list">
-                  {selectedBackground.choices.map((group) => {
-                    const currentVal = backgroundChoices[group.id] ?? '';
-                    const selectedOpt = group.options.find((o) => o.id === currentVal);
-                    const tipText =
-                      selectedOpt?.tooltip ??
-                      group.options.map((o) => `${o.label}: ${o.tooltip}`).join(' · ');
-
-                    return (
-                      <div key={group.id} className="mh-choice-group">
-                        <div className="mh-choice-group__head">
-                          <label
-                            htmlFor={`bg-choice-${group.id}`}
-                            className="mh-field__label mh-field__label--gold"
-                          >
-                            {group.label}
-                          </label>
-                          <GoldHoverTip tip={tipText}>
-                            <span
-                              className="mh-info-badge"
-                              tabIndex={0}
-                              aria-label={`Tip for ${group.label}`}
-                            >
-                              ⓘ
-                            </span>
-                          </GoldHoverTip>
-                        </div>
-                        <select
-                          id={`bg-choice-${group.id}`}
-                          className="mh-field__input mh-select-v8"
-                          value={currentVal}
-                          onChange={(e) => onSetChoice(group.id, e.target.value)}
-                        >
-                          <option value="">Select {group.label}...</option>
-                          {group.options.map((option) => (
-                            <option key={option.id} value={option.id}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </select>
-                        {selectedOpt && (
-                          <p className="mh-choice-group__tip">{selectedOpt.tooltip}</p>
-                        )}
-                      </div>
-                    );
-                  })}
+                  {selectedBackground.choices.map((group) => (
+                    <ChoiceDropdown
+                      key={group.id}
+                      id={`bg-choice-${group.id}`}
+                      label={group.label}
+                      value={backgroundChoices[group.id] ?? ''}
+                      options={group.options}
+                      onChange={(optionId) => onSetChoice(group.id, optionId)}
+                    />
+                  ))}
                 </div>
               )}
             </div>
