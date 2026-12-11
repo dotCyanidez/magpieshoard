@@ -65,12 +65,12 @@ export function BackgroundView({
 
   return (
     <div className="mh-builder">
-      <BuilderStepBar activeStep="background" />
+      <BuilderStepBar activeStep="background" characterName={characterName} />
 
       <main className="mh-builder__container">
         <header className="mh-builder__header">
-          <p className="mh-home__eyebrow">Step III — Origin &amp; Identity</p>
-          <h1 className="mh-builder__title">Choose a Background &amp; Your Story</h1>
+          <p className="mh-chapter-eyebrow">CHAPTER III &nbsp;—&nbsp; ORIGIN</p>
+          <h1 className="mh-builder__title">Choose a Background</h1>
           <div className="mh-bg-picker" role="group" aria-label="Select Background">
             {backgroundList.map((bg) => {
               const active = selectedBackground?.id === bg.id;

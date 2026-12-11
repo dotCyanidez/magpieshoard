@@ -14,33 +14,71 @@ const STEPS: Array<{ key: BuilderStepKey; roman: string; label: string; path: st
 
 export interface BuilderStepBarProps {
   activeStep: BuilderStepKey;
+  characterName?: string;
 }
 
 /**
- * V8 UX Rule: Top builder step bar shows Steps I–VI ONLY — NEVER a Level 1 dropdown
- * (Level 1 ▾ is exclusively placed next to the class name on Class Detail & Live Sheet).
+ * V8 UX Rule: Top builder step bar shows ADVENTURER name + Steps I–VI + gold progress bar ONLY.
+ * Level 1 ▾ is exclusively placed next to the class name on Class Detail & Live Sheet.
  */
-export function BuilderStepBar({ activeStep }: BuilderStepBarProps) {
+export function BuilderStepBar({ activeStep, characterName }: BuilderStepBarProps) {
+  const activeIndex = STEPS.findIndex((s) => s.key === activeStep);
+  const prevStep = activeIndex > 0 ? STEPS[activeIndex - 1] : null;
+  const nextStep = activeIndex < STEPS.length - 1 ? STEPS[activeIndex + 1] : null;
+  const progressPct = ((activeIndex + 1) / STEPS.length) * 100;
+
   return (
-    <nav className="mh-stepbar" aria-label="Character creation steps">
-      <div className="mh-stepbar__inner">
-        {STEPS.map((step) => {
-          const isActive = step.key === activeStep;
-          return (
-            <Link
-              key={step.key}
-              to={step.path}
-              className={
-                isActive ? 'mh-stepbar__item mh-stepbar__item--active' : 'mh-stepbar__item'
-              }
-              aria-current={isActive ? 'step' : undefined}
-            >
-              <span className="mh-stepbar__roman">{step.roman}.</span>
-              <span>{step.label}</span>
+    <div className="mh-stepbar">
+      <div className="mh-stepbar__wrap">
+        <div className="mh-stepbar__adventurer">
+          <span className="mh-stepbar__adv-label">ADVENTURER</span>
+          <span className="mh-stepbar__adv-name">{characterName?.trim() || 'Rowan Halstead'}</span>
+        </div>
+
+        <nav className="mh-stepbar__row" aria-label="Character creation steps">
+          {prevStep ? (
+            <Link to={prevStep.path} className="mh-stepbar__arrow" aria-label="Previous step">
+              ←
             </Link>
-          );
-        })}
+          ) : (
+            <span className="mh-stepbar__arrow mh-stepbar__arrow--disabled" aria-hidden="true">
+              ←
+            </span>
+          )}
+
+          <div className="mh-stepbar__items">
+            {STEPS.map((step) => {
+              const isActive = step.key === activeStep;
+              return (
+                <Link
+                  key={step.key}
+                  to={step.path}
+                  className={
+                    isActive ? 'mh-stepbar__item mh-stepbar__item--active' : 'mh-stepbar__item'
+                  }
+                  aria-current={isActive ? 'step' : undefined}
+                >
+                  {step.roman}. {step.label}
+                </Link>
+              );
+            })}
+          </div>
+
+          {nextStep ? (
+            <Link to={nextStep.path} className="mh-stepbar__arrow" aria-label="Next step">
+              →
+            </Link>
+          ) : (
+            <span className="mh-stepbar__arrow mh-stepbar__arrow--disabled" aria-hidden="true">
+              →
+            </span>
+          )}
+        </nav>
+
+        <div className="mh-stepbar__track" aria-hidden="true">
+          <div className="mh-stepbar__fill" style={{ width: `${progressPct}%` }} />
+        </div>
       </div>
-    </nav>
+    </div>
   );
 }

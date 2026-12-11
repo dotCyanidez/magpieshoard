@@ -806,3 +806,404 @@ button {
   resize: vertical;
   font-family: inherit;
 }
+
+/* ============================================================================
+   Figma V8 Exact Visual Polish — Hoard Dark Gold (Si0A5J6cAEl21sHdXAPCYc 39:2)
+   ============================================================================ */
+
+/* GlobalNav V8 */
+.mh-nav__inner {
+  padding: 0 40px;
+}
+
+.mh-nav__logo {
+  display: block;
+  object-fit: contain;
+}
+
+.mh-nav__wordmark {
+  display: block;
+  max-width: 82px;
+  font-family: var(--mh-font-display);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+  letter-spacing: 1.12px;
+  color: var(--mh-text-primary);
+}
+
+.mh-nav__links {
+  gap: 24px;
+}
+
+.mh-nav__link {
+  font-size: 13px;
+  padding: 8px 4px;
+}
+
+.mh-nav__link--muted {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.mh-nav__link--muted:hover {
+  color: var(--mh-text-muted);
+  border-bottom-color: transparent;
+}
+
+.mh-nav__account {
+  background-color: var(--mh-bg-canvas);
+  border: 1px solid var(--mh-border);
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+/* 00 — Home V8 */
+.mh-home {
+  padding: 36px 64px 40px;
+}
+
+.mh-home__hero {
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 32px;
+  margin-bottom: 44px;
+}
+
+.mh-home__eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  margin-bottom: 14px;
+}
+
+.mh-home__title {
+  font-family: var(--mh-font-display);
+  font-weight: 400;
+  font-size: 62px;
+  line-height: 68px;
+  margin: 0 0 10px;
+}
+
+.mh-home__tagline {
+  font-family: var(--mh-font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1.15;
+  color: var(--mh-gold);
+  margin: 0 0 20px;
+}
+
+.mh-home__subtitle {
+  font-size: 14px;
+  line-height: 22px;
+  max-width: 480px;
+  margin: 0 0 28px;
+}
+
+.mh-home__actions {
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.mh-btn-primary {
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.mh-btn-secondary {
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 6px;
+  background-color: var(--mh-bg-canvas);
+  border-color: var(--mh-border);
+  font-size: 13px;
+}
+
+.mh-home__footnote {
+  margin: 0;
+  font-size: 11px;
+  color: var(--mh-text-muted);
+}
+
+.mh-home__artwork {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mh-home__artwork-img {
+  width: 100%;
+  max-width: 540px;
+  max-height: 454px;
+  object-fit: contain;
+  display: block;
+}
+
+.mh-home__cards {
+  gap: 24px;
+}
+
+.mh-card {
+  min-height: 164px;
+  padding: 23px;
+  border-radius: 8px;
+}
+
+.mh-card__num {
+  font-family: var(--mh-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mh-card__title {
+  font-family: var(--mh-font-display);
+  font-weight: 400;
+  font-size: 24px;
+  margin: 4px 0 6px;
+}
+
+.mh-card__desc {
+  font-size: 12px;
+}
+
+.mh-home__bottom-eyebrow {
+  margin: 32px 0 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: var(--mh-gold);
+}
+
+/* Builder Step Bar V8 */
+.mh-stepbar {
+  background-color: var(--mh-bg-canvas);
+  border-bottom: none;
+  padding: 16px 0 0;
+}
+
+.mh-stepbar__wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.mh-stepbar__adventurer {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.mh-stepbar__adv-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.4px;
+  color: var(--mh-text-muted);
+}
+
+.mh-stepbar__adv-name {
+  font-family: var(--mh-font-display);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--mh-text-primary);
+  border-bottom: 1px solid var(--mh-border);
+  padding-bottom: 2px;
+  min-width: 136px;
+}
+
+.mh-stepbar__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.mh-stepbar__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 2px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  color: var(--mh-text-primary);
+  font-size: 13px;
+}
+
+.mh-stepbar__arrow--disabled {
+  border-color: var(--mh-border);
+  color: var(--mh-text-muted);
+  opacity: 0.55;
+}
+
+.mh-stepbar__items {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  max-width: 840px;
+  gap: 16px;
+}
+
+.mh-stepbar__item {
+  font-family: var(--mh-font-display);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--mh-text-muted);
+  padding-bottom: 6px;
+  border-bottom: 2px solid transparent;
+}
+
+.mh-stepbar__item--active {
+  color: var(--mh-gold);
+  font-weight: 600;
+  border-bottom-color: var(--mh-gold);
+}
+
+.mh-stepbar__track {
+  height: 2px;
+  background-color: var(--mh-border);
+  width: 100%;
+  position: relative;
+}
+
+.mh-stepbar__fill {
+  height: 2.5px;
+  background-color: var(--mh-gold);
+  transition: width 0.2s ease;
+}
+
+/* Builder Container & Chapter Header V8 */
+.mh-builder__container {
+  max-width: 1080px;
+  padding: 24px 20px 48px;
+}
+
+.mh-chapter-eyebrow {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.76px;
+  color: var(--mh-gold);
+}
+
+.mh-builder__title {
+  font-family: var(--mh-font-display);
+  font-weight: 400;
+  font-size: 36px;
+  line-height: 1.15;
+  margin: 0 0 6px;
+}
+
+.mh-builder__subtitle {
+  font-size: 13px;
+}
+
+/* V8 Illustrated Ribbon Cards (Species & Class Grids) */
+.mh-ribbon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px 32px;
+  margin-top: 24px;
+}
+
+.mh-ribbon-card {
+  position: relative;
+  display: block;
+  padding-bottom: 24px;
+}
+
+.mh-ribbon-card__frame {
+  margin: 0 12px;
+  padding: 8px 8px 34px;
+  border-radius: 4px;
+  border: 1.25px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mh-ribbon-card__portrait {
+  height: 142px;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: var(--mh-bg-recessed);
+}
+
+.mh-ribbon-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.mh-ribbon-card__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mh-font-display);
+  font-size: 32px;
+  color: var(--mh-gold);
+  background: radial-gradient(circle at center, var(--mh-gold-wash), var(--mh-bg-recessed));
+}
+
+.mh-ribbon-card__tagline {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: var(--mh-text-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mh-ribbon-card__banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: #242a32;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.mh-ribbon-card__name {
+  margin: 0;
+  font-family: var(--mh-font-display);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--mh-text-primary);
+}
+
+.mh-ribbon-card:hover .mh-ribbon-card__frame,
+.mh-ribbon-card--selected .mh-ribbon-card__frame {
+  border: 2px solid var(--mh-gold);
+  background-color: #23211c;
+}
+
+.mh-ribbon-card:hover .mh-ribbon-card__banner,
+.mh-ribbon-card--selected .mh-ribbon-card__banner {
+  background-color: var(--mh-gold);
+  border-color: var(--mh-gold);
+}
+
+.mh-ribbon-card:hover .mh-ribbon-card__name,
+.mh-ribbon-card--selected .mh-ribbon-card__name {
+  color: #12151a;
+}

@@ -14,11 +14,9 @@ export function GlobalNav({ user, onOpenSignIn, onSignOut }: GlobalNavProps) {
   return (
     <header className="mh-nav">
       <div className="mh-nav__inner">
-        <NavLink to="/" className="mh-nav__brand">
-          <span className="mh-nav__brand-mark" aria-hidden="true">
-            MH
-          </span>
-          <span>Magpies Hoard</span>
+        <NavLink to="/" className="mh-nav__brand" aria-label="Magpies Hoard">
+          <img src="/assets/logo.png" alt="" className="mh-nav__logo" width={36} height={36} />
+          <span className="mh-nav__wordmark">MAGPIES HOARD</span>
         </NavLink>
 
         <nav className="mh-nav__links" aria-label="Primary navigation">
@@ -26,24 +24,26 @@ export function GlobalNav({ user, onOpenSignIn, onSignOut }: GlobalNavProps) {
             Home
           </NavLink>
           <NavLink to="/characters" className={linkClass}>
-            My Characters
+            My characters
           </NavLink>
           <NavLink to="/homebrew" className={linkClass}>
             Homebrew
           </NavLink>
+          <span className="mh-nav__link mh-nav__link--muted">My Campaigns</span>
+          <span className="mh-nav__link mh-nav__link--muted">Rules</span>
         </nav>
 
         <div className="mh-nav__auth">
           {user ? (
             <>
-              <span className="mh-nav__user">{user.displayName ?? user.email}</span>
+              <span className="mh-nav__user">{user.displayName ?? user.email} ↗</span>
               <button type="button" className="mh-nav__account" onClick={onSignOut}>
                 Sign out
               </button>
             </>
           ) : (
             <button type="button" className="mh-nav__account" onClick={onOpenSignIn}>
-              Sign in
+              Sign in ↗
             </button>
           )}
         </div>

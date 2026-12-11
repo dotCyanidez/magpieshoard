@@ -3,6 +3,22 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 
+const CLASS_ART: Record<string, string> = {
+  paladin: '/assets/class-fighter.png',
+  fighter: '/assets/class-fighter.png',
+  wizard: '/assets/class-wizard.png',
+  ranger: '/assets/class-ranger.png',
+};
+
+const CLASS_TAGLINE: Record<string, string> = {
+  paladin: 'Oathbound defender · Armor & Smites',
+  fighter: 'Master of steel & Weapon Masteries',
+  wizard: 'Arcane scholar · Spellbook & Rituals',
+  rogue: 'Precision striker · Sneak Attack',
+  cleric: 'Divine conduit · Wards & Healing',
+  ranger: 'Wilderness tracker · Primal Magic',
+};
+
 export interface ClassGridViewProps {
   classList: ClassDto[];
   selectedClassId: string | null;
@@ -30,10 +46,10 @@ export function ClassGridView({
 
       <main className="mh-builder__container">
         <header className="mh-builder__header">
-          <p className="mh-home__eyebrow">Step II — Choose Your Calling</p>
+          <p className="mh-chapter-eyebrow">CHAPTER II &nbsp;—&nbsp; CALLING</p>
           <h1 className="mh-builder__title">Choose a Class</h1>
           <p className="mh-builder__subtitle">
-            Your class defines your Hit Die, Key Stats, combat role, and magical abilities.
+            Select a class to view its traits, proficiencies, spells, and lore.
           </p>
         </header>
 
@@ -44,27 +60,37 @@ export function ClassGridView({
           </p>
         )}
 
-        <section className="mh-species-grid" aria-label="Available classes">
+        <section className="mh-ribbon-grid" aria-label="Available classes">
           {classList.map((cls) => {
             const isSelected = cls.id === selectedClassId;
+            const artUrl = CLASS_ART[cls.id];
+            const tagline =
+              CLASS_TAGLINE[cls.id] ?? `d${cls.hitDie} Hit Die · ★ ${cls.keyStats.join(' · ')}`;
+
             return (
               <Link
                 key={cls.id}
                 to={`/builder/class/${cls.id}`}
                 className={
-                  isSelected ? 'mh-species-card mh-species-card--selected' : 'mh-species-card'
+                  isSelected ? 'mh-ribbon-card mh-ribbon-card--selected' : 'mh-ribbon-card'
                 }
                 onClick={() => onSelectClass(cls.id)}
               >
-                <div className="mh-species-card__ribbon" aria-hidden="true">
-                  <span className="mh-species-card__badge">d{cls.hitDie} Hit Die</span>
-                  <span className="mh-species-card__size">★ {cls.keyStats.join(' · ')}</span>
+                <div className="mh-ribbon-card__frame">
+                  <div className="mh-ribbon-card__portrait">
+                    {artUrl ? (
+                      <img src={artUrl} alt="" className="mh-ribbon-card__img" />
+                    ) : (
+                      <div className="mh-ribbon-card__fallback" aria-hidden="true">
+                        <span>d{cls.hitDie}</span>
+                      </div>
+                    )}
+                  </div>
+                  <p className="mh-ribbon-card__tagline">{tagline}</p>
                 </div>
-                <h2 className="mh-species-card__name">{cls.name}</h2>
-                <p className="mh-species-card__lore">{cls.lore}</p>
-                <span className="mh-species-card__meta">
-                  Saves: {cls.savingThrowProficiencies.join(', ')}
-                </span>
+                <div className="mh-ribbon-card__banner">
+                  <h2 className="mh-ribbon-card__name">{cls.name}</h2>
+                </div>
               </Link>
             );
           })}
