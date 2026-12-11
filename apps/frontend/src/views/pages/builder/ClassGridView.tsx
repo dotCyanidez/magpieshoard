@@ -2,6 +2,7 @@ import type { ClassDto } from '@magpies-hoard/domain';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
+import { RibbonBanner } from '../../components/RibbonBanner';
 
 const CLASS_ART: Record<string, string> = {
   paladin: '/assets/class-fighter.png',
@@ -88,9 +89,7 @@ export function ClassGridView({
                   </div>
                   <p className="mh-ribbon-card__tagline">{tagline}</p>
                 </div>
-                <div className="mh-ribbon-card__banner">
-                  <h2 className="mh-ribbon-card__name">{cls.name}</h2>
-                </div>
+                <RibbonBanner label={cls.name} />
               </Link>
             );
           })}

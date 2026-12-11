@@ -1,6 +1,7 @@
 import type { SpeciesDto } from '@magpies-hoard/domain';
 import { Link } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
+import { RibbonBanner } from '../../components/RibbonBanner';
 
 const SPECIES_ART: Record<string, string> = {
   human: '/assets/species-human.png',
@@ -83,9 +84,7 @@ export function SpeciesGridView({
                   </div>
                   <p className="mh-ribbon-card__tagline">{tagline}</p>
                 </div>
-                <div className="mh-ribbon-card__banner">
-                  <h2 className="mh-ribbon-card__name">{species.name}</h2>
-                </div>
+                <RibbonBanner label={species.name} />
               </Link>
             );
           })}
