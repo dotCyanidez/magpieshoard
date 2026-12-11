@@ -134,6 +134,32 @@ export interface SpellDto {
   source: RuleSource;
 }
 
+export type AlignmentCode = 'LG' | 'NG' | 'CG' | 'LN' | 'TN' | 'CN' | 'LE' | 'NE' | 'CE';
+
+export interface StoryDto {
+  useAlignment: boolean;
+  alignment: AlignmentCode | null;
+  hair: string;
+  skin: string;
+  eyes: string;
+  height: string;
+  age: string;
+  gender: string;
+  backstory: string;
+}
+
+export interface BackgroundDto {
+  id: string;
+  name: string;
+  source: RuleSource;
+  originFeatName: string;
+  originLore: string;
+  features: RulesFeatureDto[];
+  abilityBonusOptions: readonly AbilityKey[];
+  skillProficiencies: string[];
+  choices: RulesChoiceGroupDto[];
+}
+
 export interface ApiErrorResponse {
   error: string;
   message?: string;

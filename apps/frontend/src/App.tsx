@@ -5,6 +5,7 @@ import { Footer } from './views/components/Footer';
 import { GlobalNav } from './views/components/GlobalNav';
 import { AuthModal } from './views/modals/AuthModal';
 import { HomePage } from './views/pages/HomePage';
+import { BackgroundView } from './views/pages/builder/BackgroundView';
 import { ClassDetailView } from './views/pages/builder/ClassDetailView';
 import { ClassGridView } from './views/pages/builder/ClassGridView';
 import { SpeciesDetailView } from './views/pages/builder/SpeciesDetailView';
@@ -91,6 +92,28 @@ export function App() {
               onSetLevel={(lv) => builderVm.setPreviewLevel(lv)}
               onSetChoice={(groupId, optionId) => builderVm.setClassChoice(groupId, optionId)}
               onToggleSpell={(spellId) => builderVm.toggleSpell(spellId)}
+            />
+          }
+        />
+        <Route
+          path="/builder/background"
+          element={
+            <BackgroundView
+              backgroundList={builderState.backgroundList}
+              selectedBackground={builderState.selectedBackground}
+              backgroundChoices={builderState.backgroundChoices}
+              characterName={builderState.characterName}
+              story={builderState.story}
+              canContinue={builderState.canContinueFromBackground}
+              isLoading={builderState.isLoading}
+              onLoadBackgrounds={() => void builderVm.loadBackgrounds()}
+              onSelectBackground={(id) => builderVm.selectBackground(id)}
+              onSetChoice={(groupId, optionId) => builderVm.setBackgroundChoice(groupId, optionId)}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
+              onSetUseAlignment={(use) => builderVm.setUseAlignment(use)}
+              onSetAlignment={(alignment) => builderVm.setAlignment(alignment)}
+              onUpdateAppearance={(fields) => builderVm.updateAppearance(fields)}
+              onSetBackstory={(backstory) => builderVm.setBackstory(backstory)}
             />
           }
         />

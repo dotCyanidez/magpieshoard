@@ -1,10 +1,11 @@
-import type { ClassDto, SpeciesDto, SpellDto } from '@magpies-hoard/domain';
+import type { BackgroundDto, ClassDto, SpeciesDto, SpellDto } from '@magpies-hoard/domain';
 import { ApiClient, type IApiClient } from './apiClient.js';
 
 export interface IRulesModel {
   getSpecies(): Promise<SpeciesDto[]>;
   getClasses(): Promise<ClassDto[]>;
   getSpells(classId?: string, level?: number): Promise<SpellDto[]>;
+  getBackgrounds(): Promise<BackgroundDto[]>;
 }
 
 export class RulesModel implements IRulesModel {
@@ -28,5 +29,9 @@ export class RulesModel implements IRulesModel {
     if (level !== undefined) params.set('level', String(level));
     const query = params.toString();
     return this.apiClient.get<SpellDto[]>(`/api/rules/spells${query ? `?${query}` : ''}`);
+  }
+
+  public async getBackgrounds(): Promise<BackgroundDto[]> {
+    return this.apiClient.get<BackgroundDto[]>('/api/rules/backgrounds');
   }
 }
