@@ -1,0 +1,242 @@
+[
+  {
+    "id": "soldier",
+    "name": "Soldier",
+    "source": "srd-2024",
+    "originFeatName": "Savage Attacker",
+    "originLore": "You began training for war as soon as you reached adulthood and carry little memory of life before taking up arms. Battle is in your blood.",
+    "features": [
+      {
+        "id": "soldier-savage-attacker",
+        "name": "Savage Attacker",
+        "summary": "Roll weapon damage dice twice once per turn and choose either result.",
+        "description": "You have trained to deal particularly damaging strikes. Once per turn when you hit a target with a weapon, roll the physical damage dice twice and use either total."
+      },
+      {
+        "id": "soldier-proficiencies",
+        "name": "Garrison Training",
+        "summary": "Proficiency in Athletics, Intimidation, and one Gaming Set.",
+        "description": "Years of drills and watch duty grant proficiency in Athletics, Intimidation, and a Gaming Set of your choice."
+      }
+    ],
+    "abilityBonusOptions": ["STR", "DEX", "CON"],
+    "skillProficiencies": ["Athletics", "Intimidation"],
+    "choices": [
+      {
+        "id": "soldier-ability-bonus",
+        "label": "Ability Score Increase",
+        "count": 1,
+        "options": [
+          {
+            "id": "str-2-con-1",
+            "label": "+2 STR, +1 CON",
+            "tooltip": "Boosts melee attack power and Hit Points."
+          },
+          {
+            "id": "con-2-str-1",
+            "label": "+2 CON, +1 STR",
+            "tooltip": "Prioritizes maximum Hit Points and frontline durability."
+          },
+          {
+            "id": "str-1-dex-1-con-1",
+            "label": "+1 STR, +1 DEX, +1 CON",
+            "tooltip": "Balanced physical resilience across all three soldier abilities."
+          }
+        ]
+      },
+      {
+        "id": "soldier-gaming-set",
+        "label": "Gaming Set Proficiency",
+        "count": 1,
+        "options": [
+          {
+            "id": "dice-set",
+            "label": "Dice Set",
+            "tooltip": "Classic barracks dice games for downtime wagers."
+          },
+          {
+            "id": "playing-cards",
+            "label": "Playing Card Set",
+            "tooltip": "Read opponents at the tavern table with sharp observation."
+          }
+        ]
+      },
+      {
+        "id": "soldier-equipment",
+        "label": "Starting Equipment Package",
+        "count": 1,
+        "options": [
+          {
+            "id": "soldier-kit",
+            "label": "Spear, Shortbow, Gaming Set, Healer's Kit & 14 GP",
+            "tooltip": "Standard garrison gear ready for immediate deployment."
+          },
+          {
+            "id": "soldier-gold",
+            "label": "50 GP",
+            "tooltip": "Start with coin to buy your own custom loadout."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "acolyte",
+    "name": "Acolyte",
+    "source": "srd-2024",
+    "originFeatName": "Magic Initiate (Cleric)",
+    "originLore": "You devoted yourself to service in a temple, either nestled in a town or secluded in a sacred grove, performing rites in honor of a god or pantheon.",
+    "features": [
+      {
+        "id": "acolyte-magic-initiate",
+        "name": "Magic Initiate (Cleric)",
+        "summary": "Learn two Cleric cantrips and one Level 1 Cleric spell.",
+        "description": "You channel divine blessings learned during your years of temple study and devotion."
+      }
+    ],
+    "abilityBonusOptions": ["INT", "WIS", "CHA"],
+    "skillProficiencies": ["Insight", "Religion"],
+    "choices": [
+      {
+        "id": "acolyte-ability-bonus",
+        "label": "Ability Score Increase",
+        "count": 1,
+        "options": [
+          {
+            "id": "wis-2-cha-1",
+            "label": "+2 WIS, +1 CHA",
+            "tooltip": "Ideal for Clerics, Druids, and perceptive guides."
+          },
+          {
+            "id": "int-1-wis-1-cha-1",
+            "label": "+1 INT, +1 WIS, +1 CHA",
+            "tooltip": "Balanced mental clarity across scholarship, intuition, and presence."
+          }
+        ]
+      },
+      {
+        "id": "acolyte-equipment",
+        "label": "Starting Equipment Package",
+        "count": 1,
+        "options": [
+          {
+            "id": "acolyte-kit",
+            "label": "Calligrapher's Supplies, Book of Prayers, Holy Symbol & 8 GP",
+            "tooltip": "Sacred texts and supplies from your temple."
+          },
+          {
+            "id": "acolyte-gold",
+            "label": "50 GP",
+            "tooltip": "Start with coin to purchase your own supplies."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "criminal",
+    "name": "Criminal",
+    "source": "srd-2024",
+    "originFeatName": "Alert",
+    "originLore": "You eked out a living in dark alleyways, cutting purses or burgling shops, always keeping one eye on the watch and an exit in mind.",
+    "features": [
+      {
+        "id": "criminal-alert",
+        "name": "Alert",
+        "summary": "Add your Proficiency Bonus to Initiative and swap Initiative with an ally.",
+        "description": "Your street-honed instincts let you react first when trouble erupts."
+      }
+    ],
+    "abilityBonusOptions": ["DEX", "CON", "INT"],
+    "skillProficiencies": ["Sleight of Hand", "Stealth"],
+    "choices": [
+      {
+        "id": "criminal-ability-bonus",
+        "label": "Ability Score Increase",
+        "count": 1,
+        "options": [
+          {
+            "id": "dex-2-con-1",
+            "label": "+2 DEX, +1 CON",
+            "tooltip": "Sharpens stealth, initiative, and survival."
+          },
+          {
+            "id": "dex-1-con-1-int-1",
+            "label": "+1 DEX, +1 CON, +1 INT",
+            "tooltip": "Balanced agility, grit, and cunning."
+          }
+        ]
+      },
+      {
+        "id": "criminal-equipment",
+        "label": "Starting Equipment Package",
+        "count": 1,
+        "options": [
+          {
+            "id": "criminal-kit",
+            "label": "2 Daggers, Thieves' Tools, Crowbar & 16 GP",
+            "tooltip": "Everything needed for locks, traps, and quick getaways."
+          },
+          {
+            "id": "criminal-gold",
+            "label": "50 GP",
+            "tooltip": "Start with coin to buy your own tools."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sage",
+    "name": "Sage",
+    "source": "srd-2024",
+    "originFeatName": "Magic Initiate (Wizard)",
+    "originLore": "You spent your formative years traveling between manors and monasteries, performing errands in exchange for access to their libraries.",
+    "features": [
+      {
+        "id": "sage-magic-initiate",
+        "name": "Magic Initiate (Wizard)",
+        "summary": "Learn two Wizard cantrips and one Level 1 Wizard spell.",
+        "description": "Years of pouring over arcane scrolls unlocked practical spellcraft."
+      }
+    ],
+    "abilityBonusOptions": ["CON", "INT", "WIS"],
+    "skillProficiencies": ["Arcana", "History"],
+    "choices": [
+      {
+        "id": "sage-ability-bonus",
+        "label": "Ability Score Increase",
+        "count": 1,
+        "options": [
+          {
+            "id": "int-2-con-1",
+            "label": "+2 INT, +1 CON",
+            "tooltip": "Maximizes arcane study and Concentration checks."
+          },
+          {
+            "id": "con-1-int-1-wis-1",
+            "label": "+1 CON, +1 INT, +1 WIS",
+            "tooltip": "Well-rounded scholarly insight and focus."
+          }
+        ]
+      },
+      {
+        "id": "sage-equipment",
+        "label": "Starting Equipment Package",
+        "count": 1,
+        "options": [
+          {
+            "id": "sage-kit",
+            "label": "Quarterstaff, Calligrapher's Supplies, History Tome & 8 GP",
+            "tooltip": "Classic scholar's satchel."
+          },
+          {
+            "id": "sage-gold",
+            "label": "50 GP",
+            "tooltip": "Start with coin to assemble your own kit."
+          }
+        ]
+      }
+    ]
+  }
+]

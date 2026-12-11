@@ -124,6 +124,7 @@ function createMockRulesModel(overrides: Partial<IRulesModel> = {}): IRulesModel
     getSpecies: vi.fn().mockResolvedValue(MOCK_SPECIES),
     getClasses: vi.fn().mockResolvedValue([]),
     getSpells: vi.fn().mockResolvedValue([]),
+    getBackgrounds: vi.fn().mockResolvedValue([]),
     ...overrides,
   };
 }

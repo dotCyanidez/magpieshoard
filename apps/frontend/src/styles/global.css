@@ -775,3 +775,34 @@ button {
   background-color: var(--mh-gold-wash);
   color: var(--mh-gold);
 }
+
+/* Step III — Background & Your Story (MH-103) */
+.mh-bg-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.mh-alignment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mh-toggle-pair {
+  display: flex;
+  gap: 6px;
+}
+
+.mh-appearance-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mh-textarea {
+  resize: vertical;
+  font-family: inherit;
+}

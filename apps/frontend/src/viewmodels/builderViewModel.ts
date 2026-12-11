@@ -1,8 +1,20 @@
-import type { ClassDto, SpeciesDto, SpellDto } from '@magpies-hoard/domain';
+import type {
+  AlignmentCode,
+  BackgroundDto,
+  ClassDto,
+  SpeciesDto,
+  SpellDto,
+  StoryDto,
+} from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
 import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
 
 type Listener = () => void;
+
+export type AppearanceFields = Pick<
+  StoryDto,
+  'hair' | 'skin' | 'eyes' | 'height' | 'age' | 'gender'
+>;
 
 export interface BuilderSnapshot {
   speciesList: SpeciesDto[];
@@ -18,9 +30,28 @@ export interface BuilderSnapshot {
   classChoices: Record<string, string>;
   selectedSpellIds: string[];
   canContinueFromClass: boolean;
+  backgroundList: BackgroundDto[];
+  selectedBackgroundId: string | null;
+  selectedBackground: BackgroundDto | null;
+  backgroundChoices: Record<string, string>;
+  characterName: string;
+  story: StoryDto;
+  canContinueFromBackground: boolean;
   isLoading: boolean;
   error: string | null;
 }
+
+const DEFAULT_STORY: StoryDto = {
+  useAlignment: false,
+  alignment: null,
+  hair: '',
+  skin: '',
+  eyes: '',
+  height: '',
+  age: '',
+  gender: '',
+  backstory: '',
+};
 
 export class BuilderViewModel {
   private readonly rulesModel: IRulesModel;
@@ -36,6 +67,12 @@ export class BuilderViewModel {
   public previewLevel = 1;
   public classChoices: Record<string, string> = {};
   public selectedSpellIds: string[] = [];
+
+  public backgroundList: BackgroundDto[] = [];
+  public selectedBackgroundId: string | null = null;
+  public backgroundChoices: Record<string, string> = {};
+  public characterName = '';
+  public story: StoryDto = { ...DEFAULT_STORY };
 
   public isLoading = false;
   public error: string | null = null;
@@ -62,6 +99,19 @@ export class BuilderViewModel {
     return Boolean(cls && cls.choices.every((g) => Boolean(this.classChoices[g.id])));
   }
 
+  public get selectedBackground(): BackgroundDto | null {
+    return this.backgroundList.find((b) => b.id === this.selectedBackgroundId) ?? null;
+  }
+
+  public get canContinueFromBackground(): boolean {
+    const bg = this.selectedBackground;
+    return Boolean(
+      bg &&
+      this.characterName.trim().length > 0 &&
+      bg.choices.every((g) => Boolean(this.backgroundChoices[g.id])),
+    );
+  }
+
   public subscribe(listener: Listener): () => void {
     this.listeners.add(listener);
     return () => {
@@ -84,6 +134,13 @@ export class BuilderViewModel {
       classChoices: { ...this.classChoices },
       selectedSpellIds: [...this.selectedSpellIds],
       canContinueFromClass: this.canContinueFromClass,
+      backgroundList: this.backgroundList,
+      selectedBackgroundId: this.selectedBackgroundId,
+      selectedBackground: this.selectedBackground,
+      backgroundChoices: { ...this.backgroundChoices },
+      characterName: this.characterName,
+      story: { ...this.story },
+      canContinueFromBackground: this.canContinueFromBackground,
       isLoading: this.isLoading,
       error: this.error,
     };
@@ -105,6 +162,12 @@ export class BuilderViewModel {
     await this.runLoad(async () => {
       this.spellList = await this.rulesModel.getSpells(classId);
     }, 'Failed to load spells');
+  }
+
+  public async loadBackgrounds(): Promise<void> {
+    await this.runLoad(async () => {
+      this.backgroundList = await this.rulesModel.getBackgrounds();
+    }, 'Failed to load backgrounds');
   }
 
   public selectSpecies(speciesId: string): void {
@@ -143,6 +206,48 @@ export class BuilderViewModel {
     this.selectedSpellIds = this.selectedSpellIds.includes(spellId)
       ? this.selectedSpellIds.filter((id) => id !== spellId)
       : [...this.selectedSpellIds, spellId];
+    this.notify();
+  }
+
+  public selectBackground(backgroundId: string): void {
+    if (this.selectedBackgroundId !== backgroundId) {
+      this.selectedBackgroundId = backgroundId;
+      this.backgroundChoices = {};
+      this.notify();
+    }
+  }
+
+  public setBackgroundChoice(groupId: string, optionId: string): void {
+    this.backgroundChoices = { ...this.backgroundChoices, [groupId]: optionId };
+    this.notify();
+  }
+
+  public setCharacterName(name: string): void {
+    this.characterName = name.slice(0, 80);
+    this.notify();
+  }
+
+  public setUseAlignment(useAlignment: boolean): void {
+    this.story = {
+      ...this.story,
+      useAlignment,
+      alignment: useAlignment ? this.story.alignment : null,
+    };
+    this.notify();
+  }
+
+  public setAlignment(alignment: AlignmentCode | null): void {
+    this.story = { ...this.story, alignment };
+    this.notify();
+  }
+
+  public updateAppearance(fields: Partial<AppearanceFields>): void {
+    this.story = { ...this.story, ...fields };
+    this.notify();
+  }
+
+  public setBackstory(backstory: string): void {
+    this.story = { ...this.story, backstory: backstory.slice(0, 5000) };
     this.notify();
   }
 

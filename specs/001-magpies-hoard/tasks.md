@@ -80,9 +80,9 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 
 ### Vertical Slice MH-103: Step III — Background, Origin & Your Story
 
-- [ ] T019 [P] [US1] [TEST-SUBAGENT RED] Write Vitest API integration tests for `GET /api/rules/backgrounds`, ViewModel tests for `useAlignment` (default `false`), 6 appearance fields, and backstory modal, and Playwright E2E/visual test in `apps/backend/tests/integration/rules.backgrounds.test.ts`, `apps/frontend/tests/viewmodels/builderBackground.test.ts`, and `apps/frontend/tests/e2e/builder-background.spec.ts`
-- [ ] T020 [US1] Implement `rules_backgrounds` seed (`srd-2024` incl. Soldier), `RulesRepository.findBackgrounds`, `RulesService.listBackgrounds`, and `GET /api/rules/backgrounds` in `apps/backend/src/db/seed/backgrounds.json`, `apps/backend/src/repositories/rulesRepository.ts`, `apps/backend/src/services/rulesService.ts`, and `apps/backend/src/controllers/rulesController.ts`
-- [ ] T021 [US1] Implement `builderViewModel` background/story state and thin views (`BackgroundView.tsx`, `OriginLoreModal.tsx`, `StoryModal.tsx` with `Do you use alignment?` default `No` and 6 appearance inputs) in `apps/frontend/src/viewmodels/builderViewModel.ts`, `apps/frontend/src/views/pages/builder/BackgroundView.tsx`, and `apps/frontend/src/views/modals/`
+- [x] T019 [P] [US1] [TEST-SUBAGENT RED] Write Vitest API integration tests for `GET /api/rules/backgrounds`, ViewModel tests for `useAlignment` (default `false`), 6 appearance fields, and backstory modal, and Playwright E2E/visual test in `apps/backend/tests/integration/rules.backgrounds.test.ts`, `apps/frontend/tests/viewmodels/builderBackground.test.ts`, and `apps/frontend/tests/e2e/builder-background.spec.ts`
+- [x] T020 [US1] Implement `rules_backgrounds` seed (`srd-2024` incl. Soldier), `RulesRepository.findBackgrounds`, `RulesService.listBackgrounds`, and `GET /api/rules/backgrounds` in `apps/backend/src/db/seed/backgrounds.json`, `apps/backend/src/repositories/rulesRepository.ts`, `apps/backend/src/services/rulesService.ts`, and `apps/backend/src/controllers/rulesController.ts`
+- [x] T021 [US1] Implement `builderViewModel` background/story state and thin views (`BackgroundView.tsx`, `OriginLoreModal.tsx`, `StoryModal.tsx` with `Do you use alignment?` default `No` and 6 appearance inputs) in `apps/frontend/src/viewmodels/builderViewModel.ts`, `apps/frontend/src/views/pages/builder/BackgroundView.tsx`, and `apps/frontend/src/views/modals/`
 
 ### Vertical Slice MH-104: Step IV — Point Buy Abilities & Derived Breakdown
 

@@ -1,10 +1,11 @@
-import type { ClassDto, SpeciesDto, SpellDto } from '@magpies-hoard/domain';
+import type { BackgroundDto, ClassDto, SpeciesDto, SpellDto } from '@magpies-hoard/domain';
 import type { IRulesRepository, SpellFilter } from '../repositories/rulesRepository.js';
 
 export interface IRulesService {
   listSpecies(): Promise<SpeciesDto[]>;
   listClasses(): Promise<ClassDto[]>;
   listSpells(filter?: SpellFilter): Promise<SpellDto[]>;
+  listBackgrounds(): Promise<BackgroundDto[]>;
 }
 
 export class RulesService implements IRulesService {
@@ -24,5 +25,9 @@ export class RulesService implements IRulesService {
 
   public async listSpells(filter?: SpellFilter): Promise<SpellDto[]> {
     return this.rulesRepo.findSpells(filter);
+  }
+
+  public async listBackgrounds(): Promise<BackgroundDto[]> {
+    return this.rulesRepo.findBackgrounds();
   }
 }
