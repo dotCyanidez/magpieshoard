@@ -93,20 +93,24 @@ export function BackgroundView({
           <p className="mh-builder__status">Loading SRD 5.2 backgrounds...</p>
         )}
 
-        <div className="mh-detail-3col">
+        <div className="mh-detail-3col mh-detail-3col--equal">
           {/* Box 1: Seamless Collapsible Background Features */}
           <section className="mh-panel" aria-label="Background features">
-            <h2 className="mh-panel__title">
-              {selectedBackground ? `${selectedBackground.name} Features` : 'Background Features'}
+            <h2 className="mh-panel__heading">
+              {selectedBackground ? `${selectedBackground.name} features` : 'Background features'}
             </h2>
+            <p className="mh-panel__sub">Open a feature when you want the details.</p>
             {!selectedBackground ? (
               <p className="mh-panel__muted">Pick a background above to inspect its traits.</p>
             ) : (
               <>
                 <div className="mh-feature-list">
                   {selectedBackground.features.map((feature) => (
-                    <SeamlessCollapsible key={feature.id} title={feature.name}>
-                      <p className="mh-feature-list__summary">{feature.summary}</p>
+                    <SeamlessCollapsible
+                      key={feature.id}
+                      title={feature.name}
+                      summary={feature.summary}
+                    >
                       <p className="mh-feature-list__desc">{feature.description}</p>
                     </SeamlessCollapsible>
                   ))}
@@ -124,62 +128,76 @@ export function BackgroundView({
           </section>
 
           {/* Box 2: Interactive Background Choice Dropdowns */}
-          <section className="mh-panel" aria-label="Background choices">
-            <h2 className="mh-panel__title">Origin Choices</h2>
-            {!selectedBackground ? (
-              <p className="mh-panel__muted">Select a background to configure bonuses and gear.</p>
-            ) : selectedBackground.choices.length === 0 ? (
-              <p className="mh-panel__muted">No extra choices required for this background.</p>
-            ) : (
-              <div className="mh-choice-list">
-                {selectedBackground.choices.map((group) => {
-                  const currentVal = backgroundChoices[group.id] ?? '';
-                  const selectedOpt = group.options.find((o) => o.id === currentVal);
-                  const tipText =
-                    selectedOpt?.tooltip ??
-                    group.options.map((o) => `${o.label}: ${o.tooltip}`).join(' · ');
+          <section className="mh-panel mh-panel--stretch" aria-label="Background choices">
+            <div>
+              <h2 className="mh-panel__heading">Your choices</h2>
+              <p className="mh-panel__sub">Just the decisions your origin needs.</p>
+              {!selectedBackground ? (
+                <p className="mh-panel__muted">
+                  Select a background to configure bonuses and gear.
+                </p>
+              ) : selectedBackground.choices.length === 0 ? (
+                <p className="mh-panel__muted">No extra choices required for this background.</p>
+              ) : (
+                <div className="mh-choice-list">
+                  {selectedBackground.choices.map((group) => {
+                    const currentVal = backgroundChoices[group.id] ?? '';
+                    const selectedOpt = group.options.find((o) => o.id === currentVal);
+                    const tipText =
+                      selectedOpt?.tooltip ??
+                      group.options.map((o) => `${o.label}: ${o.tooltip}`).join(' · ');
 
-                  return (
-                    <div key={group.id} className="mh-choice-group">
-                      <div className="mh-choice-group__head">
-                        <label htmlFor={`bg-choice-${group.id}`} className="mh-field__label">
-                          {group.label}
-                        </label>
-                        <GoldHoverTip tip={tipText}>
-                          <span
-                            className="mh-info-badge"
-                            tabIndex={0}
-                            aria-label={`Tip for ${group.label}`}
+                    return (
+                      <div key={group.id} className="mh-choice-group">
+                        <div className="mh-choice-group__head">
+                          <label
+                            htmlFor={`bg-choice-${group.id}`}
+                            className="mh-field__label mh-field__label--gold"
                           >
-                            ⓘ
-                          </span>
-                        </GoldHoverTip>
+                            {group.label}
+                          </label>
+                          <GoldHoverTip tip={tipText}>
+                            <span
+                              className="mh-info-badge"
+                              tabIndex={0}
+                              aria-label={`Tip for ${group.label}`}
+                            >
+                              ⓘ
+                            </span>
+                          </GoldHoverTip>
+                        </div>
+                        <select
+                          id={`bg-choice-${group.id}`}
+                          className="mh-field__input mh-select-v8"
+                          value={currentVal}
+                          onChange={(e) => onSetChoice(group.id, e.target.value)}
+                        >
+                          <option value="">Select {group.label}...</option>
+                          {group.options.map((option) => (
+                            <option key={option.id} value={option.id}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                        {selectedOpt && (
+                          <p className="mh-choice-group__tip">{selectedOpt.tooltip}</p>
+                        )}
                       </div>
-                      <select
-                        id={`bg-choice-${group.id}`}
-                        className="mh-field__input"
-                        value={currentVal}
-                        onChange={(e) => onSetChoice(group.id, e.target.value)}
-                      >
-                        <option value="">Select {group.label}...</option>
-                        {group.options.map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                      {selectedOpt && <p className="mh-choice-group__tip">{selectedOpt.tooltip}</p>}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            <p className="mh-panel__footnote">2024 5e Rules · Common choice presets</p>
           </section>
 
           {/* Box 3: Your Story (Name, Alignment Toggle default No, 6 Appearance fields, Story Modal) */}
-          <section className="mh-panel mh-panel--lore" aria-label="Your story">
+          <section className="mh-panel mh-panel--stretch" aria-label="Your story">
             <div className="mh-choice-list">
-              <h2 className="mh-panel__title">Your Story</h2>
+              <div>
+                <h2 className="mh-panel__heading">Your story</h2>
+                <p className="mh-panel__sub">Name, look, and personal history.</p>
+              </div>
 
               <label className="mh-field">
                 <span className="mh-field__label">Character Name</span>
