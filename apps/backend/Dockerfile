@@ -6,7 +6,7 @@ COPY packages/domain/package.json ./packages/domain/
 COPY apps/backend/package.json ./apps/backend/
 COPY apps/frontend/package.json ./apps/frontend/
 
-RUN npm install --workspace=@magpies-hoard/domain --workspace=@magpies-hoard/backend
+RUN npm install --include-workspace-root --workspace=@magpies-hoard/domain --workspace=@magpies-hoard/backend
 
 COPY packages/domain ./packages/domain
 COPY apps/backend ./apps/backend
