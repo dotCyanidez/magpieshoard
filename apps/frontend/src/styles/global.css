@@ -737,3 +737,41 @@ button {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Step II — Class Title Level Selector & Starting Spells (MH-102) */
+.mh-class-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mh-level-select {
+  padding: 6px 12px;
+  border-radius: var(--mh-radius-sm);
+  border: 1px solid var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-gold);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mh-spell-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mh-spell-chip {
+  padding: 6px 10px;
+  border-radius: var(--mh-radius-sm);
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 12px;
+}
+
+.mh-spell-chip--active {
+  border-color: var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-gold);
+}

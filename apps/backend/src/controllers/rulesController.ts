@@ -9,6 +9,8 @@ export class RulesController {
     this.rulesService = rulesService;
     this.router = Router();
     this.router.get('/species', this.listSpecies);
+    this.router.get('/classes', this.listClasses);
+    this.router.get('/spells', this.listSpells);
   }
 
   private readonly listSpecies = async (
@@ -17,8 +19,34 @@ export class RulesController {
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const species = await this.rulesService.listSpecies();
-      res.status(200).json(species);
+      res.status(200).json(await this.rulesService.listSpecies());
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  private readonly listClasses = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      res.status(200).json(await this.rulesService.listClasses());
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  private readonly listSpells = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const classId = typeof req.query.classId === 'string' ? req.query.classId : undefined;
+      const rawLevel = typeof req.query.level === 'string' ? Number(req.query.level) : undefined;
+      const level = rawLevel !== undefined && !Number.isNaN(rawLevel) ? rawLevel : undefined;
+      res.status(200).json(await this.rulesService.listSpells({ classId, level }));
     } catch (err) {
       next(err);
     }
