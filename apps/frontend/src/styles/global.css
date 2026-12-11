@@ -1115,9 +1115,37 @@ button {
   position: relative;
   display: block;
   padding-bottom: 24px;
+  isolation: isolate;
+}
+
+.mh-ribbon-card::before,
+.mh-ribbon-card::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  width: 18px;
+  height: 26px;
+  background-color: #181d23;
+  border: 1px solid var(--mh-border-strong);
+  z-index: 2;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.mh-ribbon-card::before {
+  left: 2px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 35% 50%);
+}
+
+.mh-ribbon-card::after {
+  right: 2px;
+  clip-path: polygon(0 0, 100% 0, 65% 50%, 100% 100%, 0 100%);
 }
 
 .mh-ribbon-card__frame {
+  position: relative;
+  z-index: 1;
   margin: 0 12px;
   padding: 8px 8px 34px;
   border-radius: 4px;
@@ -1167,17 +1195,18 @@ button {
 
 .mh-ribbon-card__banner {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4px;
-  height: 44px;
+  left: 16px;
+  right: 16px;
+  bottom: 10px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: 3px;
   border: 1px solid var(--mh-border-strong);
-  background-color: #242a32;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  background-color: #1f252c;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  z-index: 3;
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease;
@@ -1200,6 +1229,14 @@ button {
 .mh-ribbon-card:hover .mh-ribbon-card__banner,
 .mh-ribbon-card--selected .mh-ribbon-card__banner {
   background-color: var(--mh-gold);
+  border-color: var(--mh-gold);
+}
+
+.mh-ribbon-card:hover::before,
+.mh-ribbon-card:hover::after,
+.mh-ribbon-card--selected::before,
+.mh-ribbon-card--selected::after {
+  background-color: #9e7a3b;
   border-color: var(--mh-gold);
 }
 
