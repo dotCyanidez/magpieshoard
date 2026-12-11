@@ -17,6 +17,8 @@ tags:
     description: Official Wizards of the Coast D&D 5e (2024) SRD 5.2 CC-BY-4.0 rules catalog (source-tagged for future homebrew)
   - name: Characters
     description: Authenticated user character roster, builder save, live sheet updates, and rests
+  - name: Homebrew
+    description: Authenticated user private Homebrew Forge CRUD (species, class, subclass, background, item, feat)
 
 components:
   securitySchemes:
@@ -450,6 +452,35 @@ components:
           minimum: 0
           description: Optional physical-dice healing total entered by player during a Short Rest
 
+    HomebrewType:
+      type: string
+      enum: [species, class, subclass, background, item, feat]
+
+    CreateHomebrewRequest:
+      type: object
+      required: [type, name, description, payload]
+      properties:
+        type: { $ref: '#/components/schemas/HomebrewType' }
+        name: { type: string, minLength: 1, maxLength: 80 }
+        shortDescription: { type: string, maxLength: 240 }
+        description: { type: string, maxLength: 5000 }
+        templateSourceId: { type: string, nullable: true, description: Optional SRD 5.2 ID cloned via Pre-Craft modal }
+        payload:
+          type: object
+          description: Type-specific 3NF rules payload (traits, modifiers, actions, spells, options, level scaling, charges)
+
+    HomebrewEntryDto:
+      allOf:
+        - $ref: '#/components/schemas/CreateHomebrewRequest'
+        - type: object
+          required: [id, ownerUserId, source, createdAt, updatedAt]
+          properties:
+            id: { type: string }
+            ownerUserId: { type: string, format: uuid }
+            source: { type: string, enum: [homebrew] }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+
 paths:
   /api/health:
     get:
@@ -841,3 +872,108 @@ paths:
           description: Not authenticated
         '404':
           description: Character not found or not owned by user
+
+  /api/homebrew:
+    get:
+      tags: [Homebrew]
+      summary: List authenticated user's private Homebrew Forge creations
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: type
+          schema: { $ref: '#/components/schemas/HomebrewType' }
+      responses:
+        '200':
+          description: Array of owned homebrew creations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/HomebrewEntryDto' }
+        '401':
+          description: Not authenticated
+    post:
+      tags: [Homebrew]
+      summary: Create a new private Homebrew entry (species, class, subclass, background, item, or feat)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateHomebrewRequest' }
+      responses:
+        '201':
+          description: Homebrew entry created and immediately available in owner's Character Creator
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HomebrewEntryDto' }
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Not authenticated
+
+  /api/homebrew/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Homebrew]
+      summary: Get an owned Homebrew entry detail
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Owned homebrew detail
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HomebrewEntryDto' }
+        '401':
+          description: Not authenticated
+        '404':
+          description: Homebrew entry not found or not owned by user
+    put:
+      tags: [Homebrew]
+      summary: Update an owned Homebrew entry
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateHomebrewRequest' }
+      responses:
+        '200':
+          description: Updated homebrew entry
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HomebrewEntryDto' }
+        '400':
+          description: Validation error
+        '401':
+          description: Not authenticated
+        '404':
+          description: Homebrew entry not found or not owned by user
+    delete:
+      tags: [Homebrew]
+      summary: Delete an owned Homebrew entry
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Homebrew entry deleted
+        '401':
+          description: Not authenticated
+        '404':
+          description: Homebrew entry not found or not owned by user

@@ -6,8 +6,9 @@ Use this guide to boot the full containerized stack, inspect Swagger UI, and run
 
 ---
 
-## 1. Git Flow Workflow (5-Developer Team & AI Agents)
+## 1. Git Flow Workflow (3-Developer Team & AI Agents)
 
+- **Parallel Ownership Lanes**: Dev 1 = Character Creation (`MH-101`–`MH-105`, `MH-202`), Dev 2 = Live Character Sheet (`MH-203`, `MH-301`–`MH-303`, `MH-401`, `MH-501`), Dev 3 = Homebrew Forge (`MH-601`–`MH-604`). All three share Epic 0 (`MH-001`, `MH-002`) + Auth (`MH-201`).
 - **Permanent branches**: `main` (releases only, tagged `vX.Y.Z`) and `develop` (shared team integration). Never commit directly to `main` or `develop`.
 - **Start a ticket (`MH-xxx`)**:
   ```bash
@@ -69,8 +70,9 @@ npm run test:e2e
 
 ## 4. End-to-End Validation Scenarios
 
-1. **Swagger Contract Check**: Open `http://localhost:3001/api/docs`, inspect Health, Auth, Rules, and Character endpoints, register a test user, authorize with Bearer token, and confirm `/api/rules/species` returns source-tagged `srd-2024` entries.
-2. **Public Builder → Auth Gate → Saved Sheet**: Open `http://localhost:5173`, click `Create a character →`, complete Steps I–VI (verify seamless collapsibles, gold hover tooltips, `Level 1 ▾` only on Class Detail, alignment toggle default `No`, Point Buy 8–15 + `★ Key Stat` badges), click `Finish & Open Sheet →`, register via the auth prompt, and verify the character saves intact and opens on the Live Character Sheet.
-3. **Live Tabletop Play & Rests**: Adjust HP and Death Saves (`○○○ / ○○○`), toggle Saving Throw proficiency, switch across all 7 octagonal rail tabs (4 full tabs + 3 clean placeholder tabs), trigger Short and Long Rest from the Rest modal, reload the page, and confirm all state persisted.
-4. **Physical Dice Only Check**: Confirm zero digital dice roller buttons or automated roll triggers exist across every screen.
-5. **Ownership Isolation Check**: Log in as a second user and confirm User A's characters cannot be viewed, modified, or deleted (`404`).
+1. **Swagger Contract Check**: Open `http://localhost:3001/api/docs`, inspect Health, Auth, Rules, Character, and Homebrew endpoints, register a test user, authorize with Bearer token, and confirm `/api/rules/species` returns source-tagged `srd-2024` entries.
+2. **Public Builder → Auth Gate → Saved Sheet**: Open `http://localhost:5173`, click `Create a character →`, complete Steps I–VI (verify seamless collapsibles, gold hover tooltips, `Level 1 ▾` only on Class Detail, alignment toggle default `No`, Point Buy 8–15 + `★ Typical Key Stat` badges), click `Finish & Open Sheet →`, register via the auth prompt, and verify the character saves intact and opens on the Live Character Sheet.
+3. **Live Tabletop Play & Rests**: Adjust HP and Death Saves (`○○○ / ○○○`), toggle Saving Throw proficiency, switch across all 7 octagonal rail tabs (including `09e` Feats/Traits, `09f` Background, and `09g-v2` inline-collapsible Creatures), trigger Short and Long Rest from the Rest modal, reload the page, and confirm all state persisted.
+4. **Homebrew Forge Check**: Open `Homebrew`, verify empty state (`HB-00`) → Hub (`HB-01`) → Pre-Craft Modal (`HB-m0`), create a custom Feat or Species, confirm it persists in `My Homebrew` (`HB-00b`) and appears in the owner's Character Creator while remaining invisible to other users (`404`).
+5. **Physical Dice Only Check**: Confirm zero digital dice roller buttons or automated roll triggers exist across every screen.
+6. **Ownership Isolation Check**: Log in as a second user and confirm User A's characters and homebrew entries cannot be viewed, modified, or deleted (`404`).

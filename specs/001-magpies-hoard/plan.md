@@ -2,11 +2,11 @@
 
 **Branch**: `001-magpies-hoard` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/001-magpies-hoard/spec.md` and Constitution `v1.4.0` from `/.specify/memory/constitution.md`.
+**Input**: Feature specification from `/specs/001-magpies-hoard/spec.md` and Constitution `v1.5.0` from `/.specify/memory/constitution.md`.
 
 ## Summary
 
-Build **Magpies Hoard**, a desktop-first (`1280×840`) D&D 5e (2024 SRD) Character Creator and Live Character Sheet web application designed strictly for players rolling real physical dice at the table (zero digital dice rollers). The system uses a **3-Layer MVVM** React + Vite + TypeScript frontend (`views/` → `viewmodels/` → `models/`) paired with a **3-Layer** Node.js + TypeScript REST API (`controllers/` + OpenAPI **Swagger UI** → `services/` → `repositories/` + PostgreSQL 16), sharing a pure framework-agnostic D&D 5e (2024) domain rules engine (`packages/domain`). All work is delivered in **vertical slices** (Epics → User Stories → small single-responsibility tickets) governed by **independent-subagent Red-Green TDD** and a strong automated QA gate (Vitest, Supertest, Playwright E2E/visual tests, ESLint/Prettier, strict TypeScript, Docker Compose, and GitHub Actions CI).
+Build **Magpies Hoard**, a desktop-first (`1280×840`) D&D 5e (2024 SRD 5.2) Character Creator, Live Character Sheet, and Homebrew Forge web application designed strictly for players rolling real physical dice at the table (zero digital dice rollers). The system uses **Object-Oriented Programming (OOP)** and **SOLID principles** across a **3-Layer MVVM** React + Vite + TypeScript frontend (`views/` → `viewmodels/` → `models/`) paired with a **3-Layer** Node.js + TypeScript REST API (`controllers/` + OpenAPI **Swagger UI** → `services/` → `repositories/` + strict-3NF PostgreSQL 16), sharing a pure framework-agnostic D&D 5e (2024) domain rules engine (`packages/domain`). Delivery is organized for a **3-developer team** working in parallel vertical-slice lanes (Dev 1: Character Creation, Dev 2: Live Sheet, Dev 3: Homebrew) using Git Flow, **independent-subagent Red-Green TDD**, and a strong automated QA gate (Vitest, Supertest, Playwright E2E/visual tests, ESLint/Prettier, strict TypeScript, Docker Compose, and GitHub Actions CI).
 
 ## Technical Context
 
@@ -49,7 +49,7 @@ Build **Magpies Hoard**, a desktop-first (`1280×840`) D&D 5e (2024 SRD) Charact
 | **I. Physical Dice First (NON-NEGOTIABLE)** | PASS | Zero roll endpoints in `contracts/openapi.yaml`; Playwright visual/E2E tests explicitly assert absence of any dice roller UI; Short Rest Hit Dice accepts player-entered physical die total only. |
 | **II. D&D 5e (2024) Rules Fidelity & Extensible Domain Engine** | PASS | Single shared `packages/domain` pure TypeScript module computes all derived stats; every rules table in `data-model.md` carries `source` (`srd-2024` / `homebrew`) + nullable `owner_user_id` for future homebrew without building homebrew UI in v1. |
 | **III. Visual Fidelity & Beginner-First UX (Hoard Dark Gold)** | PASS | Dedicated CSS token file mapped 1:1 to V8 hex palette + `DM Sans`/serif typography; seamless borderless collapsible component; `Level 1 ▾` restricted to Class Detail & Live Sheet; gold hover tooltip component; Playwright tests verify rules at `1280×840`. |
-| **IV. 3-Layer MVVM & Contract-First REST API** | PASS | Frontend strictly separated into `views/`, `viewmodels/`, `models/` (enforced by ESLint boundary rules); Backend strictly separated into `controllers/` (+ Swagger UI `/api/docs`), `services/`, `repositories/`; server-side Zod validation & per-user `WHERE id = $1 AND user_id = $2` ownership guards. |
+| **IV. 3-Layer MVVM, OOP & SOLID, Contract-First REST API** | PASS | OOP classes + SOLID (SRP, OCP, LSP, ISP, DIP) with constructor dependency injection across ViewModels, Services, Repositories, and Domain Calculators; ESLint enforces `views/` never imports `models/`; Swagger UI at `/api/docs`; server-side Zod validation & per-user `WHERE id = $1 AND user_id = $2` ownership guards for both Characters and Homebrew. |
 | **V. Independent-Subagent Red-Green TDD, Containerization & YAGNI** | PASS | Every vertical slice in `tasks.md` begins with an explicit `[TEST-SUBAGENT RED]` task before implementation `[GREEN]` tasks; `docker-compose.yml` boots full stack; GitHub Actions CI enforces typecheck, lint, Vitest, and Playwright gates. |
 
 ## Project Structure

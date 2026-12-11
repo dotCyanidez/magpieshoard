@@ -1,8 +1,10 @@
 <!--
 Sync Impact Report
-- Version change: 1.3.0 → 1.4.0 (MINOR: added Git Flow branching & 5-developer AI-agent workflow rules)
-- Modified principles: None
-- Added sections: None (expanded Development Workflow & Quality Gates with mandatory Git Flow branching rules and AI agent branch guardrails for a 5-developer team)
+- Version change: 1.4.0 → 1.5.0 (MINOR: added OOP & SOLID principles, updated team size to 3 developers, promoted Homebrew Forge into v1)
+- Modified principles:
+  - II. D&D 5e (2024) Rules Fidelity & Extensible Domain Engine → includes v1 Homebrew Forge alongside SRD 5.2
+  - IV. 3-Layer MVVM Architecture & Contract-First REST API → explicitly mandates OOP & SOLID principles across Domain, Backend, and Frontend ViewModels/Models
+- Added sections: None (updated Git Flow team size 5 → 3 developers and v1 Homebrew scope)
 - Removed sections: None
 - Follow-up TODOs: None
 -->
@@ -27,9 +29,10 @@ and modifiers, background/origin bonuses, proficiency bonus, saving throws, skil
 hit points, armor class, spellcasting progression, and rest recovery — MUST live in a
 deterministic, framework-agnostic domain rules module.
 - v1 rules content MUST cover all free-to-use D&D 5e (2024 SRD / CC-BY-4.0) content.
-- Rules definitions (species, classes, backgrounds, features, equipment, spells) MUST be
-  data-driven and source-tagged so future homebrew content can be added without rewriting core
-  engine logic, while homebrew authoring itself remains out of scope for v1.
+- Rules definitions (species, classes, subclasses, backgrounds, feats, equipment, spells, creatures)
+  MUST be data-driven and source-tagged (`srd-2024` or `homebrew` with `owner_user_id`) so both
+  official SRD 5.2 content and user-created **Homebrew Forge** content run through the exact same
+  pure domain engine without branching/hardcoded switch statements.
 - UI components MUST render derived state from the domain engine and MUST NOT duplicate rules math.
 
 *Rationale*: Centralizing data-driven rules logic prevents calculation drift across builder,
@@ -56,30 +59,50 @@ referenced or edited. Implementations MUST uphold these non-negotiable UX rules:
 *Rationale*: Ensures visual consistency across all 26 screens and lowers cognitive load for new
 D&D players.
 
-### IV. 3-Layer MVVM Architecture & Contract-First REST API
-The application MUST be structured using a strict **3-Layer MVVM** architecture on the frontend
-paired with a clean **3-Layer** backend REST API:
+### IV. 3-Layer MVVM, OOP & SOLID Principles, and Contract-First REST API
+The application MUST be structured using **Object-Oriented Programming (OOP)** and **SOLID
+principles** across a strict **3-Layer MVVM** frontend paired with a clean **3-Layer** backend
+REST API:
+- **OOP & SOLID (NON-NEGOTIABLE)**:
+  - **Single Responsibility (SRP)**: Every class (ViewModel, Service, Repository, Domain
+    Calculator) and vertical-slice ticket MUST have one clear responsibility and one reason to
+    change.
+  - **Open/Closed (OCP)**: Domain calculators, OAuth providers (`IOAuthProviderClient`), and
+    Homebrew content types MUST be extensible through interfaces and polymorphism without modifying
+    core engine logic.
+  - **Liskov Substitution (LSP)**: Concrete implementations (PostgreSQL Drizzle repositories vs.
+    in-memory test doubles; Google OAuth vs. CI test stub) MUST be cleanly substitutable behind
+    their interfaces.
+  - **Interface Segregation (ISP)**: Prefer focused, role-specific interfaces (e.g.,
+    `IReadRulesRepository` vs. `IWriteHomebrewRepository`) over large catch-all interfaces.
+  - **Dependency Inversion (DIP)**: High-level ViewModels and Services MUST depend on abstractions
+    injected via constructors — NEVER instantiating concrete HTTP clients or database repositories
+    directly.
 - **Frontend (3-Layer MVVM)**:
   1. **View Layer**: Thin, declarative React components responsible solely for rendering and
      forwarding user actions to the ViewModel. Views MUST NOT contain D&D rules math, direct HTTP
      calls, or persistence logic.
-  2. **ViewModel Layer**: State and presentation-logic controllers (e.g., typed ViewModel hooks /
-     classes) that expose observable UI state and commands to Views, orchestrate drafts and
-     validation, and delegate to the Model layer. ViewModels MUST be independently unit-testable.
+  2. **ViewModel Layer**: Encapsulated OOP TypeScript ViewModel classes (wrapped by thin React
+     binding hooks) that expose observable UI state and commands to Views, orchestrate drafts and
+     validation, and depend on injected Model interfaces. ViewModels MUST be independently
+     unit-testable.
   3. **Model Layer**: Domain entities, the pure D&D 5e (2024) rules engine, and typed API/data
-     clients communicating with the backend.
+     client classes implementing Model interfaces.
 - **Backend (3-Layer REST API)**:
   1. **Presentation / API Layer**: REST controllers, request/response DTO validation, and OpenAPI
      3 specification exposed via **Swagger UI**.
-  2. **Business / Service Layer**: Use-case services, authentication/ownership enforcement, and
-     shared D&D 5e (2024) domain rules validation.
-  3. **Data Access Layer**: Repositories and PostgreSQL persistence.
+  2. **Business / Service Layer**: OOP use-case service classes (`AuthService`, `RulesService`,
+     `CharacterService`, `HomebrewService`), authentication/ownership enforcement, and shared
+     D&D 5e (2024) domain rules validation.
+  3. **Data Access Layer**: Repository classes implementing repository interfaces over PostgreSQL
+     (strict 3NF via Drizzle ORM).
 - Every client–server boundary MUST be governed by explicit OpenAPI-documented REST contracts
   validated server-side. Authentication and per-user resource ownership MUST be enforced on the
-  server for every saved character read, create, update, and delete operation.
+  server for every saved character and homebrew read, create, update, and delete operation.
 
-*Rationale*: Enforces clear separation of concerns across 3 explicit layers, makes ViewModels and
-services independently testable, and provides self-documenting API contracts via Swagger UI.
+*Rationale*: Enforces textbook OOP & SOLID software architecture across 3 explicit layers, makes
+every ViewModel and Service trivially unit-testable via dependency injection, and provides
+self-documenting API contracts via Swagger UI.
 
 ### V. Independent-Subagent Red-Green TDD, Containerization & Simplicity (YAGNI)
 All feature development MUST follow strict **Red-Green-Refactor Test-Driven Development** with
@@ -125,20 +148,22 @@ behavior and D&D 5e (2024) rules.
   or discarded after identity verification (preferring minimal PII retention); authenticated
   sessions MUST use signed `HttpOnly` cookies (or Bearer JWT in Swagger UI) validated server-side;
   users MUST only access or mutate characters they own.
-- **Content & Scope Boundary (v1)**: All free-to-use D&D 5e (2024 SRD) content; homebrew authoring
-  omitted in v1 but data model designed to support it later; 7-tab octagonal rail present on the
-  Live Character Sheet (4 V8-designed tabs fully specified; 3 additional rail tabs deferred for
-  content clarification).
+- **Content & Scope Boundary (v1)**: Official Wizards of the Coast D&D 5e (2024) SRD 5.2
+  (CC-BY-4.0) content + **Homebrew Forge** (private user-owned homebrew Species, Classes,
+  Subclasses, Backgrounds, Items, and Feats); full 7-tab octagonal rail on the Live Character Sheet
+  (`Abilities/Senses/Saves`, `Inventory`, `Spells`, `Actions`, `Feats/Traits/Proficiencies`,
+  `Background`, and `Extra` inline-collapsible Creatures).
 
 ## Development Workflow & Quality Gates
 
-- **Git Flow Branching Strategy (5-Developer Team — NON-NEGOTIABLE)**:
+- **Git Flow Branching Strategy (3-Developer Team — NON-NEGOTIABLE)**:
   All human developers and AI coding assistants MUST follow **Git Flow**:
   - `main`: Production / release-ready branch ONLY. NEVER commit directly to `main`. Receives
     merges ONLY from `release/*` or `hotfix/*` via Pull Request with passing CI and peer review,
     and is tagged with SemVer (`vX.Y.Z`).
-  - `develop`: Shared integration branch for the 5-developer team. NEVER commit feature work
-    directly to `develop`. All vertical-slice tickets merge into `develop` via Pull Request.
+  - `develop`: Shared integration branch for the 3-developer team (Dev 1: Character Creation,
+    Dev 2: Live Sheet, Dev 3: Homebrew). NEVER commit feature work directly to `develop`. All
+    vertical-slice tickets merge into `develop` via Pull Request.
   - `feature/<ticket-id>-<short-name>` (e.g., `feature/MH-101-species-selection`): Branched from
     `develop` for every single-responsibility vertical-slice ticket; merged back into `develop`
     via PR once all QA gates pass and deleted after merge.
@@ -185,4 +210,4 @@ behavior and D&D 5e (2024) rules.
   adherence to these principles; any deliberate exception MUST be documented with explicit
   justification.
 
-**Version**: 1.4.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 1.5.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-11

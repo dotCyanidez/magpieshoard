@@ -163,7 +163,7 @@ All **9 core rules entity tables** (`species`, `classes`, `subclasses`, `backgro
 
 ---
 
-## 3. Incremental Migration Rollout by Epic (5-Developer Team)
+## 3. Incremental Migration Rollout by Epic (3-Developer Parallel Lane Team)
 
 | Epic | Tables Migrated & Seeded |
 |---|---|

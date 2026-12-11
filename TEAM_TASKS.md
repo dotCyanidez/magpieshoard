@@ -1,15 +1,23 @@
-# Magpies Hoard — Team Task Guide (5-Developer Student Handbook)
+# Magpies Hoard — Team Task Guide (3-Developer Student Handbook)
 
-Welcome to **Magpies Hoard** — our D&D 5e (2024 rules) Character Creator & Live Character Sheet web app!
+Welcome to **Magpies Hoard** — our D&D 5e (2024 rules) Character Creator, Live Character Sheet & Homebrew Forge web app!
 
-This guide translates our technical Spec Kit (`specs/001-magpies-hoard/`) into a clear, step-by-step **ticket board** written for our 5-person student team. Every ticket is a **vertical slice** — meaning one ticket builds a complete working feature from **Database → Backend API → Frontend UI** so you can actually click through it and test it end-to-end.
+This guide translates our technical Spec Kit (`specs/001-magpies-hoard/`) into a clear, step-by-step **ticket board** written for our **3-person student team**, split cleanly into **3 parallel ownership lanes** (Character Creation, Live Sheet, and Homebrew). Every ticket is a **vertical slice** — meaning one ticket builds a complete working feature from **PostgreSQL 16 Database → Backend API → Frontend UI** so you can actually click through it and test it end-to-end.
 
 ---
 
-## 1. The 5 Golden Rules (Read Before Coding!)
+## 1. The 6 Golden Rules (Read Before Coding!)
 
 1. **Physical Dice Only (No Dice Roller!):** Magpies Hoard is for players rolling *real physical dice* at the table. Never add a "Roll" button, randomizer, or dice log anywhere.
-2. **3-Layer Architecture Everywhere:**
+2. **OOP & SOLID Principles Everywhere:**
+   - Write clean **Object-Oriented TypeScript** classes & interfaces across Domain, Backend, and Frontend ViewModels.
+   - Follow **SOLID**:
+     - **S (Single Responsibility):** One clear job per class (e.g. `CharacterService` handles business rules, `CharacterRepository` only talks to PostgreSQL, `CharacterController` only handles HTTP).
+     - **O (Open/Closed):** Extend rules/homebrew types by adding new strategy/calculator classes rather than modifying giant `if/else` blocks.
+     - **L (Liskov Substitution):** Any mock/stub (like `MockOAuthProviderClient` in CI tests) must work identically wherever the interface (`IOAuthProviderClient`) is expected.
+     - **I (Interface Segregation):** Keep interfaces small and focused (`IUserRepository`, `ICharacterRepository`, `IRulesRepository`, `IHomebrewRepository`).
+     - **D (Dependency Inversion):** Services depend on **interfaces** injected via the constructor — never instantiate raw database clients directly inside a Service.
+3. **3-Layer Architecture Everywhere:**
    - **Frontend (3-Layer MVVM):**
      - `views/` — React UI only. **No math, no `fetch()` calls.**
      - `viewmodels/` — State, button actions, and form logic (easy to unit test without a browser!).
@@ -17,9 +25,9 @@ This guide translates our technical Spec Kit (`specs/001-magpies-hoard/`) into a
    - **Backend (3-Layer REST API):**
      - `controllers/` — HTTP routes, request validation, and **Swagger UI** (`/api/docs`).
      - `services/` — Business logic, auth/ownership checks, and D&D rules validation.
-     - `repositories/` — PostgreSQL database queries (Drizzle ORM).
+     - `repositories/` — PostgreSQL 16 database queries (Drizzle ORM, 61-table strict 3NF schema).
    - **Shared Rules (`packages/domain`):** All D&D 5e (2024) math lives in one pure TypeScript folder so Frontend and Backend always get the exact same numbers.
-3. **Git Flow (Never Push to `main` or `develop`!):**
+4. **Git Flow (Never Push to `main` or `develop`!):**
    - `main` = final exam/release code only.
    - `develop` = shared team integration branch.
    - Every ticket gets its own branch from `develop`:
@@ -29,29 +37,35 @@ This guide translates our technical Spec Kit (`specs/001-magpies-hoard/`) into a
      git checkout -b feature/MH-101-species-selection
      ```
    - When done, open a **Pull Request → `develop`** (needs green CI + **1 teammate review**).
-4. **Red-Green TDD (Tests First — No Cheating!):**
+5. **Red-Green TDD (Tests First — No Cheating!):**
    - **RED:** Before writing feature code (or using an AI agent), have a **separate test subagent** write the tests strictly from the ticket & OpenAPI spec — and run them to confirm they **FAIL (Red)**.
    - **GREEN:** Write the feature code until those tests **PASS (Green)**. Never delete or weaken tests just to make them pass!
    - **REFACTOR:** Clean up your code while keeping all tests green.
-5. **Visual Source of Truth:** Always match **Figma V8 (`Hoard Dark Gold`)** (`Si0A5J6cAEl21sHdXAPCYc`, page `39:2`). Never look at V1–V7.
+6. **Visual Source of Truth:** Always match **Figma V8 (`Hoard Dark Gold`)** (`Si0A5J6cAEl21sHdXAPCYc`, page `39:2`). Never look at V1–V7.
 
 ---
 
-## 2. How Our 5-Developer Team Splits the Work
+## 2. How Our 3-Developer Team Splits the Work (3 Parallel Lanes!)
 
 ```text
-Phase 1 & 2 (Everyone together or 2 devs):
-  [MH-001] Monorepo, Docker, Swagger, CI  ──▶  [MH-002] Hoard Dark Gold UI & Home
-                                                      │
-         ┌──────────────┬──────────────┬──────────────┼──────────────┐
-         ▼              ▼              ▼              ▼              ▼
-      Dev 1          Dev 2          Dev 3          Dev 4          Dev 5
-   [MH-101]       [MH-102]       [MH-103]       [MH-104]       [MH-201]
-    Species     Class+Spells   Background &    Point Buy       Google OAuth
-   (Step I)       (Step II)    Story (III)     Abilities (IV)  & Email Auth
+Shared Kickoff (All 3 Devs together — ~2–3 days):
+  [MH-001] Monorepo, Docker, 3NF PostgreSQL + Demo Seed (Rowan Halstead), Swagger, CI
+     └──▶ [MH-002] Hoard Dark Gold UI & Home  +  [MH-201] Google OAuth & Email Auth
+                                       │
+          ┌────────────────────────────┼────────────────────────────┐
+          ▼                            ▼                            ▼
+    Dev 1: Character             Dev 2: Live                  Dev 3: Homebrew
+        Creation               Character Sheet                     Forge
+   ──────────────────         ──────────────────             ──────────────────
+   [MH-101] Species           [MH-203] My Characters         [MH-601] Vault, Hub,
+   [MH-102] Class & Spells    [MH-301] Tab 1 + HP/Saves               Pre-Craft & CRUD
+   [MH-103] Background/Story  [MH-302] Tabs 2–4 (Inv/Spl/Act)[MH-602] Modals + Feat &
+   [MH-104] Point Buy Stats   [MH-303] 7-Rail & Tabs 5–7              Species (MVP)
+   [MH-105] Equip & Summary   [MH-401] Short & Long Rest     [MH-603] Magic Item & BG
+   [MH-202] Save Draft Gate   [MH-501] Full SRD & Lv 1–20    [MH-604] Subclass & Class
 ```
 
-Once **Epic 0 (`MH-001` & `MH-002`)** is merged into `develop`, all 5 developers can work in parallel on separate `feature/MH-xxx-*` branches without stepping on each other's toes!
+> **Why Dev 2 is NEVER blocked waiting for Dev 1:** In `MH-001`, we seed a ready-made demo character (**Rowan Halstead**, Level 1 Human Paladin) directly into PostgreSQL! That means Dev 2 can build and test the entire Live Character Sheet from Day 1 while Dev 1 builds the 6-step Character Creator and Dev 3 builds the Homebrew Forge in parallel.
 
 ---
 
@@ -202,23 +216,53 @@ Before you open a Pull Request into `develop`, run these commands and make sure 
 
 ### Epic 5 — Complete SRD 5.2 Catalog, Level 1–20 Scaling & Final QA
 
-#### Ticket `MH-501` — Full WotC SRD 5.2 Catalog & Level 1–20 Scaling
+#### Ticket `MH-501` — Full WotC SRD 5.2 Catalog & Level 1–20 Scaling *(Dev 2 Lane)*
 - **Branch:** `feature/MH-501-srd-catalog-and-leveling`
 - **What you're building:** Complete free-to-use **Wizards of the Coast SRD 5.2 (CC-BY-4.0)** seed data (**9 Species**, **12 Classes + 1 SRD Subclass each**, **4 Backgrounds**, **17 Feats**, core equipment, SRD spells — all tagged `srd-2024`), working `Level 1 ▾` scaling (Levels `1..20`) on Class Detail & Live Sheet, and the mandatory **CC-BY-4.0 attribution notice** in the app footer and `README.md`.
 - **Tests (Red → Green):** Vitest checks Level 1 → 5 → 20 proficiency bonus (`+2..+6`), HP, features, and spell slots; Playwright changes level on Live Sheet and confirms persistence across reload.
 
+---
+
+### Epic 6 — Homebrew Forge *(Dev 3 Lane — Runs in Parallel from Day 1!)*
+
+#### Ticket `MH-601` — My Homebrew Vault, Type Hub, Pre-Craft Modal & `/api/homebrew` CRUD
+- **Branch:** `feature/MH-601-homebrew-hub-crud`
+- **What you're building:** The `My Homebrew` empty state (`HB-00`: *"Who will you be next?"* style empty vault) & saved vault (`HB-00b`), the 3×2 Type Hub (`HB-01`: Species, Full Class, Subclass, Magic Item, Feat, Background), the Pre-Craft Modal (`HB-m0`: Create from Scratch vs Copy SRD 5.2), Detail view (`HB-06`), and owner-scoped `/api/homebrew` REST endpoints.
+- **Backend (OOP/SOLID):** `IHomebrewRepository` / `HomebrewRepository` (queries SRD tables where `source = 'homebrew'` and `owner_user_id = user.id`) → `HomebrewService` → `HomebrewController` (`GET/POST /api/homebrew`, `GET/PUT/DELETE /api/homebrew/:id`).
+- **Frontend MVVM:** `homebrewModel` → `homebrewViewModel` → `MyHomebrewPage`, `HomebrewHubPage`, `PreCraftModal`, `HomebrewDetailPage`.
+- **Tests (Red → Green):** Supertest verifies owner-scoped CRUD and `404` for User B; Playwright tests empty state → Hub → Pre-Craft Modal → saved vault.
+
+#### Ticket `MH-602` — Shared Modular Modals + Feat & Species Creators *(Homebrew MVP)*
+- **Branch:** `feature/MH-602-homebrew-feat-species`
+- **What you're building:** The reusable modular attachment modals (`Prerequisites`, `Modifier`, `Spell`, `Creature`, `Option`, `Action`, `Lv Override`, `Add Trait`, `Level Scaling`), plus the **Feat Creator** (`10`/`10b`) and **Species Creator** (`HB-02` 2-step `I. Species & Traits | II. Overview`, `HB-02t` Add Species Trait, `HB-02b` Overview).
+- **Tests (Red → Green):** Supertest validates and persists custom Feats & Species; Playwright creates a custom Species & Feat and verifies they appear immediately in the owner's Character Creator.
+
+#### Ticket `MH-603` — Magic Item & Background Creators
+- **Branch:** `feature/MH-603-homebrew-item-background`
+- **What you're building:** The **Magic Item Creator** (`HB-05`/`HB-05b` — base item inheritance, rarity, attunement, charges, modifiers) and **Background Creator** (`HB-07`/`HB-07b` — skill/tool proficiencies, Origin Feat, starting equipment).
+- **Tests (Red → Green):** Supertest CRUD + validation tests; Playwright walks both creators through to Overview.
+
+#### Ticket `MH-604` — Subclass & Full Class Creators
+- **Branch:** `feature/MH-604-homebrew-class-subclass`
+- **What you're building:** The **Subclass Creator** (`HB-04`/`HB-04b` — attach custom archetype to any SRD 5.2 class) and **Full Class Creator** (`HB-03`/`HB-03b` — Hit Die, `class_key_stats`, saving throws, spellcasting profile, L1–20 progression table).
+- **Tests (Red → Green):** Supertest validates class/subclass schemas; Playwright walks both creators through to Overview.
+
+---
+
+### Release QA — Final Pre-Exam Gate *(All 3 Developers Together)*
+
 #### Ticket `MH-502` — Release QA, Swagger Audit & Docker Smoke Gate
 - **Branch:** `release/v1.0.0` (cut from `develop` → merged into `main` & `develop`, tagged `v1.0.0`)
 - **What you're building:** Final pre-exam quality pass:
-  - Audit Swagger UI (`/api/docs`) against every backend route.
-  - Run full Playwright visual & zero-dice-roller DOM audit across all screens at `1280×840`.
+  - Audit Swagger UI (`/api/docs`) against every backend route (including `/api/homebrew/*`).
+  - Run full Playwright visual & zero-dice-roller DOM audit across Character Creator, Live Sheet (all 7 tabs), and Homebrew Forge at `1280×840`.
   - Clean `docker compose up --build` smoke test + green GitHub Actions CI.
 
 ---
 
 ## 5. Quick Reference Links (Full Spec Kit)
-- Project Rules & Architecture: [constitution.md](.specify/memory/constitution.md)
+- Project Rules, OOP & SOLID, Git Flow: [constitution.md](.specify/memory/constitution.md)
 - Detailed Requirements: [spec.md](specs/001-magpies-hoard/spec.md)
-- Database & D&D Math: [data-model.md](specs/001-magpies-hoard/data-model.md)
+- Database (61-Table 3NF PostgreSQL 16) & D&D Math: [data-model.md](specs/001-magpies-hoard/data-model.md)
 - REST API / Swagger Contract: [openapi.yaml](specs/001-magpies-hoard/contracts/openapi.yaml)
-- Granular Task Checklist (`T001`–`T053`): [tasks.md](specs/001-magpies-hoard/tasks.md)
+- Granular Task Checklist (`T001`–`T062`): [tasks.md](specs/001-magpies-hoard/tasks.md)

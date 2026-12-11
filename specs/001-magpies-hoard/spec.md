@@ -92,6 +92,22 @@ A player can choose from the full catalog of free-to-use D&D 5e (2024 SRD) speci
 
 ---
 
+### User Story 6 - Create and Manage Custom Homebrew Content ("Homebrew Forge") (Priority: P4)
+
+An authenticated player opens `My Homebrew` (showing the `"What will you forge next?"` empty state when empty, or their saved vault with category filters when populated), picks a creation type (`Species`, `Full Class`, `Subclass`, `Background`, `Magic Item`, or `Feat`), chooses whether to `Create from Scratch` or `Copy SRD 5.2 Template` before crafting, and builds custom D&D 5e (2024) content using shared modular mechanics modals (`Prerequisites`, `Modifiers`, `Spells`, `Options`, `Actions`, `Action Level Overrides`, `Level Scaling`, `Creatures`). Saved private homebrew entries automatically become selectable inside the owner's Character Creator.
+
+**Why this priority**: Enables players and DMs to bring custom lineages, classes, subclasses, backgrounds, items, and feats to the table while reusing the exact same deterministic rules engine and Hoard Dark Gold UX.
+
+**Independent Test**: Can be fully tested by opening `My Homebrew`, creating a custom Feat and Species via the Pre-Craft modal and modular attachment modals, saving them to the vault, confirming they appear in the owner's Character Creator (and NOT in another user's account), and editing/deleting them cleanly.
+
+**Acceptance Scenarios**:
+
+1. **Given** an authenticated user with no homebrew opens `My Homebrew`, **When** the page loads, **Then** the empty-state forge view (`HB-00`) displays `"What will you forge next?"` and `Start a new homebrew →`, which opens the 3×2 Type Hub (`HB-01`).
+2. **Given** a user picks a creation type on `HB-01`, **When** they click a type card, **Then** the Pre-Craft modal (`HB-m0`) prompts them to `Create from Scratch` or `Copy SRD 5.2 Template` before entering the creator screen.
+3. **Given** a user creates and saves a custom Homebrew Species, Feat, Item, Background, Subclass, or Class, **When** they open the Character Creator while logged in, **Then** their private homebrew entry appears alongside official SRD 5.2 options and calculates derived stats accurately with zero digital dice rollers.
+
+---
+
 ### Edge Cases
 
 - **Unauthenticated Save / Session Expiry**: If a user completes the builder while logged out (or their session expires mid-build) and clicks `Finish & Open Sheet →`, the builder draft MUST be preserved across login/registration so no selections are lost.
@@ -124,7 +140,7 @@ A player can choose from the full catalog of free-to-use D&D 5e (2024 SRD) speci
 - **FR-016 (Live Character Sheet — 7-Tab Rail & Tabs 5–7)**: All 7 tabs on the far-right octagonal rail MUST be rendered and navigable, including Tabs 5–7 as designed in Figma V8: `Feats, Traits & Proficiencies` (`09e`: seamless inline collapsible features + proficiencies/languages grid), `Background` (`09f`: Character Bio 6 appearance fields + optional alignment + Your Story), and `Extra` (`09g-v2`: Your Creatures with inline-collapsible creature stat blocks and interactive `Mark as fav` / `Unmark` toggle).
 - **FR-017 (Live Play State — HP, Death Saves & Level)**: On the Live Character Sheet, players MUST be able to adjust current Hit Points (`current / max`), toggle Death Save successes and failures (`○○○ / ○○○`), toggle Saving Throw proficiencies, and change character level via `Level 1 ▾`, with all changes persisted to the saved character.
 - **FR-018 (Short & Long Rest Recovery)**: Players MUST be able to open the Rest modal from the Live Character Sheet and trigger a Short Rest or Long Rest that restores eligible HP, spell slots, Death Saves, and rest-limited feature uses according to D&D 5e (2024) rules and persists the updated state.
-- **FR-019 (Extensible SRD 5.2 Rules Catalog & Legal Attribution)**: All rules reference data MUST be modeled as structured, source-tagged reference entries (`srd-2024`, extensible for future `homebrew`) covering the official **D&D 5e (2024) SRD 5.2 (CC-BY-4.0)** scope: **9 Species** (*Dragonborn, Dwarf, Elf, Gnome, Goliath, Halfling, Human, Orc, Tiefling*), **12 Classes (L1–20) with 1 SRD Subclass each**, **4 Backgrounds** (*Acolyte, Criminal, Sage, Soldier*), **17 Feats**, core equipment, and SRD spells. Homebrew authoring UI MUST NOT be included in v1. The application footer and documentation MUST include the verbatim Wizards of the Coast CC-BY-4.0 SRD 5.2 attribution notice without extra endorsement wording.
+- **FR-019 (SRD 5.2 Rules Catalog, Homebrew Forge & Legal Attribution)**: All rules reference data MUST be modeled as structured, source-tagged reference entries (`srd-2024` or user-owned `homebrew`) covering the official **D&D 5e (2024) SRD 5.2 (CC-BY-4.0)** scope (**9 Species**, **12 Classes (L1–20) with 1 SRD Subclass each**, **4 Backgrounds**, **17 Feats**, core equipment, and SRD spells) PLUS private authenticated **Homebrew Forge** creation, editing, viewing, and deletion for `Species`, `Full Class`, `Subclass`, `Background`, `Magic Item`, and `Feat` (with pre-craft Scratch vs. Copy SRD 5.2 modal and shared modular mechanics modals). Private homebrew entries MUST be visible only to their owning user and automatically available in their Character Creator. The application footer and documentation MUST include the verbatim Wizards of the Coast CC-BY-4.0 SRD 5.2 attribution notice without extra endorsement wording.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -148,7 +164,7 @@ A player can choose from the full catalog of free-to-use D&D 5e (2024 SRD) speci
 
 - **Target Viewport**: Desktop-first (`1280×840` reference layout from Figma V8); responsive mobile/tablet layouts are out of scope for v1.
 - **Ruleset & Licensing**: v1 includes official Wizards of the Coast **System Reference Document 5.2 (SRD 5.2, CC-BY-4.0)** content: 9 Species (*Dragonborn, Dwarf, Elf, Gnome, Goliath, Halfling, Human, Orc, Tiefling*), 12 Classes (Levels 1–20) with 1 SRD Subclass each (*Berserker, Lore, Life, Land, Champion, Open Hand, Devotion, Hunter, Thief, Draconic, Fiend, Evocation*), 4 Backgrounds (*Acolyte, Criminal, Sage, Soldier*), 17 Feats, core equipment, and SRD spells. Non-SRD content (such as Aasimar or proprietary subclasses) is excluded. The required CC-BY-4.0 attribution statement is displayed in the app footer and README.
-- **Homebrew Deferral**: Homebrew creation, editing, and sharing are explicitly omitted from v1, while rules data modeling remains source-tagged and extensible so homebrew can be added in a future release.
+- **Homebrew Scope (v1)**: Private user-owned Homebrew Forge creation, editing, viewing, and deletion are included in v1 (prioritizing Feat, Species, and Magic Item first, followed by Background, Subclass, and Full Class); public community homebrew publishing/sharing is deferred to a future release.
 - **Deferred Sheet Rail Tabs**: The far-right octagonal rail displays all 7 tabs as navigable controls, with tabs 1–4 (`Abilities, Senses & Saves`, `Inventory`, `Spells`, `Actions`) fully specified in v1 and tabs 5–7 intentionally deferred pending future content clarification (noted here for follow-up).
 - **Authentication Scope**: Google OAuth sign-in (extensible to additional OAuth providers) and standard email + password registration/login are supported in v1; email verification and password-reset email delivery flows are out of scope for v1.
 - **Single-Class Focus (v1)**: Characters in v1 have a single class (Levels 1–20); multiclassing is out of scope for v1.

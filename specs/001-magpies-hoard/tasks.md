@@ -3,17 +3,21 @@
 description: "Dependency-ordered vertical-slice task list for Magpies Hoard (3-Layer MVVM + 3-Layer REST/Swagger + Independent-Subagent Red-Green TDD)"
 ---
 
-# Tasks: Magpies Hoard — D&D 5e (2024) Character Creator & Live Sheet
+# Tasks: Magpies Hoard — D&D 5e (2024) Character Creator, Live Sheet & Homebrew Forge
 
 **Input**: Design documents from `/specs/001-magpies-hoard/`
-**Prerequisites**: `plan.md`, `spec.md`, `research.md`, `data-model.md`, `contracts/openapi.yaml`, `epics-and-stories.md`, `.specify/memory/constitution.md` (`v1.4.0`)
+**Prerequisites**: `plan.md`, `spec.md`, `research.md`, `data-model.md`, `contracts/openapi.yaml`, `epics-and-stories.md`, `.specify/memory/constitution.md` (`v1.5.0`)
 
-**Git Flow Branching (MANDATORY — 5-Developer Team & AI Agents)**:
+**OOP & SOLID Engineering Standard (MANDATORY — Constitution Principle III)**:
+- All domain calculators (`packages/domain`), backend classes (`repositories/`, `services/`, `controllers/`), and frontend ViewModels/Models MUST apply **Object-Oriented Programming (OOP)** and **SOLID** principles (SRP, OCP, LSP, ISP, DIP) with constructor-injected interfaces (`IUserRepository`, `ICharacterRepository`, `IRulesRepository`, `IHomebrewRepository`, `IOAuthProviderClient`).
+
+**Git Flow Branching (MANDATORY — 3-Developer Parallel Lane Team & AI Agents)**:
+- **Dev 1 — Character Creation** (`MH-101`–`MH-105`, `MH-202`) | **Dev 2 — Live Character Sheet** (`MH-203`, `MH-301`–`MH-303`, `MH-401`, `MH-501`) | **Dev 3 — Homebrew Forge** (`MH-601`–`MH-604`). All three collaborate on Epic 0 (`MH-001`, `MH-002`) + Auth (`MH-201`).
 - **NEVER commit feature code directly to `main` or `develop`.**
 - Before starting any ticket (`MH-xxx`), verify `git branch --show-current`, pull latest `develop`, and branch: `git checkout -b feature/<ticket-id>-<short-name> develop` (e.g., `feature/MH-101-species-selection`).
 - Open a Pull Request into `develop` (requires passing CI + 1 peer review). Releases use `release/vX.Y.Z` → `main` + `develop`; urgent fixes use `hotfix/<name>` → `main` + `develop`.
 
-**Tests (MANDATORY — Constitution Principle V)**:
+**Tests (MANDATORY — Constitution Principle VI)**:
 Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 1. **`[TEST-SUBAGENT RED]`**: A separate subagent writes the Vitest unit/ViewModel/API integration tests and Playwright E2E/visual tests strictly from `spec.md`, `data-model.md`, and `contracts/openapi.yaml` *before* production code exists, and verifies they **FAIL (Red)**.
 2. **`[GREEN]`**: Implement Backend (Repository → Service → Controller/Swagger) and Frontend MVVM (Model → ViewModel → View) to make those tests **PASS (Green)** without weakening assertions.
@@ -22,7 +26,7 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 ## Format: `[ID] [P?] [Story?] Description`
 
 - **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
-- **[Story]**: Maps to User Stories in `spec.md` (`[US1]`–`[US5]`) and tickets in `epics-and-stories.md` (`MH-xxx`)
+- **[Story]**: Maps to User Stories in `spec.md` (`[US1]`–`[US6]`) and tickets in `epics-and-stories.md` (`MH-xxx`)
 
 ---
 
@@ -44,7 +48,7 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 
 **⚠️ CRITICAL**: No user story work begins until Phase 2 passes its foundation check.
 
-- [ ] T006 Initialize PostgreSQL Drizzle strict-3NF schema (matching `data-model.md` & Figma ER Diagram `14:2` in `KxYVZCg0kMeamkYS6hNq4x`: `users` with `display_name` & nullable `password_hash`, `oauth_accounts` with composite `UQ1(provider, provider_account_id)`, normalized SRD 5.2.1 tables with `source` & `owner_user_id`, `class_key_stats`, `characters`, `character_bio`, `character_live_state`, `character_ability_scores`, `character_choices`, `character_expended_features`, `character_spell_slots`, `character_save_overrides`, `character_creatures`, and Zone 5/6 lookup tables) in `apps/backend/src/db/schema.ts` and migration runner in `apps/backend/src/db/migrate.ts`
+- [ ] T006 Initialize PostgreSQL 16 Drizzle strict-3NF schema (matching `data-model.md` & Figma ER Diagram `14:2` in `KxYVZCg0kMeamkYS6hNq4x`: `users` with `display_name` & nullable `password_hash`, `oauth_accounts` with composite `UQ1(provider, provider_account_id)`, normalized SRD 5.2.1 tables with `source` & `owner_user_id`, `class_key_stats`, `characters`, `character_bio`, `character_live_state`, `character_ability_scores`, `character_choices`, `character_expended_features`, `character_spell_slots`, `character_save_overrides`, `character_creatures`, and Zone 5/6 lookup tables) + **demo character seed (*Rowan Halstead*, Level 1 Human Paladin, Soldier)** so Dev 2 (Live Sheet) is unblocked from Day 1, in `apps/backend/src/db/schema.ts`, `apps/backend/src/db/migrate.ts`, and `apps/backend/src/db/seed/demoCharacter.ts`
 - [ ] T007 [P] Create Express app shell with Zod request validation middleware, centralized error handler, `GET /api/health`, and Swagger UI mounting `specs/001-magpies-hoard/contracts/openapi.yaml` at `/api/docs` in `apps/backend/src/app.ts`, `apps/backend/src/swagger/setupSwagger.ts`, and `apps/backend/src/server.ts`
 - [ ] T008 [P] Define shared D&D 5e (2024) domain types and Zod validation schemas (quoting exact `data-model.md` constraints: name `1..80`, level `1..20`, base ability `8..15`, Point Buy `<= 27`, `useAlignment` default `false`, backstory max `5000`) in `packages/domain/src/types/index.ts` and `packages/domain/src/schemas/index.ts`
 - [ ] T009 [P] Create Hoard Dark Gold design tokens (`#12151A`, `#1B2026`, `#171B20`, `#D6AB61`, `#28241A`, `#829B8A`, `#34393D`, `#F0E9DB`, `#ADB0AC`), `DM Sans` + serif typography in `apps/frontend/src/styles/tokens.css` and `apps/frontend/src/styles/global.css`, and bundle V8 artwork assets in `apps/frontend/public/assets/`
@@ -181,35 +185,67 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 
 ---
 
-## Phase 8: Polish, Release QA & Docker Verification (Epic 5 — MH-502)
+## Phase 8: User Story 6 — Homebrew Forge (Epic 6 — Priority: P2/P3 — Dev 3 Lane)
+
+**Goal**: Deliver private per-user Homebrew Forge matching Figma V8 (`HB-00`–`HB-07b`, `10`–`10b`), backed by the same normalized 3NF SRD tables (`source = 'homebrew'`, `owner_user_id = user.id`) and `/api/homebrew/*` REST endpoints so creations appear immediately in the owner's Character Creator while remaining invisible to other users.
+
+**Independent Test**: Open `Homebrew` → view empty state (`HB-00`) → Hub (`HB-01`) → Pre-Craft Modal (`HB-m0`) → create a custom Feat and Species → verify persistence in `My Homebrew` (`HB-00b`), visibility in owner's Character Creator, and `404` isolation for User B.
+
+### Vertical Slice MH-601: My Homebrew Vault (Empty/Saved), Type Hub, Pre-Craft Modal & `/api/homebrew` CRUD
+
+- [ ] T051 [P] [US6] [TEST-SUBAGENT RED] Write Vitest + Supertest integration tests for `GET/POST /api/homebrew` and `GET/PUT/DELETE /api/homebrew/:id` (strict owner isolation `404` for User B, invalid payload `400`), `homebrewViewModel` unit tests, and Playwright E2E/visual tests for `HB-00`, `HB-00b`, `HB-01`, `HB-m0`, and `HB-06` in `apps/backend/tests/integration/homebrew.crud.test.ts`, `apps/frontend/tests/viewmodels/homebrewViewModel.test.ts`, and `apps/frontend/tests/e2e/homebrew-hub.spec.ts`
+- [ ] T052 [US6] Implement `IHomebrewRepository` / `HomebrewRepository` (owner-scoped queries on SRD tables with `source = 'homebrew'`), `HomebrewService` (OOP/SOLID strategy per `HomebrewType`), and `HomebrewController` (`/api/homebrew`, `/api/homebrew/:id`) in `apps/backend/src/repositories/homebrewRepository.ts`, `apps/backend/src/services/homebrewService.ts`, and `apps/backend/src/controllers/homebrewController.ts`
+- [ ] T053 [US6] Implement `homebrewModel.ts`, `homebrewViewModel.ts`, and thin MVVM views (`MyHomebrewPage.tsx` `HB-00`/`HB-00b`, `HomebrewHubPage.tsx` `HB-01`, `PreCraftModal.tsx` `HB-m0`, `HomebrewDetailPage.tsx` `HB-06`) in `apps/frontend/src/models/homebrewModel.ts`, `apps/frontend/src/viewmodels/homebrewViewModel.ts`, and `apps/frontend/src/views/pages/homebrew/`
+
+### Vertical Slice MH-602: Shared Modular Modals + Feat & Species Creators *(Homebrew MVP)*
+
+- [ ] T054 [P] [US6] [TEST-SUBAGENT RED] Write Vitest + Supertest tests for creating/updating/deleting Homebrew Feats and Species (including `HB-02t` Add Species Trait + modular attachments), plus Playwright E2E/visual test verifying Overview (`10b`, `HB-02b`) and immediate availability in owner's Character Creator in `apps/backend/tests/integration/homebrew.feat-species.test.ts` and `apps/frontend/tests/e2e/homebrew-feat-species.spec.ts`
+- [ ] T055 [US6] Implement reusable modular modals (`PrerequisitesModal`, `ModifierModal`, `SpellAttachModal`, `CreatureAttachModal`, `OptionModal`, `ActionModal`, `LvOverrideModal`, `AddTraitModal`, `LevelScalingModal`) + `FeatCreatorPage.tsx` (`10`/`10b`) and `SpeciesCreatorPage.tsx` (`HB-02`/`HB-02t`/`HB-02b`) in `apps/frontend/src/views/modals/homebrew/` and `apps/frontend/src/views/pages/homebrew/`
+
+### Vertical Slice MH-603: Magic Item & Background Creators
+
+- [ ] T056 [P] [US6] [TEST-SUBAGENT RED] Write Vitest + Supertest tests and Playwright E2E/visual tests for Homebrew Magic Item (`HB-05`/`HB-05b`) and Background (`HB-07`/`HB-07b`) creation & Overview in `apps/backend/tests/integration/homebrew.item-bg.test.ts` and `apps/frontend/tests/e2e/homebrew-item-bg.spec.ts`
+- [ ] T057 [US6] Implement `MagicItemCreatorPage.tsx` (`HB-05`/`HB-05b`) and `BackgroundCreatorPage.tsx` (`HB-07`/`HB-07b`) + backend type handlers in `apps/backend/src/services/homebrewService.ts` and `apps/frontend/src/views/pages/homebrew/`
+
+### Vertical Slice MH-604: Subclass & Full Class Creators
+
+- [ ] T058 [P] [US6] [TEST-SUBAGENT RED] Write Vitest + Supertest tests and Playwright E2E/visual tests for Homebrew Subclass (`HB-04`/`HB-04b`, linked to parent SRD class) and Full Class (`HB-03`/`HB-03b`, `class_key_stats` + L1–20 progression) in `apps/backend/tests/integration/homebrew.class-subclass.test.ts` and `apps/frontend/tests/e2e/homebrew-class-subclass.spec.ts`
+- [ ] T059 [US6] Implement `SubclassCreatorPage.tsx` (`HB-04`/`HB-04b`) and `FullClassCreatorPage.tsx` (`HB-03`/`HB-03b`) + backend type handlers in `apps/backend/src/services/homebrewService.ts` and `apps/frontend/src/views/pages/homebrew/`
+
+**Checkpoint**: Homebrew Forge is live, owner-isolated, and integrated into the Character Creator.
+
+---
+
+## Phase 9: Polish, Release QA & Docker Verification (MH-502)
 
 **Purpose**: Final cross-cutting QA verification, Swagger UI contract audit, visual regression audit, and clean Docker Compose smoke validation.
 
-- [ ] T051 [P] Audit Swagger UI (`/api/docs`) against every implemented route in `apps/backend/src/controllers/` and verify 100% alignment with `specs/001-magpies-hoard/contracts/openapi.yaml`
-- [ ] T052 [P] Run full Playwright E2E & visual verification suite at `1280×840` across all 26 core V8 flows, including automated DOM assertion that zero dice roller controls exist anywhere in `apps/frontend/tests/e2e/no-dice-roller.spec.ts`
-- [ ] T053 Run full `quickstart.md` validation (`docker compose up --build`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test:unit`, `npm run test:integration`, `npm run test:e2e`) and verify GitHub Actions CI passes green
+- [ ] T060 [P] Audit Swagger UI (`/api/docs`) against every implemented route in `apps/backend/src/controllers/` (including `/api/homebrew/*`) and verify 100% alignment with `specs/001-magpies-hoard/contracts/openapi.yaml`
+- [ ] T061 [P] Run full Playwright E2E & visual verification suite at `1280×840` across Character Creator, Live Sheet (all 7 tabs), and Homebrew Forge, including automated DOM assertion that zero dice roller controls exist anywhere in `apps/frontend/tests/e2e/no-dice-roller.spec.ts`
+- [ ] T062 Run full `quickstart.md` validation (`docker compose up --build`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test:unit`, `npm run test:integration`, `npm run test:e2e`) and verify GitHub Actions CI passes green
 
 ---
 
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
-- **Phase 1 (Setup)** → **Phase 2 (Foundational)** — blocks all user story slices.
-- **Phase 3 (US1 — MVP)** → depends on Phase 2 only; delivers a complete unauthenticated 6-step builder.
-- **Phase 4 (US2 — Auth & Roster)** → depends on Phase 2 (and integrates with US1's `Finish & Open Sheet →` draft save).
-- **Phase 5 (US3 — Live Sheet)** → depends on Phase 4 (saved characters).
-- **Phase 6 (US4 — Rests)** → depends on Phase 5 (Live Sheet state).
-- **Phase 7 (US5 — Full SRD & Level 1–20)** → depends on Phases 3 & 5.
-- **Phase 8 (Polish & Release QA)** → depends on all desired phases complete.
+- **Phase 1 (Setup)** → **Phase 2 (Foundational + Demo Character Seed *Rowan Halstead*)** + **Auth (`MH-201`)** — shared foundation that unblocks all 3 developer lanes simultaneously.
+- **Dev 1 Lane (Character Creation)**: **Phase 3 (US1 — `MH-101`–`MH-105`)** → **Phase 4 (`MH-202` Save Draft)**.
+- **Dev 2 Lane (Live Character Sheet)**: **Phase 4 (`MH-203` My Characters)** → **Phase 5 (US3 — `MH-301`–`MH-303` all 7 tabs)** → **Phase 6 (US4 — `MH-401` Rests)** → **Phase 7 (US5 — `MH-501` Full SRD & Level 1–20)** — runs in parallel with Dev 1 from Day 1 using the seeded demo character *Rowan Halstead*.
+- **Dev 3 Lane (Homebrew Forge)**: **Phase 8 (US6 — `MH-601` → `MH-602` → `MH-603` → `MH-604`)** — runs in parallel with Dev 1 & Dev 2 from Day 1 against `/api/homebrew/*`.
+- **Phase 9 (Polish & Release QA — `MH-502`)** → depends on all desired phases complete.
 
-### Within Every Vertical Slice (Strict Red-Green Subagent TDD)
+### Within Every Vertical Slice (Strict Red-Green Subagent TDD + OOP & SOLID)
 1. Dispatch **Independent Test-Author Subagent** (`[TEST-SUBAGENT RED]`) → writes Vitest + Playwright tests from spec/contracts → confirm **RED**.
-2. Implement Backend 3-layer (`repositories/` → `services/` → `controllers/`).
-3. Implement Frontend 3-layer MVVM (`models/` → `viewmodels/` → `views/`).
+2. Implement Backend 3-layer (`repositories/` → `services/` → `controllers/`) using OOP classes + SOLID interfaces.
+3. Implement Frontend 3-layer MVVM (`models/` → `viewmodels/` → `views/`) using OOP ViewModels + pure Views.
 4. Run full slice QA gate (`typecheck`, `lint`, `Vitest`, `Playwright`) → confirm **GREEN** without weakening test assertions.
 
-### Implementation Strategy (5-Developer Team with Git Flow)
+### Implementation Strategy (3-Developer Parallel Lane Team with Git Flow)
 - **Initialize `develop` branch** from `main` before Epic 0 begins (`git checkout -b develop && git push -u origin develop`).
-- **MVP First**: Complete Phases 1–3 (Setup + Foundation + US1) via `feature/MH-001-*`, `feature/MH-002-*`, and `feature/MH-101-*`..`feature/MH-105-*` merged into `develop`.
-- **Parallel 5-Developer Execution**: Once Phase 2 (`MH-001`, `MH-002`) is merged into `develop`, all 5 developers can work concurrently on separate vertical-slice `feature/MH-xxx-*` branches (e.g., Dev 1: `MH-101`, Dev 2: `MH-102`, Dev 3: `MH-103`, Dev 4: `MH-104`, Dev 5: `MH-201`), merging into `develop` via PR + CI + peer review.
+- **Shared Kickoff (Epic 0 + Auth)**: All 3 developers finish `MH-001` (incl. 61-table 3NF schema + *Rowan Halstead* demo seed), `MH-002` (Hoard Dark Gold UI + Home), and `MH-201` (Auth) and merge them into `develop`.
+- **Parallel 3-Lane Execution**:
+  - **Dev 1 (Character Creation):** `MH-101` → `MH-102` → `MH-103` → `MH-104` → `MH-105` → `MH-202`
+  - **Dev 2 (Live Sheet):** `MH-203` → `MH-301` → `MH-302` → `MH-303` → `MH-401` → `MH-501`
+  - **Dev 3 (Homebrew Forge):** `MH-601` → `MH-602` (Feat & Species MVP) → `MH-603` (Magic Item & Background) → `MH-604` (Subclass & Full Class)
 - **Release Cut**: When ready for exam/milestone delivery, branch `release/v1.0.0` from `develop`, run `MH-502` final QA, merge into `main` (tag `v1.0.0`), and merge back into `develop`.
