@@ -1,0 +1,363 @@
+import {
+  boolean,
+  integer,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
+
+// ============================================================================
+// ZONE 6 — Core Rules & API Lookup Tables (Strict 3NF)
+// ============================================================================
+
+export const abilityScores = pgTable('ability_scores', {
+  index: varchar('index', { length: 16 }).primaryKey(), // STR, DEX, CON, INT, WIS, CHA
+  name: varchar('name', { length: 32 }).notNull(),
+  shortName: varchar('short_name', { length: 8 }).notNull(),
+  description: text('description').notNull(),
+});
+
+export const alignments = pgTable('alignments', {
+  index: varchar('index', { length: 32 }).primaryKey(),
+  name: varchar('name', { length: 64 }).notNull(),
+  abbreviation: varchar('abbreviation', { length: 8 }).notNull(),
+});
+
+export const languages = pgTable('languages', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  name: varchar('name', { length: 64 }).notNull(),
+  type: varchar('type', { length: 32 }).notNull(), // Standard | Rare
+});
+
+export const skills = pgTable('skills', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  name: varchar('name', { length: 64 }).notNull(),
+  abilityScoreIndex: varchar('ability_score_index', { length: 16 })
+    .notNull()
+    .references(() => abilityScores.index),
+});
+
+export const proficiencies = pgTable('proficiencies', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  name: varchar('name', { length: 80 }).notNull(),
+  category: varchar('category', { length: 32 }).notNull(), // skill | armor | weapon | tool | saving-throw
+});
+
+// ============================================================================
+// ZONE 1 (Auth) — Users & OAuth Accounts
+// ============================================================================
+
+export const users = pgTable('users', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  displayName: varchar('display_name', { length: 80 }),
+  email: varchar('email', { length: 255 }).notNull().unique(),
+  passwordHash: varchar('password_hash', { length: 255 }), // NULL for OAuth-only accounts
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const oauthAccounts = pgTable(
+  'oauth_accounts',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    provider: varchar('provider', { length: 32 }).notNull(), // google | extensible
+    providerAccountId: varchar('provider_account_id', { length: 255 }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('oauth_accounts_provider_account_uq').on(table.provider, table.providerAccountId),
+  ],
+);
+
+// ============================================================================
+// ZONE 2 — Character Options: Species, Classes, Backgrounds, Feats & Features
+// All core rules entities include source ('srd-2024' | 'homebrew') & owner_user_id
+// ============================================================================
+
+export const species = pgTable('species', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  name: varchar('name', { length: 80 }).notNull(),
+  size: varchar('size', { length: 32 }).notNull(),
+  speed: smallint('speed').notNull(),
+  lore: text('lore').notNull(),
+  artworkKey: varchar('artwork_key', { length: 64 }),
+  source: varchar('source', { length: 20 }).default('srd-2024').notNull(),
+  ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'cascade' }),
+});
+
+export const subspecies = pgTable('subspecies', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  speciesIndex: varchar('species_index', { length: 64 })
+    .notNull()
+    .references(() => species.index, { onDelete: 'cascade' }),
+  name: varchar('name', { length: 80 }).notNull(),
+  description: text('description').notNull(),
+});
+
+export const classes = pgTable('classes', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  name: varchar('name', { length: 80 }).notNull(),
+  hitDie: smallint('hit_die').notNull(),
+  spellSlotRecovery: varchar('spell_slot_recovery', { length: 20 }).default('long_rest').notNull(),
+  unarmoredDefenseAbility: varchar('unarmored_defense_ability', { length: 16 }).references(
+    () => abilityScores.index,
+  ),
+  lore: text('lore').notNull(),
+  artworkKey: varchar('artwork_key', { length: 64 }),
+  source: varchar('source', { length: 20 }).default('srd-2024').notNull(),
+  ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'cascade' }),
+});
+
+export const classKeyStats = pgTable(
+  'class_key_stats',
+  {
+    classIndex: varchar('class_index', { length: 64 })
+      .notNull()
+      .references(() => classes.index, { onDelete: 'cascade' }),
+    abilityScoreIndex: varchar('ability_score_index', { length: 16 })
+      .notNull()
+      .references(() => abilityScores.index),
+  },
+  (table) => [primaryKey({ columns: [table.classIndex, table.abilityScoreIndex] })],
+);
+
+export const subclasses = pgTable('subclasses', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  classIndex: varchar('class_index', { length: 64 })
+    .notNull()
+    .references(() => classes.index, { onDelete: 'cascade' }),
+  name: varchar('name', { length: 80 }).notNull(),
+  unlockLevel: smallint('unlock_level').default(3).notNull(),
+  description: text('description').notNull(),
+  source: varchar('source', { length: 20 }).default('srd-2024').notNull(),
+  ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'cascade' }),
+});
+
+export const backgrounds = pgTable('backgrounds', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  name: varchar('name', { length: 80 }).notNull(),
+  originLore: text('origin_lore').notNull(),
+  source: varchar('source', { length: 20 }).default('srd-2024').notNull(),
+  ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'cascade' }),
+});
+
+export const feats = pgTable('feats', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  name: varchar('name', { length: 80 }).notNull(),
+  category: varchar('category', { length: 32 }).notNull(), // origin | general | fighting_style | epic_boon
+  repeatable: boolean('repeatable').default(false).notNull(),
+  description: text('description').notNull(),
+  source: varchar('source', { length: 20 }).default('srd-2024').notNull(),
+  ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'cascade' }),
+});
+
+export const features = pgTable('features', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  name: varchar('name', { length: 100 }).notNull(),
+  classIndex: varchar('class_index', { length: 64 }).references(() => classes.index, {
+    onDelete: 'cascade',
+  }),
+  level: smallint('level').default(1).notNull(),
+  recharge: varchar('recharge', { length: 20 }).default('passive').notNull(),
+  maxUses: smallint('max_uses'),
+  summary: text('summary').notNull(),
+});
+
+// ============================================================================
+// ZONE 3, 4 & 5 — Equipment, Spells & Monsters (with Homebrew source columns)
+// ============================================================================
+
+export const equipment = pgTable('equipment', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  name: varchar('name', { length: 100 }).notNull(),
+  armorType: varchar('armor_type', { length: 16 }), // light | medium | heavy | shield | null
+  baseAc: smallint('base_ac'),
+  maxDexBonus: smallint('max_dex_bonus'),
+  weight: integer('weight').default(0).notNull(),
+  description: text('description').notNull(),
+  source: varchar('source', { length: 20 }).default('srd-2024').notNull(),
+  ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'cascade' }),
+});
+
+export const spells = pgTable('spells', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  name: varchar('name', { length: 100 }).notNull(),
+  level: smallint('level').notNull(), // 0..9
+  castingTime: varchar('casting_time', { length: 64 }).notNull(),
+  range: varchar('range', { length: 64 }).notNull(),
+  duration: varchar('duration', { length: 64 }).notNull(),
+  description: text('description').notNull(),
+  source: varchar('source', { length: 20 }).default('srd-2024').notNull(),
+  ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'cascade' }),
+});
+
+export const monsters = pgTable('monsters', {
+  index: varchar('index', { length: 64 }).primaryKey(),
+  name: varchar('name', { length: 100 }).notNull(),
+  size: varchar('size', { length: 32 }).notNull(),
+  creatureType: varchar('creature_type', { length: 48 }).notNull(),
+  armorClass: smallint('armor_class').notNull(),
+  hitPoints: smallint('hit_points').notNull(),
+  speed: varchar('speed', { length: 64 }).notNull(),
+  challengeRating: varchar('challenge_rating', { length: 16 }).notNull(),
+  source: varchar('source', { length: 20 }).default('srd-2024').notNull(),
+  ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'cascade' }),
+});
+
+// ============================================================================
+// ZONE 1 (Characters) — Strict 3NF Character Core, Bio & Live Tabletop State
+// Derived stats (maxHp, armorClass, etc.) are NEVER stored here.
+// ============================================================================
+
+export const characters = pgTable('characters', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  name: varchar('name', { length: 80 }).notNull(),
+  level: smallint('level').default(1).notNull(),
+  speciesIndex: varchar('species_index', { length: 64 })
+    .notNull()
+    .references(() => species.index),
+  subspeciesIndex: varchar('subspecies_index', { length: 64 }).references(() => subspecies.index),
+  classIndex: varchar('class_index', { length: 64 })
+    .notNull()
+    .references(() => classes.index),
+  subclassIndex: varchar('subclass_index', { length: 64 }).references(() => subclasses.index),
+  backgroundIndex: varchar('background_index', { length: 64 })
+    .notNull()
+    .references(() => backgrounds.index),
+  alignmentIndex: varchar('alignment_index', { length: 32 }).references(() => alignments.index),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const characterBio = pgTable('character_bio', {
+  characterId: uuid('character_id')
+    .primaryKey()
+    .references(() => characters.id, { onDelete: 'cascade' }),
+  useAlignment: boolean('use_alignment').default(false).notNull(),
+  hair: varchar('hair', { length: 60 }),
+  skin: varchar('skin', { length: 60 }),
+  eyes: varchar('eyes', { length: 60 }),
+  height: varchar('height', { length: 60 }),
+  age: varchar('age', { length: 60 }),
+  gender: varchar('gender', { length: 60 }),
+  backstory: text('backstory'),
+});
+
+export const characterLiveState = pgTable('character_live_state', {
+  characterId: uuid('character_id')
+    .primaryKey()
+    .references(() => characters.id, { onDelete: 'cascade' }),
+  currentHp: integer('current_hp').notNull(),
+  tempHp: integer('temp_hp').default(0).notNull(),
+  expendedHitDice: smallint('expended_hit_dice').default(0).notNull(),
+  deathSaveSuccesses: smallint('death_save_successes').default(0).notNull(),
+  deathSaveFailures: smallint('death_save_failures').default(0).notNull(),
+  gp: integer('gp').default(0).notNull(),
+  sp: integer('sp').default(0).notNull(),
+  cp: integer('cp').default(0).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const characterAbilityScores = pgTable(
+  'character_ability_scores',
+  {
+    characterId: uuid('character_id')
+      .notNull()
+      .references(() => characters.id, { onDelete: 'cascade' }),
+    abilityScoreIndex: varchar('ability_score_index', { length: 16 })
+      .notNull()
+      .references(() => abilityScores.index),
+    baseScore: smallint('base_score').notNull(),
+    bonus: smallint('bonus').default(0).notNull(),
+    otherModifier: smallint('other_modifier').default(0).notNull(),
+    overrideScore: smallint('override_score'),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.abilityScoreIndex] })],
+);
+
+export const characterChoices = pgTable(
+  'character_choices',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    characterId: uuid('character_id')
+      .notNull()
+      .references(() => characters.id, { onDelete: 'cascade' }),
+    sourceType: varchar('source_type', { length: 24 }).notNull(), // species | class | background
+    choiceGroupId: varchar('choice_group_id', { length: 64 }).notNull(),
+    selectedOptionId: varchar('selected_option_id', { length: 64 }).notNull(),
+  },
+  (table) => [
+    uniqueIndex('character_choices_uq').on(
+      table.characterId,
+      table.sourceType,
+      table.choiceGroupId,
+      table.selectedOptionId,
+    ),
+  ],
+);
+
+export const characterExpendedFeatures = pgTable(
+  'character_expended_features',
+  {
+    characterId: uuid('character_id')
+      .notNull()
+      .references(() => characters.id, { onDelete: 'cascade' }),
+    featureIndex: varchar('feature_index', { length: 64 })
+      .notNull()
+      .references(() => features.index, { onDelete: 'cascade' }),
+    expendedUses: smallint('expended_uses').default(0).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.featureIndex] })],
+);
+
+export const characterSpellSlots = pgTable(
+  'character_spell_slots',
+  {
+    characterId: uuid('character_id')
+      .notNull()
+      .references(() => characters.id, { onDelete: 'cascade' }),
+    spellLevel: smallint('spell_level').notNull(), // 1..9
+    expendedSlots: smallint('expended_slots').default(0).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.spellLevel] })],
+);
+
+export const characterSaveOverrides = pgTable(
+  'character_save_overrides',
+  {
+    characterId: uuid('character_id')
+      .notNull()
+      .references(() => characters.id, { onDelete: 'cascade' }),
+    abilityScoreIndex: varchar('ability_score_index', { length: 16 })
+      .notNull()
+      .references(() => abilityScores.index),
+    isProficient: boolean('is_proficient').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.abilityScoreIndex] })],
+);
+
+export const characterCreatures = pgTable(
+  'character_creatures',
+  {
+    characterId: uuid('character_id')
+      .notNull()
+      .references(() => characters.id, { onDelete: 'cascade' }),
+    monsterIndex: varchar('monster_index', { length: 64 })
+      .notNull()
+      .references(() => monsters.index, { onDelete: 'cascade' }),
+    role: varchar('role', { length: 24 }).notNull(), // wildshape | familiar | companion
+    isFavorite: boolean('is_favorite').default(false).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.monsterIndex] })],
+);
