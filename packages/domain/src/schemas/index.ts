@@ -52,7 +52,7 @@ export const createCharacterSchema = z.object({
   classIndex: z.string().min(1).max(64),
   subclassIndex: z.string().max(64).nullable().default(null),
   backgroundIndex: z.string().min(1).max(64),
-  bio: characterBioSchema.default({}),
+  bio: characterBioSchema.prefault({}),
   abilityScores: z.array(abilityScoreInputSchema).length(6),
 });
 
@@ -71,5 +71,5 @@ export const createHomebrewSchema = z.object({
   type: homebrewTypeSchema,
   name: z.string().trim().min(1).max(100),
   summary: z.string().trim().max(500).optional(),
-  payload: z.record(z.unknown()),
+  payload: z.record(z.string(), z.unknown()),
 });
