@@ -1,0 +1,36 @@
+/**
+ * Hoard Dark Gold Design System — Figma V8 Source of Truth (Si0A5J6cAEl21sHdXAPCYc, page 39:2)
+ * Never use gold for static expanded accordions; reserve gold for hover info,
+ * active focus, stat headers & big modifiers, and Key Stat badges.
+ */
+:root {
+  /* Core Surfaces */
+  --mh-bg-canvas: #12151a;
+  --mh-bg-card: #1b2026;
+  --mh-bg-recessed: #171b20;
+
+  /* Accents */
+  --mh-gold: #d6ab61;
+  --mh-gold-wash: #28241a;
+  --mh-gold-wash-subtle: #24221c;
+  --mh-sage: #829b8a;
+
+  /* Borders */
+  --mh-border: #34393d;
+  --mh-border-strong: #464d54;
+
+  /* Typography Colors */
+  --mh-text-primary: #f0e9db;
+  --mh-text-muted: #adb0ac;
+
+  /* Typography Families */
+  --mh-font-ui: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --mh-font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+
+  /* Layout */
+  --mh-radius-sm: 6px;
+  --mh-radius-md: 8px;
+  --mh-radius-lg: 12px;
+  --mh-nav-height: 64px;
+  --mh-max-width: 1280px;
+}

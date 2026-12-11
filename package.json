@@ -1,0 +1,33 @@
+{
+  "name": "magpies-hoard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Magpies Hoard — D&D 5e (2024 SRD 5.2) Character Creator, Live Character Sheet & Homebrew Forge",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:backend": "npm --workspace=@magpies-hoard/backend run dev",
+    "dev:frontend": "npm --workspace=@magpies-hoard/frontend run dev",
+    "build": "npm --workspace=@magpies-hoard/domain run build && npm --workspace=@magpies-hoard/backend run build && npm --workspace=@magpies-hoard/frontend run build",
+    "typecheck": "npm --workspace=@magpies-hoard/domain run typecheck && npm --workspace=@magpies-hoard/backend run typecheck && npm --workspace=@magpies-hoard/frontend run typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:unit": "vitest run --project domain --project backend-unit --project frontend-viewmodels",
+    "test:integration": "vitest run --project backend-integration",
+    "test:e2e": "npm --workspace=@magpies-hoard/frontend run test:e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "eslint": "^9.21.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^15.15.0",
+    "prettier": "^3.5.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.25.0",
+    "vitest": "^3.0.7"
+  }
+}

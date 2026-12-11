@@ -1,0 +1,53 @@
+export type AbilityKey = 'STR' | 'DEX' | 'CON' | 'INT' | 'WIS' | 'CHA';
+
+export const ABILITY_KEYS: readonly AbilityKey[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
+
+export type RuleSource = 'srd-2024' | 'homebrew';
+
+export type HomebrewType = 'species' | 'class' | 'subclass' | 'background' | 'item' | 'feat';
+
+export type CreatureRole = 'wildshape' | 'familiar' | 'companion';
+
+export type RechargeType = 'short_rest' | 'long_rest' | 'passive';
+
+export interface AbilityScoreInput {
+  ability: AbilityKey;
+  baseScore: number; // 8..15 (Point Buy)
+  bonus: number; // 0..2 (2024 Background)
+  otherModifier: number; // -10..10
+  overrideScore: number | null; // 1..30
+}
+
+export interface CharacterBioInput {
+  useAlignment: boolean; // defaults to false (V8 Toggle/UseAlignment)
+  alignmentIndex: string | null;
+  hair: string | null;
+  skin: string | null;
+  eyes: string | null;
+  height: string | null;
+  age: string | null;
+  gender: string | null;
+  backstory: string | null;
+}
+
+export interface CharacterLiveState {
+  currentHp: number;
+  tempHp: number;
+  expendedHitDice: number;
+  deathSaveSuccesses: number; // 0..3
+  deathSaveFailures: number; // 0..3
+  gp: number;
+  sp: number;
+  cp: number;
+}
+
+export interface HealthResponse {
+  status: 'ok';
+  service: string;
+  timestamp: string;
+}
+
+export interface ApiErrorResponse {
+  error: string;
+  details?: unknown;
+}
