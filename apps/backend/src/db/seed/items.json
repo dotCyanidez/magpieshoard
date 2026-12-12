@@ -1,0 +1,202 @@
+[
+  {
+    "id": "chain-mail",
+    "name": "Chain Mail",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 55,
+    "properties": {
+      "damage": null,
+      "acBase": 16,
+      "armorType": "heavy",
+      "maxDexBonus": 0,
+      "mastery": null,
+      "tooltip": "Heavy armor providing AC 16 (no Dexterity modifier; requires STR 13)."
+    }
+  },
+  {
+    "id": "scale-mail",
+    "name": "Scale Mail",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 45,
+    "properties": {
+      "damage": null,
+      "acBase": 14,
+      "armorType": "medium",
+      "maxDexBonus": 2,
+      "mastery": null,
+      "tooltip": "Medium armor providing AC 14 + Dexterity modifier (max +2)."
+    }
+  },
+  {
+    "id": "leather-armor",
+    "name": "Leather Armor",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "properties": {
+      "damage": null,
+      "acBase": 11,
+      "armorType": "light",
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Light armor providing AC 11 + full Dexterity modifier."
+    }
+  },
+  {
+    "id": "shield",
+    "name": "Shield",
+    "category": "shield",
+    "source": "srd-2024",
+    "weightLb": 6,
+    "properties": {
+      "damage": null,
+      "acBase": 2,
+      "armorType": "shield",
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Grants +2 bonus to Armor Class while carried in one hand."
+    }
+  },
+  {
+    "id": "longsword",
+    "name": "Longsword",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "properties": {
+      "damage": "1d8 slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Sap",
+      "tooltip": "Versatile (1d10 two-handed). Mastery — Sap: target has Disadvantage on its next attack roll."
+    }
+  },
+  {
+    "id": "shortsword",
+    "name": "Shortsword",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "properties": {
+      "damage": "1d6 piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Vex",
+      "tooltip": "Finesse, Light. Mastery — Vex: gain Advantage on your next attack roll against that target."
+    }
+  },
+  {
+    "id": "javelin",
+    "name": "Javelin",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "properties": {
+      "damage": "1d6 piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Slow",
+      "tooltip": "Thrown (range 30/120). Mastery — Slow: reduce target Speed by 10 feet until your next turn."
+    }
+  },
+  {
+    "id": "dagger",
+    "name": "Dagger",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "properties": {
+      "damage": "1d4 piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Nick",
+      "tooltip": "Finesse, Light, Thrown (20/60). Mastery — Nick: extra Light weapon attack as part of the Attack action."
+    }
+  },
+  {
+    "id": "longbow",
+    "name": "Longbow",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "properties": {
+      "damage": "1d8 piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Slow",
+      "tooltip": "Ammunition (150/600), Heavy, Two-Handed."
+    }
+  },
+  {
+    "id": "quarterstaff",
+    "name": "Quarterstaff",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 4,
+    "properties": {
+      "damage": "1d6 bludgeoning",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Topple",
+      "tooltip": "Versatile (1d8 two-handed). Mastery — Topple: target makes a CON save or falls Prone."
+    }
+  },
+  {
+    "id": "explorers-pack",
+    "name": "Explorer's Pack",
+    "category": "pack",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "properties": {
+      "tooltip": "Includes a backpack, bedroll, oil, rations, rope, tinderbox, torches, and waterskin."
+    }
+  },
+  {
+    "id": "priests-pack",
+    "name": "Priest's Pack",
+    "category": "pack",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "properties": {
+      "tooltip": "Includes a backpack, blanket, holy water, lamp, rations, robe, and tinderbox."
+    }
+  },
+  {
+    "id": "holy-symbol",
+    "name": "Holy Symbol",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "properties": {
+      "tooltip": "Spellcasting focus for Clerics and Paladins."
+    }
+  },
+  {
+    "id": "backpack",
+    "name": "Backpack",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "properties": {
+      "tooltip": "Holds up to 30 pounds of adventuring gear."
+    }
+  },
+  {
+    "id": "torch",
+    "name": "Torch",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "properties": {
+      "tooltip": "Burns for 1 hour, shedding Bright Light in a 20-foot radius."
+    }
+  }
+]

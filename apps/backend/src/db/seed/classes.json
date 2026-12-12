@@ -8,6 +8,7 @@
     "savingThrowProficiencies": ["WIS", "CHA"],
     "spellcastingAbility": "CHA",
     "spellSlotRecovery": "long_rest",
+    "spellcastingProgression": "half",
     "unarmoredDefenseAbility": null,
     "lore": "Paladins are united by their oaths to stand against the forces of annihilation and corruption, wielding radiant magic and martial might.",
     "artworkKey": "class-paladin",
@@ -45,6 +46,41 @@
         "levelRequired": 3,
         "recharge": "short_rest",
         "maxUses": 2
+      },
+      {
+        "id": "paladin-extra-attack",
+        "name": "Extra Attack",
+        "summary": "Attack twice whenever you take the Attack action on your turn.",
+        "description": "Starting at level 5, you can attack twice instead of once whenever you take the Attack action on your turn.",
+        "levelRequired": 5
+      },
+      {
+        "id": "paladin-aura-of-protection",
+        "name": "Aura of Protection",
+        "summary": "Add your Charisma modifier to saving throws for you and allies within 10 feet.",
+        "description": "Starting at level 6, you radiate a protective aura in a 10-foot Emanation; you and allies in the aura add your Charisma modifier (minimum +1) to all saving throws.",
+        "levelRequired": 6
+      },
+      {
+        "id": "paladin-radiant-strikes",
+        "name": "Radiant Strikes",
+        "summary": "Melee weapon and Unarmed Strike hits deal an extra 1d8 Radiant damage.",
+        "description": "At level 11, your strikes carry supernatural power, dealing an extra 1d8 Radiant damage on a hit.",
+        "levelRequired": 11
+      },
+      {
+        "id": "paladin-restoring-touch",
+        "name": "Restoring Touch",
+        "summary": "Spend 5 HP from Lay on Hands to remove a debilitating condition.",
+        "description": "Starting at level 14, when you use Lay on Hands on a creature, you can also remove Blinded, Charmed, Deafened, Frightened, Paralyzed, or Stunned.",
+        "levelRequired": 14
+      },
+      {
+        "id": "paladin-epic-boon",
+        "name": "Epic Boon",
+        "summary": "Gain an Epic Boon feat or another feat for which you qualify.",
+        "description": "At level 19, you gain an Epic Boon feat of your choice.",
+        "levelRequired": 19
       }
     ],
     "subclasses": [
@@ -53,7 +89,26 @@
         "name": "Oath of Devotion",
         "unlockLevel": 3,
         "summary": "Uphold the loftiest ideals of justice, virtue, and order.",
-        "features": []
+        "features": [
+          {
+            "id": "devotion-sacred-weapon",
+            "name": "Sacred Weapon",
+            "summary": "Imbue a melee weapon with Charisma bonus to attacks and Radiant damage.",
+            "description": "When you take the Attack action, expend one use of Channel Divinity to imbue one melee weapon you hold with positive energy for 10 minutes.",
+            "levelRequired": 3,
+            "recharge": "short_rest",
+            "maxUses": 1
+          },
+          {
+            "id": "devotion-holy-nimbus",
+            "name": "Holy Nimbus",
+            "summary": "Emanate sunlight as a Bonus Action at level 20.",
+            "description": "At level 20, as a Bonus Action, imbue your Aura of Protection with holy sunlight for 10 minutes once per Long Rest.",
+            "levelRequired": 20,
+            "recharge": "long_rest",
+            "maxUses": 1
+          }
+        ]
       }
     ],
     "choices": [
@@ -95,8 +150,9 @@
     "savingThrowProficiencies": ["STR", "CON"],
     "spellcastingAbility": null,
     "spellSlotRecovery": "none",
+    "spellcastingProgression": "none",
     "unarmoredDefenseAbility": null,
-    "lore": "Fighters rule many battlefields, mastering every weapon and armor style with unmatched discipline and grit.",
+    "lore": "Fighters rule many battlefields with unmatched discipline and grit.",
     "artworkKey": "class-fighter",
     "features": [
       {
@@ -116,6 +172,22 @@
         "levelRequired": 2,
         "recharge": "short_rest",
         "maxUses": 1
+      },
+      {
+        "id": "fighter-extra-attack",
+        "name": "Extra Attack",
+        "summary": "Attack twice per Attack action (three at level 11, four at level 20).",
+        "description": "Starting at level 5, you make two attacks whenever you take the Attack action, scaling to three at level 11 and four at level 20.",
+        "levelRequired": 5
+      },
+      {
+        "id": "fighter-indomitable",
+        "name": "Indomitable",
+        "summary": "Reroll a failed saving throw with a bonus equal to your Fighter level.",
+        "description": "At level 9, if you fail a saving throw, you can reroll it with a bonus equal to your Fighter level once per Long Rest.",
+        "levelRequired": 9,
+        "recharge": "long_rest",
+        "maxUses": 1
       }
     ],
     "subclasses": [
@@ -124,7 +196,15 @@
         "name": "Champion",
         "unlockLevel": 3,
         "summary": "Focus on raw physical power, athleticism, and expanded critical hits.",
-        "features": []
+        "features": [
+          {
+            "id": "champion-improved-critical",
+            "name": "Improved Critical",
+            "summary": "Weapon and Unarmed Strike attacks score a Critical Hit on a 19 or 20.",
+            "description": "At level 3, your attack rolls with weapons and Unarmed Strikes score a Critical Hit on a roll of 19 or 20.",
+            "levelRequired": 3
+          }
+        ]
       }
     ],
     "choices": [
@@ -161,6 +241,7 @@
     "savingThrowProficiencies": ["INT", "WIS"],
     "spellcastingAbility": "INT",
     "spellSlotRecovery": "long_rest",
+    "spellcastingProgression": "full",
     "unarmoredDefenseAbility": null,
     "lore": "Wizards are defined by their exhaustive study of magic's inner workings, recording arcane formulas in their spellbooks.",
     "artworkKey": "class-wizard",
@@ -180,6 +261,29 @@
         "levelRequired": 1,
         "recharge": "long_rest",
         "maxUses": 1
+      },
+      {
+        "id": "wizard-memorize-spell",
+        "name": "Memorize Spell",
+        "summary": "Swap one prepared spell from your spellbook on a Short Rest.",
+        "description": "At level 5, whenever you finish a Short Rest, you can study your spellbook and replace one prepared Wizard spell.",
+        "levelRequired": 5
+      },
+      {
+        "id": "wizard-spell-mastery",
+        "name": "Spell Mastery",
+        "summary": "Cast one chosen Level 1 and Level 2 Wizard spell at will.",
+        "description": "At level 18, choose a Level 1 and a Level 2 Wizard spell in your spellbook to cast at their lowest level without expending a slot.",
+        "levelRequired": 18
+      },
+      {
+        "id": "wizard-signature-spells",
+        "name": "Signature Spells",
+        "summary": "Always have two Level 3 spells prepared with one free casting each per Short Rest.",
+        "description": "At level 20, choose two Level 3 spells in your spellbook as signature spells; cast each once without a spell slot per Short or Long Rest.",
+        "levelRequired": 20,
+        "recharge": "short_rest",
+        "maxUses": 2
       }
     ],
     "subclasses": [
@@ -188,7 +292,15 @@
         "name": "Evoker",
         "unlockLevel": 3,
         "summary": "Shape elemental energy into potent spells while shielding allies.",
-        "features": []
+        "features": [
+          {
+            "id": "evoker-sculpt-spells",
+            "name": "Sculpt Spells",
+            "summary": "Create pockets of safety for allies inside your Evocation spells.",
+            "description": "At level 3, protect chosen creatures from your area-of-effect Evocation spells so they automatically succeed and take no damage.",
+            "levelRequired": 3
+          }
+        ]
       }
     ],
     "choices": [
@@ -225,6 +337,7 @@
     "savingThrowProficiencies": ["DEX", "INT"],
     "spellcastingAbility": null,
     "spellSlotRecovery": "none",
+    "spellcastingProgression": "none",
     "unarmoredDefenseAbility": null,
     "lore": "Rogues rely on cunning, stealth, and their foes' vulnerabilities to strike decisively and slip away unseen.",
     "artworkKey": "class-rogue",
@@ -242,6 +355,29 @@
         "summary": "Dash, Disengage, or Hide as a Bonus Action starting at level 2.",
         "description": "Your quick thinking and agility allow you to move and act quickly in combat.",
         "levelRequired": 2
+      },
+      {
+        "id": "rogue-uncanny-dodge",
+        "name": "Uncanny Dodge",
+        "summary": "Halve damage from an attack that hits you as a Reaction.",
+        "description": "Starting at level 5, when an attacker you can see hits you with an attack roll, use your Reaction to halve the attack's damage against you.",
+        "levelRequired": 5
+      },
+      {
+        "id": "rogue-evasion",
+        "name": "Evasion",
+        "summary": "Take no damage on successful DEX saves and half on failures.",
+        "description": "At level 7, when subjected to an effect that allows a Dexterity saving throw for half damage, you take no damage on a success and half on a failure.",
+        "levelRequired": 7
+      },
+      {
+        "id": "rogue-stroke-of-luck",
+        "name": "Stroke of Luck",
+        "summary": "Turn a failed d20 Test into a natural 20 once per Short Rest.",
+        "description": "At level 20, if you fail a D20 Test, you can turn the roll into a 20 once per Short or Long Rest.",
+        "levelRequired": 20,
+        "recharge": "short_rest",
+        "maxUses": 1
       }
     ],
     "subclasses": [
@@ -250,7 +386,15 @@
         "name": "Thief",
         "unlockLevel": 3,
         "summary": "Hone agility, Fast Hands, and stealth for daring heists.",
-        "features": []
+        "features": [
+          {
+            "id": "thief-fast-hands",
+            "name": "Fast Hands",
+            "summary": "Use Sleight of Hand or the Utilize action as a Bonus Action.",
+            "description": "At level 3, use your Cunning Action Bonus Action for Sleight of Hand checks, Thieves' Tools, or the Utilize action.",
+            "levelRequired": 3
+          }
+        ]
       }
     ],
     "choices": [
@@ -287,6 +431,7 @@
     "savingThrowProficiencies": ["WIS", "CHA"],
     "spellcastingAbility": "WIS",
     "spellSlotRecovery": "long_rest",
+    "spellcastingProgression": "full",
     "unarmoredDefenseAbility": null,
     "lore": "Clerics draw power from the realms of the gods and harness it to heal allies, ward off evil, and work miracles.",
     "artworkKey": "class-cleric",
@@ -304,6 +449,24 @@
         "summary": "Dedicate yourself to either Protector (Heavy Armor/Martial) or Thaumaturge (extra cantrip).",
         "description": "Choose your sacred calling at level 1 to specialize in frontline defense or divine scholarship.",
         "levelRequired": 1
+      },
+      {
+        "id": "cleric-channel-divinity",
+        "name": "Channel Divinity",
+        "summary": "Channel divine energy for Divine Spark or Turn Undead.",
+        "description": "At level 2, channel divine energy directly from the Outer Planes, regaining uses on a Short or Long Rest.",
+        "levelRequired": 2,
+        "recharge": "short_rest",
+        "maxUses": 2
+      },
+      {
+        "id": "cleric-divine-intervention",
+        "name": "Divine Intervention",
+        "summary": "Call upon your deity to cast a Level 5 or lower Cleric spell as a Magic action.",
+        "description": "At level 10, invoke your deity's aid once per Long Rest to cast any Cleric spell of level 5 or lower without expending a spell slot.",
+        "levelRequired": 10,
+        "recharge": "long_rest",
+        "maxUses": 1
       }
     ],
     "subclasses": [
@@ -312,7 +475,15 @@
         "name": "Life Domain",
         "unlockLevel": 3,
         "summary": "Focus on vibrant positive energy that sustains and heals all life.",
-        "features": []
+        "features": [
+          {
+            "id": "life-disciple-of-life",
+            "name": "Disciple of Life",
+            "summary": "Healing spells restore an additional 2 + spell level Hit Points.",
+            "description": "At level 3, when a spell you cast with a spell slot restores Hit Points, the creature regains extra HP equal to 2 + the spell slot's level.",
+            "levelRequired": 3
+          }
+        ]
       }
     ],
     "choices": [
@@ -344,6 +515,7 @@
     "savingThrowProficiencies": ["STR", "DEX"],
     "spellcastingAbility": "WIS",
     "spellSlotRecovery": "long_rest",
+    "spellcastingProgression": "half",
     "unarmoredDefenseAbility": null,
     "lore": "Far from bustling cities, rangers keep their unending watch amid the wilderness, blending martial skill with primal magic.",
     "artworkKey": "class-ranger",
@@ -363,6 +535,22 @@
         "summary": "Gain Expertise in one skill and learn two additional languages at level 2.",
         "description": "Your wilderness mastery grants keen expertise and familiarity with distant tongues.",
         "levelRequired": 2
+      },
+      {
+        "id": "ranger-extra-attack",
+        "name": "Extra Attack",
+        "summary": "Attack twice whenever you take the Attack action on your turn.",
+        "description": "Starting at level 5, you can attack twice instead of once whenever you take the Attack action.",
+        "levelRequired": 5
+      },
+      {
+        "id": "ranger-natures-veil",
+        "name": "Nature's Veil",
+        "summary": "Become Invisible as a Bonus Action until the end of your next turn.",
+        "description": "At level 14, invoke spirits of nature as a Bonus Action to gain the Invisible condition until the end of your next turn.",
+        "levelRequired": 14,
+        "recharge": "long_rest",
+        "maxUses": 3
       }
     ],
     "subclasses": [
@@ -371,7 +559,15 @@
         "name": "Hunter",
         "unlockLevel": 3,
         "summary": "Protect civilization from the perils of the wild with deadly precision.",
-        "features": []
+        "features": [
+          {
+            "id": "hunter-prey",
+            "name": "Hunter's Prey",
+            "summary": "Choose Colossus Slayer (+1d8 to wounded foes) or Horde Breaker.",
+            "description": "At level 3, hone your hunting technique to punish wounded targets or strike adjacent foes.",
+            "levelRequired": 3
+          }
+        ]
       }
     ],
     "choices": [
@@ -408,6 +604,7 @@
     "savingThrowProficiencies": ["STR", "CON"],
     "spellcastingAbility": null,
     "spellSlotRecovery": "none",
+    "spellcastingProgression": "none",
     "unarmoredDefenseAbility": "CON",
     "lore": "Barbarians are mighty warriors powered by primal forces of the multiverse that manifest as a Rage.",
     "artworkKey": null,
@@ -427,6 +624,27 @@
         "summary": "While not wearing armor, your base AC equals 10 + DEX + CON.",
         "description": "You can use a Shield and still gain this benefit.",
         "levelRequired": 1
+      },
+      {
+        "id": "barbarian-reckless-attack",
+        "name": "Reckless Attack",
+        "summary": "Gain Advantage on STR melee attacks this turn; attacks against you also have Advantage.",
+        "description": "Starting at level 2, throw aside all concern for defense to attack with fierce desperation.",
+        "levelRequired": 2
+      },
+      {
+        "id": "barbarian-extra-attack",
+        "name": "Extra Attack",
+        "summary": "Attack twice whenever you take the Attack action on your turn.",
+        "description": "At level 5, you can attack twice instead of once whenever you take the Attack action.",
+        "levelRequired": 5
+      },
+      {
+        "id": "barbarian-primal-champion",
+        "name": "Primal Champion",
+        "summary": "Increase Strength and Constitution scores by 4 (maximum 25).",
+        "description": "At level 20, you embody primal power; your Strength and Constitution scores increase by 4 to a maximum of 25.",
+        "levelRequired": 20
       }
     ],
     "subclasses": [
@@ -435,7 +653,15 @@
         "name": "Path of the Berserker",
         "unlockLevel": 3,
         "summary": "Channel untrammeled fury into devastating Frenzy strikes.",
-        "features": []
+        "features": [
+          {
+            "id": "berserker-frenzy",
+            "name": "Frenzy",
+            "summary": "Deal extra d6 damage equal to your Rage Damage bonus on your first Reckless hit.",
+            "description": "At level 3, when you use Reckless Attack while Raging, your first hit deals extra damage equal to a number of d6s matching your Rage Damage bonus.",
+            "levelRequired": 3
+          }
+        ]
       }
     ],
     "choices": []
@@ -449,6 +675,7 @@
     "savingThrowProficiencies": ["DEX", "CHA"],
     "spellcastingAbility": "CHA",
     "spellSlotRecovery": "long_rest",
+    "spellcastingProgression": "full",
     "unarmoredDefenseAbility": null,
     "lore": "Invoking magic through music, dance, and verse, bards are expert at inspiring others, soothing hurts, and creating illusions.",
     "artworkKey": null,
@@ -461,6 +688,20 @@
         "levelRequired": 1,
         "recharge": "long_rest",
         "maxUses": 3
+      },
+      {
+        "id": "bard-font-of-inspiration",
+        "name": "Font of Inspiration",
+        "summary": "Regain all expended Bardic Inspiration uses on a Short Rest.",
+        "description": "Starting at level 5, you regain all expended uses of Bardic Inspiration when you finish a Short or Long Rest.",
+        "levelRequired": 5
+      },
+      {
+        "id": "bard-magical-secrets",
+        "name": "Magical Secrets",
+        "summary": "Prepare spells from the Cleric, Druid, and Wizard spell lists.",
+        "description": "At level 10, your studies unlock spells from across arcane and divine traditions.",
+        "levelRequired": 10
       }
     ],
     "subclasses": [
@@ -469,7 +710,15 @@
         "name": "College of Lore",
         "unlockLevel": 3,
         "summary": "Collect knowledge from every corner of the multiverse and cut foes with sharp wit.",
-        "features": []
+        "features": [
+          {
+            "id": "lore-cutting-words",
+            "name": "Cutting Words",
+            "summary": "Spend Bardic Inspiration as a Reaction to subtract from a foe's roll.",
+            "description": "At level 3, use your Reaction and expend a Bardic Inspiration die to distract a creature within 60 feet.",
+            "levelRequired": 3
+          }
+        ]
       }
     ],
     "choices": []
@@ -483,6 +732,7 @@
     "savingThrowProficiencies": ["INT", "WIS"],
     "spellcastingAbility": "WIS",
     "spellSlotRecovery": "long_rest",
+    "spellcastingProgression": "full",
     "unarmoredDefenseAbility": null,
     "lore": "Druids call on the forces of nature, harnessing primal magic to heal, transform into beasts, and wield elemental fury.",
     "artworkKey": null,
@@ -502,6 +752,20 @@
         "levelRequired": 2,
         "recharge": "short_rest",
         "maxUses": 2
+      },
+      {
+        "id": "druid-wild-resurgence",
+        "name": "Wild Resurgence",
+        "summary": "Convert a spell slot into a Wild Shape use or vice versa.",
+        "description": "At level 5, once per turn you can expend a spell slot to regain one use of Wild Shape.",
+        "levelRequired": 5
+      },
+      {
+        "id": "druid-archdruid",
+        "name": "Archdruid",
+        "summary": "Gain evergreen Wild Shape and effortless spellcasting in Beast form.",
+        "description": "At level 20, whenever you roll Initiative with no Wild Shape uses left, you regain one expended use.",
+        "levelRequired": 20
       }
     ],
     "subclasses": [
@@ -510,7 +774,17 @@
         "name": "Circle of the Land",
         "unlockLevel": 3,
         "summary": "Draw primal power from arid, polar, temperate, or tropical biomes.",
-        "features": []
+        "features": [
+          {
+            "id": "land-aid",
+            "name": "Land's Aid",
+            "summary": "Spend a Wild Shape use as a Magic action to heal an ally and harm foes.",
+            "description": "At level 3, as a Magic action, expend one use of Wild Shape to summon flowers and thorns in a 10-foot sphere.",
+            "levelRequired": 3,
+            "recharge": "short_rest",
+            "maxUses": 1
+          }
+        ]
       }
     ],
     "choices": []
@@ -524,6 +798,7 @@
     "savingThrowProficiencies": ["STR", "DEX"],
     "spellcastingAbility": null,
     "spellSlotRecovery": "none",
+    "spellcastingProgression": "none",
     "unarmoredDefenseAbility": "WIS",
     "lore": "Monks use rigorous combat training and mental discipline to align themselves with the multiverse and focus their internal power.",
     "artworkKey": null,
@@ -541,6 +816,22 @@
         "summary": "While wearing no armor and no shield, your base AC equals 10 + DEX + WIS.",
         "description": "Rely on reflexes and tranquil awareness to turn aside blows.",
         "levelRequired": 1
+      },
+      {
+        "id": "monk-focus",
+        "name": "Monk's Focus",
+        "summary": "Spend Focus Points on Flurry of Blows, Patient Defense, or Step of the Wind.",
+        "description": "Starting at level 2, your Focus Point pool equals your Monk level and replenishes on a Short or Long Rest.",
+        "levelRequired": 2,
+        "recharge": "short_rest",
+        "maxUses": 2
+      },
+      {
+        "id": "monk-extra-attack",
+        "name": "Extra Attack",
+        "summary": "Attack twice whenever you take the Attack action on your turn.",
+        "description": "At level 5, you can attack twice whenever you take the Attack action, and unlock Stunning Strike.",
+        "levelRequired": 5
       }
     ],
     "subclasses": [
@@ -549,7 +840,15 @@
         "name": "Warrior of the Open Hand",
         "unlockLevel": 3,
         "summary": "Master unarmed techniques that push, topple, and stagger opponents.",
-        "features": []
+        "features": [
+          {
+            "id": "open-hand-technique",
+            "name": "Open Hand Technique",
+            "summary": "Addle, Push, or Topple targets hit by your Flurry of Blows.",
+            "description": "At level 3, whenever you hit a creature with an attack granted by Flurry of Blows, impose Addle, Push, or Topple.",
+            "levelRequired": 3
+          }
+        ]
       }
     ],
     "choices": []
@@ -563,6 +862,7 @@
     "savingThrowProficiencies": ["CON", "CHA"],
     "spellcastingAbility": "CHA",
     "spellSlotRecovery": "long_rest",
+    "spellcastingProgression": "full",
     "unarmoredDefenseAbility": null,
     "lore": "Sorcerers wield innate magic stamped into their very being by a bloodline, cosmic event, or planar blessing.",
     "artworkKey": null,
@@ -575,6 +875,22 @@
         "levelRequired": 1,
         "recharge": "long_rest",
         "maxUses": 2
+      },
+      {
+        "id": "sorcerer-metamagic",
+        "name": "Metamagic",
+        "summary": "Spend Sorcery Points to twist spells with Quickened, Twinned, or Subtle Spell.",
+        "description": "Starting at level 2, alter your spells to suit the moment using Sorcery Points.",
+        "levelRequired": 2,
+        "recharge": "long_rest",
+        "maxUses": 2
+      },
+      {
+        "id": "sorcerer-arcane-apotheosis",
+        "name": "Arcane Apotheosis",
+        "summary": "Use one Metamagic option per turn without spending Sorcery Points while Innate Sorcery is active.",
+        "description": "At level 20, while your Innate Sorcery feature is active, you can use one Metamagic option on each of your turns for free.",
+        "levelRequired": 20
       }
     ],
     "subclasses": [
@@ -583,7 +899,15 @@
         "name": "Draconic Sorcery",
         "unlockLevel": 3,
         "summary": "Channel ancient draconic resilience and elemental affinity.",
-        "features": []
+        "features": [
+          {
+            "id": "draconic-resilience",
+            "name": "Draconic Resilience",
+            "summary": "Gain +1 HP per Sorcerer level and unarmored AC 10 + DEX + CHA.",
+            "description": "At level 3, draconic magic fortifies your scales and vitality.",
+            "levelRequired": 3
+          }
+        ]
       }
     ],
     "choices": []
@@ -597,6 +921,7 @@
     "savingThrowProficiencies": ["WIS", "CHA"],
     "spellcastingAbility": "CHA",
     "spellSlotRecovery": "short_rest",
+    "spellcastingProgression": "pact",
     "unarmoredDefenseAbility": null,
     "lore": "Warlocks quest for knowledge hidden in the fabric of the multiverse, forging pacts with otherworldly patrons for Pact Magic.",
     "artworkKey": null,
@@ -616,6 +941,24 @@
         "summary": "Unearth fragments of forbidden knowledge that imbue you with abiding magical abilities.",
         "description": "Customize your Warlock with invocations such as Agonizing Blast or Pact of the Tome.",
         "levelRequired": 1
+      },
+      {
+        "id": "warlock-magical-cunning",
+        "name": "Magical Cunning",
+        "summary": "Perform a 1-minute rite to regain half your Pact Magic slots once per Long Rest.",
+        "description": "At level 2, perform an esoteric rite for 1 minute to regain expended Pact Magic spell slots up to half your maximum (rounded up).",
+        "levelRequired": 2,
+        "recharge": "long_rest",
+        "maxUses": 1
+      },
+      {
+        "id": "warlock-mystic-arcanum",
+        "name": "Mystic Arcanum",
+        "summary": "Cast one high-level spell (Levels 6–9) once per Long Rest without a Pact slot.",
+        "description": "Starting at level 11, your patron bestows a secret Arcanum spell that you can cast once per Long Rest without expending a spell slot.",
+        "levelRequired": 11,
+        "recharge": "long_rest",
+        "maxUses": 1
       }
     ],
     "subclasses": [
@@ -624,7 +967,15 @@
         "name": "Fiend Patron",
         "unlockLevel": 3,
         "summary": "Draw dark resilience and fiery magic from a pact with the Lower Planes.",
-        "features": []
+        "features": [
+          {
+            "id": "fiend-dark-ones-blessing",
+            "name": "Dark One's Blessing",
+            "summary": "Gain Temporary Hit Points equal to CHA modifier + Warlock level when you reduce a foe to 0 HP.",
+            "description": "At level 3, when you reduce an enemy to 0 Hit Points, you gain Temporary Hit Points equal to your Charisma modifier plus your Warlock level.",
+            "levelRequired": 3
+          }
+        ]
       }
     ],
     "choices": []

@@ -3,9 +3,8 @@ import { useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 import { GoldHoverTip } from '../../components/GoldHoverTip';
+import { LevelSelector } from '../../components/LevelSelector';
 import { SeamlessCollapsible } from '../../components/SeamlessCollapsible';
-
-const LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
 
 export interface ClassDetailViewProps {
   classList: ClassDto[];
@@ -85,18 +84,11 @@ export function ClassDetailView({
                 <div className="mh-class-title-row">
                   <h1 className="mh-builder__title">{activeClass.name}</h1>
                   {/* V8 UX Rule: Level selector sits right next to the class name */}
-                  <select
-                    aria-label="Character Level"
+                  <LevelSelector
+                    level={previewLevel}
                     className="mh-level-select"
-                    value={previewLevel}
-                    onChange={(e) => onSetLevel(Number(e.target.value))}
-                  >
-                    {LEVELS.map((lv) => (
-                      <option key={lv} value={lv}>
-                        Level {lv}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={onSetLevel}
+                  />
                 </div>
               </div>
               <div className="mh-detail-pills">

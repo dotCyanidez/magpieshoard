@@ -208,9 +208,22 @@ export const monsters = pgTable('monsters', {
   hitPoints: smallint('hit_points').notNull(),
   speed: varchar('speed', { length: 64 }).notNull(),
   challengeRating: varchar('challenge_rating', { length: 16 }).notNull(),
+  summary: text('summary'),
   source: varchar('source', { length: 20 }).default('srd-2024').notNull(),
   ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'cascade' }),
 });
+
+export const monsterActions = pgTable(
+  'monster_actions',
+  {
+    monsterIndex: varchar('monster_index', { length: 64 })
+      .notNull()
+      .references(() => monsters.index, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 80 }).notNull(),
+    description: text('description').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.monsterIndex, table.name] })],
+);
 
 // ============================================================================
 // ZONE 1 (Characters) — Strict 3NF Character Core, Bio & Live Tabletop State
@@ -360,4 +373,32 @@ export const characterCreatures = pgTable(
     isFavorite: boolean('is_favorite').default(false).notNull(),
   },
   (table) => [primaryKey({ columns: [table.characterId, table.monsterIndex] })],
+);
+
+export const characterEquipment = pgTable(
+  'character_equipment',
+  {
+    characterId: uuid('character_id')
+      .notNull()
+      .references(() => characters.id, { onDelete: 'cascade' }),
+    itemIndex: varchar('item_index', { length: 64 }).notNull(),
+    name: varchar('name', { length: 100 }).notNull(),
+    category: varchar('category', { length: 24 }).notNull(),
+    quantity: smallint('quantity').default(1).notNull(),
+    equipped: boolean('equipped').default(false).notNull(),
+    weightLb: integer('weight_lb').default(0).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.itemIndex] })],
+);
+
+export const characterSpells = pgTable(
+  'character_spells',
+  {
+    characterId: uuid('character_id')
+      .notNull()
+      .references(() => characters.id, { onDelete: 'cascade' }),
+    spellIndex: varchar('spell_index', { length: 64 }).notNull(),
+    isPrepared: boolean('is_prepared').default(false).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.spellIndex] })],
 );

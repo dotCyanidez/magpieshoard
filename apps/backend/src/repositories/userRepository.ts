@@ -34,6 +34,12 @@ export class InMemoryUserRepository implements IUserRepository {
     providerAccountId: string;
   }> = [];
 
+  public constructor(initialUsers: readonly UserRecord[] = []) {
+    for (const user of initialUsers) {
+      this.usersById.set(user.id, { ...user, email: user.email.toLowerCase() });
+    }
+  }
+
   public async findById(id: string): Promise<UserRecord | null> {
     return this.usersById.get(id) ?? null;
   }

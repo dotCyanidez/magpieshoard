@@ -1,0 +1,539 @@
+import {
+  AbilityCalculator,
+  CharacterDerivationEngine,
+  POINT_BUY_MAX_BUDGET,
+  RestCalculator,
+  type CharacterDetailDto,
+  type CharacterSummaryDto,
+  type CreateCharacterRequest,
+  type EquipmentEntry,
+  type ItemDto,
+  type LiveStateDto,
+  type PatchLiveStateRequest,
+  type RestRequest,
+  type RulesFeatureDto,
+} from '@magpies-hoard/domain';
+import { HttpError } from '../middleware/errorHandler.js';
+import type {
+  ICharacterRepository,
+  StoredCharacterRecord,
+} from '../repositories/characterRepository.js';
+import type { IRulesRepository } from '../repositories/rulesRepository.js';
+
+export interface ICharacterService {
+  listForUser(userId: string): Promise<CharacterSummaryDto[]>;
+  getForUser(userId: string, characterId: string): Promise<CharacterDetailDto>;
+  createForUser(userId: string, input: CreateCharacterRequest): Promise<CharacterDetailDto>;
+  updateForUser(
+    userId: string,
+    characterId: string,
+    input: CreateCharacterRequest,
+  ): Promise<CharacterDetailDto>;
+  deleteForUser(userId: string, characterId: string): Promise<void>;
+  patchLiveState(
+    userId: string,
+    characterId: string,
+    patch: PatchLiveStateRequest,
+  ): Promise<CharacterDetailDto>;
+  applyRest(userId: string, characterId: string, request: RestRequest): Promise<CharacterDetailDto>;
+}
+
+export class CharacterService implements ICharacterService {
+  private readonly characterRepo: ICharacterRepository;
+  private readonly rulesRepo: IRulesRepository;
+  private readonly abilityCalc: AbilityCalculator;
+  private readonly derivationEngine: CharacterDerivationEngine;
+  private readonly restCalc: RestCalculator;
+
+  public constructor(
+    characterRepo: ICharacterRepository,
+    rulesRepo: IRulesRepository,
+    abilityCalc = new AbilityCalculator(),
+    derivationEngine = new CharacterDerivationEngine(),
+    restCalc = new RestCalculator(),
+  ) {
+    this.characterRepo = characterRepo;
+    this.rulesRepo = rulesRepo;
+    this.abilityCalc = abilityCalc;
+    this.derivationEngine = derivationEngine;
+    this.restCalc = restCalc;
+  }
+
+  public async listForUser(userId: string): Promise<CharacterSummaryDto[]> {
+    const [records, speciesList, classList] = await Promise.all([
+      this.characterRepo.findSummariesByUser(userId),
+      this.rulesRepo.findSpecies(),
+      this.rulesRepo.findClasses(),
+    ]);
+
+    const speciesById = new Map(speciesList.map((s) => [s.id, s]));
+    const classById = new Map(classList.map((c) => [c.id, c]));
+
+    return records.map((record) => ({
+      id: record.id,
+      name: record.name,
+      speciesId: record.speciesId,
+      speciesName: speciesById.get(record.speciesId)?.name ?? record.speciesId,
+      classId: record.classId,
+      className: classById.get(record.classId)?.name ?? record.classId,
+      level: record.level,
+      backgroundId: record.backgroundId,
+      updatedAt: record.updatedAt.toISOString(),
+    }));
+  }
+
+  public async getForUser(userId: string, characterId: string): Promise<CharacterDetailDto> {
+    const record = await this.characterRepo.findByIdAndUser(characterId, userId);
+    if (!record) {
+      throw new HttpError(404, 'Character not found');
+    }
+    return this.toDetailDto(record);
+  }
+
+  public async createForUser(
+    userId: string,
+    input: CreateCharacterRequest,
+  ): Promise<CharacterDetailDto> {
+    this.validatePointBuy(input);
+    const rules = await this.resolveRulesContext(
+      input.speciesId,
+      input.classId,
+      input.backgroundId,
+    );
+    const enrichedEquipment = await this.enrichEquipment(input.equipment);
+
+    const derived = this.derivationEngine.derive({
+      level: input.level,
+      abilityScores: input.abilityScores,
+      species: rules.species,
+      classRules: rules.classRules,
+      background: rules.background,
+      choices: input.choices,
+      equipment: enrichedEquipment,
+    });
+
+    const initialLiveState: LiveStateDto = {
+      currentHp: derived.maxHp,
+      tempHp: 0,
+      expendedHitDice: 0,
+      deathSaves: { successes: 0, failures: 0 },
+      expendedSpellSlots: {},
+      expendedFeatures: {},
+      savingThrowProficiencyOverrides: {},
+      currency: { gp: 0, sp: 0, cp: 0 },
+      creatureFavorites: {},
+    };
+
+    const creatures = input.creatures ?? [];
+    const created = await this.characterRepo.create(userId, {
+      ...input,
+      equipment: enrichedEquipment,
+      creatures,
+      liveState: initialLiveState,
+    });
+
+    return this.toDetailDto(created);
+  }
+
+  public async updateForUser(
+    userId: string,
+    characterId: string,
+    input: CreateCharacterRequest,
+  ): Promise<CharacterDetailDto> {
+    const existing = await this.characterRepo.findByIdAndUser(characterId, userId);
+    if (!existing) {
+      throw new HttpError(404, 'Character not found');
+    }
+
+    this.validatePointBuy(input);
+    const rules = await this.resolveRulesContext(
+      input.speciesId,
+      input.classId,
+      input.backgroundId,
+    );
+    const enrichedEquipment = await this.enrichEquipment(input.equipment);
+
+    const nextDerived = this.derivationEngine.derive({
+      level: input.level,
+      abilityScores: input.abilityScores,
+      species: rules.species,
+      classRules: rules.classRules,
+      background: rules.background,
+      choices: input.choices,
+      equipment: enrichedEquipment,
+      savingThrowOverrides: existing.liveState.savingThrowProficiencyOverrides,
+    });
+
+    const preservedLiveState: LiveStateDto = {
+      ...existing.liveState,
+      currentHp: Math.max(0, Math.min(nextDerived.maxHp, existing.liveState.currentHp)),
+      expendedHitDice: Math.max(0, Math.min(input.level, existing.liveState.expendedHitDice)),
+      expendedSpellSlots: this.clampExpendedSpellSlots(
+        existing.liveState.expendedSpellSlots,
+        nextDerived.spellSlotsMax,
+      ),
+    };
+
+    const updated = await this.characterRepo.updateByIdAndUser(characterId, userId, {
+      ...input,
+      equipment: enrichedEquipment,
+      liveState: preservedLiveState,
+    });
+    if (!updated) {
+      throw new HttpError(404, 'Character not found');
+    }
+
+    return this.toDetailDto(updated);
+  }
+
+  public async deleteForUser(userId: string, characterId: string): Promise<void> {
+    const deleted = await this.characterRepo.deleteByIdAndUser(characterId, userId);
+    if (!deleted) {
+      throw new HttpError(404, 'Character not found');
+    }
+  }
+
+  public async patchLiveState(
+    userId: string,
+    characterId: string,
+    patch: PatchLiveStateRequest,
+  ): Promise<CharacterDetailDto> {
+    const existing = await this.characterRepo.findByIdAndUser(characterId, userId);
+    if (!existing) {
+      throw new HttpError(404, 'Character not found');
+    }
+
+    const nextLevel = patch.level ?? existing.level;
+    const nextEquipment = patch.equipment
+      ? await this.enrichEquipment(patch.equipment)
+      : existing.equipment;
+    const nextSpells = patch.spells
+      ? {
+          knownSpellIds: patch.spells.knownSpellIds ?? existing.spells.knownSpellIds,
+          preparedSpellIds: patch.spells.preparedSpellIds ?? existing.spells.preparedSpellIds,
+        }
+      : existing.spells;
+
+    const mergedOverrides = {
+      ...existing.liveState.savingThrowProficiencyOverrides,
+      ...(patch.liveState?.savingThrowProficiencyOverrides ?? {}),
+    };
+
+    const rules = await this.resolveRulesContext(
+      existing.speciesId,
+      existing.classId,
+      existing.backgroundId,
+    );
+    const derived = this.derivationEngine.derive({
+      level: nextLevel,
+      abilityScores: existing.abilityScores,
+      species: rules.species,
+      classRules: rules.classRules,
+      background: rules.background,
+      choices: existing.choices,
+      equipment: nextEquipment,
+      savingThrowOverrides: mergedOverrides,
+    });
+
+    const rawCurrentHp =
+      patch.liveState?.currentHp !== undefined
+        ? patch.liveState.currentHp
+        : existing.liveState.currentHp;
+    const clampedHp = Math.max(0, Math.min(derived.maxHp, rawCurrentHp));
+
+    const mergedDeathSaves = {
+      successes: patch.liveState?.deathSaves?.successes ?? existing.liveState.deathSaves.successes,
+      failures: patch.liveState?.deathSaves?.failures ?? existing.liveState.deathSaves.failures,
+    };
+
+    // D&D 5e (2024): Death Saves are only tracked at 0 HP; any conscious character (HP > 0) has cleared Death Saves
+    const finalDeathSaves =
+      clampedHp > 0
+        ? { successes: 0, failures: 0 }
+        : {
+            successes: Math.max(0, Math.min(3, mergedDeathSaves.successes)),
+            failures: Math.max(0, Math.min(3, mergedDeathSaves.failures)),
+          };
+
+    const mergedCreatureFavorites = {
+      ...(existing.liveState.creatureFavorites ?? {}),
+      ...(patch.liveState?.creatureFavorites ?? {}),
+    };
+
+    const nextCreatures = existing.creatures.map((creature) => ({
+      ...creature,
+      isFavorite: mergedCreatureFavorites[creature.monsterId] ?? creature.isFavorite,
+    }));
+
+    const mergedSpellSlots =
+      patch.liveState?.expendedSpellSlots !== undefined
+        ? { ...existing.liveState.expendedSpellSlots, ...patch.liveState.expendedSpellSlots }
+        : existing.liveState.expendedSpellSlots;
+
+    const unlockedFeatures = this.collectUnlockedFeatures(
+      rules.species,
+      rules.classRules,
+      rules.background,
+      nextLevel,
+      existing.choices.subclassId,
+    );
+    const mergedFeatures =
+      patch.liveState?.expendedFeatures !== undefined
+        ? { ...existing.liveState.expendedFeatures, ...patch.liveState.expendedFeatures }
+        : existing.liveState.expendedFeatures;
+
+    const nextLiveState: LiveStateDto = {
+      currentHp: clampedHp,
+      tempHp: Math.max(0, patch.liveState?.tempHp ?? existing.liveState.tempHp),
+      expendedHitDice: Math.max(
+        0,
+        Math.min(nextLevel, patch.liveState?.expendedHitDice ?? existing.liveState.expendedHitDice),
+      ),
+      deathSaves: finalDeathSaves,
+      expendedSpellSlots: this.clampExpendedSpellSlots(mergedSpellSlots, derived.spellSlotsMax),
+      expendedFeatures: this.clampExpendedFeatures(mergedFeatures, unlockedFeatures),
+      savingThrowProficiencyOverrides: mergedOverrides,
+      currency: patch.liveState?.currency ?? existing.liveState.currency,
+      creatureFavorites: mergedCreatureFavorites,
+    };
+
+    const updated = await this.characterRepo.updateLiveStateByIdAndUser(characterId, userId, {
+      level: nextLevel,
+      liveState: nextLiveState,
+      equipment: nextEquipment,
+      spells: nextSpells,
+      creatures: nextCreatures,
+    });
+    if (!updated) {
+      throw new HttpError(404, 'Character not found');
+    }
+
+    return this.toDetailDto(updated);
+  }
+
+  public async applyRest(
+    userId: string,
+    characterId: string,
+    request: RestRequest,
+  ): Promise<CharacterDetailDto> {
+    const existing = await this.characterRepo.findByIdAndUser(characterId, userId);
+    if (!existing) {
+      throw new HttpError(404, 'Character not found');
+    }
+
+    const rules = await this.resolveRulesContext(
+      existing.speciesId,
+      existing.classId,
+      existing.backgroundId,
+    );
+    const derived = this.derivationEngine.derive({
+      level: existing.level,
+      abilityScores: existing.abilityScores,
+      species: rules.species,
+      classRules: rules.classRules,
+      background: rules.background,
+      choices: existing.choices,
+      equipment: existing.equipment,
+      savingThrowOverrides: existing.liveState.savingThrowProficiencyOverrides,
+    });
+
+    const unlockedFeatures = this.collectUnlockedFeatures(
+      rules.species,
+      rules.classRules,
+      rules.background,
+      existing.level,
+      existing.choices.subclassId,
+    );
+
+    const recoveredLiveState =
+      request.restType === 'short'
+        ? this.restCalc.applyShortRest({
+            liveState: existing.liveState,
+            maxHp: derived.maxHp,
+            level: existing.level,
+            spellSlotRecovery: rules.classRules.spellSlotRecovery,
+            features: unlockedFeatures,
+            hitDiceSpent: request.hitDiceSpent,
+            hitDiceHealed: request.hitDiceHealed,
+          })
+        : this.restCalc.applyLongRest({
+            liveState: existing.liveState,
+            maxHp: derived.maxHp,
+            features: unlockedFeatures,
+          });
+
+    const updated = await this.characterRepo.updateLiveStateByIdAndUser(characterId, userId, {
+      liveState: recoveredLiveState,
+    });
+    if (!updated) {
+      throw new HttpError(404, 'Character not found');
+    }
+
+    return this.toDetailDto(updated);
+  }
+
+  private collectUnlockedFeatures(
+    species: { features: readonly RulesFeatureDto[] },
+    classRules: {
+      features: readonly RulesFeatureDto[];
+      subclasses: readonly {
+        id: string;
+        unlockLevel: number;
+        features: readonly RulesFeatureDto[];
+      }[];
+    },
+    background: { features: readonly RulesFeatureDto[] },
+    level: number,
+    subclassId?: string | null,
+  ): RulesFeatureDto[] {
+    const activeSubclass = subclassId
+      ? classRules.subclasses.find((sc) => sc.id === subclassId && level >= sc.unlockLevel)
+      : undefined;
+    const subclassFeatures = activeSubclass
+      ? activeSubclass.features.filter(
+          (f) => (f.levelRequired ?? activeSubclass.unlockLevel) <= level,
+        )
+      : [];
+
+    return [
+      ...species.features,
+      ...classRules.features.filter((f) => (f.levelRequired ?? 1) <= level),
+      ...subclassFeatures,
+      ...background.features,
+    ];
+  }
+
+  private clampExpendedFeatures(
+    expended: Record<string, number>,
+    unlockedFeatures: readonly RulesFeatureDto[],
+  ): Record<string, number> {
+    const maxUsesById = new Map<string, number>();
+    for (const feature of unlockedFeatures) {
+      if (feature.maxUses != null && feature.maxUses > 0) {
+        maxUsesById.set(feature.id, feature.maxUses);
+      }
+    }
+
+    const clamped: Record<string, number> = {};
+    for (const [featureId, used] of Object.entries(expended)) {
+      const maxUses = maxUsesById.get(featureId);
+      if (maxUses === undefined) {
+        continue;
+      }
+      clamped[featureId] = Math.max(0, Math.min(maxUses, Math.floor(used)));
+    }
+    return clamped;
+  }
+
+  private clampExpendedSpellSlots(
+    expended: Record<string, number>,
+    spellSlotsMax: Record<string, number>,
+  ): Record<string, number> {
+    const clamped: Record<string, number> = {};
+    for (const [levelKey, count] of Object.entries(expended)) {
+      const maxForLevel = spellSlotsMax[levelKey] ?? 0;
+      if (maxForLevel <= 0) {
+        continue;
+      }
+      clamped[levelKey] = Math.max(0, Math.min(maxForLevel, Math.floor(count)));
+    }
+    return clamped;
+  }
+
+  private validatePointBuy(input: CreateCharacterRequest): void {
+    let cost: number;
+    try {
+      cost = this.abilityCalc.calculatePointBuyCost(input.abilityScores);
+    } catch (err) {
+      throw new HttpError(400, err instanceof Error ? err.message : 'Invalid ability scores');
+    }
+    if (cost > POINT_BUY_MAX_BUDGET) {
+      throw new HttpError(
+        400,
+        `Point Buy budget exceeded: ${cost} points spent (maximum ${POINT_BUY_MAX_BUDGET})`,
+      );
+    }
+  }
+
+  private async resolveRulesContext(speciesId: string, classId: string, backgroundId: string) {
+    const [speciesList, classList, backgroundList] = await Promise.all([
+      this.rulesRepo.findSpecies(),
+      this.rulesRepo.findClasses(),
+      this.rulesRepo.findBackgrounds(),
+    ]);
+
+    const species = speciesList.find((s) => s.id === speciesId);
+    if (!species) {
+      throw new HttpError(400, `Unknown species: ${speciesId}`);
+    }
+    const classRules = classList.find((c) => c.id === classId);
+    if (!classRules) {
+      throw new HttpError(400, `Unknown class: ${classId}`);
+    }
+    const background = backgroundList.find((b) => b.id === backgroundId);
+    if (!background) {
+      throw new HttpError(400, `Unknown background: ${backgroundId}`);
+    }
+
+    return { species, classRules, background };
+  }
+
+  private async enrichEquipment(entries: readonly EquipmentEntry[]): Promise<EquipmentEntry[]> {
+    const catalog = await this.rulesRepo.findItems();
+    const byId = new Map<string, ItemDto>(catalog.map((item) => [item.id, item]));
+
+    return entries.map((entry) => {
+      const ref = byId.get(entry.itemId);
+      if (!ref) return { ...entry };
+      return {
+        ...entry,
+        damage: entry.damage ?? ref.properties.damage ?? null,
+        acBase: entry.acBase ?? ref.properties.acBase ?? null,
+        armorType: entry.armorType ?? ref.properties.armorType ?? null,
+        maxDexBonus: entry.maxDexBonus ?? ref.properties.maxDexBonus ?? null,
+        mastery: entry.mastery ?? ref.properties.mastery ?? null,
+        tooltip: entry.tooltip ?? ref.properties.tooltip,
+      };
+    });
+  }
+
+  private async toDetailDto(record: StoredCharacterRecord): Promise<CharacterDetailDto> {
+    const rules = await this.resolveRulesContext(
+      record.speciesId,
+      record.classId,
+      record.backgroundId,
+    );
+    const enrichedEquipment = await this.enrichEquipment(record.equipment);
+
+    const derived = this.derivationEngine.derive({
+      level: record.level,
+      abilityScores: record.abilityScores,
+      species: rules.species,
+      classRules: rules.classRules,
+      background: rules.background,
+      choices: record.choices,
+      equipment: enrichedEquipment,
+      savingThrowOverrides: record.liveState.savingThrowProficiencyOverrides,
+    });
+
+    return {
+      id: record.id,
+      userId: record.userId,
+      name: record.name,
+      speciesId: record.speciesId,
+      classId: record.classId,
+      level: record.level,
+      backgroundId: record.backgroundId,
+      choices: record.choices,
+      abilityScores: record.abilityScores,
+      story: record.story,
+      equipment: enrichedEquipment,
+      spells: record.spells,
+      creatures: record.creatures,
+      liveState: record.liveState,
+      derived,
+      createdAt: record.createdAt.toISOString(),
+      updatedAt: record.updatedAt.toISOString(),
+    };
+  }
+}

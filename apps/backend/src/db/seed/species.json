@@ -7,6 +7,7 @@
     "size": "Medium or Small",
     "lore": "Found throughout the multiverse, humans are as varied as they are numerous, striving to achieve as much as they can in the years they are given.",
     "artworkKey": "species-human",
+    "languages": ["Common"],
     "features": [
       {
         "id": "human-resourceful",
@@ -87,6 +88,7 @@
     "size": "Medium",
     "lore": "Created by the god Corellon, the first elves could change their forms at will and carry an ageless grace connected to magic and nature.",
     "artworkKey": "species-elf",
+    "languages": ["Common", "Elvish"],
     "features": [
       {
         "id": "elf-darkvision",
@@ -162,6 +164,7 @@
     "size": "Medium",
     "lore": "Orcs trace their creation to Gruumsh, a powerful god who gifted them legendary endurance, swift bursts of speed, and fierce determination.",
     "artworkKey": "species-orc",
+    "languages": ["Common", "Orc"],
     "features": [
       {
         "id": "orc-adrenaline-rush",
@@ -192,6 +195,8 @@
     "size": "Medium",
     "lore": "Dwarves were raised from the earth in the elder days by a deity of the forge, renowned for stonecraft, resilience, and loyalty.",
     "artworkKey": "species-dwarf",
+    "bonusHpPerLevel": 1,
+    "languages": ["Common", "Dwarvish"],
     "features": [
       {
         "id": "dwarf-darkvision",
@@ -228,6 +233,7 @@
     "size": "Medium or Small",
     "lore": "Tieflings are either born in the Lower Planes or have fiendish ancestors who originated there, carrying a spark of planar magic in their blood.",
     "artworkKey": "species-tiefling",
+    "languages": ["Common", "Infernal"],
     "features": [
       {
         "id": "tiefling-darkvision",
@@ -275,6 +281,7 @@
     "size": "Medium",
     "lore": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons, inheriting draconic scales, pride, and elemental breath.",
     "artworkKey": "species-dragonborn",
+    "languages": ["Common", "Draconic"],
     "features": [
       {
         "id": "dragonborn-breath-weapon",
@@ -333,6 +340,7 @@
     "size": "Small",
     "lore": "Gnomes are magical folk created by gods of invention, illusions, and life underground, blessed with sharp wits and boundless curiosity.",
     "artworkKey": null,
+    "languages": ["Common", "Gnomish"],
     "features": [
       {
         "id": "gnome-darkvision",
@@ -375,6 +383,7 @@
     "size": "Medium",
     "lore": "Towering over most folk, goliaths are distant descendants of giants who carry the elemental might of their giant ancestors.",
     "artworkKey": null,
+    "languages": ["Common", "Giant"],
     "features": [
       {
         "id": "goliath-powerful-build",
@@ -422,6 +431,7 @@
     "size": "Small",
     "lore": "Cherished and guided by gods who value life, home, and hearth, halflings gravitate toward bucolic havens yet prove remarkably brave on adventure.",
     "artworkKey": null,
+    "languages": ["Common", "Halfling"],
     "features": [
       {
         "id": "halfling-brave",

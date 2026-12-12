@@ -1,0 +1,120 @@
+import {
+  SRD_SKILLS,
+  type BackgroundDto,
+  type ClassDto,
+  type DerivedCharacterStatsDto,
+  type RulesFeatureDto,
+  type SpeciesDto,
+} from '@magpies-hoard/domain';
+import { SeamlessCollapsible } from '../../components/SeamlessCollapsible';
+
+export interface FeatsTraitsTabProps {
+  level: number;
+  species: SpeciesDto | null;
+  classRules: ClassDto | null;
+  subclassFeatures: readonly RulesFeatureDto[];
+  background: BackgroundDto | null;
+  derived: DerivedCharacterStatsDto;
+  knownLanguages: readonly string[];
+}
+
+export function FeatsTraitsTab({
+  level,
+  species,
+  classRules,
+  subclassFeatures,
+  background,
+  derived,
+  knownLanguages,
+}: FeatsTraitsTabProps) {
+  const speciesFeatures = species?.features ?? [];
+  const classFeatures = (classRules?.features ?? []).filter((f) => (f.levelRequired ?? 1) <= level);
+  const backgroundFeatures = background?.features ?? [];
+
+  const proficientSkills = SRD_SKILLS.filter((s) => derived.skills[s.id].proficient).map(
+    (s) => s.name,
+  );
+  const proficientSaves = Object.entries(derived.savingThrows)
+    .filter(([, val]) => val.proficient)
+    .map(([key]) => key);
+
+  const hasAnyFeature =
+    speciesFeatures.length > 0 ||
+    classFeatures.length > 0 ||
+    subclassFeatures.length > 0 ||
+    backgroundFeatures.length > 0;
+
+  return (
+    <div className="mh-tab-panel" role="tabpanel" aria-labelledby="rail-tab-5">
+      <section className="mh-sheet-block" aria-label="Feats and Traits">
+        <h2 className="mh-sheet-block__title">Feats &amp; Traits</h2>
+
+        {!hasAnyFeature ? (
+          <SeamlessCollapsible title="Character Traits">
+            <p>Species, class, and background features for Level {level}.</p>
+          </SeamlessCollapsible>
+        ) : (
+          <div className="mh-features-list">
+            {speciesFeatures.map((feat) => (
+              <SeamlessCollapsible key={feat.id} title={`${feat.name} (Species)`}>
+                <p>{feat.description}</p>
+              </SeamlessCollapsible>
+            ))}
+
+            {classFeatures.map((feat) => (
+              <SeamlessCollapsible
+                key={feat.id}
+                title={`${feat.name} (Class Lv ${feat.levelRequired ?? 1})`}
+              >
+                <p>{feat.description}</p>
+              </SeamlessCollapsible>
+            ))}
+
+            {subclassFeatures.map((feat) => (
+              <SeamlessCollapsible
+                key={feat.id}
+                title={`${feat.name} (Subclass Lv ${feat.levelRequired ?? 3})`}
+              >
+                <p>{feat.description}</p>
+              </SeamlessCollapsible>
+            ))}
+
+            {backgroundFeatures.map((feat) => (
+              <SeamlessCollapsible key={feat.id} title={`${feat.name} (Origin Feat)`}>
+                <p>{feat.description}</p>
+              </SeamlessCollapsible>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="mh-sheet-block" aria-label="Proficiencies and Languages">
+        <h2 className="mh-sheet-block__title">Proficiencies &amp; Languages</h2>
+        <div className="mh-prof-grid">
+          <div className="mh-prof-card">
+            <span className="mh-prof-card__label">Saving Throws</span>
+            <p className="mh-prof-card__value">
+              {proficientSaves.length > 0 ? proficientSaves.join(', ') : 'None'}
+            </p>
+          </div>
+          <div className="mh-prof-card">
+            <span className="mh-prof-card__label">Skills</span>
+            <p className="mh-prof-card__value">
+              {proficientSkills.length > 0 ? proficientSkills.join(', ') : 'None'}
+            </p>
+          </div>
+          <div className="mh-prof-card">
+            <span className="mh-prof-card__label">Languages</span>
+            <p className="mh-prof-card__value">
+              {knownLanguages.length > 0 ? knownLanguages.join(', ') : 'Common'}
+            </p>
+          </div>
+          <div className="mh-prof-card">
+            <span className="mh-prof-card__label">Origin Feat</span>
+            <p className="mh-prof-card__value">{background?.originFeatName ?? '—'}</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
