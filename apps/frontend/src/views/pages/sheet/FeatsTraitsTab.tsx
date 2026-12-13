@@ -16,6 +16,9 @@ export interface FeatsTraitsTabProps {
   background: BackgroundDto | null;
   derived: DerivedCharacterStatsDto;
   knownLanguages: readonly string[];
+  expendedFeatures?: Record<string, number>;
+  disabled?: boolean;
+  onToggleFeatureUse?: (featureId: string, useIndex: number) => void;
 }
 
 export function FeatsTraitsTab({
@@ -26,7 +29,47 @@ export function FeatsTraitsTab({
   background,
   derived,
   knownLanguages,
+  expendedFeatures = {},
+  disabled = false,
+  onToggleFeatureUse,
 }: FeatsTraitsTabProps) {
+  const renderFeatureUses = (feat: RulesFeatureDto) => {
+    const maxUses = feat.maxUses ?? 0;
+    if (maxUses <= 0 || !onToggleFeatureUse) return null;
+    const used = expendedFeatures[feat.id] ?? 0;
+    return (
+      <div className="mh-feature-resource mh-feature-resource--inline">
+        <div className="mh-slot-pips" aria-label={`${feat.name} Uses`}>
+          <span className="mh-slot-pips__label">
+            Uses ({Math.max(0, maxUses - used)}/{maxUses})
+          </span>
+          {Array.from({ length: maxUses }, (_, idx) => {
+            const useIndex = idx + 1;
+            const expended = used >= useIndex;
+            return (
+              <button
+                key={useIndex}
+                type="button"
+                data-testid={`trait-use-${feat.id}-${useIndex}`}
+                aria-label={`${feat.name} Use ${useIndex}`}
+                aria-pressed={expended}
+                disabled={disabled}
+                className={expended ? 'mh-slot-pip mh-slot-pip--used' : 'mh-slot-pip'}
+                onClick={() => onToggleFeatureUse(feat.id, useIndex)}
+              >
+                {expended ? '◆' : '◇'}
+              </button>
+            );
+          })}
+        </div>
+        {feat.recharge && (
+          <span className="mh-action-pill mh-action-pill--muted">
+            {feat.recharge === 'short_rest' ? 'Short Rest' : 'Long Rest'}
+          </span>
+        )}
+      </div>
+    );
+  };
   const speciesFeatures = species?.features ?? [];
   const classFeatures = (classRules?.features ?? []).filter((f) => (f.levelRequired ?? 1) <= level);
   const backgroundFeatures = background?.features ?? [];
@@ -67,6 +110,7 @@ export function FeatsTraitsTab({
                 title={`${feat.name} (Class Lv ${feat.levelRequired ?? 1})`}
               >
                 <p>{feat.description}</p>
+                {renderFeatureUses(feat)}
               </SeamlessCollapsible>
             ))}
 
@@ -76,6 +120,7 @@ export function FeatsTraitsTab({
                 title={`${feat.name} (Subclass Lv ${feat.levelRequired ?? 3})`}
               >
                 <p>{feat.description}</p>
+                {renderFeatureUses(feat)}
               </SeamlessCollapsible>
             ))}
 

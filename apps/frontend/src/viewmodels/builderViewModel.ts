@@ -7,6 +7,7 @@ import type {
   StoryDto,
 } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { CharacterModel, type ICharacterModel } from '../models/characterModel.js';
 import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
 
 type Listener = () => void;
@@ -17,6 +18,7 @@ export type AppearanceFields = Pick<
 >;
 
 export interface BuilderSnapshot {
+  editingCharacterId: string | null;
   speciesList: SpeciesDto[];
   selectedSpeciesId: string | null;
   selectedSpecies: SpeciesDto | null;
@@ -53,10 +55,27 @@ const DEFAULT_STORY: StoryDto = {
   backstory: '',
 };
 
+interface BuilderDraftFields {
+  selectedSpeciesId: string | null;
+  speciesChoices: Record<string, string>;
+  selectedClassId: string | null;
+  previewLevel: number;
+  classChoices: Record<string, string>;
+  selectedSpellIds: string[];
+  selectedBackgroundId: string | null;
+  backgroundChoices: Record<string, string>;
+  characterName: string;
+  story: StoryDto;
+}
+
 export class BuilderViewModel {
   private readonly rulesModel: IRulesModel;
+  private readonly characterModel?: ICharacterModel;
   private readonly listeners = new Set<Listener>();
+  private lastAttemptedEditId: string | null = null;
+  private editDraftBackup: BuilderDraftFields | null = null;
 
+  public editingCharacterId: string | null = null;
   public speciesList: SpeciesDto[] = [];
   public selectedSpeciesId: string | null = null;
   public speciesChoices: Record<string, string> = {};
@@ -77,8 +96,9 @@ export class BuilderViewModel {
   public isLoading = false;
   public error: string | null = null;
 
-  public constructor(rulesModel: IRulesModel) {
+  public constructor(rulesModel: IRulesModel, characterModel?: ICharacterModel) {
     this.rulesModel = rulesModel;
+    this.characterModel = characterModel;
   }
 
   public get selectedSpecies(): SpeciesDto | null {
@@ -121,6 +141,7 @@ export class BuilderViewModel {
 
   public getSnapshot(): BuilderSnapshot {
     return {
+      editingCharacterId: this.editingCharacterId,
       speciesList: this.speciesList,
       selectedSpeciesId: this.selectedSpeciesId,
       selectedSpecies: this.selectedSpecies,
@@ -168,6 +189,92 @@ export class BuilderViewModel {
     await this.runLoad(async () => {
       this.backgroundList = await this.rulesModel.getBackgrounds();
     }, 'Failed to load backgrounds');
+  }
+
+  public async loadCharacterForEdit(characterId: string): Promise<void> {
+    if (
+      !this.characterModel ||
+      this.editingCharacterId === characterId ||
+      this.lastAttemptedEditId === characterId
+    ) {
+      return;
+    }
+    this.lastAttemptedEditId = characterId;
+    await this.runLoad(async () => {
+      const detail = await this.characterModel!.getById(characterId);
+      const flattenChoices = (map: Record<string, string[]>): Record<string, string> => {
+        const result: Record<string, string> = {};
+        for (const [groupId, options] of Object.entries(map)) {
+          if (options[0]) result[groupId] = options[0];
+        }
+        return result;
+      };
+
+      if (this.editingCharacterId === null && this.editDraftBackup === null) {
+        this.editDraftBackup = this.captureDraftFields();
+      }
+
+      this.editingCharacterId = detail.id;
+      this.selectedSpeciesId = detail.speciesId;
+      this.speciesChoices = flattenChoices(detail.choices.speciesChoices);
+      this.selectedClassId = detail.classId;
+      this.previewLevel = detail.level;
+      this.classChoices = flattenChoices(detail.choices.classChoices);
+      this.selectedSpellIds = Array.from(
+        new Set([...detail.spells.knownSpellIds, ...detail.spells.preparedSpellIds]),
+      );
+      this.selectedBackgroundId = detail.backgroundId;
+      this.backgroundChoices = flattenChoices(detail.choices.backgroundChoices);
+      this.characterName = detail.name;
+      this.story = { ...detail.story };
+    }, 'Failed to load character for editing');
+  }
+
+  public clearEditingCharacter(): void {
+    const hadEditSession = this.editingCharacterId !== null || this.lastAttemptedEditId !== null;
+    this.lastAttemptedEditId = null;
+
+    if (!hadEditSession) {
+      return;
+    }
+
+    if (this.editingCharacterId !== null) {
+      this.editingCharacterId = null;
+      if (this.editDraftBackup) {
+        this.restoreDraftFields(this.editDraftBackup);
+        this.editDraftBackup = null;
+      }
+    }
+    this.error = null;
+    this.notify();
+  }
+
+  private captureDraftFields(): BuilderDraftFields {
+    return {
+      selectedSpeciesId: this.selectedSpeciesId,
+      speciesChoices: { ...this.speciesChoices },
+      selectedClassId: this.selectedClassId,
+      previewLevel: this.previewLevel,
+      classChoices: { ...this.classChoices },
+      selectedSpellIds: [...this.selectedSpellIds],
+      selectedBackgroundId: this.selectedBackgroundId,
+      backgroundChoices: { ...this.backgroundChoices },
+      characterName: this.characterName,
+      story: { ...this.story },
+    };
+  }
+
+  private restoreDraftFields(draft: BuilderDraftFields): void {
+    this.selectedSpeciesId = draft.selectedSpeciesId;
+    this.speciesChoices = { ...draft.speciesChoices };
+    this.selectedClassId = draft.selectedClassId;
+    this.previewLevel = draft.previewLevel;
+    this.classChoices = { ...draft.classChoices };
+    this.selectedSpellIds = [...draft.selectedSpellIds];
+    this.selectedBackgroundId = draft.selectedBackgroundId;
+    this.backgroundChoices = { ...draft.backgroundChoices };
+    this.characterName = draft.characterName;
+    this.story = { ...draft.story };
   }
 
   public selectSpecies(speciesId: string): void {
@@ -272,7 +379,7 @@ export class BuilderViewModel {
   }
 }
 
-const sharedBuilderViewModel = new BuilderViewModel(new RulesModel());
+const sharedBuilderViewModel = new BuilderViewModel(new RulesModel(), new CharacterModel());
 
 export function useBuilderViewModel(): { vm: BuilderViewModel; state: BuilderSnapshot } {
   const [state, setState] = useState<BuilderSnapshot>(() => sharedBuilderViewModel.getSnapshot());

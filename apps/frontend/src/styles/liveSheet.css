@@ -404,6 +404,24 @@
   transition: width 0.2s ease;
 }
 
+.mh-sheet-hp__quick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.mh-sheet-hp__delta-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: var(--mh-radius-sm);
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 12px;
+}
+
 .mh-sheet-hp__footer {
   display: flex;
   align-items: center;
@@ -969,6 +987,22 @@
   line-height: 1.45;
 }
 
+.mh-spell-row__actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.mh-spell-slot-select {
+  padding: 5px 8px;
+  border-radius: var(--mh-radius-sm);
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 /* Tab 4 — Actions */
 .mh-action-list {
   list-style: none;
@@ -993,6 +1027,18 @@
 .mh-action-row__name {
   font-size: 14px;
   color: var(--mh-text-primary);
+}
+
+.mh-feature-resource {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.mh-feature-resource--inline {
+  margin-top: 8px;
 }
 
 .mh-action-row__desc {

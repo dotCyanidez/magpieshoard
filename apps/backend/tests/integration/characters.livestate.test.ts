@@ -248,7 +248,27 @@ describe('MH-301/MH-302/MH-303 — PATCH /api/characters/:id/live-state', () => 
       .send({ liveState: { currentHp: 5 } });
     expect(badUuidRes.status).toBe(400);
 
-    // 9. Rules endpoints: invalid item category returns 400; /api/rules/feats returns 17 SRD 5.2 feats
+    // 9. Spellbook updates: deduplicate IDs, ensure prepared spells are included in knownSpellIds, and persist
+    const spellPatchRes = await agent.patch(`/api/characters/${charId}/live-state`).send({
+      spells: {
+        knownSpellIds: ['bless', 'bless', 'divine-smite'],
+        preparedSpellIds: ['divine-smite', 'cure-wounds', 'cure-wounds'],
+      },
+    });
+    expect(spellPatchRes.status).toBe(200);
+    expect(spellPatchRes.body.spells).toEqual({
+      knownSpellIds: ['bless', 'divine-smite', 'cure-wounds'],
+      preparedSpellIds: ['divine-smite', 'cure-wounds'],
+    });
+
+    const spellReloadRes = await agent.get(`/api/characters/${charId}`);
+    expect(spellReloadRes.status).toBe(200);
+    expect(spellReloadRes.body.spells).toEqual({
+      knownSpellIds: ['bless', 'divine-smite', 'cure-wounds'],
+      preparedSpellIds: ['divine-smite', 'cure-wounds'],
+    });
+
+    // 10. Rules endpoints: invalid item category returns 400; /api/rules/feats returns 17 SRD 5.2 feats
     const badCatRes = await request(app).get('/api/rules/items?category=invalid-category');
     expect(badCatRes.status).toBe(400);
 

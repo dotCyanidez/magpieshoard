@@ -221,6 +221,39 @@ describe('CharacterSheetViewModel — Core Tab 1, HP, Death Saves, Saves & Level
         liveState: expect.objectContaining({ tempHp: 6 }),
       }),
     );
+
+    // No-op setTempHp / setCurrentHp with unchanged values skips redundant PATCH
+    const callsBeforeNoop = vi.mocked(model.patchLiveState).mock.calls.length;
+    await vm.setTempHp(6);
+    await vm.setCurrentHp(0);
+    expect(vi.mocked(model.patchLiveState).mock.calls.length).toBe(callsBeforeNoop);
+  });
+
+  it('applyDamage() and adjustHp(-n) absorb Temporary HP before reducing Current HP, and applyHealing() caps at maxHp', async () => {
+    const rowan = makeRowanDetail({
+      liveState: {
+        ...makeRowanDetail().liveState,
+        currentHp: 10,
+        tempHp: 5,
+      },
+    });
+    const model = createMockCharacterModel(rowan);
+    const vm = new CharacterSheetViewModel(model);
+    await vm.loadCharacter(rowan.id);
+
+    // 3 damage absorbed entirely by Temp HP (5 -> 2), Current HP stays 10
+    await vm.applyDamage(3);
+    expect(vm.character?.liveState.tempHp).toBe(2);
+    expect(vm.character?.liveState.currentHp).toBe(10);
+
+    // 6 damage via adjustHp(-6) depletes remaining 2 Temp HP and takes 4 from Current HP (10 -> 6)
+    await vm.adjustHp(-6);
+    expect(vm.character?.liveState.tempHp).toBe(0);
+    expect(vm.character?.liveState.currentHp).toBe(6);
+
+    // Healing 20 caps at maxHp (12)
+    await vm.applyHealing(20);
+    expect(vm.character?.liveState.currentHp).toBe(12);
   });
 
   it('toggleDeathSaveSuccess() and toggleDeathSaveFailure() update death save circles 1..3 cleanly', async () => {
@@ -387,5 +420,91 @@ describe('CharacterSheetViewModel — Core Tab 1, HP, Death Saves, Saves & Level
     // Stale Char A response must NOT overwrite Char B
     expect(vm.character?.id).toBe(charB.id);
     expect(vm.character?.name).toBe('Char B');
+  });
+
+  it('ignores stale in-flight applyPatch() and takeLongRest() responses after reset() and guards non-finite inputs', async () => {
+    const rowan = makeRowanDetail();
+    let resolvePatch!: (value: CharacterDetailDto) => void;
+    const pendingPatch = new Promise<CharacterDetailDto>((resolve) => {
+      resolvePatch = resolve;
+    });
+
+    const model = createMockCharacterModel(rowan, {
+      patchLiveState: vi.fn().mockImplementation(async () => pendingPatch),
+    });
+    const vm = new CharacterSheetViewModel(model);
+    await vm.loadCharacter(rowan.id);
+
+    // Non-finite inputs must be ignored without calling patchLiveState
+    await vm.setLevel(Number.NaN);
+    await vm.updateCurrency({ gp: Number.NaN, sp: 0, cp: 0 });
+    await vm.adjustItemQuantity('longsword', Number.NaN);
+    expect(model.patchLiveState).not.toHaveBeenCalled();
+
+    // Start a PATCH, then reset() (logout) before it resolves -> stale response must NOT re-hydrate character
+    const patchPromise = vm.setCurrentHp(5);
+    vm.reset();
+    resolvePatch(makeRowanDetail({ liveState: { ...rowan.liveState, currentHp: 5 } }));
+    await patchPromise;
+
+    expect(vm.character).toBeNull();
+    expect(vm.isSaving).toBe(false);
+  });
+
+  it('resets stale spellLevelFilter to all when scaling down character level removes that slot tier', async () => {
+    const level5 = makeRowanDetail({
+      level: 5,
+      derived: {
+        ...makeRowanDetail().derived,
+        spellSlotsMax: { '1': 4, '2': 2 },
+      },
+    });
+    const model = createMockCharacterModel(level5, {
+      patchLiveState: vi.fn().mockImplementation(async (_id, patch) => ({
+        ...level5,
+        level: patch.level ?? level5.level,
+        derived: {
+          ...level5.derived,
+          spellSlotsMax: (patch.level ?? level5.level) >= 5 ? { '1': 4, '2': 2 } : { '1': 2 },
+        },
+      })),
+    });
+
+    const vm = new CharacterSheetViewModel(model);
+    await vm.loadCharacter(level5.id);
+    vm.setSpellLevelFilter(2);
+    expect(vm.spellLevelFilter).toBe(2);
+
+    await vm.setLevel(1);
+    expect(vm.spellLevelFilter).toBe('all');
+  });
+
+  it('loadRulesContext preserves fulfilled rules endpoints when one endpoint rejects', async () => {
+    const rowan = makeRowanDetail();
+    const model = createMockCharacterModel(rowan);
+    const partialRulesModel = {
+      getSpecies: vi.fn().mockResolvedValue([
+        {
+          id: 'human',
+          name: 'Human',
+          source: 'srd-2024',
+          speedFt: 30,
+          size: 'Medium',
+          lore: 'Versatile.',
+          artworkKey: null,
+          features: [],
+          choices: [],
+        },
+      ]),
+      getClasses: vi.fn().mockRejectedValue(new Error('classes endpoint down')),
+      getBackgrounds: vi.fn().mockResolvedValue([]),
+      getSpells: vi.fn().mockResolvedValue([]),
+      getItems: vi.fn().mockResolvedValue([]),
+    };
+
+    const vm = new CharacterSheetViewModel(model, partialRulesModel);
+    await vm.loadCharacter(rowan.id);
+    expect(vm.species?.id).toBe('human');
+    expect(vm.classRules).toBeNull();
   });
 });

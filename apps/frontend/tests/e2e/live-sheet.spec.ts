@@ -120,6 +120,19 @@ const MOCK_SPELLS = [
     source: 'srd-2024',
   },
   {
+    id: 'divine-smite',
+    name: 'Divine Smite',
+    level: 1,
+    school: 'Evocation',
+    castingTime: 'Bonus Action',
+    range: 'Self',
+    duration: 'Instantaneous',
+    components: 'V',
+    classIds: ['paladin'],
+    description: 'Deal extra Radiant damage after hitting with a melee weapon.',
+    source: 'srd-2024',
+  },
+  {
     id: 'aid',
     name: 'Aid',
     level: 2,
@@ -131,6 +144,19 @@ const MOCK_SPELLS = [
     classIds: ['paladin', 'cleric'],
     description: 'Bolster up to three allies with extra maximum Hit Points.',
     source: 'srd-2024',
+  },
+];
+
+const MOCK_ITEMS = [
+  {
+    id: 'torch',
+    name: 'Torch',
+    category: 'gear',
+    source: 'srd-2024',
+    weightLb: 1,
+    properties: {
+      tooltip: 'Burns for 1 hour, shedding Bright Light in a 20-foot radius.',
+    },
   },
 ];
 
@@ -204,7 +230,7 @@ function createRowanState() {
       },
     ],
     spells: {
-      knownSpellIds: ['bless', 'cure-wounds', 'aid'],
+      knownSpellIds: ['bless', 'cure-wounds'],
       preparedSpellIds: ['bless', 'cure-wounds'],
     },
     creatures: [
@@ -362,6 +388,14 @@ async function setupStatefulSheetRoutes(
     });
   });
 
+  await page.route('**/api/rules/items**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(MOCK_ITEMS),
+    });
+  });
+
   await page.route(`**/api/characters/${ROWAN_ID}`, async (route) => {
     if (route.request().method() === 'GET') {
       await route.fulfill({
@@ -382,6 +416,13 @@ async function setupStatefulSheetRoutes(
       }
       if (Array.isArray(body.equipment)) {
         state.equipment = body.equipment as typeof state.equipment;
+      }
+      if (body.spells && typeof body.spells === 'object') {
+        const sp = body.spells as { knownSpellIds?: string[]; preparedSpellIds?: string[] };
+        state.spells = {
+          knownSpellIds: sp.knownSpellIds ?? state.spells.knownSpellIds,
+          preparedSpellIds: sp.preparedSpellIds ?? state.spells.preparedSpellIds,
+        };
       }
       if (body.liveState && typeof body.liveState === 'object') {
         const ls = body.liveState as Record<string, unknown>;
@@ -413,6 +454,12 @@ async function setupStatefulSheetRoutes(
           state.liveState.expendedSpellSlots = {
             ...state.liveState.expendedSpellSlots,
             ...(ls.expendedSpellSlots as Record<string, number>),
+          };
+        }
+        if (ls.expendedFeatures && typeof ls.expendedFeatures === 'object') {
+          state.liveState.expendedFeatures = {
+            ...state.liveState.expendedFeatures,
+            ...(ls.expendedFeatures as Record<string, number>),
           };
         }
         if (ls.currency && typeof ls.currency === 'object') {
@@ -457,6 +504,7 @@ async function setupStatefulSheetRoutes(
         }
       } else {
         state.liveState.currentHp = state.derived.maxHp;
+        state.liveState.tempHp = 0;
         state.liveState.expendedHitDice = 0;
         state.liveState.deathSaves = { successes: 0, failures: 0 };
         state.liveState.expendedSpellSlots = {};
@@ -731,6 +779,87 @@ test.describe('MH-301 / MH-302 / MH-303 / MH-401 — Live Character Sheet (1280�
         .first(),
     ).toHaveValue('12');
     expect(injured.liveState.expendedSpellSlots).toEqual({});
+
+    await assertNoDigitalDiceControls(page);
+  });
+
+  test('supports Temp HP damage absorption, quick Damage/Heal, safe empty HP input, learning Level-gated spells, and casting spells to expend slots', async ({
+    page,
+  }) => {
+    const state = await setupStatefulSheetRoutes(page);
+    await page.goto(`/characters/${ROWAN_ID}`);
+
+    const hpInput = page.locator('[data-testid="hp-current-input"]');
+    const tempInput = page.getByLabel(/Temporary HP/i);
+    const deltaInput = page.locator('[data-testid="hp-delta-input"]');
+
+    // Clearing the Current HP input and blurring must restore 12 (never drop to 0)
+    await hpInput.fill('');
+    await hpInput.blur();
+    await expect(hpInput).toHaveValue('12');
+    expect(state.liveState.currentHp).toBe(12);
+
+    // Set 4 Temp HP, then apply 6 Damage -> Temp HP drops to 0 and Current HP drops 12 -> 10
+    await tempInput.fill('4');
+    await tempInput.blur();
+    await expect(tempInput).toHaveValue('4');
+
+    await deltaInput.fill('6');
+    await page.locator('[data-testid="hp-damage-btn"]').click();
+    await expect(tempInput).toHaveValue('0');
+    await expect(hpInput).toHaveValue('10');
+
+    // Heal 5 -> clamps cleanly to Max HP (12)
+    await deltaInput.fill('5');
+    await page.locator('[data-testid="hp-heal-btn"]').click();
+    await expect(hpInput).toHaveValue('12');
+
+    // Open Tab 3 — Spells -> Manage spells
+    await page.locator('[data-testid="rail-tab-3"]').click();
+    await page.getByRole('button', { name: /Manage spells/i }).click();
+
+    // Level 1 Paladin can learn Level 1 Divine Smite, while Level 2 Aid is gated out at Level 1
+    await expect(page.locator('[data-testid="learn-spell-divine-smite"]')).toBeVisible();
+    await expect(page.locator('[data-testid="learn-spell-aid"]')).toHaveCount(0);
+
+    // Learn Divine Smite -> unprepared spell cannot be cast until prepared
+    await page.locator('[data-testid="learn-spell-divine-smite"]').click();
+    await page.getByRole('button', { name: /^Done$/i }).click();
+    await expect(page.locator('[data-testid="cast-spell-divine-smite"]')).toBeDisabled();
+    await expect(page.locator('[data-testid="cast-spell-divine-smite"]')).toHaveText('Unprepared');
+
+    // Prepare Divine Smite -> Cast button unlocks and expends 1st Level 1 spell slot (2/2 -> 1/2)
+    await page.getByRole('button', { name: /Manage spells/i }).click();
+    await expect(page.locator('[data-testid="prepare-spell-divine-smite"]')).toBeVisible();
+    await page.locator('[data-testid="prepare-spell-divine-smite"]').click();
+    await page.getByRole('button', { name: /^Done$/i }).click();
+    await expect(page.getByText('Slots (2/2)')).toBeVisible();
+    await page.locator('[data-testid="cast-spell-divine-smite"]').click();
+    await expect(page.getByText('Slots (1/2)')).toBeVisible();
+    expect(state.liveState.expendedSpellSlots['1']).toBe(1);
+
+    // Tab 2 Inventory: clearing GP input and blurring restores 23 instead of dropping to 0
+    await page.locator('[data-testid="rail-tab-2"]').click();
+    const gpInput = page.getByLabel('Gold Pieces (GP)');
+    await gpInput.fill('');
+    await gpInput.blur();
+    await expect(gpInput).toHaveValue('23');
+    expect(state.liveState.currency.gp).toBe(23);
+
+    // Tab 4 Actions: toggle Lay on Hands limited-use pip (1/1 -> 0/1)
+    await page.locator('[data-testid="rail-tab-4"]').click();
+    await expect(page.getByText('Uses (1/1)')).toBeVisible();
+    await page.locator('[data-testid="feature-use-paladin-lay-on-hands-1"]').click();
+    await expect(page.getByText('Uses (0/1)')).toBeVisible();
+    expect(state.liveState.expendedFeatures['paladin-lay-on-hands']).toBe(1);
+
+    // Reload and confirm learned/prepared spell, expended slot, and expended feature persisted
+    await page.reload();
+    await page.locator('[data-testid="rail-tab-3"]').click();
+    await expect(page.getByText('Divine Smite').first()).toBeVisible();
+    await expect(page.getByText('Slots (1/2)')).toBeVisible();
+    await page.locator('[data-testid="rail-tab-4"]').click();
+    await expect(page.getByText('Uses (0/1)')).toBeVisible();
 
     await assertNoDigitalDiceControls(page);
   });

@@ -32,8 +32,8 @@
       {
         "id": "paladin-divine-smite",
         "name": "Paladin's Smite",
-        "summary": "Always have Divine Smite prepared with one free casting per Long Rest.",
-        "description": "At level 2, you always have Divine Smite prepared and can cast it once without expending a spell slot per Long Rest.",
+        "summary": "Always have Divine Smite prepared; cast as a Bonus Action with one free use per Long Rest.",
+        "description": "At level 2, you always have Divine Smite prepared and can cast it as a Bonus Action once without expending a spell slot per Long Rest.",
         "levelRequired": 2,
         "recharge": "long_rest",
         "maxUses": 1
@@ -931,9 +931,7 @@
         "name": "Pact Magic",
         "summary": "Cast Warlock spells at your highest slot level; regain all slots on a Short Rest.",
         "description": "Your arcane pact grants potent spell slots that recharge whenever you finish a Short or Long Rest.",
-        "levelRequired": 1,
-        "recharge": "short_rest",
-        "maxUses": 1
+        "levelRequired": 1
       },
       {
         "id": "warlock-eldritch-invocations",

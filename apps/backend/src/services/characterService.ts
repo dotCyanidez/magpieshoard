@@ -3,8 +3,11 @@ import {
   CharacterDerivationEngine,
   POINT_BUY_MAX_BUDGET,
   RestCalculator,
+  type CharacterChoicesDto,
+  type CharacterCreatureDto,
   type CharacterDetailDto,
   type CharacterSummaryDto,
+  type ClassDto,
   type CreateCharacterRequest,
   type EquipmentEntry,
   type ItemDto,
@@ -100,7 +103,10 @@ export class CharacterService implements ICharacterService {
       input.classId,
       input.backgroundId,
     );
+    const normalizedChoices = this.normalizeChoices(input.choices);
+    this.validateSubclass(rules.classRules, normalizedChoices.subclassId);
     const enrichedEquipment = await this.enrichEquipment(input.equipment);
+    const creatures = (await this.validateAndNormalizeCreatures(input.creatures)) ?? [];
 
     const derived = this.derivationEngine.derive({
       level: input.level,
@@ -108,7 +114,7 @@ export class CharacterService implements ICharacterService {
       species: rules.species,
       classRules: rules.classRules,
       background: rules.background,
-      choices: input.choices,
+      choices: normalizedChoices,
       equipment: enrichedEquipment,
     });
 
@@ -121,13 +127,15 @@ export class CharacterService implements ICharacterService {
       expendedFeatures: {},
       savingThrowProficiencyOverrides: {},
       currency: { gp: 0, sp: 0, cp: 0 },
-      creatureFavorites: {},
+      creatureFavorites: Object.fromEntries(creatures.map((c) => [c.monsterId, c.isFavorite])),
     };
 
-    const creatures = input.creatures ?? [];
+    const normalizedSpells = this.normalizeSpells(input.spells);
     const created = await this.characterRepo.create(userId, {
       ...input,
+      choices: normalizedChoices,
       equipment: enrichedEquipment,
+      spells: normalizedSpells,
       creatures,
       liveState: initialLiveState,
     });
@@ -151,7 +159,10 @@ export class CharacterService implements ICharacterService {
       input.classId,
       input.backgroundId,
     );
+    const normalizedChoices = this.normalizeChoices(input.choices);
+    this.validateSubclass(rules.classRules, normalizedChoices.subclassId);
     const enrichedEquipment = await this.enrichEquipment(input.equipment);
+    const normalizedCreatures = await this.validateAndNormalizeCreatures(input.creatures);
 
     const nextDerived = this.derivationEngine.derive({
       level: input.level,
@@ -159,10 +170,18 @@ export class CharacterService implements ICharacterService {
       species: rules.species,
       classRules: rules.classRules,
       background: rules.background,
-      choices: input.choices,
+      choices: normalizedChoices,
       equipment: enrichedEquipment,
       savingThrowOverrides: existing.liveState.savingThrowProficiencyOverrides,
     });
+
+    const unlockedFeatures = this.collectUnlockedFeatures(
+      rules.species,
+      rules.classRules,
+      rules.background,
+      input.level,
+      normalizedChoices.subclassId,
+    );
 
     const preservedLiveState: LiveStateDto = {
       ...existing.liveState,
@@ -172,11 +191,18 @@ export class CharacterService implements ICharacterService {
         existing.liveState.expendedSpellSlots,
         nextDerived.spellSlotsMax,
       ),
+      expendedFeatures: this.clampExpendedFeatures(
+        existing.liveState.expendedFeatures,
+        unlockedFeatures,
+      ),
     };
 
     const updated = await this.characterRepo.updateByIdAndUser(characterId, userId, {
       ...input,
+      choices: normalizedChoices,
       equipment: enrichedEquipment,
+      spells: this.normalizeSpells(input.spells),
+      ...(normalizedCreatures !== undefined ? { creatures: normalizedCreatures } : {}),
       liveState: preservedLiveState,
     });
     if (!updated) {
@@ -208,10 +234,10 @@ export class CharacterService implements ICharacterService {
       ? await this.enrichEquipment(patch.equipment)
       : existing.equipment;
     const nextSpells = patch.spells
-      ? {
+      ? this.normalizeSpells({
           knownSpellIds: patch.spells.knownSpellIds ?? existing.spells.knownSpellIds,
           preparedSpellIds: patch.spells.preparedSpellIds ?? existing.spells.preparedSpellIds,
-        }
+        })
       : existing.spells;
 
     const mergedOverrides = {
@@ -425,6 +451,22 @@ export class CharacterService implements ICharacterService {
     return clamped;
   }
 
+  private normalizeSpells(spells: { knownSpellIds: string[]; preparedSpellIds: string[] }): {
+    knownSpellIds: string[];
+    preparedSpellIds: string[];
+  } {
+    const preparedSpellIds = Array.from(
+      new Set(spells.preparedSpellIds.map((id) => id.trim()).filter((id) => id.length > 0)),
+    );
+    const knownSpellIds = Array.from(
+      new Set([
+        ...spells.knownSpellIds.map((id) => id.trim()).filter((id) => id.length > 0),
+        ...preparedSpellIds,
+      ]),
+    );
+    return { knownSpellIds, preparedSpellIds };
+  }
+
   private clampExpendedSpellSlots(
     expended: Record<string, number>,
     spellSlotsMax: Record<string, number>,
@@ -478,23 +520,105 @@ export class CharacterService implements ICharacterService {
     return { species, classRules, background };
   }
 
+  private normalizeChoices(choices: CharacterChoicesDto): CharacterChoicesDto {
+    const normalizeMap = (map: Record<string, string[]>): Record<string, string[]> => {
+      const result: Record<string, string[]> = {};
+      for (const [rawGroupId, rawOptions] of Object.entries(map)) {
+        const groupId = rawGroupId.trim();
+        if (!groupId) continue;
+        const uniqueOptions = Array.from(
+          new Set(rawOptions.map((opt) => opt.trim()).filter((opt) => opt.length > 0)),
+        );
+        if (uniqueOptions.length > 0) {
+          result[groupId] = uniqueOptions;
+        }
+      }
+      return result;
+    };
+
+    const rawSubclass = choices.subclassId?.trim() ?? '';
+    return {
+      speciesChoices: normalizeMap(choices.speciesChoices),
+      classChoices: normalizeMap(choices.classChoices),
+      backgroundChoices: normalizeMap(choices.backgroundChoices),
+      subclassId: rawSubclass.length > 0 ? rawSubclass : null,
+    };
+  }
+
+  private validateSubclass(classRules: ClassDto, subclassId?: string | null): void {
+    if (!subclassId) return;
+    const valid = classRules.subclasses.some((sc) => sc.id === subclassId);
+    if (!valid) {
+      throw new HttpError(400, `Unknown subclass '${subclassId}' for class '${classRules.id}'`);
+    }
+  }
+
+  private async validateAndNormalizeCreatures(
+    creatures?: readonly CharacterCreatureDto[],
+  ): Promise<CharacterCreatureDto[] | undefined> {
+    if (creatures === undefined) return undefined;
+    if (creatures.length === 0) return [];
+
+    const catalog = await this.rulesRepo.findMonsters();
+    const validIds = new Set(catalog.map((m) => m.monsterId));
+    const deduped = new Map<string, CharacterCreatureDto>();
+
+    for (const creature of creatures) {
+      const monsterId = creature.monsterId.trim();
+      if (!validIds.has(monsterId)) {
+        throw new HttpError(400, `Unknown creature monsterId: ${creature.monsterId}`);
+      }
+      const existing = deduped.get(monsterId);
+      if (existing) {
+        deduped.set(monsterId, {
+          ...creature,
+          monsterId,
+          isFavorite: existing.isFavorite || creature.isFavorite,
+        });
+      } else {
+        deduped.set(monsterId, { ...creature, monsterId });
+      }
+    }
+
+    return Array.from(deduped.values());
+  }
+
   private async enrichEquipment(entries: readonly EquipmentEntry[]): Promise<EquipmentEntry[]> {
     const catalog = await this.rulesRepo.findItems();
     const byId = new Map<string, ItemDto>(catalog.map((item) => [item.id, item]));
+    const mergedByItemId = new Map<string, EquipmentEntry>();
 
-    return entries.map((entry) => {
-      const ref = byId.get(entry.itemId);
-      if (!ref) return { ...entry };
-      return {
-        ...entry,
-        damage: entry.damage ?? ref.properties.damage ?? null,
-        acBase: entry.acBase ?? ref.properties.acBase ?? null,
-        armorType: entry.armorType ?? ref.properties.armorType ?? null,
-        maxDexBonus: entry.maxDexBonus ?? ref.properties.maxDexBonus ?? null,
-        mastery: entry.mastery ?? ref.properties.mastery ?? null,
-        tooltip: entry.tooltip ?? ref.properties.tooltip,
-      };
-    });
+    for (const rawEntry of entries) {
+      const itemId = rawEntry.itemId.trim();
+      if (!itemId) continue;
+
+      const ref = byId.get(itemId);
+      const enriched: EquipmentEntry = ref
+        ? {
+            ...rawEntry,
+            itemId,
+            damage: rawEntry.damage ?? ref.properties.damage ?? null,
+            acBase: rawEntry.acBase ?? ref.properties.acBase ?? null,
+            armorType: rawEntry.armorType ?? ref.properties.armorType ?? null,
+            maxDexBonus: rawEntry.maxDexBonus ?? ref.properties.maxDexBonus ?? null,
+            mastery: rawEntry.mastery ?? ref.properties.mastery ?? null,
+            tooltip: rawEntry.tooltip ?? ref.properties.tooltip,
+          }
+        : { ...rawEntry, itemId };
+
+      const existing = mergedByItemId.get(itemId);
+      if (existing) {
+        mergedByItemId.set(itemId, {
+          ...existing,
+          quantity: existing.quantity + enriched.quantity,
+          equipped: existing.equipped || enriched.equipped,
+        });
+      } else {
+        mergedByItemId.set(itemId, enriched);
+      }
+    }
+
+    return Array.from(mergedByItemId.values());
   }
 
   private async toDetailDto(record: StoredCharacterRecord): Promise<CharacterDetailDto> {

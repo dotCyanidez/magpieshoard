@@ -1,4 +1,6 @@
+import type { CharacterDetailDto } from '@magpies-hoard/domain';
 import { describe, expect, it, vi } from 'vitest';
+import type { ICharacterModel } from '../../src/models/characterModel.js';
 import type { IRulesModel } from '../../src/models/rulesModel.js';
 import { BuilderViewModel } from '../../src/viewmodels/builderViewModel.js';
 
@@ -208,5 +210,137 @@ describe('BuilderViewModel — Step I: Species Selection (MVVM + SOLID DIP)', ()
 
     vm.setSpeciesChoice('elf-lineage', 'high-elf');
     expect(vm.canContinueFromSpecies).toBe(true);
+  });
+
+  it('loadCharacterForEdit preserves prior draft, clears cleanly on exit, and does not loop on repeated failed edit loads', async () => {
+    const rulesModel = createMockRulesModel();
+    const rowanDetail: CharacterDetailDto = {
+      id: '00000000-0000-4000-8000-000000000001',
+      userId: '00000000-0000-4000-8000-0000000000aa',
+      name: 'Rowan Halstead',
+      speciesId: 'human',
+      classId: 'paladin',
+      level: 3,
+      backgroundId: 'soldier',
+      choices: {
+        speciesChoices: { 'human-skill': ['perception'] },
+        classChoices: { 'paladin-skill': ['persuasion'] },
+        backgroundChoices: { 'soldier-ability-bonus': ['str-2-con-1'] },
+        subclassId: 'oath-of-devotion',
+      },
+      abilityScores: {
+        STR: { base: 15, bonus: 2, otherModifier: 0, overrideScore: null },
+        DEX: { base: 10, bonus: 0, otherModifier: 0, overrideScore: null },
+        CON: { base: 14, bonus: 1, otherModifier: 0, overrideScore: null },
+        INT: { base: 8, bonus: 0, otherModifier: 0, overrideScore: null },
+        WIS: { base: 10, bonus: 0, otherModifier: 0, overrideScore: null },
+        CHA: { base: 14, bonus: 0, otherModifier: 0, overrideScore: null },
+      },
+      story: {
+        useAlignment: false,
+        alignment: null,
+        hair: 'Brown',
+        skin: 'Tan',
+        eyes: 'Hazel',
+        height: '5\'11"',
+        age: '26',
+        gender: 'Male',
+        backstory: 'Garrison sentinel.',
+      },
+      equipment: [],
+      spells: { knownSpellIds: ['bless'], preparedSpellIds: ['bless'] },
+      creatures: [],
+      liveState: {
+        currentHp: 28,
+        tempHp: 0,
+        expendedHitDice: 0,
+        deathSaves: { successes: 0, failures: 0 },
+        expendedSpellSlots: {},
+        expendedFeatures: {},
+        savingThrowProficiencyOverrides: {},
+        currency: { gp: 10, sp: 0, cp: 0 },
+        creatureFavorites: {},
+      },
+      derived: {
+        proficiencyBonus: 2,
+        maxHp: 28,
+        armorClass: 10,
+        initiative: 0,
+        speedFt: 30,
+        totalWeightLb: 0,
+        abilities: {
+          STR: { totalScore: 17, modifier: 3 },
+          DEX: { totalScore: 10, modifier: 0 },
+          CON: { totalScore: 15, modifier: 2 },
+          INT: { totalScore: 8, modifier: -1 },
+          WIS: { totalScore: 10, modifier: 0 },
+          CHA: { totalScore: 14, modifier: 2 },
+        },
+        savingThrows: {
+          STR: { bonus: 3, proficient: false },
+          DEX: { bonus: 0, proficient: false },
+          CON: { bonus: 2, proficient: false },
+          INT: { bonus: -1, proficient: false },
+          WIS: { bonus: 2, proficient: true },
+          CHA: { bonus: 4, proficient: true },
+        },
+        skills: {} as CharacterDetailDto['derived']['skills'],
+        passiveSenses: { perception: 12, investigation: 9, insight: 10 },
+        spellSaveDc: 12,
+        spellAttackBonus: 4,
+        spellSlotsMax: { '1': 3 },
+      },
+      createdAt: '2026-12-12T10:00:00.000Z',
+      updatedAt: '2026-12-12T10:00:00.000Z',
+    };
+
+    const getById = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Not found'))
+      .mockResolvedValue(rowanDetail);
+    const characterModel: ICharacterModel = {
+      list: vi.fn(),
+      getById,
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+      patchLiveState: vi.fn(),
+      applyRest: vi.fn(),
+    };
+
+    const vm = new BuilderViewModel(rulesModel, characterModel);
+    await vm.loadSpecies();
+
+    // Start an in-progress draft before entering edit mode
+    vm.selectSpecies('elf');
+    vm.setSpeciesChoice('elf-lineage', 'wood-elf');
+    vm.setCharacterName('Draft Hero');
+
+    // Failed edit load records error and does NOT re-request if called again for same ID
+    await vm.loadCharacterForEdit('missing-id');
+    expect(vm.error).toBe('Not found');
+    expect(vm.editingCharacterId).toBeNull();
+    await vm.loadCharacterForEdit('missing-id');
+    expect(getById).toHaveBeenCalledTimes(1);
+
+    // Clearing edit mode resets failure guard and error, keeping draft intact
+    vm.clearEditingCharacter();
+    expect(vm.error).toBeNull();
+    expect(vm.selectedSpeciesId).toBe('elf');
+    expect(vm.characterName).toBe('Draft Hero');
+
+    // Successful edit load populates Rowan without losing prior draft backup
+    await vm.loadCharacterForEdit(rowanDetail.id);
+    expect(vm.editingCharacterId).toBe(rowanDetail.id);
+    expect(vm.selectedSpeciesId).toBe('human');
+    expect(vm.characterName).toBe('Rowan Halstead');
+    expect(vm.previewLevel).toBe(3);
+
+    // Exiting edit mode restores the prior draft cleanly
+    vm.clearEditingCharacter();
+    expect(vm.editingCharacterId).toBeNull();
+    expect(vm.selectedSpeciesId).toBe('elf');
+    expect(vm.speciesChoices).toEqual({ 'elf-lineage': 'wood-elf' });
+    expect(vm.characterName).toBe('Draft Hero');
   });
 });

@@ -21,6 +21,7 @@ import {
 
 function createFakePgDb() {
   const insertedTables: unknown[] = [];
+  const insertedValuesByTable = new Map<unknown, unknown[]>();
   const updatedTables: unknown[] = [];
   const deletedTables: unknown[] = [];
 
@@ -177,7 +178,10 @@ function createFakePgDb() {
       insert: vi.fn().mockImplementation((table: unknown) => {
         insertedTables.push(table);
         return {
-          values: () => {
+          values: (vals: unknown) => {
+            const list = insertedValuesByTable.get(table) ?? [];
+            list.push(vals);
+            insertedValuesByTable.set(table, list);
             const p = Promise.resolve([baseCharacterRow]) as Promise<unknown[]> & {
               returning: () => Promise<unknown[]>;
             };
@@ -222,6 +226,7 @@ function createFakePgDb() {
   return {
     db: makeExecutor() as unknown as AppDb,
     insertedTables,
+    insertedValuesByTable,
     updatedTables,
     deletedTables,
     getSelectCount: () => selectCount,
@@ -287,5 +292,33 @@ describe('PgCharacterRepository (3NF Persistence & Hydration)', () => {
     expect(fake.insertedTables).toContain(characterCreatures);
     // Should NOT issue redundant UPDATEs on characterCreatures after replacing rows via writeCreaturesTable
     expect(fake.updatedTables).not.toContain(characterCreatures);
+  });
+
+  it('preserves fractional equipment weightLb without integer rounding when writing to character_equipment', async () => {
+    const fake = createFakePgDb();
+    const repo = new PgCharacterRepository(fake.db);
+    const rowan = createSeededRowanRecord();
+
+    await repo.updateLiveStateByIdAndUser(rowan.id, rowan.userId, {
+      liveState: rowan.liveState,
+      equipment: [
+        {
+          itemId: 'dart',
+          name: 'Dart',
+          quantity: 4,
+          equipped: false,
+          category: 'weapon',
+          weightLb: 0.25,
+        },
+      ],
+    });
+
+    const equipmentInserts = fake.insertedValuesByTable.get(characterEquipment) as Array<
+      Array<{ itemIndex: string; weightLb: number }>
+    >;
+    expect(equipmentInserts?.[0]?.[0]).toMatchObject({
+      itemIndex: 'dart',
+      weightLb: 0.25,
+    });
   });
 });

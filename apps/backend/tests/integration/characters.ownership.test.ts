@@ -178,6 +178,79 @@ describe('MH-203 — Character CRUD, Demo Seed & Strict Ownership Isolation', ()
       expect(createRes.body.derived.proficiencyBonus).toBe(2);
       expect(createRes.body.liveState.currentHp).toBe(12);
       expect(createRes.body.liveState.deathSaves).toEqual({ successes: 0, failures: 0 });
+
+      // Invalid or cross-class subclassId returns 400
+      const badSubclassRes = await agent.post('/api/characters').send(
+        buildValidCharacterPayload({
+          choices: {
+            speciesChoices: { 'human-skill': ['perception'] },
+            classChoices: { 'paladin-skill': ['persuasion'] },
+            backgroundChoices: { 'soldier-ability-bonus': ['str-2-con-1'] },
+            subclassId: 'evoker', // Wizard subclass on a Paladin
+          },
+        }),
+      );
+      expect(badSubclassRes.status).toBe(400);
+
+      // Unknown creature monsterId returns 400
+      const badCreatureRes = await agent.post('/api/characters').send(
+        buildValidCharacterPayload({
+          creatures: [
+            {
+              monsterId: 'non-existent-dragon',
+              name: 'Mystery',
+              role: 'companion',
+              size: 'Medium',
+              creatureType: 'Beast',
+              armorClass: 12,
+              hitPoints: 10,
+              speed: '30 ft.',
+              challengeRating: '1/4',
+              isFavorite: false,
+            },
+          ],
+        }),
+      );
+      expect(badCreatureRes.status).toBe(400);
+
+      // Duplicate equipment itemIds merge quantities & duplicate choices are deduplicated
+      const dupPayload = buildValidCharacterPayload({
+        name: 'Merged Hoard',
+        choices: {
+          speciesChoices: { 'human-skill': ['perception', 'perception'] },
+          classChoices: { 'paladin-skill': ['persuasion', 'persuasion'] },
+          backgroundChoices: { 'soldier-ability-bonus': ['str-2-con-1'] },
+          subclassId: 'oath-of-devotion',
+        },
+        equipment: [
+          {
+            itemId: 'javelin',
+            name: 'Javelin',
+            quantity: 2,
+            equipped: false,
+            category: 'weapon',
+            weightLb: 2,
+          },
+          {
+            itemId: 'javelin',
+            name: 'Javelin',
+            quantity: 3,
+            equipped: true,
+            category: 'weapon',
+            weightLb: 2,
+          },
+        ],
+      });
+      const dupRes = await agent.post('/api/characters').send(dupPayload);
+      expect(dupRes.status).toBe(201);
+      expect(dupRes.body.choices.speciesChoices['human-skill']).toEqual(['perception']);
+      expect(dupRes.body.choices.classChoices['paladin-skill']).toEqual(['persuasion']);
+      expect(dupRes.body.equipment).toHaveLength(1);
+      expect(dupRes.body.equipment[0]).toMatchObject({
+        itemId: 'javelin',
+        quantity: 5,
+        equipped: true,
+      });
     });
   });
 
@@ -223,18 +296,34 @@ describe('MH-203 — Character CRUD, Demo Seed & Strict Ownership Isolation', ()
       const delB = await userB.delete(`/api/characters/${charId}`);
       expect(delB.status).toBe(404);
 
-      // Modify liveState currency & keep full level-3 HP, then PUT back to level 1 -> HP clamps to new maxHp while preserving liveState
+      // Modify liveState currency, expendedFeatures & keep full level-3 HP, then PUT back to level 1
+      // -> HP & expendedFeatures clamp cleanly while preserving currency/tempHp, and spells are normalized
       const patchRes = await userA.patch(`/api/characters/${charId}/live-state`).send({
         liveState: {
           currency: { gp: 42, sp: 7, cp: 3 },
           tempHp: 4,
+          expendedFeatures: {
+            'paladin-channel-divinity': 2,
+            'paladin-lay-on-hands': 1,
+          },
         },
       });
       expect(patchRes.status).toBe(200);
+      expect(patchRes.body.liveState.expendedFeatures).toEqual({
+        'paladin-channel-divinity': 2,
+        'paladin-lay-on-hands': 1,
+      });
 
-      const putA = await userA
-        .put(`/api/characters/${charId}`)
-        .send(buildValidCharacterPayload({ name: 'Aeloria Revised', level: 1 }));
+      const putA = await userA.put(`/api/characters/${charId}`).send(
+        buildValidCharacterPayload({
+          name: 'Aeloria Revised',
+          level: 1,
+          spells: {
+            knownSpellIds: ['bless', 'bless'],
+            preparedSpellIds: ['cure-wounds', 'cure-wounds'],
+          },
+        }),
+      );
       expect(putA.status).toBe(200);
       expect(putA.body.name).toBe('Aeloria Revised');
       expect(putA.body.derived.maxHp).toBe(12);
@@ -242,6 +331,13 @@ describe('MH-203 — Character CRUD, Demo Seed & Strict Ownership Isolation', ()
       expect(putA.body.liveState.currentHp).toBe(12);
       expect(putA.body.liveState.currency).toEqual({ gp: 42, sp: 7, cp: 3 });
       expect(putA.body.liveState.tempHp).toBe(4);
+      // Channel Divinity (level 3) must be dropped from expendedFeatures at level 1 while Lay on Hands (level 1) remains
+      expect(putA.body.liveState.expendedFeatures).toEqual({ 'paladin-lay-on-hands': 1 });
+      // Spells normalized: deduplicated and prepared spells included in knownSpellIds
+      expect(putA.body.spells).toEqual({
+        knownSpellIds: ['bless', 'cure-wounds'],
+        preparedSpellIds: ['cure-wounds'],
+      });
 
       // Owner deletes character -> 204, subsequent GET -> 404
       const delA = await userA.delete(`/api/characters/${charId}`);

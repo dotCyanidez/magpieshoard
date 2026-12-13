@@ -209,20 +209,63 @@ export class CharacterSheetViewModel {
   }
 
   public async adjustHp(delta: number): Promise<void> {
-    if (!this.character) return;
-    const nextHp = this.character.liveState.currentHp + delta;
-    await this.setCurrentHp(nextHp);
+    if (!this.character || !Number.isFinite(delta) || delta === 0) return;
+    if (delta < 0) {
+      await this.applyDamage(Math.abs(delta));
+    } else {
+      await this.applyHealing(delta);
+    }
+  }
+
+  public async applyDamage(amount: number): Promise<void> {
+    if (!this.character || !Number.isFinite(amount)) return;
+    const dmg = Math.floor(amount);
+    if (dmg <= 0) return;
+    const next = this.combatCalc.applyDamage(this.character.liveState, dmg);
+    if (
+      next.currentHp === this.character.liveState.currentHp &&
+      next.tempHp === this.character.liveState.tempHp
+    ) {
+      return;
+    }
+    await this.applyPatch({
+      liveState: {
+        currentHp: next.currentHp,
+        tempHp: next.tempHp,
+      },
+    });
+  }
+
+  public async applyHealing(amount: number): Promise<void> {
+    if (!this.character || !Number.isFinite(amount)) return;
+    const heal = Math.floor(amount);
+    if (heal <= 0) return;
+    const next = this.combatCalc.applyHealing(
+      this.character.liveState,
+      heal,
+      this.character.derived.maxHp,
+    );
+    if (next.currentHp === this.character.liveState.currentHp) {
+      return;
+    }
+    await this.applyPatch({
+      liveState: {
+        currentHp: next.currentHp,
+      },
+    });
   }
 
   public async setCurrentHp(hp: number): Promise<void> {
-    if (!this.character) return;
+    if (!this.character || !Number.isFinite(hp)) return;
     const clamped = Math.max(0, Math.min(this.character.derived.maxHp, Math.floor(hp)));
+    if (clamped === this.character.liveState.currentHp) return;
     await this.applyPatch({ liveState: { currentHp: clamped } });
   }
 
   public async setTempHp(tempHp: number): Promise<void> {
-    if (!this.character) return;
+    if (!this.character || !Number.isFinite(tempHp)) return;
     const clamped = Math.max(0, Math.floor(tempHp));
+    if (clamped === this.character.liveState.tempHp) return;
     await this.applyPatch({ liveState: { tempHp: clamped } });
   }
 
@@ -269,28 +312,52 @@ export class CharacterSheetViewModel {
   }
 
   public async setLevel(level: number): Promise<void> {
-    if (!this.character) return;
+    if (!this.character || !Number.isFinite(level)) return;
     const clamped = Math.max(1, Math.min(20, Math.floor(level)));
+    if (clamped === this.character.level) return;
     await this.applyPatch({ level: clamped });
+    this.reconcileSpellLevelFilter();
   }
 
   public async toggleItemEquipped(itemId: string): Promise<void> {
     if (!this.character) return;
-    const updatedEquipment = this.character.equipment.map((item) =>
-      item.itemId === itemId ? { ...item, equipped: !item.equipped } : item,
-    );
+    const target = this.character.equipment.find((item) => item.itemId === itemId);
+    if (!target) return;
+    const nextEquipped = !target.equipped;
+    const isArmor = target.category === 'armor';
+    const isShield = target.category === 'shield' || target.armorType === 'shield';
+
+    const updatedEquipment = this.character.equipment.map((item) => {
+      if (item.itemId === itemId) {
+        return { ...item, equipped: nextEquipped };
+      }
+      if (nextEquipped && isArmor && item.category === 'armor' && item.equipped) {
+        return { ...item, equipped: false };
+      }
+      if (
+        nextEquipped &&
+        isShield &&
+        (item.category === 'shield' || item.armorType === 'shield') &&
+        item.equipped
+      ) {
+        return { ...item, equipped: false };
+      }
+      return item;
+    });
     await this.applyPatch({ equipment: updatedEquipment });
   }
 
   public async adjustItemQuantity(itemId: string, delta: number): Promise<void> {
-    if (!this.character) return;
+    if (!this.character || !Number.isFinite(delta) || delta === 0) return;
+    const step = Math.trunc(delta);
+    if (step === 0) return;
     const updatedEquipment: EquipmentEntry[] = [];
     for (const item of this.character.equipment) {
       if (item.itemId !== itemId) {
         updatedEquipment.push(item);
         continue;
       }
-      const nextQty = item.quantity + delta;
+      const nextQty = item.quantity + step;
       if (nextQty > 0) {
         updatedEquipment.push({ ...item, quantity: nextQty });
       }
@@ -326,12 +393,23 @@ export class CharacterSheetViewModel {
   }
 
   public async updateCurrency(currency: CurrencyDto): Promise<void> {
-    if (!this.character) return;
+    if (
+      !this.character ||
+      !Number.isFinite(currency.gp) ||
+      !Number.isFinite(currency.sp) ||
+      !Number.isFinite(currency.cp)
+    ) {
+      return;
+    }
     const sanitized: CurrencyDto = {
       gp: Math.max(0, Math.floor(currency.gp)),
       sp: Math.max(0, Math.floor(currency.sp)),
       cp: Math.max(0, Math.floor(currency.cp)),
     };
+    const current = this.character.liveState.currency;
+    if (sanitized.gp === current.gp && sanitized.sp === current.sp && sanitized.cp === current.cp) {
+      return;
+    }
     await this.applyPatch({ liveState: { currency: sanitized } });
   }
 
@@ -350,15 +428,52 @@ export class CharacterSheetViewModel {
     });
   }
 
+  public async castSpell(spellLevel: number, slotLevel?: number): Promise<void> {
+    if (!this.character || spellLevel <= 0) return;
+    const slotsMax = this.character.derived.spellSlotsMax;
+    const expended = this.character.liveState.expendedSpellSlots;
+
+    const availableSlotLevels = Object.keys(slotsMax)
+      .map(Number)
+      .filter((lv) => Number.isInteger(lv) && lv >= spellLevel)
+      .sort((a, b) => a - b)
+      .filter((lv) => (expended[String(lv)] ?? 0) < (slotsMax[String(lv)] ?? 0));
+
+    const targetSlotLevel =
+      slotLevel !== undefined
+        ? availableSlotLevels.includes(slotLevel)
+          ? slotLevel
+          : null
+        : (availableSlotLevels[0] ?? null);
+
+    if (targetSlotLevel === null) return;
+
+    const key = String(targetSlotLevel);
+    const nextExpended = (expended[key] ?? 0) + 1;
+    await this.applyPatch({
+      liveState: {
+        expendedSpellSlots: {
+          ...expended,
+          [key]: nextExpended,
+        },
+      },
+    });
+  }
+
   public async togglePreparedSpell(spellId: string): Promise<void> {
     if (!this.character) return;
     const current = this.character.spells.preparedSpellIds;
-    const nextPrepared = current.includes(spellId)
+    const isPrepared = current.includes(spellId);
+    const nextPrepared = isPrepared
       ? current.filter((id) => id !== spellId)
       : [...current, spellId];
+    const nextKnown =
+      !isPrepared && !this.character.spells.knownSpellIds.includes(spellId)
+        ? [...this.character.spells.knownSpellIds, spellId]
+        : this.character.spells.knownSpellIds;
     await this.applyPatch({
       spells: {
-        knownSpellIds: this.character.spells.knownSpellIds,
+        knownSpellIds: nextKnown,
         preparedSpellIds: nextPrepared,
       },
     });
@@ -366,17 +481,33 @@ export class CharacterSheetViewModel {
 
   public async toggleKnownSpell(spellId: string): Promise<void> {
     if (!this.character) return;
-    const isKnown = this.character.spells.knownSpellIds.includes(spellId);
-    const nextKnown = isKnown
+    const isPresent =
+      this.character.spells.knownSpellIds.includes(spellId) ||
+      this.character.spells.preparedSpellIds.includes(spellId);
+    const nextKnown = isPresent
       ? this.character.spells.knownSpellIds.filter((id) => id !== spellId)
-      : [...this.character.spells.knownSpellIds, spellId];
-    const nextPrepared = isKnown
+      : Array.from(new Set([...this.character.spells.knownSpellIds, spellId]));
+    const nextPrepared = isPresent
       ? this.character.spells.preparedSpellIds.filter((id) => id !== spellId)
       : this.character.spells.preparedSpellIds;
     await this.applyPatch({
       spells: {
         knownSpellIds: nextKnown,
         preparedSpellIds: nextPrepared,
+      },
+    });
+  }
+
+  public async toggleFeatureUse(featureId: string, useIndex: number): Promise<void> {
+    if (!this.character || !Number.isInteger(useIndex) || useIndex < 1) return;
+    const currentExpended = this.character.liveState.expendedFeatures[featureId] ?? 0;
+    const nextExpended = currentExpended === useIndex ? useIndex - 1 : useIndex;
+    await this.applyPatch({
+      liveState: {
+        expendedFeatures: {
+          ...this.character.liveState.expendedFeatures,
+          [featureId]: Math.max(0, nextExpended),
+        },
       },
     });
   }
@@ -398,43 +529,58 @@ export class CharacterSheetViewModel {
 
   public async takeShortRest(hitDiceSpent = 0, hitDiceHealed = 0): Promise<void> {
     if (!this.character) return;
-    const spent = Math.max(0, Math.floor(hitDiceSpent));
-    const healed = spent > 0 ? Math.max(0, Math.floor(hitDiceHealed)) : 0;
+    const requestSeq = this.loadRequestSeq;
+    const targetId = this.character.id;
+    const spent = Number.isFinite(hitDiceSpent) ? Math.max(0, Math.floor(hitDiceSpent)) : 0;
+    const healed =
+      spent > 0 && Number.isFinite(hitDiceHealed) ? Math.max(0, Math.floor(hitDiceHealed)) : 0;
     this.isSaving = true;
     this.error = null;
     this.notify();
     try {
-      this.character = await this.characterModel.applyRest(this.character.id, {
+      const updated = await this.characterModel.applyRest(targetId, {
         restType: 'short',
         hitDiceSpent: spent,
         hitDiceHealed: healed,
       });
+      if (requestSeq !== this.loadRequestSeq || this.character?.id !== targetId) return;
+      this.character = updated;
       this.isRestModalOpen = false;
       this.error = null;
     } catch (err) {
+      if (requestSeq !== this.loadRequestSeq || this.character?.id !== targetId) return;
       this.error = err instanceof Error ? err.message : 'Short rest failed';
     } finally {
-      this.isSaving = false;
-      this.notify();
+      if (requestSeq === this.loadRequestSeq) {
+        this.isSaving = false;
+        this.notify();
+      }
     }
   }
 
   public async takeLongRest(): Promise<void> {
     if (!this.character) return;
+    const requestSeq = this.loadRequestSeq;
+    const targetId = this.character.id;
     this.isSaving = true;
     this.error = null;
     this.notify();
     try {
-      this.character = await this.characterModel.applyRest(this.character.id, {
+      const updated = await this.characterModel.applyRest(targetId, {
         restType: 'long',
       });
+      if (requestSeq !== this.loadRequestSeq || this.character?.id !== targetId) return;
+      this.character = updated;
       this.isRestModalOpen = false;
       this.error = null;
     } catch (err) {
+      if (requestSeq !== this.loadRequestSeq || this.character?.id !== targetId) return;
       this.error = err instanceof Error ? err.message : 'Long rest failed';
     } finally {
-      this.isSaving = false;
-      this.notify();
+      if (requestSeq === this.loadRequestSeq) {
+        this.isSaving = false;
+        this.notify();
+      }
     }
   }
 
@@ -446,18 +592,50 @@ export class CharacterSheetViewModel {
 
   private async applyPatch(patch: PatchLiveStateRequest): Promise<void> {
     if (!this.character) return;
+    const requestSeq = this.loadRequestSeq;
+    const targetId = this.character.id;
     this.isSaving = true;
     this.error = null;
     this.notify();
     try {
-      this.character = await this.characterModel.patchLiveState(this.character.id, patch);
+      const updated = await this.characterModel.patchLiveState(targetId, patch);
+      if (requestSeq !== this.loadRequestSeq || this.character?.id !== targetId) return;
+      this.character = updated;
       this.lastFailedPatch = null;
       this.error = null;
     } catch (err) {
+      if (requestSeq !== this.loadRequestSeq || this.character?.id !== targetId) return;
       this.lastFailedPatch = patch;
       this.error = err instanceof Error ? err.message : 'Failed to save live state';
     } finally {
-      this.isSaving = false;
+      if (requestSeq === this.loadRequestSeq) {
+        this.isSaving = false;
+        this.notify();
+      }
+    }
+  }
+
+  private reconcileSpellLevelFilter(): void {
+    if (
+      !this.character ||
+      typeof this.spellLevelFilter !== 'number' ||
+      this.spellLevelFilter <= 0
+    ) {
+      return;
+    }
+    const targetLevel = this.spellLevelFilter;
+    const hasSlotLevel = (this.character.derived.spellSlotsMax[String(targetLevel)] ?? 0) > 0;
+    if (hasSlotLevel) return;
+
+    const knownIds = new Set([
+      ...this.character.spells.knownSpellIds,
+      ...this.character.spells.preparedSpellIds,
+    ]);
+    const hasSpellAtLevel = this.spellsCatalog.some(
+      (sp) => knownIds.has(sp.id) && sp.level === targetLevel,
+    );
+    if (!hasSpellAtLevel) {
+      this.spellLevelFilter = 'all';
       this.notify();
     }
   }
@@ -482,22 +660,29 @@ export class CharacterSheetViewModel {
 
   private async loadRulesContext(detail: CharacterDetailDto, requestSeq: number): Promise<void> {
     if (!this.rulesModel) return;
-    try {
-      const [speciesList, classesList, backgroundsList, spellsList, itemsList] = await Promise.all([
-        this.rulesModel.getSpecies(),
-        this.rulesModel.getClasses(),
-        this.rulesModel.getBackgrounds(),
-        this.rulesModel.getSpells(),
-        this.rulesModel.getItems ? this.rulesModel.getItems().catch(() => []) : Promise.resolve([]),
-      ]);
-      if (requestSeq !== this.loadRequestSeq) return;
-      this.species = speciesList.find((s) => s.id === detail.speciesId) ?? null;
-      this.classRules = classesList.find((c) => c.id === detail.classId) ?? null;
-      this.background = backgroundsList.find((b) => b.id === detail.backgroundId) ?? null;
-      this.spellsCatalog = spellsList;
-      this.itemsCatalog = itemsList;
-    } catch {
-      // Rules enrichment is optional; character sheet remains functional without it
+    const [speciesRes, classesRes, backgroundsRes, spellsRes, itemsRes] = await Promise.allSettled([
+      this.rulesModel.getSpecies(),
+      this.rulesModel.getClasses(),
+      this.rulesModel.getBackgrounds(),
+      this.rulesModel.getSpells(),
+      this.rulesModel.getItems ? this.rulesModel.getItems() : Promise.resolve([]),
+    ]);
+    if (requestSeq !== this.loadRequestSeq) return;
+
+    if (speciesRes.status === 'fulfilled') {
+      this.species = speciesRes.value.find((s) => s.id === detail.speciesId) ?? null;
+    }
+    if (classesRes.status === 'fulfilled') {
+      this.classRules = classesRes.value.find((c) => c.id === detail.classId) ?? null;
+    }
+    if (backgroundsRes.status === 'fulfilled') {
+      this.background = backgroundsRes.value.find((b) => b.id === detail.backgroundId) ?? null;
+    }
+    if (spellsRes.status === 'fulfilled') {
+      this.spellsCatalog = spellsRes.value;
+    }
+    if (itemsRes.status === 'fulfilled') {
+      this.itemsCatalog = itemsRes.value;
     }
   }
 

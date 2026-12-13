@@ -9,6 +9,8 @@ export interface HpDeathSavesBarProps {
   disabled?: boolean;
   onSetCurrentHp: (hp: number) => void;
   onAdjustHp: (delta: number) => void;
+  onApplyDamage?: (amount: number) => void;
+  onApplyHealing?: (amount: number) => void;
   onSetTempHp: (tempHp: number) => void;
   onToggleDeathSaveSuccess: (index: 1 | 2 | 3) => void;
   onToggleDeathSaveFailure: (index: 1 | 2 | 3) => void;
@@ -24,12 +26,15 @@ export function HpDeathSavesBar({
   disabled = false,
   onSetCurrentHp,
   onAdjustHp,
+  onApplyDamage,
+  onApplyHealing,
   onSetTempHp,
   onToggleDeathSaveSuccess,
   onToggleDeathSaveFailure,
 }: HpDeathSavesBarProps) {
   const [hpDraft, setHpDraft] = useState(String(currentHp));
   const [tempDraft, setTempDraft] = useState(String(tempHp));
+  const [deltaDraft, setDeltaDraft] = useState('');
 
   useEffect(() => {
     setHpDraft(String(currentHp));
@@ -40,21 +45,62 @@ export function HpDeathSavesBar({
   }, [tempHp]);
 
   const commitHp = () => {
-    const parsed = Number(hpDraft);
-    if (!Number.isNaN(parsed)) {
-      onSetCurrentHp(parsed);
-    } else {
+    const trimmed = hpDraft.trim();
+    if (trimmed === '') {
       setHpDraft(String(currentHp));
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed)) {
+      setHpDraft(String(currentHp));
+      return;
+    }
+    const clamped = Math.max(0, Math.min(maxHp, Math.floor(parsed)));
+    setHpDraft(String(clamped));
+    if (clamped !== currentHp) {
+      onSetCurrentHp(clamped);
     }
   };
 
   const commitTempHp = () => {
-    const parsed = Number(tempDraft);
-    if (!Number.isNaN(parsed)) {
-      onSetTempHp(parsed);
-    } else {
+    const trimmed = tempDraft.trim();
+    if (trimmed === '') {
       setTempDraft(String(tempHp));
+      return;
     }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed)) {
+      setTempDraft(String(tempHp));
+      return;
+    }
+    const clamped = Math.max(0, Math.floor(parsed));
+    setTempDraft(String(clamped));
+    if (clamped !== tempHp) {
+      onSetTempHp(clamped);
+    }
+  };
+
+  const parsedDelta = Math.floor(Number(deltaDraft.trim()));
+  const hasValidDelta = deltaDraft.trim() !== '' && Number.isFinite(parsedDelta) && parsedDelta > 0;
+
+  const handleDamage = () => {
+    if (!hasValidDelta) return;
+    if (onApplyDamage) {
+      onApplyDamage(parsedDelta);
+    } else {
+      onAdjustHp(-parsedDelta);
+    }
+    setDeltaDraft('');
+  };
+
+  const handleHeal = () => {
+    if (!hasValidDelta) return;
+    if (onApplyHealing) {
+      onApplyHealing(parsedDelta);
+    } else {
+      onAdjustHp(parsedDelta);
+    }
+    setDeltaDraft('');
   };
 
   const hpPct = maxHp > 0 ? Math.max(0, Math.min(100, (currentHp / maxHp) * 100)) : 0;
@@ -79,7 +125,7 @@ export function HpDeathSavesBar({
           type="button"
           className="mh-sheet-hp__step"
           aria-label="Decrease HP"
-          disabled={disabled || currentHp <= 0}
+          disabled={disabled || (currentHp <= 0 && tempHp <= 0)}
           onClick={() => onAdjustHp(-1)}
         >
           −
@@ -120,6 +166,38 @@ export function HpDeathSavesBar({
 
       <div className="mh-sheet-hp__bar-track" aria-hidden="true">
         <div className="mh-sheet-hp__bar-fill" style={{ width: `${hpPct}%` }} />
+      </div>
+
+      <div className="mh-sheet-hp__quick" aria-label="Apply Damage or Healing">
+        <input
+          type="number"
+          min={1}
+          placeholder="Amount"
+          aria-label="HP Change Amount"
+          data-testid="hp-delta-input"
+          className="mh-sheet-hp__delta-input"
+          value={deltaDraft}
+          disabled={disabled}
+          onChange={(e) => setDeltaDraft(e.target.value)}
+        />
+        <button
+          type="button"
+          className="mh-btn mh-btn--danger mh-btn--compact"
+          data-testid="hp-damage-btn"
+          disabled={disabled || !hasValidDelta || (currentHp <= 0 && tempHp <= 0)}
+          onClick={handleDamage}
+        >
+          Damage
+        </button>
+        <button
+          type="button"
+          className="mh-btn mh-btn--ghost mh-btn--compact"
+          data-testid="hp-heal-btn"
+          disabled={disabled || !hasValidDelta || currentHp >= maxHp}
+          onClick={handleHeal}
+        >
+          Heal
+        </button>
       </div>
 
       <div className="mh-sheet-hp__footer">

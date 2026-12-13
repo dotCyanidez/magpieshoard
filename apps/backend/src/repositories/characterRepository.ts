@@ -448,7 +448,7 @@ export class PgCharacterRepository implements ICharacterRepository {
           category: item.category,
           quantity: item.quantity,
           equipped: item.equipped,
-          weightLb: Math.round(item.weightLb),
+          weightLb: item.weightLb,
         })),
       );
     }
@@ -550,7 +550,15 @@ export class PgCharacterRepository implements ICharacterRepository {
       }
     }
     if (choiceRows.length > 0) {
-      await executor.insert(characterChoices).values(choiceRows);
+      const uniqueChoices = Array.from(
+        new Map(
+          choiceRows.map((row) => [
+            `${row.sourceType}:${row.choiceGroupId}:${row.selectedOptionId}`,
+            row,
+          ]),
+        ).values(),
+      );
+      await executor.insert(characterChoices).values(uniqueChoices);
     }
 
     await this.writeEquipmentTable(executor, characterId, input.equipment);
@@ -722,7 +730,7 @@ export class PgCharacterRepository implements ICharacterRepository {
       quantity: eqRow.quantity,
       equipped: eqRow.equipped,
       category: eqRow.category as ItemCategory,
-      weightLb: eqRow.weightLb,
+      weightLb: Number(eqRow.weightLb),
     }));
 
     const spells: CharacterSpellsDto = {

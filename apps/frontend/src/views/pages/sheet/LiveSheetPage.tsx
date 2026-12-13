@@ -168,6 +168,8 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
             disabled={state.isSaving}
             onSetCurrentHp={(hp) => void vm.setCurrentHp(hp)}
             onAdjustHp={(delta) => void vm.adjustHp(delta)}
+            onApplyDamage={(amount) => void vm.applyDamage(amount)}
+            onApplyHealing={(amount) => void vm.applyHealing(amount)}
             onSetTempHp={(tempHp) => void vm.setTempHp(tempHp)}
             onToggleDeathSaveSuccess={(idx) => void vm.toggleDeathSaveSuccess(idx)}
             onToggleDeathSaveFailure={(idx) => void vm.toggleDeathSaveFailure(idx)}
@@ -232,6 +234,7 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
 
           {activeRailTab === 3 && (
             <SpellsTab
+              level={character.level}
               classRules={classRules}
               derived={derived}
               characterSpells={character.spells}
@@ -241,6 +244,7 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
               disabled={state.isSaving}
               onSetFilter={(filter) => vm.setSpellLevelFilter(filter)}
               onToggleSpellSlot={(lv, idx) => void vm.toggleSpellSlot(lv, idx)}
+              onCastSpell={(spellLv, slotLv) => void vm.castSpell(spellLv, slotLv)}
               onTogglePreparedSpell={(spellId) => void vm.togglePreparedSpell(spellId)}
               onToggleKnownSpell={(spellId) => void vm.toggleKnownSpell(spellId)}
             />
@@ -253,6 +257,9 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
               actionFeatures={actionFeatures}
               bonusActionFeatures={bonusActionFeatures}
               background={background}
+              expendedFeatures={liveState.expendedFeatures}
+              disabled={state.isSaving}
+              onToggleFeatureUse={(featureId, idx) => void vm.toggleFeatureUse(featureId, idx)}
             />
           )}
 
@@ -265,6 +272,9 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
               background={background}
               derived={derived}
               knownLanguages={knownLanguages}
+              expendedFeatures={liveState.expendedFeatures}
+              disabled={state.isSaving}
+              onToggleFeatureUse={(featureId, idx) => void vm.toggleFeatureUse(featureId, idx)}
             />
           )}
 

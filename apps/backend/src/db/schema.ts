@@ -1,5 +1,6 @@
 import {
   boolean,
+  doublePrecision,
   integer,
   pgTable,
   primaryKey,
@@ -181,7 +182,7 @@ export const equipment = pgTable('equipment', {
   armorType: varchar('armor_type', { length: 16 }), // light | medium | heavy | shield | null
   baseAc: smallint('base_ac'),
   maxDexBonus: smallint('max_dex_bonus'),
-  weight: integer('weight').default(0).notNull(),
+  weight: doublePrecision('weight').default(0).notNull(),
   description: text('description').notNull(),
   source: varchar('source', { length: 20 }).default('srd-2024').notNull(),
   ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'cascade' }),
@@ -386,7 +387,7 @@ export const characterEquipment = pgTable(
     category: varchar('category', { length: 24 }).notNull(),
     quantity: smallint('quantity').default(1).notNull(),
     equipped: boolean('equipped').default(false).notNull(),
-    weightLb: integer('weight_lb').default(0).notNull(),
+    weightLb: doublePrecision('weight_lb').default(0).notNull(),
   },
   (table) => [primaryKey({ columns: [table.characterId, table.itemIndex] })],
 );

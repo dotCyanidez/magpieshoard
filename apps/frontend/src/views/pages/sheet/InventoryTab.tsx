@@ -39,12 +39,29 @@ export function InventoryTab({
   const backpackItems = equipment.filter((item) => !item.equipped);
 
   const commitCurrency = () => {
-    onUpdateCurrency({
-      gp: Math.max(0, Number(gp) || 0),
-      sp: Math.max(0, Number(sp) || 0),
-      cp: Math.max(0, Number(cp) || 0),
-    });
+    const parseCoin = (draft: string, fallback: number): number => {
+      const trimmed = draft.trim();
+      if (trimmed === '') return fallback;
+      const parsed = Number(trimmed);
+      if (!Number.isFinite(parsed)) return fallback;
+      return Math.max(0, Math.floor(parsed));
+    };
+
+    const nextGp = parseCoin(gp, currency.gp);
+    const nextSp = parseCoin(sp, currency.sp);
+    const nextCp = parseCoin(cp, currency.cp);
+
+    setGp(String(nextGp));
+    setSp(String(nextSp));
+    setCp(String(nextCp));
+
+    if (nextGp !== currency.gp || nextSp !== currency.sp || nextCp !== currency.cp) {
+      onUpdateCurrency({ gp: nextGp, sp: nextSp, cp: nextCp });
+    }
   };
+
+  const formatRowWeight = (weightLb: number, quantity: number): number =>
+    Math.round(weightLb * quantity * 100) / 100;
 
   return (
     <div className="mh-tab-panel" role="tabpanel" aria-labelledby="rail-tab-2">
@@ -67,6 +84,9 @@ export function InventoryTab({
                 disabled={disabled}
                 onChange={(e) => setGp(e.target.value)}
                 onBlur={commitCurrency}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitCurrency();
+                }}
               />
             </label>
             <label className="mh-coin-field">
@@ -79,6 +99,9 @@ export function InventoryTab({
                 disabled={disabled}
                 onChange={(e) => setSp(e.target.value)}
                 onBlur={commitCurrency}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitCurrency();
+                }}
               />
             </label>
             <label className="mh-coin-field">
@@ -91,6 +114,9 @@ export function InventoryTab({
                 disabled={disabled}
                 onChange={(e) => setCp(e.target.value)}
                 onBlur={commitCurrency}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitCurrency();
+                }}
               />
             </label>
           </div>
@@ -112,7 +138,8 @@ export function InventoryTab({
                   <span className="mh-gear-row__name">{item.name}</span>
                 </label>
                 <span className="mh-gear-row__meta">
-                  {item.category} · Qty {item.quantity} · {item.weightLb * item.quantity} lb
+                  {item.category} · Qty {item.quantity} ·{' '}
+                  {formatRowWeight(item.weightLb, item.quantity)} lb
                 </span>
               </li>
             ))}
@@ -149,7 +176,8 @@ export function InventoryTab({
                 </label>
                 <div className="mh-gear-row__right">
                   <span className="mh-gear-row__meta">
-                    {item.category} · Qty {item.quantity} · {item.weightLb * item.quantity} lb
+                    {item.category} · Qty {item.quantity} ·{' '}
+                    {formatRowWeight(item.weightLb, item.quantity)} lb
                   </span>
                   {manageMode && onAdjustQuantity && (
                     <div className="mh-qty-controls">

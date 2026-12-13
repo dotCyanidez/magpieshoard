@@ -148,8 +148,6 @@ components:
         unarmoredDefenseAbility: { type: string, nullable: true, enum: [CON, WIS, null] }
         lore: { type: string }
         artworkKey: { type: string, nullable: true }
-        bonusHpPerLevel: { type: integer, minimum: 0 }
-        languages: { type: array, items: { type: string } }
         features: { type: array, items: { $ref: '#/components/schemas/RulesFeatureDto' } }
         subclasses:
           type: array
@@ -736,6 +734,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/ItemDto' }
+        '400':
+          description: Invalid item category filter
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
 
   /api/rules/spells:
     get:

@@ -42,7 +42,7 @@ export interface AppDependencies {
   characterRepo?: ICharacterRepository;
 }
 
-function createDemoUserRecord(): UserRecord {
+export function createDemoUserRecord(): UserRecord {
   const salt = crypto.randomBytes(16).toString('hex');
   const derivedKey = crypto.scryptSync(DEMO_USER_PASSWORD, salt, 64).toString('hex');
   return {
@@ -54,7 +54,7 @@ function createDemoUserRecord(): UserRecord {
   };
 }
 
-function shouldSeedDemoData(): boolean {
+export function shouldSeedDemoData(): boolean {
   return process.env.NODE_ENV !== 'production' || process.env.ENABLE_DEMO_SEED === 'true';
 }
 

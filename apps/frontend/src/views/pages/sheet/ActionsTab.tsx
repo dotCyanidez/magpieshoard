@@ -6,6 +6,9 @@ export interface ActionsTabProps {
   actionFeatures: readonly RulesFeatureDto[];
   bonusActionFeatures: readonly RulesFeatureDto[];
   background: BackgroundDto | null;
+  expendedFeatures?: Record<string, number>;
+  disabled?: boolean;
+  onToggleFeatureUse?: (featureId: string, useIndex: number) => void;
 }
 
 function formatSigned(value: number): string {
@@ -22,7 +25,48 @@ export function ActionsTab({
   actionFeatures,
   bonusActionFeatures,
   background,
+  expendedFeatures = {},
+  disabled = false,
+  onToggleFeatureUse,
 }: ActionsTabProps) {
+  const renderFeatureResource = (feat: RulesFeatureDto) => {
+    const maxUses = feat.maxUses ?? 0;
+    const used = expendedFeatures[feat.id] ?? 0;
+    return (
+      <div className="mh-feature-resource">
+        {maxUses > 0 && onToggleFeatureUse && (
+          <div className="mh-slot-pips" aria-label={`${feat.name} Uses`}>
+            <span className="mh-slot-pips__label">
+              Uses ({Math.max(0, maxUses - used)}/{maxUses})
+            </span>
+            {Array.from({ length: maxUses }, (_, idx) => {
+              const useIndex = idx + 1;
+              const expended = used >= useIndex;
+              return (
+                <button
+                  key={useIndex}
+                  type="button"
+                  data-testid={`feature-use-${feat.id}-${useIndex}`}
+                  aria-label={`${feat.name} Use ${useIndex}`}
+                  aria-pressed={expended}
+                  disabled={disabled}
+                  className={expended ? 'mh-slot-pip mh-slot-pip--used' : 'mh-slot-pip'}
+                  onClick={() => onToggleFeatureUse(feat.id, useIndex)}
+                >
+                  {expended ? '◆' : '◇'}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {feat.recharge && (
+          <span className="mh-action-pill mh-action-pill--muted">
+            {feat.recharge === 'short_rest' ? 'Short Rest' : 'Long Rest'}
+          </span>
+        )}
+      </div>
+    );
+  };
   return (
     <div className="mh-tab-panel" role="tabpanel" aria-labelledby="rail-tab-4">
       <section className="mh-sheet-block" aria-label="Actions">
@@ -58,11 +102,7 @@ export function ActionsTab({
                   <strong className="mh-action-row__name">{feat.name}</strong>
                   <p className="mh-action-row__desc">{feat.summary}</p>
                 </div>
-                {feat.recharge && (
-                  <span className="mh-action-pill mh-action-pill--muted">
-                    {feat.recharge === 'short_rest' ? 'Short Rest' : 'Long Rest'}
-                  </span>
-                )}
+                {renderFeatureResource(feat)}
               </li>
             ))}
           </ul>
@@ -92,11 +132,7 @@ export function ActionsTab({
                   <strong className="mh-action-row__name">{feat.name}</strong>
                   <p className="mh-action-row__desc">{feat.description}</p>
                 </div>
-                {feat.recharge && (
-                  <span className="mh-action-pill mh-action-pill--muted">
-                    {feat.recharge === 'short_rest' ? 'Short Rest' : 'Long Rest'}
-                  </span>
-                )}
+                {renderFeatureResource(feat)}
               </li>
             ))}
           </ul>

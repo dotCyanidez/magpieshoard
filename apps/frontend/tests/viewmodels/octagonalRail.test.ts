@@ -147,6 +147,12 @@ function createMockModel(initial: CharacterDetailDto): ICharacterModel {
       state = {
         ...state,
         equipment: patch.equipment ?? state.equipment,
+        spells: patch.spells
+          ? {
+              knownSpellIds: patch.spells.knownSpellIds ?? state.spells.knownSpellIds,
+              preparedSpellIds: patch.spells.preparedSpellIds ?? state.spells.preparedSpellIds,
+            }
+          : state.spells,
         liveState: {
           ...state.liveState,
           ...(patch.liveState ?? {}),
@@ -243,6 +249,68 @@ describe('CharacterSheetViewModel — 7-Tab Octagonal Rail, Inventory, Spells & 
     expect(vm.character?.liveState.expendedSpellSlots['1']).toBe(1);
   });
 
+  it('Tab 3 Spells: castSpell() expends matching or higher slots, supports Warlock Pact slots, and ignores cantrips or exhausted slots', async () => {
+    const caster = makeCharacter();
+    caster.derived.spellSlotsMax = { '1': 2, '2': 1 };
+    caster.liveState.expendedSpellSlots = { '1': 1, '2': 0 };
+    const model = createMockModel(caster);
+    const vm = new CharacterSheetViewModel(model);
+    await vm.loadCharacter(caster.id);
+
+    // Cantrip (level 0) costs no slot
+    await vm.castSpell(0);
+    expect(model.patchLiveState).not.toHaveBeenCalled();
+
+    // Casting a Level 1 spell uses remaining Level 1 slot (1 -> 2)
+    await vm.castSpell(1);
+    expect(vm.character?.liveState.expendedSpellSlots['1']).toBe(2);
+
+    // Level 1 slots exhausted -> casting Level 1 auto-uses Level 2 slot (upcast)
+    await vm.castSpell(1);
+    expect(vm.character?.liveState.expendedSpellSlots['2']).toBe(1);
+
+    // All slots exhausted -> castSpell is a no-op
+    const callsAfterExhaustion = vi.mocked(model.patchLiveState).mock.calls.length;
+    await vm.castSpell(1);
+    expect(vi.mocked(model.patchLiveState).mock.calls.length).toBe(callsAfterExhaustion);
+
+    // Explicit upcast slot selection (e.g., Warlock Level 3 Pact slot for Level 1 spell)
+    const warlock = makeCharacter();
+    warlock.derived.spellSlotsMax = { '3': 2 };
+    warlock.liveState.expendedSpellSlots = {};
+    const warlockModel = createMockModel(warlock);
+    const warlockVm = new CharacterSheetViewModel(warlockModel);
+    await warlockVm.loadCharacter(warlock.id);
+
+    await warlockVm.castSpell(1, 3);
+    expect(warlockVm.character?.liveState.expendedSpellSlots['3']).toBe(1);
+  });
+
+  it('Tab 3 Spells: toggleKnownSpell() and togglePreparedSpell() learn, prepare, and cleanly remove known or prepared-only spells', async () => {
+    const initial = makeCharacter();
+    initial.spells = {
+      knownSpellIds: ['bless'],
+      preparedSpellIds: ['bless', 'prepared-only-spell'],
+    };
+    const model = createMockModel(initial);
+    const vm = new CharacterSheetViewModel(model);
+    await vm.loadCharacter(initial.id);
+
+    // Learn a new spell
+    await vm.toggleKnownSpell('divine-smite');
+    expect(vm.character?.spells.knownSpellIds).toContain('divine-smite');
+    expect(vm.character?.spells.preparedSpellIds).not.toContain('divine-smite');
+
+    // Prepare the newly learned spell
+    await vm.togglePreparedSpell('divine-smite');
+    expect(vm.character?.spells.preparedSpellIds).toContain('divine-smite');
+
+    // Removing a spell that existed only in preparedSpellIds removes it instead of re-adding it
+    await vm.toggleKnownSpell('prepared-only-spell');
+    expect(vm.character?.spells.knownSpellIds).not.toContain('prepared-only-spell');
+    expect(vm.character?.spells.preparedSpellIds).not.toContain('prepared-only-spell');
+  });
+
   it('Tab 7 Extra (Creatures): toggles Mark as fav / Unmark state persistently', async () => {
     const initial = makeCharacter();
     const model = createMockModel(initial);
@@ -262,5 +330,48 @@ describe('CharacterSheetViewModel — 7-Tab Octagonal Rail, Inventory, Spells & 
 
     await vm.toggleCreatureFavorite('riding-horse');
     expect(vm.character?.liveState.creatureFavorites?.['riding-horse']).toBe(false);
+  });
+
+  it('Tab 2 Inventory: equipping a second armor auto-unequips the previously equipped armor, and unchanged currency skips PATCH', async () => {
+    const initial = makeCharacter();
+    initial.equipment = [
+      ...initial.equipment,
+      {
+        itemId: 'leather-armor',
+        name: 'Leather Armor',
+        quantity: 1,
+        equipped: false,
+        category: 'armor',
+        weightLb: 10,
+        acBase: 11,
+        armorType: 'light',
+      },
+    ];
+    const model = createMockModel(initial);
+    const vm = new CharacterSheetViewModel(model);
+    await vm.loadCharacter(initial.id);
+
+    await vm.toggleItemEquipped('leather-armor');
+    expect(vm.character?.equipment.find((i) => i.itemId === 'leather-armor')?.equipped).toBe(true);
+    expect(vm.character?.equipment.find((i) => i.itemId === 'chain-mail')?.equipped).toBe(false);
+
+    // No-op currency update with unchanged gp/sp/cp skips redundant PATCH
+    const callsBefore = vi.mocked(model.patchLiveState).mock.calls.length;
+    await vm.updateCurrency({ gp: 23, sp: 4, cp: 0 });
+    expect(vi.mocked(model.patchLiveState).mock.calls.length).toBe(callsBefore);
+  });
+
+  it('Tab 4/5 Features: toggleFeatureUse() toggles expended limited-use feature pips cleanly', async () => {
+    const initial = makeCharacter();
+    const model = createMockModel(initial);
+    const vm = new CharacterSheetViewModel(model);
+    await vm.loadCharacter(initial.id);
+
+    await vm.toggleFeatureUse('paladin-channel-divinity', 2);
+    expect(vm.character?.liveState.expendedFeatures['paladin-channel-divinity']).toBe(2);
+
+    // Clicking the active 2nd pip reduces expended uses from 2 -> 1
+    await vm.toggleFeatureUse('paladin-channel-divinity', 2);
+    expect(vm.character?.liveState.expendedFeatures['paladin-channel-divinity']).toBe(1);
   });
 });

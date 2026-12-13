@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { useAuthViewModel } from './viewmodels/authViewModel';
 import { useBuilderViewModel } from './viewmodels/builderViewModel';
@@ -32,6 +33,17 @@ export function App() {
   const { vm: rosterVm, state: rosterState } = useRosterViewModel();
   const { vm: sheetVm, state: sheetState } = useCharacterSheetViewModel();
 
+  const handleLoadCharacterForEdit = useCallback(
+    (id: string) => {
+      void builderVm.loadCharacterForEdit(id);
+    },
+    [builderVm],
+  );
+
+  const handleClearEditingCharacter = useCallback(() => {
+    builderVm.clearEditingCharacter();
+  }, [builderVm]);
+
   return (
     <BrowserRouter>
       <GlobalNav
@@ -47,9 +59,13 @@ export function App() {
             <SpeciesGridView
               speciesList={builderState.speciesList}
               selectedSpeciesId={builderState.selectedSpeciesId}
+              editingCharacterId={builderState.editingCharacterId}
+              characterName={builderState.characterName}
               isLoading={builderState.isLoading}
               error={builderState.error}
               onSelectSpecies={(id) => builderVm.selectSpecies(id)}
+              onLoadCharacterForEdit={handleLoadCharacterForEdit}
+              onClearEditingCharacter={handleClearEditingCharacter}
             />
           }
         />
