@@ -5,6 +5,7 @@ import { Footer } from './views/components/Footer';
 import { GlobalNav } from './views/components/GlobalNav';
 import { AuthModal } from './views/modals/AuthModal';
 import { HomePage } from './views/pages/HomePage';
+import { AbilitiesView } from './views/pages/builder/AbilitiesView';
 import { BackgroundView } from './views/pages/builder/BackgroundView';
 import { ClassDetailView } from './views/pages/builder/ClassDetailView';
 import { ClassGridView } from './views/pages/builder/ClassGridView';
@@ -114,6 +115,24 @@ export function App() {
               onSetAlignment={(alignment) => builderVm.setAlignment(alignment)}
               onUpdateAppearance={(fields) => builderVm.updateAppearance(fields)}
               onSetBackstory={(backstory) => builderVm.setBackstory(backstory)}
+            />
+          }
+        />
+        <Route
+          path="/builder/abilities"
+          element={
+            <AbilitiesView
+              derivedAbilities={builderState.derivedAbilities}
+              pointsRemaining={builderState.pointsRemaining}
+              canContinue={builderState.canContinueFromAbilities}
+              selectedClass={builderState.selectedClass}
+              selectedBackground={builderState.selectedBackground}
+              onIncrement={(ability) => builderVm.incrementAbility(ability)}
+              onDecrement={(ability) => builderVm.decrementAbility(ability)}
+              onSetOtherModifier={(ability, val) => builderVm.setAbilityOtherModifier(ability, val)}
+              onSetOverrideScore={(ability, val) => builderVm.setAbilityOverrideScore(ability, val)}
+              onApplyStandardArray={() => builderVm.applyStandardArray()}
+              onResetAbilities={() => builderVm.resetAbilities()}
             />
           }
         />

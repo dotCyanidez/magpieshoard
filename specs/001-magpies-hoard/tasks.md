@@ -86,9 +86,9 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 
 ### Vertical Slice MH-104: Step IV — Point Buy Abilities & Derived Breakdown
 
-- [ ] T022 [P] [US1] [TEST-SUBAGENT RED] Write Vitest domain unit tests for Point Buy (`8..15`, 27-point budget, `Override Score` precedence, modifier formula), ViewModel stepper tests, and Playwright E2E/visual test (`★ Key Stat` badges, beginner keywords, `Bonus ⓘ` hover) in `packages/domain/tests/abilities.test.ts`, `apps/frontend/tests/viewmodels/builderAbilities.test.ts`, and `apps/frontend/tests/e2e/builder-abilities.spec.ts`
-- [ ] T023 [US1] Implement pure domain Point Buy and ability modifier calculators in `packages/domain/src/rules/pointBuy.ts` and `packages/domain/src/rules/abilities.ts`
-- [ ] T024 [US1] Implement `builderViewModel` ability stepper commands and thin views (`AbilitiesView.tsx`, `AbilityStepper.tsx` with 6-row breakdown and `Bonus ⓘ` hover) in `apps/frontend/src/viewmodels/builderViewModel.ts`, `apps/frontend/src/views/pages/builder/AbilitiesView.tsx`, and `apps/frontend/src/views/components/AbilityStepper.tsx`
+- [x] T022 [P] [US1] [TEST-SUBAGENT RED] Write Vitest domain unit tests for Point Buy (`8..15`, 27-point budget, `Override Score` precedence, modifier formula), ViewModel stepper tests, and Playwright E2E/visual test (`★ Key Stat` badges, beginner keywords, `Bonus ⓘ` hover) in `packages/domain/tests/abilities.test.ts`, `apps/frontend/tests/viewmodels/builderAbilities.test.ts`, and `apps/frontend/tests/e2e/builder-abilities.spec.ts`
+- [x] T023 [US1] Implement pure domain Point Buy and ability modifier calculators in `packages/domain/src/rules/pointBuy.ts` and `packages/domain/src/rules/abilities.ts`
+- [x] T024 [US1] Implement `builderViewModel` ability stepper commands and thin views (`AbilitiesView.tsx`, `AbilityStepper.tsx` with 6-row breakdown and `Bonus ⓘ` hover) in `apps/frontend/src/viewmodels/builderViewModel.ts`, `apps/frontend/src/views/pages/builder/AbilitiesView.tsx`, and `apps/frontend/src/views/components/AbilityStepper.tsx`
 
 ### Vertical Slice MH-105: Step V & VI — Equipment & Summary Review
 

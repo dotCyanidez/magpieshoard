@@ -1,5 +1,5 @@
 import type { ClassDto, SpellDto } from '@magpies-hoard/domain';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 import { GoldHoverTip } from '../../components/GoldHoverTip';
@@ -54,9 +54,11 @@ export function ClassDetailView({
   }, [classId, classList.length, selectedClass?.id, onSelectClass]);
 
   const activeClass = selectedClass ?? classList.find((c) => c.id === classId) ?? null;
+  const loadedSpellsForRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (activeClass?.spellcastingAbility) {
+    if (activeClass?.spellcastingAbility && loadedSpellsForRef.current !== activeClass.id) {
+      loadedSpellsForRef.current = activeClass.id;
       onLoadSpells(activeClass.id);
     }
   }, [activeClass?.id, activeClass?.spellcastingAbility, onLoadSpells]);

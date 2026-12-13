@@ -1,15 +1,37 @@
-import type {
-  AlignmentCode,
-  BackgroundDto,
-  ClassDto,
-  SpeciesDto,
-  SpellDto,
-  StoryDto,
+import {
+  ABILITY_KEYS,
+  calculatePointBuyRemaining,
+  calculatePointBuySpent,
+  canDecrementBaseScore,
+  canIncrementBaseScore,
+  createDefaultAbilityScores,
+  deriveAllAbilityScores,
+  parseBackgroundAbilityBonuses,
+  POINT_BUY_MIN_SCORE,
+  validatePointBuy,
+  type AbilityKey,
+  type AbilityScoreInput,
+  type AlignmentCode,
+  type BackgroundDto,
+  type ClassDto,
+  type DerivedAbilityScore,
+  type SpeciesDto,
+  type SpellDto,
+  type StoryDto,
 } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
 import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
 
 type Listener = () => void;
+
+const STANDARD_ARRAY_SCORES: Readonly<Record<AbilityKey, number>> = {
+  STR: 15,
+  DEX: 14,
+  CON: 13,
+  INT: 12,
+  WIS: 10,
+  CHA: 8,
+};
 
 export type AppearanceFields = Pick<
   StoryDto,
@@ -37,6 +59,11 @@ export interface BuilderSnapshot {
   characterName: string;
   story: StoryDto;
   canContinueFromBackground: boolean;
+  abilityScores: Record<AbilityKey, AbilityScoreInput>;
+  derivedAbilities: Record<AbilityKey, DerivedAbilityScore>;
+  pointsSpent: number;
+  pointsRemaining: number;
+  canContinueFromAbilities: boolean;
   isLoading: boolean;
   error: string | null;
 }
@@ -73,6 +100,8 @@ export class BuilderViewModel {
   public backgroundChoices: Record<string, string> = {};
   public characterName = '';
   public story: StoryDto = { ...DEFAULT_STORY };
+
+  public abilityScores: Record<AbilityKey, AbilityScoreInput> = createDefaultAbilityScores();
 
   public isLoading = false;
   public error: string | null = null;
@@ -112,6 +141,22 @@ export class BuilderViewModel {
     );
   }
 
+  public get derivedAbilities(): Record<AbilityKey, DerivedAbilityScore> {
+    return deriveAllAbilityScores(ABILITY_KEYS.map((key) => this.abilityScores[key]));
+  }
+
+  public get pointsSpent(): number {
+    return calculatePointBuySpent(ABILITY_KEYS.map((key) => this.abilityScores[key]));
+  }
+
+  public get pointsRemaining(): number {
+    return calculatePointBuyRemaining(ABILITY_KEYS.map((key) => this.abilityScores[key]));
+  }
+
+  public get canContinueFromAbilities(): boolean {
+    return validatePointBuy(ABILITY_KEYS.map((key) => this.abilityScores[key])).valid;
+  }
+
   public subscribe(listener: Listener): () => void {
     this.listeners.add(listener);
     return () => {
@@ -120,6 +165,10 @@ export class BuilderViewModel {
   }
 
   public getSnapshot(): BuilderSnapshot {
+    const abilityScoresCopy = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      abilityScoresCopy[key] = { ...this.abilityScores[key] };
+    }
     return {
       speciesList: this.speciesList,
       selectedSpeciesId: this.selectedSpeciesId,
@@ -141,6 +190,11 @@ export class BuilderViewModel {
       characterName: this.characterName,
       story: { ...this.story },
       canContinueFromBackground: this.canContinueFromBackground,
+      abilityScores: abilityScoresCopy,
+      derivedAbilities: this.derivedAbilities,
+      pointsSpent: this.pointsSpent,
+      pointsRemaining: this.pointsRemaining,
+      canContinueFromAbilities: this.canContinueFromAbilities,
       isLoading: this.isLoading,
       error: this.error,
     };
@@ -213,13 +267,102 @@ export class BuilderViewModel {
     if (this.selectedBackgroundId !== backgroundId) {
       this.selectedBackgroundId = backgroundId;
       this.backgroundChoices = {};
+      this.syncBackgroundAbilityBonuses();
       this.notify();
     }
   }
 
   public setBackgroundChoice(groupId: string, optionId: string): void {
     this.backgroundChoices = { ...this.backgroundChoices, [groupId]: optionId };
+    this.syncBackgroundAbilityBonuses();
     this.notify();
+  }
+
+  public incrementAbility(ability: AbilityKey): void {
+    const current = this.abilityScores[ability];
+    if (!canIncrementBaseScore(current.baseScore, this.pointsRemaining)) {
+      return;
+    }
+    this.abilityScores = {
+      ...this.abilityScores,
+      [ability]: { ...current, baseScore: current.baseScore + 1 },
+    };
+    this.notify();
+  }
+
+  public decrementAbility(ability: AbilityKey): void {
+    const current = this.abilityScores[ability];
+    if (!canDecrementBaseScore(current.baseScore)) {
+      return;
+    }
+    this.abilityScores = {
+      ...this.abilityScores,
+      [ability]: { ...current, baseScore: current.baseScore - 1 },
+    };
+    this.notify();
+  }
+
+  public setAbilityOtherModifier(ability: AbilityKey, value: number): void {
+    const clamped = Number.isFinite(value) ? Math.min(10, Math.max(-10, Math.trunc(value))) : 0;
+    this.abilityScores = {
+      ...this.abilityScores,
+      [ability]: { ...this.abilityScores[ability], otherModifier: clamped },
+    };
+    this.notify();
+  }
+
+  public setAbilityOverrideScore(ability: AbilityKey, value: number | null): void {
+    const overrideScore =
+      value === null || !Number.isFinite(value)
+        ? null
+        : Math.min(30, Math.max(1, Math.trunc(value)));
+    this.abilityScores = {
+      ...this.abilityScores,
+      [ability]: { ...this.abilityScores[ability], overrideScore },
+    };
+    this.notify();
+  }
+
+  public applyStandardArray(): void {
+    const next = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      next[key] = {
+        ...this.abilityScores[key],
+        baseScore: STANDARD_ARRAY_SCORES[key],
+      };
+    }
+    this.abilityScores = next;
+    this.notify();
+  }
+
+  public resetAbilities(): void {
+    const next = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      next[key] = {
+        ...this.abilityScores[key],
+        baseScore: POINT_BUY_MIN_SCORE,
+        otherModifier: 0,
+        overrideScore: null,
+      };
+    }
+    this.abilityScores = next;
+    this.notify();
+  }
+
+  private syncBackgroundAbilityBonuses(): void {
+    const bg = this.selectedBackground;
+    const bonusGroup = bg?.choices.find((g) => g.id.includes('ability-bonus'));
+    const chosenOptionId = bonusGroup ? this.backgroundChoices[bonusGroup.id] : undefined;
+    const parsed = parseBackgroundAbilityBonuses(chosenOptionId);
+
+    const next = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      next[key] = {
+        ...this.abilityScores[key],
+        bonus: parsed[key] ?? 0,
+      };
+    }
+    this.abilityScores = next;
   }
 
   public setCharacterName(name: string): void {
