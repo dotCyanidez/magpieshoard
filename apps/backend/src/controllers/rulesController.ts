@@ -25,6 +25,7 @@ export class RulesController {
     this.router.get('/backgrounds', this.listBackgrounds);
     this.router.get('/items', this.listItems);
     this.router.get('/feats', this.listFeats);
+    this.router.get('/reference', this.getReference);
   }
 
   private readonly listSpecies = async (
@@ -102,6 +103,18 @@ export class RulesController {
   ): Promise<void> => {
     try {
       res.status(200).json(await this.rulesService.listFeats());
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  private readonly getReference = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      res.status(200).json(await this.rulesService.getRulesReference());
     } catch (err) {
       next(err);
     }

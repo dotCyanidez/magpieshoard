@@ -5,6 +5,7 @@ import type {
   FeatDto,
   ItemCategory,
   ItemDto,
+  RulesReferenceDto,
   SpeciesDto,
   SpellDto,
 } from '@magpies-hoard/domain';
@@ -18,6 +19,7 @@ export interface IRulesService {
   listItems(categoryOrFilter?: ItemCategory | ItemFilter): Promise<ItemDto[]>;
   listMonsters(): Promise<CharacterCreatureDto[]>;
   listFeats(): Promise<FeatDto[]>;
+  getRulesReference(): Promise<RulesReferenceDto>;
 }
 
 export class RulesService implements IRulesService {
@@ -53,5 +55,9 @@ export class RulesService implements IRulesService {
 
   public async listFeats(): Promise<FeatDto[]> {
     return this.rulesRepo.findFeats();
+  }
+
+  public async getRulesReference(): Promise<RulesReferenceDto> {
+    return this.rulesRepo.findRulesReference();
   }
 }

@@ -5,12 +5,14 @@ import { useBuilderViewModel } from './viewmodels/builderViewModel';
 import { useCharacterSheetViewModel } from './viewmodels/characterSheetViewModel';
 import { useGuidedTourViewModel } from './viewmodels/guidedTourViewModel';
 import { useRosterViewModel } from './viewmodels/rosterViewModel';
+import { useRulesViewModel } from './viewmodels/rulesViewModel';
 import { Footer } from './views/components/Footer';
 import { GlobalNav } from './views/components/GlobalNav';
 import { GuidedTourOverlay } from './views/components/GuidedTourOverlay';
 import { AuthModal } from './views/modals/AuthModal';
 import { HomePage } from './views/pages/HomePage';
 import { MyCharactersPage } from './views/pages/MyCharactersPage';
+import { RulesPage } from './views/pages/RulesPage';
 import { AbilitiesView } from './views/pages/builder/AbilitiesView';
 import { BackgroundView } from './views/pages/builder/BackgroundView';
 import { ClassDetailView } from './views/pages/builder/ClassDetailView';
@@ -38,6 +40,7 @@ function AppRoutes() {
   const { vm: authVm, state: authState } = useAuthViewModel();
   const { vm: builderVm, state: builderState } = useBuilderViewModel();
   const { vm: rosterVm, state: rosterState } = useRosterViewModel();
+  const { vm: rulesVm, state: rulesState } = useRulesViewModel();
   const { vm: sheetVm, state: sheetState } = useCharacterSheetViewModel();
   const { vm: tourVm, state: tourState } = useGuidedTourViewModel(location.pathname);
   const autoSaveInFlightRef = useRef(false);
@@ -315,6 +318,7 @@ function AppRoutes() {
           }
         />
         <Route path="/homebrew/*" element={<PlaceholderRoute title="Homebrew Forge" />} />
+        <Route path="/rules" element={<RulesPage vm={rulesVm} state={rulesState} />} />
       </Routes>
       <Footer />
       <AuthModal
