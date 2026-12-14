@@ -281,6 +281,10 @@ export function InventoryTab({
           </ul>
         )}
 
+        {manageMode && itemsCatalog.length === 0 && (
+          <p className="mh-sheet-empty">Item catalog is currently unavailable.</p>
+        )}
+
         {manageMode && itemsCatalog.length > 0 && onAddItem && (
           <div className="mh-manage-drawer mh-manage-drawer--v8">
             <input
@@ -319,7 +323,9 @@ export function InventoryTab({
 
               {filteredCatalog.length === 0 ? (
                 <p className="mh-manage-catalog-empty">
-                  No items match &ldquo;{gearQuery}&rdquo; in this category.
+                  {gearQuery.trim()
+                    ? `No items match "${gearQuery.trim()}" in this category.`
+                    : 'No items in this category.'}
                 </p>
               ) : (
                 <ul className="mh-manage-catalog-list">

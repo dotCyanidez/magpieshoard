@@ -28,6 +28,7 @@ export interface ICharacterModel {
 
 export interface IBuilderCharacterModel {
   create(payload: CreateCharacterPayload): Promise<CharacterDto>;
+  update?(id: string, input: CreateCharacterRequest): Promise<CharacterDetailDto>;
   getById?(id: string): Promise<CharacterDetailDto>;
 }
 

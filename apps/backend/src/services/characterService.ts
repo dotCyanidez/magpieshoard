@@ -130,7 +130,7 @@ export class CharacterService implements ICharacterService {
       expendedSpellSlots: {},
       expendedFeatures: {},
       savingThrowProficiencyOverrides: {},
-      currency: { gp: 0, sp: 0, cp: 0 },
+      currency: input.currency ? { ...input.currency } : { gp: 0, sp: 0, cp: 0 },
       creatureFavorites: Object.fromEntries(creatures.map((c) => [c.monsterId, c.isFavorite])),
     };
 
@@ -199,6 +199,14 @@ export class CharacterService implements ICharacterService {
         existing.liveState.expendedFeatures,
         unlockedFeatures,
       ),
+      ...(input.currency ? { currency: { ...input.currency } } : {}),
+      ...(normalizedCreatures !== undefined
+        ? {
+            creatureFavorites: Object.fromEntries(
+              normalizedCreatures.map((c) => [c.monsterId, c.isFavorite]),
+            ),
+          }
+        : {}),
     };
 
     const updated = await this.characterRepo.updateByIdAndUser(characterId, userId, {
@@ -265,10 +273,29 @@ export class CharacterService implements ICharacterService {
       savingThrowOverrides: mergedOverrides,
     });
 
-    const rawCurrentHp =
+    let rawCurrentHp =
       patch.liveState?.currentHp !== undefined
         ? patch.liveState.currentHp
         : existing.liveState.currentHp;
+    if (
+      patch.level !== undefined &&
+      patch.level > existing.level &&
+      patch.liveState?.currentHp === undefined &&
+      existing.liveState.currentHp > 0
+    ) {
+      const prevDerived = this.derivationEngine.derive({
+        level: existing.level,
+        abilityScores: existing.abilityScores,
+        species: rules.species,
+        classRules: rules.classRules,
+        background: rules.background,
+        choices: existing.choices,
+        equipment: existing.equipment,
+        savingThrowOverrides: existing.liveState.savingThrowProficiencyOverrides,
+      });
+      const maxHpGain = Math.max(0, derived.maxHp - prevDerived.maxHp);
+      rawCurrentHp = existing.liveState.currentHp + maxHpGain;
+    }
     const clampedHp = Math.max(0, Math.min(derived.maxHp, rawCurrentHp));
 
     const mergedDeathSaves = {
@@ -330,9 +357,9 @@ export class CharacterService implements ICharacterService {
     const updated = await this.characterRepo.updateLiveStateByIdAndUser(characterId, userId, {
       level: nextLevel,
       liveState: nextLiveState,
-      equipment: nextEquipment,
-      spells: nextSpells,
-      creatures: nextCreatures,
+      ...(patch.equipment !== undefined ? { equipment: nextEquipment } : {}),
+      ...(patch.spells !== undefined ? { spells: nextSpells } : {}),
+      ...(patch.liveState?.creatureFavorites !== undefined ? { creatures: nextCreatures } : {}),
     });
     if (!updated) {
       throw new HttpError(404, 'Character not found');
@@ -487,6 +514,9 @@ export class CharacterService implements ICharacterService {
   }
 
   private validatePointBuy(input: CreateCharacterRequest): void {
+    if (input.abilityMode === 'manual') {
+      return;
+    }
     let cost: number;
     try {
       cost = this.abilityCalc.calculatePointBuyCost(input.abilityScores);

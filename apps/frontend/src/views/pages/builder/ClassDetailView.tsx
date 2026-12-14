@@ -192,34 +192,52 @@ export function ClassDetailView({
                     </div>
                   )}
 
-                  {activeClass.spellcastingAbility && spellList.length > 0 && (
-                    <div className="mh-spell-picker">
-                      <p
-                        className="mh-field__label mh-field__label--gold"
-                        style={{ marginTop: '20px', marginBottom: '8px' }}
-                      >
-                        Starting Spells ({activeClass.spellcastingAbility})
-                      </p>
-                      <div className="mh-spell-chips">
-                        {spellList.map((spell) => {
-                          const active = selectedSpellIds.includes(spell.id);
-                          return (
-                            <button
-                              key={spell.id}
-                              type="button"
-                              className={
-                                active ? 'mh-spell-chip mh-spell-chip--active' : 'mh-spell-chip'
-                              }
-                              aria-pressed={active}
-                              onClick={() => onToggleSpell(spell.id)}
-                            >
-                              {spell.name} · {spell.level === 0 ? 'Cantrip' : `Lv ${spell.level}`}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
+                  {activeClass.spellcastingAbility &&
+                    spellList.length > 0 &&
+                    (() => {
+                      const prog = activeClass.spellcastingProgression;
+                      const maxSlotLevel =
+                        prog === 'full'
+                          ? Math.min(9, Math.ceil(previewLevel / 2))
+                          : prog === 'pact'
+                            ? Math.min(5, Math.ceil(previewLevel / 2))
+                            : prog === 'half'
+                              ? Math.min(5, Math.ceil(previewLevel / 4))
+                              : 0;
+                      const eligibleSpells = spellList.filter(
+                        (s) => s.level === 0 || s.level <= maxSlotLevel,
+                      );
+                      if (eligibleSpells.length === 0) return null;
+                      return (
+                        <div className="mh-spell-picker">
+                          <p
+                            className="mh-field__label mh-field__label--gold"
+                            style={{ marginTop: '20px', marginBottom: '8px' }}
+                          >
+                            Starting Spells ({activeClass.spellcastingAbility})
+                          </p>
+                          <div className="mh-spell-chips">
+                            {eligibleSpells.map((spell) => {
+                              const active = selectedSpellIds.includes(spell.id);
+                              return (
+                                <button
+                                  key={spell.id}
+                                  type="button"
+                                  className={
+                                    active ? 'mh-spell-chip mh-spell-chip--active' : 'mh-spell-chip'
+                                  }
+                                  aria-pressed={active}
+                                  onClick={() => onToggleSpell(spell.id)}
+                                >
+                                  {spell.name} ·{' '}
+                                  {spell.level === 0 ? 'Cantrip' : `Lv ${spell.level}`}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })()}
                 </div>
 
                 <p className="mh-panel__footnote">2024 5e Rules · Level 1–20 preview</p>

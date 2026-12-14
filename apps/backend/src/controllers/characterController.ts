@@ -59,6 +59,7 @@ function adaptBuilderPayloadToRequest(dto: CreateCharacterDto): CreateCharacterR
     classId: dto.classIndex,
     level: dto.level,
     backgroundId: dto.backgroundIndex,
+    abilityMode: dto.abilityMode,
     choices: {
       speciesChoices: dto.choices?.speciesChoices ?? {},
       classChoices: dto.choices?.classChoices ?? {},
@@ -82,6 +83,7 @@ function adaptBuilderPayloadToRequest(dto: CreateCharacterDto): CreateCharacterR
       knownSpellIds: dto.spells?.knownSpellIds ?? [],
       preparedSpellIds: dto.spells?.preparedSpellIds ?? [],
     },
+    ...(dto.currency ? { currency: dto.currency } : {}),
   };
 }
 

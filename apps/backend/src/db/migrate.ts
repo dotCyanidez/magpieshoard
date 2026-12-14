@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { ABILITY_KEYS } from '@magpies-hoard/domain';
 import { eq } from 'drizzle-orm';
 import type { Pool } from 'pg';
@@ -593,7 +594,7 @@ export async function seedDatabase(
 
   const salt = crypto.randomBytes(16).toString('hex');
   const derivedKey = crypto.scryptSync(DEMO_USER_PASSWORD, salt, 64).toString('hex');
-  await db
+  const insertedDemoUsers = await db
     .insert(users)
     .values({
       id: DEMO_USER_ID,
@@ -601,7 +602,16 @@ export async function seedDatabase(
       displayName: DEMO_USER_DISPLAY_NAME,
       passwordHash: `${salt}:${derivedKey}`,
     })
-    .onConflictDoNothing();
+    .onConflictDoNothing()
+    .returning({ id: users.id });
+
+  // Only seed Rowan when the demo user is first created so deleting Rowan
+  // doesn't resurrect him on restart, and an existing account with the demo
+  // email under a different UUID never triggers a foreign-key violation.
+  const demoUserJustCreated = insertedDemoUsers.length > 0;
+  if (!demoUserJustCreated) {
+    return;
+  }
 
   const existingRowan = await db
     .select({ id: characters.id })
@@ -751,7 +761,7 @@ export async function runMigrations(databaseUrl: string): Promise<void> {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const url = process.env.DATABASE_URL;
   if (!url) {
     console.error('[db:migrate] DATABASE_URL is required.');

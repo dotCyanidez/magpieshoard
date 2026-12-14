@@ -426,11 +426,13 @@ export interface CreateCharacterRequest {
   classId: string;
   level: number;
   backgroundId: string;
+  abilityMode?: AbilityGenerationMode;
   choices: CharacterChoicesDto;
   abilityScores: AbilityScoresMap;
   story: StoryDto;
   equipment: EquipmentEntry[];
   spells: CharacterSpellsDto;
+  currency?: CurrencyDto;
   creatures?: CharacterCreatureDto[];
 }
 
@@ -471,6 +473,7 @@ export interface CreateCharacterDto {
   choices?: CharacterChoicesDto;
   spells?: CharacterSpellsDto;
   equipment?: EquipmentEntry[];
+  currency?: CurrencyDto;
 }
 
 export interface CharacterDto {

@@ -56,7 +56,11 @@ export class CombatCalculator {
     unarmoredDefenseAbility: 'CON' | 'WIS' | null = null,
   ): number {
     const equippedArmor = equipment.find(
-      (item) => item.equipped && item.category === 'armor' && item.acBase != null,
+      (item) =>
+        item.equipped &&
+        item.category === 'armor' &&
+        item.armorType !== 'shield' &&
+        item.acBase != null,
     );
     const equippedShield = equipment.find(
       (item) => item.equipped && (item.category === 'shield' || item.armorType === 'shield'),
@@ -266,7 +270,7 @@ export function calculateArmorClass({
   if (unarmoredDefenseAbility === 'CON') {
     return 10 + dexModifier + (unarmoredAbilityModifier ?? conModifier) + shieldBonus;
   }
-  if (unarmoredDefenseAbility === 'WIS') {
+  if (unarmoredDefenseAbility === 'WIS' && !hasShield) {
     return 10 + dexModifier + (unarmoredAbilityModifier ?? wisModifier);
   }
 

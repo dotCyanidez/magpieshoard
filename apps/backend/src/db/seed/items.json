@@ -101,7 +101,7 @@
     "category": "weapon",
     "source": "srd-2024",
     "weightLb": 2,
-    "costGp": 0,
+    "costGp": 10,
     "summary": "Finesse, Light. Mastery — Vex: gain Advantage on your next attack roll against that target.",
     "properties": {
       "damage": "1d6 piercing",
@@ -111,7 +111,9 @@
       "mastery": "Vex",
       "tooltip": "Finesse, Light. Mastery — Vex: gain Advantage on your next attack roll against that target."
     },
-    "mastery": "Vex"
+    "mastery": "Vex",
+    "damageDice": "1d6",
+    "damageType": "Piercing"
   },
   {
     "id": "javelin",
@@ -159,7 +161,7 @@
     "category": "weapon",
     "source": "srd-2024",
     "weightLb": 2,
-    "costGp": 0,
+    "costGp": 50,
     "summary": "Ammunition (150/600), Heavy, Two-Handed.",
     "properties": {
       "damage": "1d8 piercing",
@@ -169,7 +171,9 @@
       "mastery": "Slow",
       "tooltip": "Ammunition (150/600), Heavy, Two-Handed."
     },
-    "mastery": "Slow"
+    "mastery": "Slow",
+    "damageDice": "1d8",
+    "damageType": "Piercing"
   },
   {
     "id": "quarterstaff",

@@ -205,6 +205,7 @@ export class CharacterSheetViewModel {
 
   public closeRestModal(): void {
     this.isRestModalOpen = false;
+    this.error = null;
     this.notify();
   }
 
@@ -590,29 +591,42 @@ export class CharacterSheetViewModel {
     await this.applyPatch(patch);
   }
 
+  private patchQueue: Promise<void> = Promise.resolve();
+  private activePatchCount = 0;
+
   private async applyPatch(patch: PatchLiveStateRequest): Promise<void> {
     if (!this.character) return;
     const requestSeq = this.loadRequestSeq;
     const targetId = this.character.id;
-    this.isSaving = true;
-    this.error = null;
-    this.notify();
-    try {
-      const updated = await this.characterModel.patchLiveState(targetId, patch);
+
+    const run = async (): Promise<void> => {
       if (requestSeq !== this.loadRequestSeq || this.character?.id !== targetId) return;
-      this.character = updated;
-      this.lastFailedPatch = null;
+      this.activePatchCount += 1;
+      this.isSaving = true;
       this.error = null;
-    } catch (err) {
-      if (requestSeq !== this.loadRequestSeq || this.character?.id !== targetId) return;
-      this.lastFailedPatch = patch;
-      this.error = err instanceof Error ? err.message : 'Failed to save live state';
-    } finally {
-      if (requestSeq === this.loadRequestSeq) {
-        this.isSaving = false;
-        this.notify();
+      this.notify();
+      try {
+        const updated = await this.characterModel.patchLiveState(targetId, patch);
+        if (requestSeq !== this.loadRequestSeq || this.character?.id !== targetId) return;
+        this.character = updated;
+        this.lastFailedPatch = null;
+        this.error = null;
+      } catch (err) {
+        if (requestSeq !== this.loadRequestSeq || this.character?.id !== targetId) return;
+        this.lastFailedPatch = patch;
+        this.error = err instanceof Error ? err.message : 'Failed to save live state';
+      } finally {
+        this.activePatchCount = Math.max(0, this.activePatchCount - 1);
+        if (requestSeq === this.loadRequestSeq) {
+          this.isSaving = this.activePatchCount > 0;
+          this.notify();
+        }
       }
-    }
+    };
+
+    const next = this.patchQueue.then(run, run);
+    this.patchQueue = next;
+    await next;
   }
 
   private reconcileSpellLevelFilter(): void {

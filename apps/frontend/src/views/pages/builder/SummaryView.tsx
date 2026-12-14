@@ -72,7 +72,11 @@ export function SummaryView({
   const weaponItems = inventory
     .filter((e) => e.item.category === 'weapon')
     .map((e) => (e.quantity > 1 ? `${e.item.name} (×${e.quantity})` : e.item.name));
-  const gearItems = inventory.filter((e) => e.item.category === 'gear').map((e) => e.item.name);
+  const gearItems = inventory
+    .filter(
+      (e) => e.item.category === 'gear' || e.item.category === 'pack' || e.item.category === 'tool',
+    )
+    .map((e) => (e.quantity > 1 ? `${e.item.name} (×${e.quantity})` : e.item.name));
 
   return (
     <div className="mh-builder">
@@ -102,7 +106,11 @@ export function SummaryView({
               }
             }}
           >
-            {isSaving ? 'Saving Character...' : 'Finish & Open Character Sheet →'}
+            {isSaving
+              ? 'Saving Character...'
+              : editingCharacterId
+                ? 'Save Character Changes →'
+                : 'Finish & Open Character Sheet →'}
           </button>
         </header>
 

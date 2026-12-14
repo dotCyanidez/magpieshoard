@@ -43,7 +43,20 @@ export class ApiClient implements IApiClient {
 
     if (!response.ok) {
       const text = await response.text();
-      throw new Error(text || `HTTP ${response.status}`);
+      let message = text || `HTTP ${response.status}`;
+      if (text) {
+        try {
+          const parsed = JSON.parse(text) as { message?: unknown; error?: unknown };
+          if (typeof parsed.message === 'string' && parsed.message.trim()) {
+            message = parsed.message;
+          } else if (typeof parsed.error === 'string' && parsed.error.trim()) {
+            message = parsed.error;
+          }
+        } catch {
+          // Keep plain text response
+        }
+      }
+      throw new Error(message);
     }
 
     if (response.status === 204) {
