@@ -1,5 +1,10 @@
 import { useSyncExternalStore } from 'react';
 import type { CreateHomebrewRequest, HomebrewEntryDto } from '@magpies-hoard/domain';
+import {
+  clearHomebrewDraft,
+  loadHomebrewDraft,
+  saveHomebrewDraft,
+} from '../models/homebrewDraftStorage';
 import { HomebrewModel, type IWriteHomebrewModel } from '../models/homebrewModel';
 import type {
   CreatureConfigDraft,
@@ -94,14 +99,75 @@ export class FeatCreatorViewModel {
   private draft: FeatDraft = createEmptyFeatDraft();
   private activeAttachmentModal: TraitAttachmentCategory | null = null;
   private editingAttachment: TraitAttachment | null = null;
+  public editingId: string | null = null;
   private isSaving = false;
   private error: string | null = null;
   private savedEntry: HomebrewEntryDto | null = null;
   private readonly listeners = new Set<() => void>();
   private snapshot: FeatCreatorSnapshot;
 
-  public constructor(private readonly writeModel: IWriteHomebrewModel) {
+  public constructor(
+    private readonly writeModel: IWriteHomebrewModel,
+    private readonly storageKey?: string,
+  ) {
+    const saved = loadHomebrewDraft<FeatDraft>(storageKey);
+    if (saved) {
+      this.draft = {
+        ...createEmptyFeatDraft(),
+        ...saved,
+        attachments: {
+          ...createEmptyAttachments(),
+          ...(saved.attachments ?? {}),
+        },
+      };
+    }
     this.snapshot = this.buildSnapshot();
+  }
+
+  public loadForEdit(entry: HomebrewEntryDto): void {
+    const payload = (entry.payload ?? {}) as Record<string, unknown>;
+    const asAttachments = (val: unknown): TraitAttachment[] =>
+      Array.isArray(val) ? (val as TraitAttachment[]).map(cloneAttachment) : [];
+    this.editingId = entry.id;
+    this.draft = {
+      name: entry.name ?? '',
+      description: entry.description ?? '',
+      attachments: {
+        prerequisites: asAttachments(payload.prerequisites),
+        options: asAttachments(payload.options),
+        modifiers: asAttachments(payload.modifiers),
+        spells: asAttachments(payload.spells),
+        actions: asAttachments(payload.actions),
+        creatures: asAttachments(payload.creatures),
+      },
+    };
+    this.activeAttachmentModal = null;
+    this.editingAttachment = null;
+    this.error = null;
+    this.savedEntry = null;
+    this.notify();
+  }
+
+  public clearEditing(): void {
+    if (!this.editingId) {
+      return;
+    }
+    this.editingId = null;
+    const saved = loadHomebrewDraft<FeatDraft>(this.storageKey);
+    this.draft = saved
+      ? {
+          ...createEmptyFeatDraft(),
+          ...saved,
+          attachments: {
+            ...createEmptyAttachments(),
+            ...(saved.attachments ?? {}),
+          },
+        }
+      : createEmptyFeatDraft();
+    this.activeAttachmentModal = null;
+    this.editingAttachment = null;
+    this.error = null;
+    this.notify();
   }
 
   public subscribe(listener: () => void): () => void {
@@ -131,6 +197,9 @@ export class FeatCreatorViewModel {
   }
 
   private notify(): void {
+    if (this.storageKey && !this.editingId) {
+      saveHomebrewDraft(this.storageKey, this.draft);
+    }
     this.snapshot = this.buildSnapshot();
     for (const listener of this.listeners) {
       listener();
@@ -292,10 +361,17 @@ export class FeatCreatorViewModel {
 
     try {
       const request = this.buildCreateRequest();
-      const created = await this.writeModel.create(request);
-      this.savedEntry = created;
+      const saved =
+        this.editingId && this.writeModel.update
+          ? await this.writeModel.update(this.editingId, request)
+          : await this.writeModel.create(request);
+      this.savedEntry = saved;
       this.error = null;
-      return created;
+      if (!this.editingId) {
+        clearHomebrewDraft(this.storageKey);
+      }
+      this.editingId = null;
+      return saved;
     } catch (err) {
       this.error = err instanceof Error ? err.message : 'Failed to save homebrew feat';
       this.savedEntry = null;
@@ -310,14 +386,16 @@ export class FeatCreatorViewModel {
     this.draft = createEmptyFeatDraft();
     this.activeAttachmentModal = null;
     this.editingAttachment = null;
+    this.editingId = null;
     this.isSaving = false;
     this.error = null;
     this.savedEntry = null;
+    clearHomebrewDraft(this.storageKey);
     this.notify();
   }
 }
 
-const featCreatorViewModel = new FeatCreatorViewModel(new HomebrewModel());
+const featCreatorViewModel = new FeatCreatorViewModel(new HomebrewModel(), 'mh_hb_draft_feat');
 
 export function useFeatCreatorViewModel(): {
   vm: FeatCreatorViewModel;

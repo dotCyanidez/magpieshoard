@@ -12,7 +12,9 @@ export interface MyHomebrewPageProps {
   isLoading: boolean;
   deletingId: string | null;
   error: string | null;
+  authRequired?: boolean;
   onLoadHomebrew: () => void;
+  onOpenSignIn?: () => void;
   onTypeFilterChange: (filter: HomebrewTypeFilter) => void;
   onSearchChange: (query: string) => void;
   onDeleteHomebrew: (id: string) => Promise<boolean> | void;
@@ -36,7 +38,7 @@ const VAULT_FILTER_PILLS: ReadonlyArray<{
   { filter: 'species', label: 'Species' },
   { filter: 'class', label: 'Classes' },
   { filter: 'subclass', label: 'Subclasses' },
-  { filter: 'background', label: 'Backgrounds', optional: true },
+  { filter: 'background', label: 'Backgrounds' },
   { filter: 'item', label: 'Items' },
   { filter: 'feat', label: 'Feats' },
 ];
@@ -155,7 +157,9 @@ export function MyHomebrewPage({
   isLoading,
   deletingId,
   error,
+  authRequired = false,
   onLoadHomebrew,
+  onOpenSignIn,
   onTypeFilterChange,
   onSearchChange,
   onDeleteHomebrew,
@@ -276,7 +280,25 @@ export function MyHomebrewPage({
         </section>
       )}
 
-      {error && (
+      {authRequired ? (
+        <aside className="mh-homebrew__tip-banner" aria-label="Sign in required">
+          <div className="mh-homebrew__tip-banner-copy">
+            <span className="mh-homebrew__tip-icon" aria-hidden="true">
+              ✦
+            </span>
+            <p className="mh-homebrew__tip-text">
+              Sign in to view, save, and manage your personal Homebrew Forge vault.
+            </p>
+          </div>
+          {onOpenSignIn ? (
+            <button type="button" className="mh-hb-primary-btn" onClick={onOpenSignIn}>
+              Sign in →
+            </button>
+          ) : null}
+        </aside>
+      ) : null}
+
+      {error && !authRequired && (
         <p className="mh-modal__error mh-vault__error" role="alert">
           {error}
         </p>

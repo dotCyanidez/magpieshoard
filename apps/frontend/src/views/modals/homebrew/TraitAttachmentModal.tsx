@@ -23,7 +23,7 @@ const CATEGORY_COPY: Record<TraitAttachmentCategory, CategoryCopy> = {
     labelPrompt: 'Requirement',
     labelPlaceholder: 'e.g. Level 5 or Twilight Lineage',
     detailPrompt: 'Details',
-    detailPlaceholder: 'Describe when this trait unlocks at the table...',
+    detailPlaceholder: 'Describe when this unlocks at the table...',
     showLevel: true,
   },
   options: {
