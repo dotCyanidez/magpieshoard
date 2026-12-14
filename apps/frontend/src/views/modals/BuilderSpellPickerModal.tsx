@@ -189,29 +189,51 @@ export function BuilderSpellPickerModal({
                       <h3 className="mh-spell-modal__group-title">
                         {lv === 0 ? 'Cantrips (Level 0)' : `Level ${lv} Spells`}
                       </h3>
-                      <div className="mh-spell-chips">
+                      <ul className="mh-spell-modal__list">
                         {groupSpells.map((spell) => {
                           const active = selectedSet.has(spell.id);
+                          const lvLabel = spell.level === 0 ? 'Cantrip' : `Lv ${spell.level}`;
                           return (
-                            <button
+                            <li
                               key={spell.id}
-                              type="button"
                               className={
-                                active ? 'mh-spell-chip mh-spell-chip--active' : 'mh-spell-chip'
+                                active
+                                  ? 'mh-spell-modal__row mh-spell-modal__row--active'
+                                  : 'mh-spell-modal__row'
                               }
-                              aria-pressed={active}
                               onMouseEnter={() => setHoveredSpellId(spell.id)}
-                              onFocus={() => setHoveredSpellId(spell.id)}
-                              onClick={() => {
-                                setHoveredSpellId(spell.id);
-                                onToggleSpell(spell.id);
-                              }}
                             >
-                              {active ? `✓ ${spell.name}` : spell.name}
-                            </button>
+                              <div className="mh-spell-modal__row-info">
+                                <span className="mh-spell-modal__row-name">
+                                  {spell.name}{' '}
+                                  <span className="mh-spell-modal__row-meta">
+                                    · {lvLabel} · {spell.school} · {spell.castingTime}
+                                  </span>
+                                </span>
+                                <span className="mh-spell-modal__row-desc">
+                                  {spell.description}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                className={
+                                  active
+                                    ? 'mh-spell-modal__select-btn mh-spell-modal__select-btn--active'
+                                    : 'mh-spell-modal__select-btn'
+                                }
+                                aria-pressed={active}
+                                onFocus={() => setHoveredSpellId(spell.id)}
+                                onClick={() => {
+                                  setHoveredSpellId(spell.id);
+                                  onToggleSpell(spell.id);
+                                }}
+                              >
+                                {active ? '✓ Selected' : '+ Select'}
+                              </button>
+                            </li>
                           );
                         })}
-                      </div>
+                      </ul>
                     </section>
                   );
                 })
