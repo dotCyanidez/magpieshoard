@@ -2,13 +2,19 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import { AuthController } from './controllers/authController.js';
+import { CharacterController } from './controllers/characterController.js';
 import { HealthController } from './controllers/healthController.js';
 import { RulesController } from './controllers/rulesController.js';
 import { createAuthMiddleware } from './middleware/authMiddleware.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import {
+  InMemoryCharacterRepository,
+  type ICharacterRepository,
+} from './repositories/characterRepository.js';
 import { JsonRulesRepository, type IRulesRepository } from './repositories/rulesRepository.js';
 import { InMemoryUserRepository, type IUserRepository } from './repositories/userRepository.js';
 import { AuthService } from './services/authService.js';
+import { CharacterService } from './services/characterService.js';
 import { HealthService } from './services/healthService.js';
 import {
   GoogleOAuthProviderClient,
@@ -22,6 +28,7 @@ export interface AppDependencies {
   userRepo?: IUserRepository;
   oauthClient?: IOAuthProviderClient;
   rulesRepo?: IRulesRepository;
+  characterRepo?: ICharacterRepository;
 }
 
 export function createApp(deps: AppDependencies = {}): Express {
@@ -64,6 +71,11 @@ export function createApp(deps: AppDependencies = {}): Express {
   const rulesService = new RulesService(rulesRepo);
   const rulesController = new RulesController(rulesService);
   app.use('/api/rules', rulesController.router);
+
+  const characterRepo = deps.characterRepo ?? new InMemoryCharacterRepository();
+  const characterService = new CharacterService(characterRepo, rulesRepo);
+  const characterController = new CharacterController(characterService, requireAuth);
+  app.use('/api/characters', characterController.router);
 
   app.use(errorHandler);
   return app;

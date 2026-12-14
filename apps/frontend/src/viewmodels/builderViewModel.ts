@@ -10,11 +10,14 @@ import {
   parseBackgroundAbilityBonuses,
   POINT_BUY_MIN_SCORE,
   validatePointBuy,
+  type AbilityGenerationMode,
   type AbilityKey,
   type AbilityScoreInput,
   type AlignmentCode,
   type BackgroundDto,
+  type CharacterDto,
   type ClassDto,
+  type CreateCharacterDto,
   type DerivedAbilityScore,
   type DerivedCharacterSummary,
   type InventoryEntry,
@@ -24,11 +27,19 @@ import {
   type StoryDto,
 } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { CharacterModel, type ICharacterModel } from '../models/characterModel.js';
+import { DraftStorageModel, type IDraftStorageModel } from '../models/draftStorageModel.js';
 import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
+
+export type { AbilityGenerationMode };
+
+export type FinishCharacterResult =
+  | { status: 'requires_auth' }
+  | { status: 'saved'; character: CharacterDto }
+  | { status: 'error'; message: string };
 
 type Listener = () => void;
 
-export type AbilityGenerationMode = 'standard' | 'point-buy' | 'manual';
 export type EquipmentOption = 'A' | 'B';
 
 const MANUAL_MIN_SCORE = 3;
@@ -128,6 +139,7 @@ export interface BuilderSnapshot {
   inventory: InventoryEntry[];
   goldPieces: number;
   characterSummary: DerivedCharacterSummary;
+  isSaving: boolean;
   isLoading: boolean;
   error: string | null;
 }
@@ -146,6 +158,8 @@ const DEFAULT_STORY: StoryDto = {
 
 export class BuilderViewModel {
   private readonly rulesModel: IRulesModel;
+  private readonly draftStorage: IDraftStorageModel;
+  private readonly characterModel: ICharacterModel;
   private readonly listeners = new Set<Listener>();
 
   public speciesList: SpeciesDto[] = [];
@@ -173,11 +187,18 @@ export class BuilderViewModel {
   public backgroundEquipmentOption: EquipmentOption = 'A';
   public customInventoryItemIds: string[] = [];
 
+  public isSaving = false;
   public isLoading = false;
   public error: string | null = null;
 
-  public constructor(rulesModel: IRulesModel) {
+  public constructor(
+    rulesModel: IRulesModel,
+    characterModel: ICharacterModel = new CharacterModel(),
+    draftStorage: IDraftStorageModel = new DraftStorageModel(),
+  ) {
     this.rulesModel = rulesModel;
+    this.characterModel = characterModel;
+    this.draftStorage = draftStorage;
   }
 
   public get selectedSpecies(): SpeciesDto | null {
@@ -360,6 +381,7 @@ export class BuilderViewModel {
       inventory: this.inventory,
       goldPieces: this.goldPieces,
       characterSummary: this.characterSummary,
+      isSaving: this.isSaving,
       isLoading: this.isLoading,
       error: this.error,
     };
@@ -612,6 +634,84 @@ export class BuilderViewModel {
   public setBackstory(backstory: string): void {
     this.story = { ...this.story, backstory: backstory.slice(0, 5000) };
     this.notify();
+  }
+
+  public buildCreatePayload(): CreateCharacterDto {
+    return {
+      name: this.characterName.trim() || 'Unnamed Adventurer',
+      level: this.previewLevel,
+      speciesIndex: this.selectedSpeciesId ?? 'human',
+      subspeciesIndex: null,
+      classIndex: this.selectedClassId ?? 'paladin',
+      subclassIndex: null,
+      backgroundIndex: this.selectedBackgroundId ?? 'soldier',
+      abilityMode: this.abilityMode,
+      bio: {
+        useAlignment: this.story.useAlignment,
+        alignmentIndex: this.story.useAlignment ? this.story.alignment : null,
+        hair: this.story.hair.trim() || null,
+        skin: this.story.skin.trim() || null,
+        eyes: this.story.eyes.trim() || null,
+        height: this.story.height.trim() || null,
+        age: this.story.age.trim() || null,
+        gender: this.story.gender.trim() || null,
+        backstory: this.story.backstory.trim() || null,
+      },
+      abilityScores: ABILITY_KEYS.map((key) => ({ ...this.abilityScores[key] })),
+    };
+  }
+
+  public async finishAndOpenSheet(isAuthenticated: boolean): Promise<FinishCharacterResult> {
+    const payload = this.buildCreatePayload();
+
+    if (!isAuthenticated) {
+      this.draftStorage.save({
+        payload,
+        pendingAutoSave: true,
+        savedAt: new Date().toISOString(),
+      });
+      return { status: 'requires_auth' };
+    }
+
+    this.isSaving = true;
+    this.error = null;
+    this.notify();
+
+    try {
+      const character = await this.characterModel.create(payload);
+      this.draftStorage.clear();
+      return { status: 'saved', character };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to save character';
+      this.error = message;
+      return { status: 'error', message };
+    } finally {
+      this.isSaving = false;
+      this.notify();
+    }
+  }
+
+  public async completePendingAutoSave(): Promise<CharacterDto | null> {
+    const draft = this.draftStorage.load();
+    if (!draft?.pendingAutoSave) {
+      return null;
+    }
+
+    this.isSaving = true;
+    this.error = null;
+    this.notify();
+
+    try {
+      const character = await this.characterModel.create(draft.payload);
+      this.draftStorage.clear();
+      return character;
+    } catch (err) {
+      this.error = err instanceof Error ? err.message : 'Failed to auto-save character draft';
+      return null;
+    } finally {
+      this.isSaving = false;
+      this.notify();
+    }
   }
 
   private async runLoad(task: () => Promise<void>, fallbackMsg: string): Promise<void> {

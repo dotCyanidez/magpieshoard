@@ -52,6 +52,7 @@ export const createCharacterSchema = z.object({
   classIndex: z.string().min(1).max(64),
   subclassIndex: z.string().max(64).nullable().default(null),
   backgroundIndex: z.string().min(1).max(64),
+  abilityMode: z.enum(['standard', 'point-buy', 'manual']).default('point-buy'),
   bio: characterBioSchema.prefault({}),
   abilityScores: z.array(abilityScoreInputSchema).length(6),
 });

@@ -186,6 +186,39 @@ export interface InventoryEntry {
   equipped: boolean;
 }
 
+export type AbilityGenerationMode = 'standard' | 'point-buy' | 'manual';
+
+export interface CreateCharacterDto {
+  name: string;
+  level: number;
+  speciesIndex: string;
+  subspeciesIndex: string | null;
+  classIndex: string;
+  subclassIndex: string | null;
+  backgroundIndex: string;
+  abilityMode?: AbilityGenerationMode;
+  bio: CharacterBioInput;
+  abilityScores: AbilityScoreInput[];
+}
+
+export interface CharacterDto {
+  id: string;
+  userId: string;
+  name: string;
+  level: number;
+  speciesIndex: string;
+  subspeciesIndex: string | null;
+  classIndex: string;
+  subclassIndex: string | null;
+  backgroundIndex: string;
+  abilityMode?: AbilityGenerationMode;
+  bio: CharacterBioInput;
+  abilityScores: AbilityScoreInput[];
+  liveState: CharacterLiveState;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ApiErrorResponse {
   error: string;
   message?: string;

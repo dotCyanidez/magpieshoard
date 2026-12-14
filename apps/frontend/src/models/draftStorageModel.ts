@@ -1,0 +1,67 @@
+import type { CreateCharacterDto } from '@magpies-hoard/domain';
+
+export const BUILDER_DRAFT_STORAGE_KEY = 'magpies_hoard_builder_draft_v1';
+
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+export interface BuilderDraftRecord {
+  payload: CreateCharacterDto;
+  pendingAutoSave: boolean;
+  savedAt: string;
+}
+
+export interface IDraftStorageModel {
+  save(record: BuilderDraftRecord): void;
+  load(): BuilderDraftRecord | null;
+  clear(): void;
+}
+
+function getDefaultStorage(): StorageLike | null {
+  try {
+    return typeof globalThis !== 'undefined' && 'localStorage' in globalThis
+      ? globalThis.localStorage
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export class DraftStorageModel implements IDraftStorageModel {
+  private readonly storage: StorageLike | null;
+
+  public constructor(storage: StorageLike | null = getDefaultStorage()) {
+    this.storage = storage;
+  }
+
+  public save(record: BuilderDraftRecord): void {
+    if (!this.storage) return;
+    this.storage.setItem(BUILDER_DRAFT_STORAGE_KEY, JSON.stringify(record));
+  }
+
+  public load(): BuilderDraftRecord | null {
+    if (!this.storage) return null;
+    const raw = this.storage.getItem(BUILDER_DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw) as Partial<BuilderDraftRecord>;
+      if (!parsed || typeof parsed !== 'object' || !parsed.payload) {
+        return null;
+      }
+      return {
+        payload: parsed.payload,
+        pendingAutoSave: Boolean(parsed.pendingAutoSave),
+        savedAt: typeof parsed.savedAt === 'string' ? parsed.savedAt : new Date().toISOString(),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  public clear(): void {
+    this.storage?.removeItem(BUILDER_DRAFT_STORAGE_KEY);
+  }
+}

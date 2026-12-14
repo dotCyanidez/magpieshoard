@@ -23,6 +23,9 @@ export interface SummaryViewProps {
   inventory: InventoryEntry[];
   goldPieces: number;
   summary: DerivedCharacterSummary;
+  isSaving?: boolean;
+  error?: string | null;
+  onFinishAndOpenSheet?: () => void;
 }
 
 export function SummaryView({
@@ -36,6 +39,9 @@ export function SummaryView({
   inventory,
   goldPieces,
   summary,
+  isSaving = false,
+  error = null,
+  onFinishAndOpenSheet,
 }: SummaryViewProps) {
   const navigate = useNavigate();
 
@@ -74,10 +80,27 @@ export function SummaryView({
             <p className="mh-chapter-eyebrow">CHAPTER VI &nbsp;—&nbsp; FINAL REVIEW</p>
             <h1 className="mh-builder__title">Character Summary</h1>
           </div>
-          <button type="button" className="mh-btn-primary" onClick={() => navigate('/characters')}>
-            Finish &amp; Open Character Sheet →
+          <button
+            type="button"
+            className="mh-btn-primary"
+            disabled={isSaving}
+            onClick={() => {
+              if (onFinishAndOpenSheet) {
+                onFinishAndOpenSheet();
+              } else {
+                navigate('/characters');
+              }
+            }}
+          >
+            {isSaving ? 'Saving Character...' : 'Finish & Open Character Sheet →'}
           </button>
         </header>
+
+        {error && (
+          <p className="mh-modal__error" role="alert" style={{ marginBottom: '16px' }}>
+            {error}
+          </p>
+        )}
 
         <section className="mh-summary-card" aria-label="Character summary review">
           {/* Top Identity & Combat Stats Banner */}

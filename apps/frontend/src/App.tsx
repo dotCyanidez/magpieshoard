@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { BrowserRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { useAuthViewModel } from './viewmodels/authViewModel';
 import { useBuilderViewModel } from './viewmodels/builderViewModel';
 import { Footer } from './views/components/Footer';
@@ -25,12 +26,40 @@ function PlaceholderRoute({ title }: { title: string }) {
   );
 }
 
-export function App() {
+function AppRoutes() {
+  const navigate = useNavigate();
   const { vm: authVm, state: authState } = useAuthViewModel();
   const { vm: builderVm, state: builderState } = useBuilderViewModel();
+  const autoSaveInFlightRef = useRef(false);
+
+  // MH-202: Complete any pending builder draft save immediately once the user is authenticated
+  useEffect(() => {
+    if (!authState.user || autoSaveInFlightRef.current) return;
+    autoSaveInFlightRef.current = true;
+    void builderVm
+      .completePendingAutoSave()
+      .then((created) => {
+        if (created) {
+          navigate(`/characters/${created.id}`);
+        }
+      })
+      .finally(() => {
+        autoSaveInFlightRef.current = false;
+      });
+  }, [authState.user, builderVm, navigate]);
+
+  const handleFinishAndOpenSheet = () => {
+    void builderVm.finishAndOpenSheet(Boolean(authState.user)).then((result) => {
+      if (result.status === 'requires_auth') {
+        authVm.openModal('login');
+      } else if (result.status === 'saved') {
+        navigate(`/characters/${result.character.id}`);
+      }
+    });
+  };
 
   return (
-    <BrowserRouter>
+    <>
       <GlobalNav
         user={authState.user}
         onOpenSignIn={() => authVm.openModal('login')}
@@ -175,6 +204,9 @@ export function App() {
               inventory={builderState.inventory}
               goldPieces={builderState.goldPieces}
               summary={builderState.characterSummary}
+              isSaving={builderState.isSaving}
+              error={builderState.error}
+              onFinishAndOpenSheet={handleFinishAndOpenSheet}
             />
           }
         />
@@ -191,6 +223,14 @@ export function App() {
         onLogin={(email, password) => authVm.login(email, password)}
         onRegister={(email, password, displayName) => authVm.register(email, password, displayName)}
       />
+    </>
+  );
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
     </BrowserRouter>
   );
 }

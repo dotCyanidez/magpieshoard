@@ -114,9 +114,9 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 
 ### Vertical Slice MH-202: Save Builder Draft & Auth Gate Preservation
 
-- [ ] T031 [P] [US2] [TEST-SUBAGENT RED] Write Vitest + Supertest tests for `POST /api/characters` (valid creation `201`, Point Buy >27 rejection `400`, unauthenticated `401`), `draftStorageModel` unit tests, and Playwright E2E test for anonymous build → auth prompt → saved character in `apps/backend/tests/integration/characters.create.test.ts`, `apps/frontend/tests/viewmodels/draftPreservation.test.ts`, and `apps/frontend/tests/e2e/builder-auth-save.spec.ts`
-- [ ] T032 [US2] Implement `CharacterRepository.create`, `CharacterService.create` (validating rules via `packages/domain` and initializing `live_state`), and `POST /api/characters` in `apps/backend/src/repositories/characterRepository.ts`, `apps/backend/src/services/characterService.ts`, and `apps/backend/src/controllers/characterController.ts`
-- [ ] T033 [US2] Implement `draftStorageModel.ts`, `characterModel.create`, and `builderViewModel.finishAndOpenSheet` (triggering `AuthModal` when logged out and auto-saving preserved draft upon login) in `apps/frontend/src/models/draftStorageModel.ts`, `apps/frontend/src/models/characterModel.ts`, and `apps/frontend/src/viewmodels/builderViewModel.ts`
+- [x] T031 [P] [US2] [TEST-SUBAGENT RED] Write Vitest + Supertest tests for `POST /api/characters` (valid creation `201`, Point Buy >27 rejection `400`, unauthenticated `401`), `draftStorageModel` unit tests, and Playwright E2E test for anonymous build → auth prompt → saved character in `apps/backend/tests/integration/characters.create.test.ts`, `apps/frontend/tests/viewmodels/draftPreservation.test.ts`, and `apps/frontend/tests/e2e/builder-auth-save.spec.ts`
+- [x] T032 [US2] Implement `CharacterRepository.create`, `CharacterService.create` (validating rules via `packages/domain` and initializing `live_state`), and `POST /api/characters` in `apps/backend/src/repositories/characterRepository.ts`, `apps/backend/src/services/characterService.ts`, and `apps/backend/src/controllers/characterController.ts`
+- [x] T033 [US2] Implement `draftStorageModel.ts`, `characterModel.create`, and `builderViewModel.finishAndOpenSheet` (triggering `AuthModal` when logged out and auto-saving preserved draft upon login) in `apps/frontend/src/models/draftStorageModel.ts`, `apps/frontend/src/models/characterModel.ts`, and `apps/frontend/src/viewmodels/builderViewModel.ts`
 
 ### Vertical Slice MH-203: My Characters Roster & Strict Ownership Isolation
 
