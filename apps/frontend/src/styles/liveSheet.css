@@ -1500,7 +1500,7 @@
 }
 
 .mh-sheet-hp__input {
-  width: 42px;
+  width: 52px;
   padding: 2px 4px;
   border: 1px solid transparent;
   border-radius: 4px;
@@ -1511,6 +1511,15 @@
   font-weight: 700;
   text-align: right;
   line-height: 1;
+  appearance: textfield;
+}
+
+.mh-sheet-hp__input::-webkit-inner-spin-button,
+.mh-sheet-hp__input::-webkit-outer-spin-button,
+.mh-sheet-temp__input::-webkit-inner-spin-button,
+.mh-sheet-temp__input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .mh-sheet-hp__input:hover,
