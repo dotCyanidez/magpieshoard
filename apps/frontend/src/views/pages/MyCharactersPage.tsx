@@ -105,7 +105,7 @@ export function MyCharactersPage({
             </div>
           )}
 
-          {state.isLoading && state.totalCount === 0 ? (
+          {authLoading || (state.isLoading && state.totalCount === 0) ? (
             <section
               className="mh-hoard__state mh-hoard__state--centered"
               aria-label="Loading characters"
@@ -113,7 +113,7 @@ export function MyCharactersPage({
             >
               <p className="mh-hoard__state-copy">Opening your hoard…</p>
             </section>
-          ) : state.totalCount === 0 ? (
+          ) : state.totalCount === 0 && !state.error ? (
             <section className="mh-hoard__state" aria-label="Empty character hoard">
               <D20Emblem />
               <h2 className="mh-hoard__state-title">Who will you be next?</h2>

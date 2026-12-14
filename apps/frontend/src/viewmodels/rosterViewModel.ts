@@ -83,18 +83,26 @@ export class RosterViewModel {
     this.setSearchQuery('');
   }
 
+  private loadRequestSeq = 0;
+
   public async loadCharacters(): Promise<void> {
+    const requestSeq = ++this.loadRequestSeq;
     this.isLoading = true;
     this.error = null;
     this.notify();
     try {
-      this.characters = await this.characterModel.list();
+      const list = await this.characterModel.list();
+      if (requestSeq !== this.loadRequestSeq) return;
+      this.characters = list;
       this.error = null;
     } catch (err) {
+      if (requestSeq !== this.loadRequestSeq) return;
       this.error = err instanceof Error ? err.message : 'Failed to load characters';
     } finally {
-      this.isLoading = false;
-      this.notify();
+      if (requestSeq === this.loadRequestSeq) {
+        this.isLoading = false;
+        this.notify();
+      }
     }
   }
 
@@ -106,6 +114,7 @@ export class RosterViewModel {
 
   public cancelDelete(): void {
     this.pendingDeleteId = null;
+    this.error = null;
     this.notify();
   }
 
@@ -135,6 +144,7 @@ export class RosterViewModel {
   }
 
   public reset(): void {
+    this.loadRequestSeq += 1;
     if (
       this.characters.length === 0 &&
       this.pendingDeleteId === null &&
@@ -186,12 +196,15 @@ function toCardView(summary: CharacterSummaryDto, now: Date): RosterCardView {
 function describeActivity(summary: CharacterSummaryDto, now: Date): string {
   const created = Date.parse(summary.createdAt);
   const updated = Date.parse(summary.updatedAt);
-  const neverEdited = Math.abs(updated - created) <= MINUTE_MS;
+  if (Number.isNaN(updated)) {
+    return 'Saved in hoard';
+  }
+  const neverEdited = !Number.isNaN(created) && Math.abs(updated - created) <= MINUTE_MS;
   if (neverEdited && now.getTime() - created < DAY_MS) {
     return 'Just created';
   }
 
-  const sinceUpdate = now.getTime() - updated;
+  const sinceUpdate = Math.max(0, now.getTime() - updated);
   if (sinceUpdate < DAY_MS) return 'Updated today';
   if (sinceUpdate < 2 * DAY_MS) return 'Updated yesterday';
   return `Updated ${Math.floor(sinceUpdate / DAY_MS)} days ago`;

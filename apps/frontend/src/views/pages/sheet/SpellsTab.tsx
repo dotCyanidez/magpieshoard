@@ -95,8 +95,9 @@ export function SpellsTab({
       ? spellsCatalog
           .filter(
             (spell) =>
-              spell.classIds.includes(classRules.id) &&
-              (spell.level === 0 || spell.level <= maxCastableSpellLevel),
+              knownIds.includes(spell.id) ||
+              (spell.classIds.includes(classRules.id) &&
+                (spell.level === 0 || spell.level <= maxCastableSpellLevel)),
           )
           .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
       : [];
@@ -105,15 +106,22 @@ export function SpellsTab({
     new Set(eligibleCatalogSpells.map((s) => s.level).filter((lv) => lv > 0)),
   ).sort((a, b) => a - b);
 
+  const effectiveManageFilter =
+    typeof manageFilter === 'number' &&
+    manageFilter > 0 &&
+    !manageFilterLevels.includes(manageFilter)
+      ? 'all'
+      : manageFilter;
+
   const normalizedManageQuery = manageQuery.trim().toLowerCase();
   const filteredManageSpells = eligibleCatalogSpells.filter((spell) => {
     const isPrepared = characterSpells.preparedSpellIds.includes(spell.id);
     const filterMatch =
-      manageFilter === 'all'
+      effectiveManageFilter === 'all'
         ? true
-        : manageFilter === 'prepared'
+        : effectiveManageFilter === 'prepared'
           ? isPrepared
-          : spell.level === manageFilter;
+          : spell.level === effectiveManageFilter;
     if (!filterMatch) return false;
     if (!normalizedManageQuery) return true;
     return (
@@ -272,7 +280,9 @@ export function SpellsTab({
 
                 {filteredManageSpells.length === 0 ? (
                   <p className="mh-manage-catalog-empty">
-                    No spells match &ldquo;{manageQuery}&rdquo; for this filter.
+                    {manageQuery.trim()
+                      ? `No spells match "${manageQuery.trim()}" for this filter.`
+                      : 'No spells for this filter.'}
                   </p>
                 ) : (
                   <ul className="mh-manage-catalog-list">
