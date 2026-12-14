@@ -1,5 +1,10 @@
 import type { CreateHomebrewRequest, HomebrewEntryDto } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import {
+  clearHomebrewDraft,
+  loadHomebrewDraft,
+  saveHomebrewDraft,
+} from '../models/homebrewDraftStorage.js';
 import { HomebrewModel, type IWriteHomebrewModel } from '../models/homebrewModel.js';
 import type {
   ModifierConfigDraft,
@@ -179,17 +184,92 @@ function createDefaultItemDraft(): ItemCreatorDraft {
 
 export class ItemCreatorViewModel {
   private readonly writeModel: IWriteHomebrewModel;
+  private readonly storageKey?: string;
   private readonly listeners = new Set<Listener>();
 
   public draft: ItemCreatorDraft = createDefaultItemDraft();
   public activeAttachmentModal: ItemAttachmentCategory | null = null;
   public editingAttachment: TraitAttachment | null = null;
+  public editingId: string | null = null;
   public isSaving = false;
   public error: string | null = null;
   public savedEntry: HomebrewEntryDto | null = null;
 
-  public constructor(writeModel: IWriteHomebrewModel) {
+  public constructor(writeModel: IWriteHomebrewModel, storageKey?: string) {
     this.writeModel = writeModel;
+    this.storageKey = storageKey;
+    const saved = loadHomebrewDraft<ItemCreatorDraft>(storageKey);
+    if (saved) {
+      this.draft = {
+        ...createDefaultItemDraft(),
+        ...saved,
+        attachments: {
+          ...createEmptyItemAttachments(),
+          ...(saved.attachments ?? {}),
+        },
+      };
+    }
+  }
+
+  public loadForEdit(entry: HomebrewEntryDto): void {
+    const payload = (entry.payload ?? {}) as Record<string, unknown>;
+    const asAttachments = (val: unknown): TraitAttachment[] =>
+      Array.isArray(val) ? (val as TraitAttachment[]).map(cloneAttachment) : [];
+    this.editingId = entry.id;
+    this.draft = {
+      name: entry.name ?? '',
+      itemCategory: typeof payload.itemType === 'string' ? payload.itemType : '',
+      baseItem: typeof payload.baseItem === 'string' ? payload.baseItem : '',
+      damageDiceSource: payload.damageDiceSource === 'override' ? 'override' : 'base',
+      damageDiceOverride:
+        typeof payload.damageDiceOverride === 'string' ? payload.damageDiceOverride : '',
+      rarity: typeof payload.rarity === 'string' ? payload.rarity : '',
+      costGp: typeof payload.costGp === 'string' ? payload.costGp : '',
+      weightLb: typeof payload.weightLb === 'string' ? payload.weightLb : '',
+      requiresAttunement: Boolean(payload.requiresAttunement),
+      isCursed: Boolean(payload.isCursed),
+      attunementPrerequisite:
+        typeof payload.attunementPrerequisite === 'string' ? payload.attunementPrerequisite : '',
+      description: entry.description ?? '',
+      maxCharges:
+        typeof payload.charges === 'number' && !Number.isNaN(payload.charges)
+          ? String(payload.charges)
+          : '',
+      resetType: typeof payload.resetType === 'string' ? payload.resetType : '',
+      recoveryFormula: typeof payload.recoveryFormula === 'string' ? payload.recoveryFormula : '',
+      attachments: {
+        modifiers: asAttachments(payload.modifiers),
+        spells: asAttachments(payload.spells),
+        actions: asAttachments(payload.actions),
+      },
+    };
+    this.activeAttachmentModal = null;
+    this.editingAttachment = null;
+    this.error = null;
+    this.savedEntry = null;
+    this.notify();
+  }
+
+  public clearEditing(): void {
+    if (!this.editingId) {
+      return;
+    }
+    this.editingId = null;
+    const saved = loadHomebrewDraft<ItemCreatorDraft>(this.storageKey);
+    this.draft = saved
+      ? {
+          ...createDefaultItemDraft(),
+          ...saved,
+          attachments: {
+            ...createEmptyItemAttachments(),
+            ...(saved.attachments ?? {}),
+          },
+        }
+      : createDefaultItemDraft();
+    this.activeAttachmentModal = null;
+    this.editingAttachment = null;
+    this.error = null;
+    this.notify();
   }
 
   public get canContinueToOverview(): boolean {
@@ -393,10 +473,17 @@ export class ItemCreatorViewModel {
 
     try {
       const request = this.buildCreateRequest();
-      const created = await this.writeModel.create(request);
-      this.savedEntry = created;
+      const saved =
+        this.editingId && this.writeModel.update
+          ? await this.writeModel.update(this.editingId, request)
+          : await this.writeModel.create(request);
+      this.savedEntry = saved;
       this.error = null;
-      return created;
+      if (!this.editingId) {
+        clearHomebrewDraft(this.storageKey);
+      }
+      this.editingId = null;
+      return saved;
     } catch (err) {
       this.error = err instanceof Error ? err.message : 'Failed to save homebrew item';
       this.savedEntry = null;
@@ -411,20 +498,28 @@ export class ItemCreatorViewModel {
     this.draft = createDefaultItemDraft();
     this.activeAttachmentModal = null;
     this.editingAttachment = null;
+    this.editingId = null;
     this.isSaving = false;
     this.error = null;
     this.savedEntry = null;
+    clearHomebrewDraft(this.storageKey);
     this.notify();
   }
 
   private notify(): void {
+    if (this.storageKey && !this.editingId) {
+      saveHomebrewDraft(this.storageKey, this.draft);
+    }
     for (const listener of this.listeners) {
       listener();
     }
   }
 }
 
-const sharedItemCreatorViewModel = new ItemCreatorViewModel(new HomebrewModel());
+const sharedItemCreatorViewModel = new ItemCreatorViewModel(
+  new HomebrewModel(),
+  'mh_hb_draft_item',
+);
 
 export function useItemCreatorViewModel(): {
   vm: ItemCreatorViewModel;

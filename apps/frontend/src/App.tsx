@@ -39,6 +39,7 @@ import { ClassCreatorPage } from './views/pages/homebrew/ClassCreatorPage';
 import { ClassOverviewPage } from './views/pages/homebrew/ClassOverviewPage';
 import { FeatCreatorPage } from './views/pages/homebrew/FeatCreatorPage';
 import { FeatOverviewPage } from './views/pages/homebrew/FeatOverviewPage';
+import { HomebrewDetailPage } from './views/pages/homebrew/HomebrewDetailPage';
 import { HomebrewHubPage } from './views/pages/homebrew/HomebrewHubPage';
 import { ItemCreatorPage } from './views/pages/homebrew/ItemCreatorPage';
 import { ItemOverviewPage } from './views/pages/homebrew/ItemOverviewPage';
@@ -165,8 +166,114 @@ function AppRoutes() {
       rosterVm.reset();
       sheetVm.reset();
       builderVm.clearEditingCharacter();
+      homebrewVm.reset();
+      speciesCreatorVm.reset();
+      classCreatorVm.reset();
+      subclassCreatorVm.reset();
+      backgroundCreatorVm.reset();
+      itemCreatorVm.reset();
+      featCreatorVm.reset();
     });
-  }, [authVm, rosterVm, sheetVm, builderVm]);
+  }, [
+    authVm,
+    rosterVm,
+    sheetVm,
+    builderVm,
+    homebrewVm,
+    speciesCreatorVm,
+    classCreatorVm,
+    subclassCreatorVm,
+    backgroundCreatorVm,
+    itemCreatorVm,
+    featCreatorVm,
+  ]);
+
+  const handleGetHomebrewById = useCallback((id: string) => homebrewVm.getById(id), [homebrewVm]);
+
+  // Reload Homebrew Vault automatically once the user signs in (clears any logged-out notice)
+  useEffect(() => {
+    if (authState.user && location.pathname === '/homebrew') {
+      void homebrewVm.loadHomebrew();
+    }
+  }, [authState.user, location.pathname, homebrewVm]);
+
+  // Hydrate Homebrew creator ViewModels when opening ?edit=<id>, or clear edit mode at /homebrew/new
+  useEffect(() => {
+    if (location.pathname === '/homebrew/new') {
+      speciesCreatorVm.clearEditing();
+      classCreatorVm.clearEditing();
+      subclassCreatorVm.clearEditing();
+      backgroundCreatorVm.clearEditing();
+      itemCreatorVm.clearEditing();
+      featCreatorVm.clearEditing();
+      return;
+    }
+
+    const editId = new URLSearchParams(location.search).get('edit');
+    if (!editId) {
+      return;
+    }
+
+    const match = /^\/homebrew\/new\/(species|class|subclass|background|item|feat)$/.exec(
+      location.pathname,
+    );
+    if (!match) {
+      return;
+    }
+
+    const targetType = match[1];
+    let cancelled = false;
+    void homebrewVm.getById(editId).then((entry) => {
+      if (cancelled || !entry) {
+        return;
+      }
+      switch (targetType) {
+        case 'species':
+          speciesCreatorVm.loadForEdit(entry);
+          break;
+        case 'class':
+          classCreatorVm.loadForEdit(entry);
+          break;
+        case 'subclass':
+          subclassCreatorVm.loadForEdit(entry);
+          break;
+        case 'background':
+          backgroundCreatorVm.loadForEdit(entry);
+          break;
+        case 'item':
+          itemCreatorVm.loadForEdit(entry);
+          break;
+        case 'feat':
+          featCreatorVm.loadForEdit(entry);
+          break;
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    location.pathname,
+    location.search,
+    homebrewVm,
+    speciesCreatorVm,
+    classCreatorVm,
+    subclassCreatorVm,
+    backgroundCreatorVm,
+    itemCreatorVm,
+    featCreatorVm,
+  ]);
+
+  const saveHomebrewWithAuthGuard = async <T,>(
+    saveFn: () => Promise<T | null>,
+    getError: () => string | null,
+  ): Promise<T | null> => {
+    const result = await saveFn();
+    if (!result && /not authenticated|unauthorized|401/i.test(getError() ?? '')) {
+      authVm.openModal('login');
+    }
+    return result;
+  };
 
   useEffect(() => {
     const handleOpenGuide = () => {
@@ -448,7 +555,9 @@ function AppRoutes() {
               isLoading={homebrewState.isLoading}
               deletingId={homebrewState.deletingId}
               error={homebrewState.error}
+              authRequired={homebrewState.authRequired}
               onLoadHomebrew={handleLoadHomebrew}
+              onOpenSignIn={() => authVm.openModal('login')}
               onTypeFilterChange={(filter) => homebrewVm.setTypeFilter(filter)}
               onSearchChange={(query) => homebrewVm.setSearchQuery(query)}
               onDeleteHomebrew={(id) => homebrewVm.deleteHomebrew(id)}
@@ -595,7 +704,12 @@ function AppRoutes() {
               draft={speciesCreatorState.draft}
               isSaving={speciesCreatorState.isSaving}
               error={speciesCreatorState.error}
-              onSaveSpecies={() => speciesCreatorVm.saveSpecies()}
+              onSaveSpecies={() =>
+                saveHomebrewWithAuthGuard(
+                  () => speciesCreatorVm.saveSpecies(),
+                  () => speciesCreatorVm.error,
+                )
+              }
               onResetDraft={() => speciesCreatorVm.reset()}
             />
           }
@@ -737,7 +851,12 @@ function AppRoutes() {
               progressionTable={classCreatorVm.getProgressionTable()}
               isSaving={classCreatorState.isSaving}
               error={classCreatorState.error}
-              onSaveClass={() => classCreatorVm.saveClass()}
+              onSaveClass={() =>
+                saveHomebrewWithAuthGuard(
+                  () => classCreatorVm.saveClass(),
+                  () => classCreatorVm.error,
+                )
+              }
               onResetDraft={() => classCreatorVm.reset()}
             />
           }
@@ -875,7 +994,12 @@ function AppRoutes() {
               levelGaps={subclassCreatorState.levelGaps}
               isSaving={subclassCreatorState.isSaving}
               error={subclassCreatorState.error}
-              onSaveSubclass={() => subclassCreatorVm.saveSubclass()}
+              onSaveSubclass={() =>
+                saveHomebrewWithAuthGuard(
+                  () => subclassCreatorVm.saveSubclass(),
+                  () => subclassCreatorVm.error,
+                )
+              }
               onResetDraft={() => subclassCreatorVm.reset()}
             />
           }
@@ -990,7 +1114,12 @@ function AppRoutes() {
               draft={backgroundCreatorState.draft}
               isSaving={backgroundCreatorState.isSaving}
               error={backgroundCreatorState.error}
-              onSaveBackground={() => backgroundCreatorVm.saveBackground()}
+              onSaveBackground={() =>
+                saveHomebrewWithAuthGuard(
+                  () => backgroundCreatorVm.saveBackground(),
+                  () => backgroundCreatorVm.error,
+                )
+              }
               onResetDraft={() => backgroundCreatorVm.reset()}
             />
           }
@@ -1035,7 +1164,12 @@ function AppRoutes() {
               draft={itemCreatorState.draft}
               isSaving={itemCreatorState.isSaving}
               error={itemCreatorState.error}
-              onSaveItem={() => itemCreatorVm.saveItem()}
+              onSaveItem={() =>
+                saveHomebrewWithAuthGuard(
+                  () => itemCreatorVm.saveItem(),
+                  () => itemCreatorVm.error,
+                )
+              }
               onResetDraft={() => itemCreatorVm.reset()}
             />
           }
@@ -1100,12 +1234,26 @@ function AppRoutes() {
               draft={featCreatorState.draft}
               isSaving={featCreatorState.isSaving}
               error={featCreatorState.error}
-              onSaveFeat={() => featCreatorVm.saveFeat()}
+              onSaveFeat={() =>
+                saveHomebrewWithAuthGuard(
+                  () => featCreatorVm.saveFeat(),
+                  () => featCreatorVm.getSnapshot().error,
+                )
+              }
               onResetDraft={() => featCreatorVm.reset()}
             />
           }
         />
         <Route path="/homebrew/new/:type" element={<PlaceholderRoute title="Homebrew Creator" />} />
+        <Route
+          path="/homebrew/:id"
+          element={
+            <HomebrewDetailPage
+              onGetById={handleGetHomebrewById}
+              onDelete={(id) => homebrewVm.deleteHomebrew(id)}
+            />
+          }
+        />
         <Route path="/homebrew/*" element={<PlaceholderRoute title="Homebrew Forge" />} />
         <Route path="/rules" element={<RulesPage vm={rulesVm} state={rulesState} />} />
       </Routes>

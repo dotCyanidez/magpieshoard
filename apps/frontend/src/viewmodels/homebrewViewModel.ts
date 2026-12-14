@@ -94,6 +94,7 @@ export interface HomebrewSnapshot {
   isLoading: boolean;
   deletingId: string | null;
   error: string | null;
+  authRequired: boolean;
   blueprints: readonly HomebrewBlueprint[];
   selectedCreationType: HomebrewType | null;
 }
@@ -102,6 +103,7 @@ export class HomebrewViewModel {
   private readonly homebrewModel: IHomebrewModel;
   private readonly deleteModel?: IDeleteHomebrewModel;
   private readonly listeners = new Set<Listener>();
+  private loadSeq = 0;
 
   public readonly blueprints: readonly HomebrewBlueprint[] = HOMEBREW_CREATION_BLUEPRINTS;
   public items: HomebrewEntryDto[] = [];
@@ -110,6 +112,7 @@ export class HomebrewViewModel {
   public isLoading = false;
   public deletingId: string | null = null;
   public error: string | null = null;
+  public authRequired = false;
   public selectedCreationType: HomebrewType | null = null;
 
   public constructor(homebrewModel: IHomebrewModel, deleteModel?: IDeleteHomebrewModel) {
@@ -176,26 +179,74 @@ export class HomebrewViewModel {
       isLoading: this.isLoading,
       deletingId: this.deletingId,
       error: this.error,
+      authRequired: this.authRequired,
       blueprints: this.blueprints,
       selectedCreationType: this.selectedCreationType,
     };
   }
 
   public async loadHomebrew(): Promise<void> {
+    const seq = ++this.loadSeq;
     this.isLoading = true;
     this.error = null;
+    this.authRequired = false;
     this.notify();
 
     try {
-      this.items = await this.homebrewModel.list();
+      const loaded = await this.homebrewModel.list();
+      if (seq !== this.loadSeq) {
+        return;
+      }
+      this.items = loaded;
       this.error = null;
+      this.authRequired = false;
     } catch (err) {
+      if (seq !== this.loadSeq) {
+        return;
+      }
       this.items = [];
-      this.error = err instanceof Error ? err.message : 'Failed to load homebrew vault';
+      const message = err instanceof Error ? err.message : 'Failed to load homebrew vault';
+      if (/not authenticated|unauthorized|401/i.test(message)) {
+        this.authRequired = true;
+        this.error = null;
+      } else {
+        this.authRequired = false;
+        this.error = message;
+      }
     } finally {
-      this.isLoading = false;
-      this.notify();
+      if (seq === this.loadSeq) {
+        this.isLoading = false;
+        this.notify();
+      }
     }
+  }
+
+  public async getById(id: string): Promise<HomebrewEntryDto | null> {
+    const cached = this.items.find((entry) => entry.id === id);
+    if (cached) {
+      return cached;
+    }
+    if (!this.homebrewModel.getById) {
+      return null;
+    }
+    try {
+      return await this.homebrewModel.getById(id);
+    } catch {
+      return null;
+    }
+  }
+
+  public reset(): void {
+    this.loadSeq += 1;
+    this.items = [];
+    this.activeTypeFilter = 'all';
+    this.searchQuery = '';
+    this.isLoading = false;
+    this.deletingId = null;
+    this.error = null;
+    this.authRequired = false;
+    this.selectedCreationType = null;
+    this.notify();
   }
 
   public async deleteHomebrew(id: string): Promise<boolean> {
