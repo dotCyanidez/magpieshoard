@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CurrencyDto, EquipmentEntry, ItemDto } from '@magpies-hoard/domain';
 
 export interface InventoryTabProps {
@@ -12,6 +12,17 @@ export interface InventoryTabProps {
   onAddItem?: (item: ItemDto) => void;
   onUpdateCurrency: (currency: CurrencyDto) => void;
 }
+
+type CatalogFilter = 'all' | 'weapon' | 'armor' | 'shield' | 'gear' | 'pack_tool';
+
+const CATALOG_FILTERS: ReadonlyArray<{ id: CatalogFilter; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'weapon', label: 'Weapons' },
+  { id: 'armor', label: 'Armor' },
+  { id: 'shield', label: 'Shields' },
+  { id: 'gear', label: 'Gear' },
+  { id: 'pack_tool', label: 'Packs & Tools' },
+];
 
 export function InventoryTab({
   equipment,
@@ -28,10 +39,8 @@ export function InventoryTab({
   const [sp, setSp] = useState(String(currency.sp));
   const [cp, setCp] = useState(String(currency.cp));
   const [manageMode, setManageMode] = useState(false);
-  const [gearMenuOpen, setGearMenuOpen] = useState(false);
   const [gearQuery, setGearQuery] = useState('');
-  const pickerRef = useRef<HTMLDivElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [categoryFilter, setCategoryFilter] = useState<CatalogFilter>('all');
 
   useEffect(() => {
     setGp(String(currency.gp));
@@ -39,37 +48,23 @@ export function InventoryTab({
     setCp(String(currency.cp));
   }, [currency.gp, currency.sp, currency.cp]);
 
-  useEffect(() => {
-    if (!gearMenuOpen) return;
-    searchInputRef.current?.focus();
-    const handleClickOutside = (event: MouseEvent) => {
-      if (pickerRef.current && !pickerRef.current.contains(event.target as Node)) {
-        setGearMenuOpen(false);
-      }
-    };
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setGearMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKey);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKey);
-    };
-  }, [gearMenuOpen]);
-
   const normalizedQuery = gearQuery.trim().toLowerCase();
-  const filteredCatalog = normalizedQuery
-    ? itemsCatalog.filter(
-        (item) =>
-          item.name.toLowerCase().includes(normalizedQuery) ||
-          item.category.toLowerCase().includes(normalizedQuery) ||
-          (item.summary ?? item.properties?.tooltip ?? '').toLowerCase().includes(normalizedQuery),
-      )
-    : itemsCatalog;
+  const filteredCatalog = itemsCatalog.filter((item) => {
+    const matchesCategory =
+      categoryFilter === 'all'
+        ? true
+        : categoryFilter === 'pack_tool'
+          ? item.category === 'pack' || item.category === 'tool'
+          : item.category === categoryFilter;
+    if (!matchesCategory) return false;
+    if (!normalizedQuery) return true;
+    const desc = (item.summary ?? item.properties?.tooltip ?? '').toLowerCase();
+    return (
+      item.name.toLowerCase().includes(normalizedQuery) ||
+      item.category.toLowerCase().includes(normalizedQuery) ||
+      desc.includes(normalizedQuery)
+    );
+  });
 
   const equippedItems = equipment.filter((item) => item.equipped);
   const backpackItems = equipment.filter((item) => !item.equipped);
@@ -104,6 +99,14 @@ export function InventoryTab({
     if (item.category === 'armor' && item.acBase != null) return `AC ${item.acBase}`;
     if (item.damage) return item.damage;
     return `${formatRowWeight(item.weightLb, item.quantity)} lb`;
+  };
+
+  const formatCatalogStat = (item: ItemDto): string => {
+    const ac = item.properties?.acBase ?? item.armorClassBase;
+    if (item.category === 'shield') return `+${ac ?? 2} AC`;
+    if (item.category === 'armor' && ac != null) return `AC ${ac}`;
+    if (item.properties?.damage) return item.properties.damage;
+    return `${item.weightLb} lb`;
   };
 
   return (
@@ -278,81 +281,77 @@ export function InventoryTab({
           </ul>
         )}
 
-        {manageMode && (
-          <div className="mh-manage-drawer">
-            <p className="mh-sheet-block__hint">
-              Search SRD 5.2 gear to add to your backpack, check items to equip them, or adjust
-              quantities above.
-            </p>
-            {itemsCatalog.length > 0 && onAddItem && (
-              <div className="mh-gear-picker mh-sheet-gear-picker" ref={pickerRef}>
+        {manageMode && itemsCatalog.length > 0 && onAddItem && (
+          <div className="mh-manage-drawer mh-manage-drawer--v8">
+            <input
+              type="search"
+              className="mh-manage-search"
+              aria-label="Search inventory items"
+              placeholder="Search weapons, armor, shields, or adventuring gear..."
+              value={gearQuery}
+              onChange={(e) => setGearQuery(e.target.value)}
+            />
+
+            <div className="mh-spell-filters" role="group" aria-label="Filter items by category">
+              {CATALOG_FILTERS.map((cat) => (
                 <button
+                  key={cat.id}
                   type="button"
                   className={
-                    gearMenuOpen
-                      ? 'mh-gear-picker__trigger mh-gear-picker__trigger--open'
-                      : 'mh-gear-picker__trigger'
+                    categoryFilter === cat.id
+                      ? 'mh-filter-pill mh-filter-pill--active'
+                      : 'mh-filter-pill'
                   }
-                  aria-label="Search and add inventory item"
-                  aria-haspopup="listbox"
-                  aria-expanded={gearMenuOpen}
-                  disabled={disabled}
-                  onClick={() => setGearMenuOpen((prev) => !prev)}
+                  onClick={() => setCategoryFilter(cat.id)}
                 >
-                  <span>+ Search &amp; Add Gear, Weapons, or Armor...</span>
-                  <span aria-hidden="true">{gearMenuOpen ? '▴' : '▾'}</span>
+                  {cat.label}
                 </button>
+              ))}
+            </div>
 
-                {gearMenuOpen && (
-                  <div className="mh-gear-picker__menu">
-                    <input
-                      ref={searchInputRef}
-                      type="search"
-                      className="mh-gear-picker__search"
-                      aria-label="Search inventory items"
-                      placeholder="Search gear, weapons, armor..."
-                      value={gearQuery}
-                      onChange={(e) => setGearQuery(e.target.value)}
-                    />
-                    <div
-                      className="mh-gear-picker__list"
-                      role="listbox"
-                      aria-label="Available SRD items"
-                    >
-                      {filteredCatalog.length === 0 ? (
-                        <div className="mh-gear-picker__empty">
-                          No items match &ldquo;{gearQuery}&rdquo;
-                        </div>
-                      ) : (
-                        filteredCatalog.map((catalogItem) => (
-                          <button
-                            key={catalogItem.id}
-                            type="button"
-                            role="option"
-                            aria-selected={false}
-                            className="mh-gear-picker__opt"
-                            disabled={disabled}
-                            onClick={() => {
-                              onAddItem(catalogItem);
-                              setGearQuery('');
-                              setGearMenuOpen(false);
-                            }}
-                          >
-                            <span className="mh-gear-picker__opt-name">{catalogItem.name}</span>
-                            <span className="mh-gear-picker__opt-meta">
-                              {catalogItem.summary ??
-                                catalogItem.properties?.tooltip ??
-                                catalogItem.category}{' '}
-                              · {catalogItem.weightLb} lb
-                            </span>
-                          </button>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                )}
+            <div className="mh-manage-catalog-box">
+              <div className="mh-manage-catalog-head">
+                <span>
+                  Showing {filteredCatalog.length} of {itemsCatalog.length} items
+                </span>
+                <span>Click + Add to put in Backpack</span>
               </div>
-            )}
+
+              {filteredCatalog.length === 0 ? (
+                <p className="mh-manage-catalog-empty">
+                  No items match &ldquo;{gearQuery}&rdquo; in this category.
+                </p>
+              ) : (
+                <ul className="mh-manage-catalog-list">
+                  {filteredCatalog.map((catalogItem) => (
+                    <li key={catalogItem.id} className="mh-manage-catalog-row">
+                      <div className="mh-gear-row__info">
+                        <span className="mh-gear-row__name">{catalogItem.name}</span>
+                        <span className="mh-gear-row__sub">
+                          {catalogItem.summary ??
+                            catalogItem.properties?.tooltip ??
+                            catalogItem.category}{' '}
+                          · {catalogItem.weightLb} lb
+                        </span>
+                      </div>
+                      <div className="mh-manage-catalog-actions">
+                        <span className="mh-gear-row__stat mh-gear-row__stat--gold">
+                          {formatCatalogStat(catalogItem)}
+                        </span>
+                        <button
+                          type="button"
+                          className="mh-btn mh-btn--ghost mh-btn--compact"
+                          disabled={disabled}
+                          onClick={() => onAddItem(catalogItem)}
+                        >
+                          + Add
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         )}
       </section>

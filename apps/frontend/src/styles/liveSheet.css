@@ -2176,46 +2176,87 @@
   height: 16px;
 }
 
-.mh-sheet-gear-picker {
-  width: 100%;
-  max-width: none;
-  margin-top: 8px;
+.mh-manage-drawer--v8 {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.mh-sheet-gear-picker .mh-gear-picker__trigger {
-  padding: 13px 16px;
-  font-size: 14px;
+.mh-manage-search {
+  width: 100%;
+  padding: 12px 16px;
   border-radius: 6px;
-}
-
-.mh-sheet-gear-picker .mh-gear-picker__menu {
-  width: 100%;
-}
-
-.mh-sheet-gear-picker .mh-gear-picker__search {
-  padding: 13px 16px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
   font-size: 14px;
+  box-sizing: border-box;
 }
 
-.mh-sheet-gear-picker .mh-gear-picker__list {
-  max-height: 320px;
+.mh-manage-search:focus {
+  border-color: var(--mh-gold);
+  outline: none;
 }
 
-.mh-sheet-gear-picker .mh-gear-picker__opt {
-  padding: 11px 16px;
+.mh-manage-catalog-box {
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  overflow: hidden;
 }
 
-.mh-sheet-gear-picker .mh-gear-picker__opt-name {
-  font-size: 14px;
+.mh-manage-catalog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--mh-border);
+  background-color: #181c22;
+  font-size: 11.5px;
+  color: var(--mh-text-muted);
 }
 
-.mh-sheet-gear-picker .mh-gear-picker__opt-meta {
-  font-size: 12px;
+.mh-manage-catalog-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  scrollbar-color: var(--mh-gold) transparent;
 }
 
-.mh-gear-picker--down .mh-gear-picker__menu {
-  top: calc(100% + 6px);
-  bottom: auto;
+.mh-manage-catalog-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(46, 54, 65, 0.45);
+}
+
+.mh-manage-catalog-row:last-child {
+  border-bottom: 0;
+}
+
+.mh-manage-catalog-row:hover {
+  background-color: rgba(214, 171, 97, 0.06);
+}
+
+.mh-manage-catalog-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.mh-manage-catalog-empty {
+  margin: 0;
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--mh-text-muted);
 }
 
 /* Tab 4: Actions V8 */
