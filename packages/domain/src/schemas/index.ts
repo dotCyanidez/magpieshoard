@@ -69,7 +69,9 @@ export const loginUserSchema = z.object({
 
 export const createHomebrewSchema = z.object({
   type: homebrewTypeSchema,
-  name: z.string().trim().min(1).max(100),
-  summary: z.string().trim().max(500).optional(),
+  name: z.string().trim().min(1).max(80),
+  shortDescription: z.string().trim().max(240).optional(),
+  description: z.string().trim().min(1).max(5000),
+  templateSourceId: z.string().trim().max(64).nullable().optional(),
   payload: z.record(z.string(), z.unknown()),
 });

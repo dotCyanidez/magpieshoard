@@ -160,6 +160,23 @@ export interface BackgroundDto {
   choices: RulesChoiceGroupDto[];
 }
 
+export interface CreateHomebrewRequest {
+  type: HomebrewType;
+  name: string;
+  shortDescription?: string;
+  description: string;
+  templateSourceId?: string | null;
+  payload: Record<string, unknown>;
+}
+
+export interface HomebrewEntryDto extends CreateHomebrewRequest {
+  id: string;
+  ownerUserId: string;
+  source: 'homebrew';
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ApiErrorResponse {
   error: string;
   message?: string;
