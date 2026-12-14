@@ -69,7 +69,7 @@ export function ClassGridView({
           </p>
         )}
 
-        <section className="mh-ribbon-grid" aria-label="Available classes">
+        <section className="mh-ribbon-grid" aria-label="Available classes" data-tour="class-grid">
           {classList.map((cls) => {
             const isSelected = cls.id === selectedClassId;
             const artUrl = CLASS_ART[cls.id];

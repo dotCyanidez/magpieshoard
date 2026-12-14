@@ -82,7 +82,11 @@ export function SpeciesDetailView({
 
             <div className="mh-detail-3col mh-detail-3col--equal">
               {/* Column 1: Seamless Collapsible Species Features */}
-              <section className="mh-panel" aria-label="Species features">
+              <section
+                className="mh-panel"
+                aria-label="Species features"
+                data-tour="species-features"
+              >
                 <h2 className="mh-panel__heading">Species features</h2>
                 <p className="mh-panel__sub">Open a feature when you want the details.</p>
 
@@ -114,7 +118,11 @@ export function SpeciesDetailView({
               </section>
 
               {/* Column 2: Interactive Choice Dropdowns with Gold Hover Tips */}
-              <section className="mh-panel mh-panel--stretch" aria-label="Species choices">
+              <section
+                className="mh-panel mh-panel--stretch"
+                aria-label="Species choices"
+                data-tour="species-choices"
+              >
                 <div>
                   <h2 className="mh-panel__heading">Your choices</h2>
                   <p className="mh-panel__sub">Just the decisions your character needs.</p>
@@ -159,6 +167,7 @@ export function SpeciesDetailView({
                   <button
                     type="button"
                     className="mh-btn-primary mh-detail-continue"
+                    data-tour="species-continue"
                     disabled={!canContinue}
                     onClick={() => navigate('/builder/class')}
                   >

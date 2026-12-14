@@ -7,6 +7,8 @@ import { BuilderStepBar } from '../../components/BuilderStepBar';
 export interface EquipmentViewProps {
   selectedClass: ClassDto | null;
   selectedBackground: BackgroundDto | null;
+  characterName?: string;
+  onSetCharacterName?: (name: string) => void;
   itemList: ItemDto[];
   inventory: InventoryEntry[];
   classEquipmentOption: EquipmentOption;
@@ -26,6 +28,8 @@ export interface EquipmentViewProps {
 export function EquipmentView({
   selectedClass,
   selectedBackground,
+  characterName = '',
+  onSetCharacterName,
   itemList,
   inventory,
   classEquipmentOption,
@@ -64,7 +68,10 @@ export function EquipmentView({
       }
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setGearMenuOpen(false);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setGearMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleKey);
@@ -90,7 +97,11 @@ export function EquipmentView({
 
   return (
     <div className="mh-builder">
-      <BuilderStepBar activeStep="equipment" />
+      <BuilderStepBar
+        activeStep="equipment"
+        characterName={characterName}
+        onCharacterNameChange={onSetCharacterName}
+      />
 
       <main className="mh-builder__container mh-equipment-page">
         <header className="mh-detail-header">
@@ -108,7 +119,11 @@ export function EquipmentView({
         </header>
 
         {/* Class Starting Equipment */}
-        <section className="mh-equip-section" aria-label={`${classLabel} starting equipment`}>
+        <section
+          className="mh-equip-section"
+          aria-label={`${classLabel} starting equipment`}
+          data-tour="equipment-options"
+        >
           <h2 className="mh-equip-section__eyebrow">{classLabel} STARTING EQUIPMENT</h2>
           <div className="mh-equip-options" role="radiogroup" aria-label="Class starting equipment">
             <label
@@ -190,120 +205,122 @@ export function EquipmentView({
           </div>
         </section>
 
-        {/* Current Inventory */}
-        <section className="mh-equip-section" aria-label="Current inventory">
-          <div className="mh-equip-inv-head">
-            <h2 className="mh-equip-section__eyebrow">
-              CURRENT INVENTORY ({inventory.length} ITEMS)
-            </h2>
-            <span className="mh-equip-weight">
-              Weight: {totalWeightLb} / {carryCapacityLb} lb capacity
-            </span>
-          </div>
+        {/* Current Inventory & Searchable Gear Picker */}
+        <div data-tour="equipment-inventory">
+          <section className="mh-equip-section" aria-label="Current inventory">
+            <div className="mh-equip-inv-head">
+              <h2 className="mh-equip-section__eyebrow">
+                CURRENT INVENTORY ({inventory.length} ITEMS)
+              </h2>
+              <span className="mh-equip-weight">
+                Weight: {totalWeightLb} / {carryCapacityLb} lb capacity
+              </span>
+            </div>
 
-          {isLoading && inventory.length === 0 && (
-            <p className="mh-builder__status">Loading SRD 5.2 equipment...</p>
-          )}
+            {isLoading && inventory.length === 0 && (
+              <p className="mh-builder__status">Loading SRD 5.2 equipment...</p>
+            )}
 
-          <div className="mh-equip-list">
-            {inventory.length === 0 && !isLoading ? (
-              <p className="mh-panel__muted" style={{ padding: '16px 0' }}>
-                No starting items equipped — add custom gear below or choose Option A above.
-              </p>
-            ) : (
-              inventory.map((entry) => (
-                <div key={entry.item.id} className="mh-equip-row">
-                  <span className="mh-equip-row__name">
-                    {entry.item.name}
-                    {entry.quantity > 1 ? ` (×${entry.quantity})` : ''}
-                  </span>
-                  <span className="mh-equip-row__summary">{entry.item.summary}</span>
-                  <span className="mh-equip-row__weight">
-                    {Math.round(entry.item.weightLb * entry.quantity * 100) / 100} lb
-                    {customSet.has(entry.item.id) && (
-                      <button
-                        type="button"
-                        className="mh-equip-remove-btn"
-                        aria-label={`Remove ${entry.item.name}`}
-                        onClick={() => onRemoveCustomItem(entry.item.id)}
-                      >
-                        ×
-                      </button>
+            <div className="mh-equip-list">
+              {inventory.length === 0 && !isLoading ? (
+                <p className="mh-panel__muted" style={{ padding: '16px 0' }}>
+                  No starting items equipped — add custom gear below or choose Option A above.
+                </p>
+              ) : (
+                inventory.map((entry) => (
+                  <div key={entry.item.id} className="mh-equip-row">
+                    <span className="mh-equip-row__name">
+                      {entry.item.name}
+                      {entry.quantity > 1 ? ` (×${entry.quantity})` : ''}
+                    </span>
+                    <span className="mh-equip-row__summary">{entry.item.summary}</span>
+                    <span className="mh-equip-row__weight">
+                      {Math.round(entry.item.weightLb * entry.quantity * 100) / 100} lb
+                      {customSet.has(entry.item.id) && (
+                        <button
+                          type="button"
+                          className="mh-equip-remove-btn"
+                          aria-label={`Remove ${entry.item.name}`}
+                          onClick={() => onRemoveCustomItem(entry.item.id)}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+
+          {/* Footer: Searchable Add Adventuring Gear Dropdown + Coin Purse */}
+          <div className="mh-equip-footer">
+            <div className="mh-gear-picker" ref={pickerRef}>
+              <button
+                type="button"
+                className={
+                  gearMenuOpen
+                    ? 'mh-gear-picker__trigger mh-gear-picker__trigger--open'
+                    : 'mh-gear-picker__trigger'
+                }
+                aria-label="Add Adventuring Gear"
+                aria-haspopup="listbox"
+                aria-expanded={gearMenuOpen}
+                onClick={() => setGearMenuOpen((prev) => !prev)}
+              >
+                <span>+ Add Adventuring Gear...</span>
+                <span aria-hidden="true">{gearMenuOpen ? '▴' : '▾'}</span>
+              </button>
+
+              {gearMenuOpen && (
+                <div className="mh-gear-picker__menu">
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    className="mh-gear-picker__search"
+                    aria-label="Search adventuring gear"
+                    placeholder="Search gear, weapons, armor..."
+                    value={gearQuery}
+                    onChange={(e) => setGearQuery(e.target.value)}
+                  />
+                  <div className="mh-gear-picker__list" role="listbox" aria-label="Available items">
+                    {filteredItems.length === 0 ? (
+                      <div className="mh-gear-picker__empty">
+                        No items match &ldquo;{gearQuery}&rdquo;
+                      </div>
+                    ) : (
+                      filteredItems.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="option"
+                          aria-selected={false}
+                          className="mh-gear-picker__opt"
+                          onClick={() => {
+                            onAddCustomItem(item.id);
+                            setGearQuery('');
+                            setGearMenuOpen(false);
+                          }}
+                        >
+                          <span className="mh-gear-picker__opt-name">{item.name}</span>
+                          <span className="mh-gear-picker__opt-meta">
+                            {item.summary} · {item.weightLb} lb · {item.costGp} GP
+                          </span>
+                        </button>
+                      ))
                     )}
-                  </span>
+                  </div>
                 </div>
-              ))
-            )}
-          </div>
-        </section>
+              )}
+            </div>
 
-        {/* Footer: Searchable Add Adventuring Gear Dropdown + Coin Purse */}
-        <div className="mh-equip-footer">
-          <div className="mh-gear-picker" ref={pickerRef}>
-            <button
-              type="button"
-              className={
-                gearMenuOpen
-                  ? 'mh-gear-picker__trigger mh-gear-picker__trigger--open'
-                  : 'mh-gear-picker__trigger'
-              }
-              aria-label="Add Adventuring Gear"
-              aria-haspopup="listbox"
-              aria-expanded={gearMenuOpen}
-              onClick={() => setGearMenuOpen((prev) => !prev)}
-            >
-              <span>+ Add Adventuring Gear...</span>
-              <span aria-hidden="true">{gearMenuOpen ? '▴' : '▾'}</span>
-            </button>
-
-            {gearMenuOpen && (
-              <div className="mh-gear-picker__menu">
-                <input
-                  ref={searchInputRef}
-                  type="search"
-                  className="mh-gear-picker__search"
-                  aria-label="Search adventuring gear"
-                  placeholder="Search gear, weapons, armor..."
-                  value={gearQuery}
-                  onChange={(e) => setGearQuery(e.target.value)}
-                />
-                <div className="mh-gear-picker__list" role="listbox" aria-label="Available items">
-                  {filteredItems.length === 0 ? (
-                    <div className="mh-gear-picker__empty">
-                      No items match &ldquo;{gearQuery}&rdquo;
-                    </div>
-                  ) : (
-                    filteredItems.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="option"
-                        aria-selected={false}
-                        className="mh-gear-picker__opt"
-                        onClick={() => {
-                          onAddCustomItem(item.id);
-                          setGearQuery('');
-                          setGearMenuOpen(false);
-                        }}
-                      >
-                        <span className="mh-gear-picker__opt-name">{item.name}</span>
-                        <span className="mh-gear-picker__opt-meta">
-                          {item.summary} · {item.weightLb} lb · {item.costGp} GP
-                        </span>
-                      </button>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="mh-coin-purse" aria-label="Starting coin purse">
-            <span>PP [ 0 ]</span>
-            <span className="mh-coin-purse__gp">GP [ {goldPieces} ]</span>
-            <span>EP [ 0 ]</span>
-            <span>SP [ 0 ]</span>
-            <span>CP [ 0 ]</span>
+            <div className="mh-coin-purse" aria-label="Starting coin purse">
+              <span>PP [ 0 ]</span>
+              <span className="mh-coin-purse__gp">GP [ {goldPieces} ]</span>
+              <span>EP [ 0 ]</span>
+              <span>SP [ 0 ]</span>
+              <span>CP [ 0 ]</span>
+            </div>
           </div>
         </div>
       </main>

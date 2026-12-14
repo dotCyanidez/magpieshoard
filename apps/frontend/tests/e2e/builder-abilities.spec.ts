@@ -191,29 +191,23 @@ test.describe('MH-104 — Step IV: Point Buy Abilities & Derived Breakdown (1280
     await page.goto('/builder/class/paladin');
     await expect(page).toHaveURL(/\/builder\/class\/paladin$/);
 
-    await page
-      .getByRole('combobox', { name: /Class Skill Proficiency/i })
-      .selectOption('athletics');
+    await page.getByRole('combobox', { name: /Class Skill Proficiency/i }).click();
+    await page.getByRole('option', { name: /Athletics/i }).click();
     await page
       .getByRole('button', { name: /Continue to Background/i })
       .or(page.getByRole('link', { name: /Continue to Background/i }))
       .first()
       .click();
 
-    // Step III: Select Soldier with +2 STR, +1 CON
+    // Step III: Select Soldier with +2 STR, +1 CON (V8 ChoiceDropdowns)
     await expect(page).toHaveURL(/\/builder\/background$/);
-    await page
-      .getByRole('button', { name: /Soldier/i })
-      .or(page.getByRole('link', { name: /Soldier/i }))
-      .first()
-      .click();
+    await page.getByRole('combobox', { name: /Select Origin/i }).click();
+    await page.getByRole('option', { name: /Soldier/i }).click();
     await page.getByLabel(/Character Name/i).fill('Rowan Halstead');
-    await page
-      .getByRole('combobox', { name: /Ability Score Increase/i })
-      .selectOption('str-2-con-1');
-    await page
-      .getByRole('combobox', { name: /Starting Equipment Package/i })
-      .selectOption('soldier-kit');
+    await page.getByRole('combobox', { name: /Ability Score Increase/i }).click();
+    await page.getByRole('option', { name: /\+2 STR, \+1 CON/i }).click();
+    await page.getByRole('combobox', { name: /Starting Equipment Package/i }).click();
+    await page.getByRole('option', { name: /Spear, Shortbow/i }).click();
 
     await page
       .getByRole('button', { name: /Continue to Abilities/i })

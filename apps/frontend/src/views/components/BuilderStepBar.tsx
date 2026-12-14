@@ -35,20 +35,31 @@ export function BuilderStepBar({
   return (
     <div className="mh-stepbar">
       <div className="mh-stepbar__wrap">
-        <div className="mh-stepbar__adventurer">
-          <label htmlFor="mh-adventurer-name" className="mh-stepbar__adv-label">
-            ADVENTURER
-          </label>
-          <input
-            id="mh-adventurer-name"
-            type="text"
-            aria-label="Character Name"
-            className="mh-stepbar__adv-input"
-            maxLength={80}
-            value={characterName}
-            placeholder="Rowan Halstead"
-            onChange={(e) => onCharacterNameChange?.(e.target.value)}
-          />
+        <div className="mh-stepbar__top-row">
+          <div className="mh-stepbar__adventurer" data-tour="adventurer-name">
+            <label htmlFor="mh-adventurer-name" className="mh-stepbar__adv-label">
+              ADVENTURER
+            </label>
+            <input
+              id="mh-adventurer-name"
+              type="text"
+              aria-label="Character Name"
+              className="mh-stepbar__adv-input"
+              maxLength={80}
+              value={characterName}
+              placeholder="Rowan Halstead"
+              onChange={(e) => onCharacterNameChange?.(e.target.value)}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="mh-stepbar__guide-btn"
+            aria-label="Open Guided Tour"
+            onClick={() => window.dispatchEvent(new CustomEvent('mh:open-guide'))}
+          >
+            ? Guide
+          </button>
         </div>
 
         <nav className="mh-stepbar__row" aria-label="Character creation steps">

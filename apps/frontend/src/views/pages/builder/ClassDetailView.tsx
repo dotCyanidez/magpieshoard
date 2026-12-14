@@ -100,6 +100,7 @@ export function ClassDetailView({
                   <select
                     aria-label="Character Level"
                     className="mh-level-select"
+                    data-tour="class-level"
                     value={previewLevel}
                     onChange={(e) => onSetLevel(Number(e.target.value))}
                   >
@@ -118,7 +119,7 @@ export function ClassDetailView({
 
             <div className="mh-detail-3col mh-detail-3col--equal">
               {/* Column 1: Level-filtered Seamless Collapsible Class Features */}
-              <section className="mh-panel" aria-label="Class features">
+              <section className="mh-panel" aria-label="Class features" data-tour="class-features">
                 <h2 className="mh-panel__heading">Class features</h2>
                 <p className="mh-panel__sub">Open a feature when you want the details.</p>
 
@@ -155,7 +156,11 @@ export function ClassDetailView({
               </section>
 
               {/* Column 2: Class Choices & Starting Spells */}
-              <section className="mh-panel mh-panel--stretch" aria-label="Class choices and spells">
+              <section
+                className="mh-panel mh-panel--stretch"
+                aria-label="Class choices and spells"
+                data-tour="class-choices"
+              >
                 <div>
                   <h2 className="mh-panel__heading">Your choices</h2>
                   <p className="mh-panel__sub">Proficiencies, masteries, and starting spells.</p>

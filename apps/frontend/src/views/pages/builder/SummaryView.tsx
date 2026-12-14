@@ -14,6 +14,7 @@ import { BuilderStepBar } from '../../components/BuilderStepBar';
 
 export interface SummaryViewProps {
   characterName: string;
+  onSetCharacterName?: (name: string) => void;
   selectedSpecies: SpeciesDto | null;
   selectedClass: ClassDto | null;
   selectedBackground: BackgroundDto | null;
@@ -30,6 +31,7 @@ export interface SummaryViewProps {
 
 export function SummaryView({
   characterName,
+  onSetCharacterName,
   selectedSpecies,
   selectedClass,
   selectedBackground,
@@ -72,7 +74,11 @@ export function SummaryView({
 
   return (
     <div className="mh-builder">
-      <BuilderStepBar activeStep="summary" />
+      <BuilderStepBar
+        activeStep="summary"
+        characterName={characterName}
+        onCharacterNameChange={onSetCharacterName}
+      />
 
       <main className="mh-builder__container mh-summary-page">
         <header className="mh-detail-header">
@@ -83,6 +89,7 @@ export function SummaryView({
           <button
             type="button"
             className="mh-btn-primary"
+            data-tour="summary-finish"
             disabled={isSaving}
             onClick={() => {
               if (onFinishAndOpenSheet) {
@@ -113,7 +120,11 @@ export function SummaryView({
               </p>
             </div>
 
-            <div className="mh-summary-combat" aria-label="Derived combat statistics">
+            <div
+              className="mh-summary-combat"
+              aria-label="Derived combat statistics"
+              data-tour="summary-combat"
+            >
               <div className="mh-summary-stat">
                 <span className="mh-summary-stat__label">AC</span>
                 <span className="mh-summary-stat__val mh-summary-stat__val--gold">

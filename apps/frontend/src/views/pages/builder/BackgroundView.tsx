@@ -130,7 +130,11 @@ export function BackgroundView({
           </section>
 
           {/* Box 2: Select Origin + Background Choice Dropdowns */}
-          <section className="mh-panel mh-panel--stretch" aria-label="Background choices">
+          <section
+            className="mh-panel mh-panel--stretch"
+            aria-label="Background choices"
+            data-tour="background-origin"
+          >
             <div>
               <h2 className="mh-panel__heading">Your choices</h2>
               <p className="mh-panel__sub">Just the decisions your character needs.</p>
@@ -160,7 +164,11 @@ export function BackgroundView({
           </section>
 
           {/* Box 3: Your Story (V8 Alignment Toggle, 6 horizontal appearance rows, Story Modal + CTA) */}
-          <section className="mh-panel mh-panel--stretch" aria-label="Your story">
+          <section
+            className="mh-panel mh-panel--stretch"
+            aria-label="Your story"
+            data-tour="background-story"
+          >
             <div>
               <h2 className="mh-panel__heading">Your story</h2>
 

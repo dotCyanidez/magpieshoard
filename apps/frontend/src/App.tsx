@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { BrowserRouter, Route, Routes, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthViewModel } from './viewmodels/authViewModel';
 import { useBuilderViewModel } from './viewmodels/builderViewModel';
+import { useGuidedTourViewModel } from './viewmodels/guidedTourViewModel';
 import { Footer } from './views/components/Footer';
 import { GlobalNav } from './views/components/GlobalNav';
+import { GuidedTourOverlay } from './views/components/GuidedTourOverlay';
 import { AuthModal } from './views/modals/AuthModal';
 import { HomePage } from './views/pages/HomePage';
 import { AbilitiesView } from './views/pages/builder/AbilitiesView';
@@ -28,9 +30,19 @@ function PlaceholderRoute({ title }: { title: string }) {
 
 function AppRoutes() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { vm: authVm, state: authState } = useAuthViewModel();
   const { vm: builderVm, state: builderState } = useBuilderViewModel();
+  const { vm: tourVm, state: tourState } = useGuidedTourViewModel(location.pathname);
   const autoSaveInFlightRef = useRef(false);
+
+  useEffect(() => {
+    const handleOpenGuide = () => {
+      tourVm.openForCurrentStep(location.pathname);
+    };
+    window.addEventListener('mh:open-guide', handleOpenGuide);
+    return () => window.removeEventListener('mh:open-guide', handleOpenGuide);
+  }, [tourVm, location.pathname]);
 
   // MH-202: Complete any pending builder draft save immediately once the user is authenticated
   useEffect(() => {
@@ -167,6 +179,8 @@ function AppRoutes() {
               canContinue={builderState.canContinueFromAbilities}
               selectedClass={builderState.selectedClass}
               selectedBackground={builderState.selectedBackground}
+              characterName={builderState.characterName}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
               onSetAbilityMode={(mode) => builderVm.setAbilityMode(mode)}
               onIncrement={(ability) => builderVm.incrementAbility(ability)}
               onDecrement={(ability) => builderVm.decrementAbility(ability)}
@@ -181,6 +195,8 @@ function AppRoutes() {
             <EquipmentView
               selectedClass={builderState.selectedClass}
               selectedBackground={builderState.selectedBackground}
+              characterName={builderState.characterName}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
               itemList={builderState.itemList}
               inventory={builderState.inventory}
               classEquipmentOption={builderState.classEquipmentOption}
@@ -203,6 +219,7 @@ function AppRoutes() {
           element={
             <SummaryView
               characterName={builderState.characterName}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
               selectedSpecies={builderState.selectedSpecies}
               selectedClass={builderState.selectedClass}
               selectedBackground={builderState.selectedBackground}
@@ -230,6 +247,14 @@ function AppRoutes() {
         onModeChange={(mode) => authVm.setMode(mode)}
         onLogin={(email, password) => authVm.login(email, password)}
         onRegister={(email, password, displayName) => authVm.register(email, password, displayName)}
+      />
+      <GuidedTourOverlay
+        state={tourState}
+        onStartTour={() => tourVm.startTour(location.pathname)}
+        onDismissWelcome={() => tourVm.dismissWelcome()}
+        onNext={() => tourVm.nextStop()}
+        onPrev={() => tourVm.prevStop()}
+        onSkip={() => tourVm.skipTour()}
       />
     </>
   );

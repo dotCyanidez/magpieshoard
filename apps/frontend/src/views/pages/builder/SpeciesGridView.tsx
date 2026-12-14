@@ -64,7 +64,7 @@ export function SpeciesGridView({
           </p>
         )}
 
-        <section className="mh-ribbon-grid" aria-label="Available species">
+        <section className="mh-ribbon-grid" aria-label="Available species" data-tour="species-grid">
           {speciesList.map((species) => {
             const isSelected = species.id === selectedSpeciesId;
             const artUrl = SPECIES_ART[species.id];

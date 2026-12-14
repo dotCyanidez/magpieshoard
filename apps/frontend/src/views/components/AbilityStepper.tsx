@@ -50,6 +50,8 @@ export const ABILITY_META: Readonly<Record<AbilityKey, AbilityMeta>> = {
 export interface AbilityStepperProps {
   derived: DerivedAbilityScore;
   isKeyStat: boolean;
+  isTourKeyStatTarget?: boolean;
+  isTourBonusTarget?: boolean;
   canIncrement: boolean;
   canDecrement: boolean;
   bonusSourceLabel: string | null;
@@ -62,6 +64,8 @@ export interface AbilityStepperProps {
 export function AbilityStepper({
   derived,
   isKeyStat,
+  isTourKeyStatTarget = false,
+  isTourBonusTarget = false,
   canIncrement,
   canDecrement,
   bonusSourceLabel,
@@ -93,13 +97,20 @@ export function AbilityStepper({
           <p className="mh-ability-card__keywords">{meta.keywords}</p>
         </div>
 
-        <div className="mh-ability-card__mod" aria-label={`${meta.titleCase} modifier`}>
+        <div
+          className="mh-ability-card__mod"
+          aria-label={`${meta.titleCase} modifier`}
+          data-tour={derived.ability === 'STR' ? 'ability-modifier' : undefined}
+        >
           {derived.formattedModifier}
         </div>
 
         <div className="mh-ability-card__score-pill">Score {derived.totalScore}</div>
 
-        <div className="mh-ability-card__badge-slot">
+        <div
+          className="mh-ability-card__badge-slot"
+          data-tour={isTourKeyStatTarget ? 'ability-key-stat' : undefined}
+        >
           {isKeyStat && <span className="mh-ability-card__key-badge">★ Typical Key Stat</span>}
         </div>
 
@@ -107,6 +118,7 @@ export function AbilityStepper({
           className="mh-ability-stepper"
           role="group"
           aria-label={`${meta.titleCase} base score`}
+          data-tour={derived.ability === 'STR' ? 'ability-stepper' : undefined}
         >
           <button
             type="button"
@@ -154,6 +166,7 @@ export function AbilityStepper({
               ? 'mh-ability-row mh-ability-row--bonus mh-ability-row--bonus-active'
               : 'mh-ability-row mh-ability-row--bonus'
           }
+          data-tour={isTourBonusTarget ? 'ability-bonus' : undefined}
           onMouseEnter={() => setShowBonusTip(true)}
           onMouseLeave={() => setShowBonusTip(false)}
         >

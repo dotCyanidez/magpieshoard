@@ -31,6 +31,7 @@ export function ChoiceDropdown({ id, label, value, options, onChange }: ChoiceDr
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         setIsOpen(false);
         setHoveredOption(null);
       }

@@ -1919,7 +1919,7 @@ button {
   position: absolute;
   right: 8px;
   top: 38px;
-  z-index: 30;
+  z-index: 45;
   min-width: 196px;
   padding: 10px 12px;
   border: 1px solid var(--mh-gold);
@@ -2344,4 +2344,217 @@ button {
 .mh-summary-check {
   color: var(--mh-sage, #829b8a) !important;
   font-weight: 500;
+}
+
+/* Beginner Guided Tour — Hoard Dark Gold Spotlight & Companion Card */
+.mh-stepbar__top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mh-stepbar__guide-btn {
+  padding: 5px 12px;
+  border: 1px solid var(--mh-border-strong);
+  border-radius: 999px;
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-gold);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.mh-stepbar__guide-btn:hover,
+.mh-stepbar__guide-btn:focus-visible {
+  border-color: var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+  outline: none;
+}
+
+.mh-tour-welcome {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 48;
+  width: 356px;
+  max-width: calc(100vw - 32px);
+  padding: 20px 22px;
+  border: 1px solid var(--mh-gold);
+  border-radius: 10px;
+  background-color: var(--mh-bg-card);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+}
+
+.mh-tour-welcome__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.mh-tour-layer {
+  display: contents;
+}
+
+.mh-tour-scrim {
+  position: fixed;
+  z-index: 35;
+  background-color: rgba(10, 12, 16, 0.72);
+  pointer-events: none;
+  transition:
+    top 180ms ease,
+    left 180ms ease,
+    width 180ms ease,
+    height 180ms ease;
+}
+
+.mh-tour-spotlight {
+  position: fixed;
+  z-index: 36;
+  border: 2px solid var(--mh-gold);
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 4px rgba(214, 171, 97, 0.22),
+    0 0 28px rgba(214, 171, 97, 0.18);
+  pointer-events: none;
+  transition:
+    top 180ms ease,
+    left 180ms ease,
+    width 180ms ease,
+    height 180ms ease;
+}
+
+.mh-tour-card {
+  position: fixed;
+  z-index: 48;
+  padding: 20px 22px;
+  border: 1px solid var(--mh-gold);
+  border-radius: 10px;
+  background-color: var(--mh-bg-card);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+  pointer-events: auto;
+  transition:
+    top 180ms ease,
+    left 180ms ease;
+}
+
+.mh-tour-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.mh-tour-card__eyebrow {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mh-gold);
+}
+
+.mh-tour-card__progress {
+  padding: 2px 8px;
+  border: 1px solid var(--mh-border-strong);
+  border-radius: 999px;
+  background-color: var(--mh-bg-recessed);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mh-text-muted);
+}
+
+.mh-tour-card__title {
+  margin: 0 0 8px;
+  font-family: var(--mh-font-display, 'EB Garamond', Georgia, serif);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--mh-text-primary);
+}
+
+.mh-tour-card__body {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--mh-text-muted);
+}
+
+.mh-tour-card__tip {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border: 1px solid rgba(214, 171, 97, 0.55);
+  border-radius: 6px;
+  background-color: var(--mh-gold-wash);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--mh-gold);
+}
+
+.mh-tour-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mh-border);
+}
+
+.mh-tour-card__nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mh-tour-btn {
+  padding: 8px 14px;
+  font-size: 12.5px;
+}
+
+.mh-tour-back-btn {
+  padding: 7px 12px;
+  border: 1px solid var(--mh-border-strong);
+  border-radius: 6px;
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mh-tour-back-btn:hover,
+.mh-tour-back-btn:focus-visible {
+  border-color: var(--mh-gold);
+  color: var(--mh-gold);
+  outline: none;
+}
+
+.mh-tour-link-btn {
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--mh-text-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.mh-tour-link-btn:hover,
+.mh-tour-link-btn:focus-visible {
+  color: var(--mh-text-primary);
+  text-decoration: underline;
+  outline: none;
+}
+
+.mh-tour-action-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mh-gold);
 }

@@ -21,6 +21,8 @@ export interface AbilitiesViewProps {
   canContinue: boolean;
   selectedClass: ClassDto | null;
   selectedBackground: BackgroundDto | null;
+  characterName?: string;
+  onSetCharacterName?: (name: string) => void;
   onSetAbilityMode: (mode: AbilityGenerationMode) => void;
   onIncrement: (ability: AbilityKey) => void;
   onDecrement: (ability: AbilityKey) => void;
@@ -35,6 +37,8 @@ export function AbilitiesView({
   canContinue,
   selectedClass,
   selectedBackground,
+  characterName = '',
+  onSetCharacterName,
   onSetAbilityMode,
   onIncrement,
   onDecrement,
@@ -45,12 +49,18 @@ export function AbilitiesView({
   const [showCalcHelp, setShowCalcHelp] = useState(false);
 
   const keyStats = new Set<AbilityKey>(selectedClass?.keyStats ?? []);
+  const firstKeyStat = ABILITY_KEYS.find((k) => keyStats.has(k)) ?? 'STR';
+  const firstBonusStat = ABILITY_KEYS.find((k) => derivedAbilities[k].bonus > 0) ?? 'STR';
   const bonusSourceLabel = selectedBackground?.name ?? null;
   const isManual = abilityMode === 'manual';
 
   return (
     <div className="mh-builder">
-      <BuilderStepBar activeStep="abilities" />
+      <BuilderStepBar
+        activeStep="abilities"
+        characterName={characterName}
+        onCharacterNameChange={onSetCharacterName}
+      />
 
       <main className="mh-builder__container mh-abilities-page">
         <header className="mh-detail-header">
@@ -68,7 +78,7 @@ export function AbilitiesView({
           </button>
         </header>
 
-        <div className="mh-abilities-toolbar">
+        <div className="mh-abilities-toolbar" data-tour="abilities-methods">
           <div className="mh-abilities-tabs" role="tablist" aria-label="Ability generation method">
             <button
               type="button"
@@ -153,6 +163,8 @@ export function AbilitiesView({
                 key={key}
                 derived={derived}
                 isKeyStat={keyStats.has(key)}
+                isTourKeyStatTarget={key === firstKeyStat}
+                isTourBonusTarget={key === firstBonusStat}
                 canIncrement={
                   isManual
                     ? derived.baseScore < 18

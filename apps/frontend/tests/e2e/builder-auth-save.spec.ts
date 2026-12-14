@@ -323,7 +323,8 @@ test.describe('MH-202 — Save Builder Draft & Auth Gate Preservation (1280×840
       .or(page.getByRole('button', { name: /Human/i }))
       .first()
       .click();
-    await page.getByRole('combobox').first().selectOption('perception');
+    await page.getByRole('combobox').first().click();
+    await page.getByRole('option', { name: /Perception/i }).click();
     await page
       .getByRole('button', { name: /Continue to Class/i })
       .or(page.getByRole('link', { name: /Continue to Class/i }))
@@ -336,9 +337,8 @@ test.describe('MH-202 — Save Builder Draft & Auth Gate Preservation (1280×840
       .or(page.getByRole('button', { name: /Paladin/i }))
       .first()
       .click();
-    await page
-      .getByRole('combobox', { name: /Class Skill Proficiency/i })
-      .selectOption('athletics');
+    await page.getByRole('combobox', { name: /Class Skill Proficiency/i }).click();
+    await page.getByRole('option', { name: /Athletics/i }).click();
     await page
       .getByRole('button', { name: /Continue to Background/i })
       .or(page.getByRole('link', { name: /Continue to Background/i }))
@@ -346,18 +346,13 @@ test.describe('MH-202 — Save Builder Draft & Auth Gate Preservation (1280×840
       .click();
 
     await expect(page).toHaveURL(/\/builder\/background$/);
-    await page
-      .getByRole('button', { name: /Soldier/i })
-      .or(page.getByRole('link', { name: /Soldier/i }))
-      .first()
-      .click();
+    await page.getByRole('combobox', { name: /Select Origin/i }).click();
+    await page.getByRole('option', { name: /Soldier/i }).click();
     await page.getByLabel(/Character Name/i).fill('Rowan Halstead');
-    await page
-      .getByRole('combobox', { name: /Ability Score Increase/i })
-      .selectOption('str-2-con-1');
-    await page
-      .getByRole('combobox', { name: /Starting Equipment Package/i })
-      .selectOption('soldier-kit');
+    await page.getByRole('combobox', { name: /Ability Score Increase/i }).click();
+    await page.getByRole('option', { name: /\+2 STR, \+1 CON/i }).click();
+    await page.getByRole('combobox', { name: /Starting Equipment Package/i }).click();
+    await page.getByRole('option', { name: /Spear, Shortbow/i }).click();
     await page
       .getByRole('button', { name: /Continue to Abilities/i })
       .or(page.getByRole('link', { name: /Continue to Abilities/i }))
