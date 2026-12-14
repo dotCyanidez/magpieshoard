@@ -381,12 +381,12 @@ export class CharacterSheetViewModel {
             equipped: false,
             category: catalogItem.category,
             weightLb: catalogItem.weightLb,
-            damage: catalogItem.properties.damage ?? null,
-            acBase: catalogItem.properties.acBase ?? null,
-            armorType: catalogItem.properties.armorType ?? null,
-            maxDexBonus: catalogItem.properties.maxDexBonus ?? null,
-            mastery: catalogItem.properties.mastery ?? null,
-            tooltip: catalogItem.properties.tooltip,
+            damage: catalogItem.properties?.damage ?? null,
+            acBase: catalogItem.properties?.acBase ?? catalogItem.armorClassBase ?? null,
+            armorType: catalogItem.properties?.armorType ?? catalogItem.armorType ?? null,
+            maxDexBonus: catalogItem.properties?.maxDexBonus ?? null,
+            mastery: catalogItem.properties?.mastery ?? catalogItem.mastery ?? null,
+            tooltip: catalogItem.properties?.tooltip ?? catalogItem.summary,
           },
         ];
     await this.applyPatch({ equipment: updatedEquipment });
