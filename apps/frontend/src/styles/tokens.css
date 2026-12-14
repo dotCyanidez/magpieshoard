@@ -35,30 +35,19 @@
   --mh-max-width: 80rem;
 }
 
-/* Base 16px root keeps 1280px–1920px (Laptop & FHD) identical to Figma V8 */
+/* Base 16px root keeps <= 1499px (Laptop & 1280x840 Figma/Playwright) exact */
 html {
   font-size: 16px;
 }
 
-/* QHD / 2.5K / Ultrawide (2000px+): +12.5% proportional scale, ~1584px container */
-@media (min-width: 2000px) {
+/* Desktop, FHD, QHD & 3K/4K (1500px+): fluid proportional scale regardless of OS DPI scaling */
+@media (min-width: 1500px) {
   html {
-    font-size: 18px;
+    font-size: clamp(16.5px, 0.95vw, 23px);
   }
 
   :root {
-    --mh-max-width: 88rem;
-  }
-}
-
-/* 3K / 4K Displays (2800px+): +31.25% proportional scale, ~1932px container */
-@media (min-width: 2800px) {
-  html {
-    font-size: 21px;
-  }
-
-  :root {
-    --mh-max-width: 92rem;
+    --mh-max-width: min(88vw, 112rem);
   }
 }
 
