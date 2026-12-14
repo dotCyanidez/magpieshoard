@@ -325,21 +325,7 @@ function AppRoutes() {
           }
         />
         <Route path="/homebrew/*" element={<PlaceholderRoute title="Homebrew Forge" />} />
-        <Route
-          path="/rules"
-          element={
-            <RulesPage
-              user={authState.user}
-              authLoading={authState.isLoading}
-              rulesVm={rulesVm}
-              rulesState={rulesState}
-              rosterVm={rosterVm}
-              rosterState={rosterState}
-              builderState={builderState}
-              onOpenSignIn={() => authVm.openModal('login')}
-            />
-          }
-        />
+        <Route path="/rules" element={<RulesPage rulesVm={rulesVm} rulesState={rulesState} />} />
       </Routes>
       <Footer />
       <AuthModal
