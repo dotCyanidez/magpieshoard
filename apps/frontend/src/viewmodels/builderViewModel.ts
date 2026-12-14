@@ -113,8 +113,16 @@ export type AppearanceFields = Pick<
   'hair' | 'skin' | 'eyes' | 'height' | 'age' | 'gender'
 >;
 
+export interface ResumeDraftSummary {
+  name: string;
+  metaLine: string;
+  savedAt: string;
+}
+
 export interface BuilderSnapshot {
   editingCharacterId: string | null;
+  showResumeDraftModal: boolean;
+  resumeDraftSummary: ResumeDraftSummary | null;
   speciesList: SpeciesDto[];
   selectedSpeciesId: string | null;
   selectedSpecies: SpeciesDto | null;
@@ -219,6 +227,8 @@ export class BuilderViewModel {
 
   public isSaving = false;
   public isLoading = false;
+  public showResumeDraftModal = false;
+  private hasPromptedResumeThisVisit = false;
   private activeLoadCount = 0;
   private readonly spellCalc = new SpellcastingCalculator();
   public error: string | null = null;
@@ -392,6 +402,8 @@ export class BuilderViewModel {
     }
     return {
       editingCharacterId: this.editingCharacterId,
+      showResumeDraftModal: this.showResumeDraftModal,
+      resumeDraftSummary: this.showResumeDraftModal ? this.buildResumeDraftSummary() : null,
       speciesList: this.speciesList,
       selectedSpeciesId: this.selectedSpeciesId,
       selectedSpecies: this.selectedSpecies,
@@ -1027,6 +1039,110 @@ export class BuilderViewModel {
     };
   }
 
+  public resetDraft(): void {
+    this.draftStorage.clear();
+    this.editingCharacterId = null;
+    this.editDraftBackup = null;
+    this.selectedSpeciesId = null;
+    this.speciesChoices = {};
+    this.selectedClassId = null;
+    this.previewLevel = 1;
+    this.classChoices = {};
+    this.selectedSpellIds = [];
+    this.selectedBackgroundId = null;
+    this.backgroundChoices = {};
+    this.characterName = '';
+    this.story = { ...DEFAULT_STORY };
+    this.abilityMode = 'point-buy';
+    this.abilityScores = createDefaultAbilityScores();
+    this.classEquipmentOption = 'A';
+    this.backgroundEquipmentOption = 'A';
+    this.customInventoryItemIds = [];
+    this.showResumeDraftModal = false;
+    this.error = null;
+    this.notify();
+  }
+
+  public onBuilderRouteChange(pathname: string, isEditMode: boolean): void {
+    const inBuilder = pathname.startsWith('/builder');
+    if (!inBuilder) {
+      this.hasPromptedResumeThisVisit = false;
+      if (this.showResumeDraftModal) {
+        this.showResumeDraftModal = false;
+        this.notify();
+      }
+      return;
+    }
+
+    if (isEditMode) {
+      if (this.showResumeDraftModal) {
+        this.showResumeDraftModal = false;
+        this.notify();
+      }
+      return;
+    }
+
+    if (pathname === '/builder/species' && !this.hasPromptedResumeThisVisit) {
+      this.hasPromptedResumeThisVisit = true;
+      if (this.hasMeaningfulSavedDraft()) {
+        this.showResumeDraftModal = true;
+        this.notify();
+      }
+    }
+  }
+
+  public continueSavedDraft(): void {
+    this.hasPromptedResumeThisVisit = true;
+    if (!this.showResumeDraftModal) return;
+    this.showResumeDraftModal = false;
+    this.notify();
+  }
+
+  public startOverFresh(): void {
+    this.hasPromptedResumeThisVisit = true;
+    this.resetDraft();
+  }
+
+  private hasMeaningfulSavedDraft(): boolean {
+    const saved = this.draftStorage.load();
+    if (!saved) return false;
+    return Boolean(
+      this.selectedSpeciesId ||
+      this.selectedClassId ||
+      this.selectedBackgroundId ||
+      this.characterName.trim().length > 0,
+    );
+  }
+
+  private buildResumeDraftSummary(): ResumeDraftSummary {
+    const saved = this.draftStorage.load();
+    const titleCase = (id: string) =>
+      id
+        .split('-')
+        .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : ''))
+        .join(' ');
+    const speciesLabel =
+      this.selectedSpecies?.name ??
+      (this.selectedSpeciesId ? titleCase(this.selectedSpeciesId) : null);
+    const classLabel =
+      this.selectedClass?.name ?? (this.selectedClassId ? titleCase(this.selectedClassId) : null);
+    const bgLabel =
+      this.selectedBackground?.name ??
+      (this.selectedBackgroundId ? titleCase(this.selectedBackgroundId) : null);
+
+    const parts = [`Level ${this.previewLevel}`];
+    if (speciesLabel) parts.push(speciesLabel);
+    if (classLabel) parts.push(classLabel);
+    else if (speciesLabel) parts.push('No class yet');
+    if (bgLabel) parts.push(bgLabel);
+
+    return {
+      name: this.characterName.trim() || 'Unnamed Adventurer',
+      metaLine: parts.join(' · '),
+      savedAt: saved?.savedAt ?? new Date().toISOString(),
+    };
+  }
+
   public clearPendingAutoSave(): void {
     const draft = this.draftStorage.load();
     if (!draft?.pendingAutoSave) return;
@@ -1097,7 +1213,7 @@ export class BuilderViewModel {
       }
 
       const character = await this.characterModel.create(payload);
-      this.draftStorage.clear();
+      this.resetDraft();
       return { status: 'saved', character };
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to save character';
@@ -1121,7 +1237,7 @@ export class BuilderViewModel {
 
     try {
       const character = await this.characterModel.create(draft.payload);
-      this.draftStorage.clear();
+      this.resetDraft();
       return character;
     } catch (err) {
       // Clear pendingAutoSave so a failed auto-save doesn't hijack future logins
