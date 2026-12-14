@@ -597,12 +597,12 @@ export class CharacterService implements ICharacterService {
         ? {
             ...rawEntry,
             itemId,
-            damage: rawEntry.damage ?? ref.properties.damage ?? null,
-            acBase: rawEntry.acBase ?? ref.properties.acBase ?? null,
-            armorType: rawEntry.armorType ?? ref.properties.armorType ?? null,
-            maxDexBonus: rawEntry.maxDexBonus ?? ref.properties.maxDexBonus ?? null,
-            mastery: rawEntry.mastery ?? ref.properties.mastery ?? null,
-            tooltip: rawEntry.tooltip ?? ref.properties.tooltip,
+            damage: rawEntry.damage ?? ref.properties?.damage ?? null,
+            acBase: rawEntry.acBase ?? ref.properties?.acBase ?? ref.armorClassBase ?? null,
+            armorType: rawEntry.armorType ?? ref.properties?.armorType ?? ref.armorType ?? null,
+            maxDexBonus: rawEntry.maxDexBonus ?? ref.properties?.maxDexBonus ?? null,
+            mastery: rawEntry.mastery ?? ref.properties?.mastery ?? ref.mastery ?? null,
+            tooltip: rawEntry.tooltip ?? ref.properties?.tooltip ?? ref.summary,
           }
         : { ...rawEntry, itemId };
 

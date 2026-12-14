@@ -286,7 +286,11 @@ test.describe('MH-101 — Step I: Species Grid & Species Detail (1280×840)', ()
 
     const choiceSelect = page.getByRole('combobox').first();
     await expect(choiceSelect).toBeVisible();
-    await choiceSelect.selectOption('perception');
+    await choiceSelect.click();
+    const perceptionOpt = page.getByRole('option', { name: /Perception/i });
+    await perceptionOpt.hover();
+    await expect(page.getByRole('tooltip')).toContainText(/Notice hidden creatures/i);
+    await perceptionOpt.click();
 
     await expect(continueBtn).toBeEnabled();
 

@@ -20,12 +20,16 @@ export interface SpellFilter {
   level?: number;
 }
 
+export interface ItemFilter {
+  category?: ItemCategory;
+}
+
 export interface IRulesRepository {
   findSpecies(): Promise<SpeciesDto[]>;
   findClasses(): Promise<ClassDto[]>;
   findSpells(filter?: SpellFilter): Promise<SpellDto[]>;
   findBackgrounds(): Promise<BackgroundDto[]>;
-  findItems(category?: ItemCategory): Promise<ItemDto[]>;
+  findItems(categoryOrFilter?: ItemCategory | ItemFilter): Promise<ItemDto[]>;
   findMonsters(): Promise<CharacterCreatureDto[]>;
   findFeats(): Promise<FeatDto[]>;
 }
@@ -63,8 +67,10 @@ export class JsonRulesRepository implements IRulesRepository {
     return this.backgroundsCache;
   }
 
-  public async findItems(category?: ItemCategory): Promise<ItemDto[]> {
+  public async findItems(categoryOrFilter?: ItemCategory | ItemFilter): Promise<ItemDto[]> {
     this.itemsCache ??= this.loadJson<ItemDto[]>('items.json');
+    const category =
+      typeof categoryOrFilter === 'string' ? categoryOrFilter : categoryOrFilter?.category;
     if (!category) return this.itemsCache;
     return this.itemsCache.filter((item) => item.category === category);
   }

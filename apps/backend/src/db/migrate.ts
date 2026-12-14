@@ -527,11 +527,11 @@ export async function seedDatabase(
         itemList.map((item) => ({
           index: item.id,
           name: item.name,
-          armorType: item.properties.armorType ?? null,
-          baseAc: item.properties.acBase ?? null,
-          maxDexBonus: item.properties.maxDexBonus ?? null,
+          armorType: item.properties?.armorType ?? item.armorType ?? null,
+          baseAc: item.properties?.acBase ?? item.armorClassBase ?? null,
+          maxDexBonus: item.properties?.maxDexBonus ?? null,
           weight: item.weightLb,
-          description: item.properties.tooltip ?? item.name,
+          description: item.properties?.tooltip ?? item.summary ?? item.name,
           source: item.source,
         })),
       )

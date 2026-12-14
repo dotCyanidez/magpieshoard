@@ -1,7 +1,13 @@
 import {
+  ABILITY_KEYS,
   createCharacterRequestSchema,
+  createCharacterSchema,
   patchLiveStateRequestSchema,
   restRequestSchema,
+  validatePointBuy,
+  type AbilityScoresMap,
+  type AlignmentCode,
+  type CreateCharacterDto,
   type CreateCharacterRequest,
   type PatchLiveStateRequest,
   type RestRequest,
@@ -22,6 +28,63 @@ function assertValidUuid(rawId: unknown): string {
   return id;
 }
 
+function isLegacyBuilderPayload(body: unknown): boolean {
+  return (
+    typeof body === 'object' && body !== null && 'speciesIndex' in body && !('speciesId' in body)
+  );
+}
+
+function adaptBuilderPayloadToRequest(dto: CreateCharacterDto): CreateCharacterRequest {
+  if (dto.abilityMode !== 'manual') {
+    const pb = validatePointBuy(dto.abilityScores);
+    if (!pb.valid) {
+      throw new HttpError(400, pb.errors.join('; ') || 'Invalid Point Buy allocation');
+    }
+  }
+
+  const abilityMap = {} as AbilityScoresMap;
+  for (const key of ABILITY_KEYS) {
+    const entry = dto.abilityScores.find((a) => a.ability === key);
+    abilityMap[key] = {
+      base: entry?.baseScore ?? 8,
+      bonus: entry?.bonus ?? 0,
+      otherModifier: entry?.otherModifier ?? 0,
+      overrideScore: entry?.overrideScore ?? null,
+    };
+  }
+
+  return {
+    name: dto.name.trim(),
+    speciesId: dto.speciesIndex,
+    classId: dto.classIndex,
+    level: dto.level,
+    backgroundId: dto.backgroundIndex,
+    choices: {
+      speciesChoices: {},
+      classChoices: {},
+      backgroundChoices: {},
+      subclassId: dto.subclassIndex ?? null,
+    },
+    abilityScores: abilityMap,
+    story: {
+      useAlignment: dto.bio.useAlignment,
+      alignment: (dto.bio.alignmentIndex as AlignmentCode | null) ?? null,
+      hair: dto.bio.hair ?? '',
+      skin: dto.bio.skin ?? '',
+      eyes: dto.bio.eyes ?? '',
+      height: dto.bio.height ?? '',
+      age: dto.bio.age ?? '',
+      gender: dto.bio.gender ?? '',
+      backstory: dto.bio.backstory ?? '',
+    },
+    equipment: [],
+    spells: {
+      knownSpellIds: [],
+      preparedSpellIds: [],
+    },
+  };
+}
+
 export class CharacterController {
   public readonly router: Router;
   private readonly characterService: ICharacterService;
@@ -32,7 +95,7 @@ export class CharacterController {
 
     this.router.use(requireAuth);
     this.router.get('/', this.listCharacters);
-    this.router.post('/', validateBody(createCharacterRequestSchema), this.createCharacter);
+    this.router.post('/', this.createCharacter);
     this.router.get('/:id', this.getCharacter);
     this.router.put('/:id', validateBody(createCharacterRequestSchema), this.updateCharacter);
     this.router.delete('/:id', this.deleteCharacter);
@@ -63,8 +126,36 @@ export class CharacterController {
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const payload = req.body as CreateCharacterRequest;
-      const created = await this.characterService.createForUser(req.authUserId ?? '', payload);
+      if (isLegacyBuilderPayload(req.body)) {
+        const parsed = createCharacterSchema.safeParse(req.body);
+        if (!parsed.success) {
+          throw new HttpError(400, 'Request validation failed', parsed.error.flatten());
+        }
+        const adapted = adaptBuilderPayloadToRequest(parsed.data);
+        const created = await this.characterService.createForUser(req.authUserId ?? '', adapted);
+        res.status(201).json({
+          ...created,
+          speciesIndex: created.speciesId,
+          classIndex: created.classId,
+          backgroundIndex: created.backgroundId,
+          subspeciesIndex: parsed.data.subspeciesIndex ?? null,
+          subclassIndex: parsed.data.subclassIndex ?? null,
+          abilityScores: parsed.data.abilityScores,
+          bio: parsed.data.bio,
+          liveState: {
+            ...created.liveState,
+            deathSaveSuccesses: created.liveState.deathSaves.successes,
+            deathSaveFailures: created.liveState.deathSaves.failures,
+          },
+        });
+        return;
+      }
+
+      const parsed = createCharacterRequestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        throw new HttpError(400, 'Request validation failed', parsed.error.flatten());
+      }
+      const created = await this.characterService.createForUser(req.authUserId ?? '', parsed.data);
       res.status(201).json(created);
     } catch (err) {
       next(err);

@@ -199,8 +199,24 @@ export interface ItemDto {
   category: ItemCategory;
   source: RuleSource;
   weightLb: number;
-  properties: ItemPropertiesDto;
+  properties?: ItemPropertiesDto;
+  costGp?: number;
+  summary?: string;
+  armorClassBase?: number;
+  armorType?: ArmorType;
+  acBonus?: number;
+  damageDice?: string;
+  damageType?: string;
+  mastery?: string;
 }
+
+export interface InventoryEntry {
+  item: ItemDto;
+  quantity: number;
+  equipped: boolean;
+}
+
+export type AbilityGenerationMode = 'standard' | 'point-buy' | 'manual';
 
 export type AlignmentCode = 'LG' | 'NG' | 'CG' | 'LN' | 'TN' | 'CN' | 'LE' | 'NE' | 'CE';
 
@@ -386,6 +402,37 @@ export interface CharacterDetailDto extends CreateCharacterRequest {
   updatedAt: string;
 }
 
+export interface CreateCharacterDto {
+  name: string;
+  level: number;
+  speciesIndex: string;
+  subspeciesIndex: string | null;
+  classIndex: string;
+  subclassIndex: string | null;
+  backgroundIndex: string;
+  abilityMode?: AbilityGenerationMode;
+  bio: CharacterBioInput;
+  abilityScores: AbilityScoreInput[];
+}
+
+export interface CharacterDto {
+  id: string;
+  userId: string;
+  name: string;
+  level: number;
+  speciesIndex: string;
+  subspeciesIndex: string | null;
+  classIndex: string;
+  subclassIndex: string | null;
+  backgroundIndex: string;
+  abilityMode?: AbilityGenerationMode;
+  bio: CharacterBioInput;
+  abilityScores: AbilityScoreInput[];
+  liveState: CharacterLiveState;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface PatchLiveStateRequest {
   level?: number;
   liveState?: PartialLiveStateDto;
@@ -412,7 +459,6 @@ export interface ClassifiedActionFeaturesDto {
   actions: RulesFeatureDto[];
   bonusActions: RulesFeatureDto[];
 }
-
 export interface ApiErrorResponse {
   error: string;
   message?: string;

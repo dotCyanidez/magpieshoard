@@ -1,16 +1,108 @@
-import type {
-  AlignmentCode,
-  BackgroundDto,
-  ClassDto,
-  SpeciesDto,
-  SpellDto,
-  StoryDto,
+import {
+  ABILITY_KEYS,
+  calculatePointBuyRemaining,
+  calculatePointBuySpent,
+  canDecrementBaseScore,
+  canIncrementBaseScore,
+  createDefaultAbilityScores,
+  deriveAllAbilityScores,
+  deriveCharacterSummary,
+  parseBackgroundAbilityBonuses,
+  POINT_BUY_MIN_SCORE,
+  validatePointBuy,
+  type AbilityGenerationMode,
+  type AbilityKey,
+  type AbilityScoreInput,
+  type AlignmentCode,
+  type BackgroundDto,
+  type CharacterDto,
+  type ClassDto,
+  type CreateCharacterDto,
+  type DerivedAbilityScore,
+  type DerivedCharacterSummary,
+  type InventoryEntry,
+  type ItemDto,
+  type SpeciesDto,
+  type SpellDto,
+  type StoryDto,
 } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
-import { CharacterModel, type ICharacterModel } from '../models/characterModel.js';
+import { CharacterModel, type IBuilderCharacterModel } from '../models/characterModel.js';
+import {
+  DraftStorageModel,
+  type BuilderPartialState,
+  type IDraftStorageModel,
+} from '../models/draftStorageModel.js';
 import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
 
+export type { AbilityGenerationMode };
+
+export type FinishCharacterResult =
+  | { status: 'requires_auth' }
+  | { status: 'saved'; character: CharacterDto }
+  | { status: 'error'; message: string };
+
 type Listener = () => void;
+
+export type EquipmentOption = 'A' | 'B';
+
+const MANUAL_MIN_SCORE = 3;
+const MANUAL_MAX_SCORE = 18;
+
+const CLASS_STARTER_KITS: Readonly<Record<string, Array<{ itemId: string; quantity: number }>>> = {
+  paladin: [
+    { itemId: 'chain-mail', quantity: 1 },
+    { itemId: 'shield', quantity: 1 },
+    { itemId: 'longsword', quantity: 1 },
+    { itemId: 'javelin', quantity: 5 },
+    { itemId: 'holy-symbol', quantity: 1 },
+    { itemId: 'priests-pack', quantity: 1 },
+  ],
+  fighter: [
+    { itemId: 'chain-mail', quantity: 1 },
+    { itemId: 'shield', quantity: 1 },
+    { itemId: 'longsword', quantity: 1 },
+    { itemId: 'explorers-pack', quantity: 1 },
+  ],
+  ranger: [
+    { itemId: 'studded-leather', quantity: 1 },
+    { itemId: 'shortbow', quantity: 1 },
+    { itemId: 'dagger', quantity: 2 },
+    { itemId: 'explorers-pack', quantity: 1 },
+  ],
+  rogue: [
+    { itemId: 'leather-armor', quantity: 1 },
+    { itemId: 'rapier', quantity: 1 },
+    { itemId: 'dagger', quantity: 2 },
+    { itemId: 'thieves-tools', quantity: 1 },
+  ],
+  cleric: [
+    { itemId: 'scale-mail', quantity: 1 },
+    { itemId: 'shield', quantity: 1 },
+    { itemId: 'holy-symbol', quantity: 1 },
+    { itemId: 'priests-pack', quantity: 1 },
+  ],
+  barbarian: [
+    { itemId: 'greataxe', quantity: 1 },
+    { itemId: 'javelin', quantity: 4 },
+    { itemId: 'explorers-pack', quantity: 1 },
+  ],
+};
+
+const DEFAULT_STARTER_KIT: Array<{ itemId: string; quantity: number }> = [
+  { itemId: 'quarterstaff', quantity: 1 },
+  { itemId: 'dagger', quantity: 1 },
+  { itemId: 'explorers-pack', quantity: 1 },
+];
+
+const STANDARD_ARRAY_SCORES: Readonly<Record<AbilityKey, number>> = {
+  STR: 15,
+  DEX: 14,
+  CON: 13,
+  INT: 12,
+  WIS: 10,
+  CHA: 8,
+};
 
 export type AppearanceFields = Pick<
   StoryDto,
@@ -39,6 +131,20 @@ export interface BuilderSnapshot {
   characterName: string;
   story: StoryDto;
   canContinueFromBackground: boolean;
+  abilityMode: AbilityGenerationMode;
+  abilityScores: Record<AbilityKey, AbilityScoreInput>;
+  derivedAbilities: Record<AbilityKey, DerivedAbilityScore>;
+  pointsSpent: number;
+  pointsRemaining: number;
+  canContinueFromAbilities: boolean;
+  itemList: ItemDto[];
+  classEquipmentOption: EquipmentOption;
+  backgroundEquipmentOption: EquipmentOption;
+  customInventoryItemIds: string[];
+  inventory: InventoryEntry[];
+  goldPieces: number;
+  characterSummary: DerivedCharacterSummary;
+  isSaving: boolean;
   isLoading: boolean;
   error: string | null;
 }
@@ -70,7 +176,8 @@ interface BuilderDraftFields {
 
 export class BuilderViewModel {
   private readonly rulesModel: IRulesModel;
-  private readonly characterModel?: ICharacterModel;
+  private readonly draftStorage: IDraftStorageModel;
+  private readonly characterModel: IBuilderCharacterModel;
   private readonly listeners = new Set<Listener>();
   private lastAttemptedEditId: string | null = null;
   private editDraftBackup: BuilderDraftFields | null = null;
@@ -93,12 +200,27 @@ export class BuilderViewModel {
   public characterName = '';
   public story: StoryDto = { ...DEFAULT_STORY };
 
+  public abilityMode: AbilityGenerationMode = 'point-buy';
+  public abilityScores: Record<AbilityKey, AbilityScoreInput> = createDefaultAbilityScores();
+
+  public itemList: ItemDto[] = [];
+  public classEquipmentOption: EquipmentOption = 'A';
+  public backgroundEquipmentOption: EquipmentOption = 'A';
+  public customInventoryItemIds: string[] = [];
+
+  public isSaving = false;
   public isLoading = false;
   public error: string | null = null;
 
-  public constructor(rulesModel: IRulesModel, characterModel?: ICharacterModel) {
+  public constructor(
+    rulesModel: IRulesModel,
+    characterModel: IBuilderCharacterModel = new CharacterModel(),
+    draftStorage: IDraftStorageModel = new DraftStorageModel(),
+  ) {
     this.rulesModel = rulesModel;
     this.characterModel = characterModel;
+    this.draftStorage = draftStorage;
+    this.restorePartialDraft();
   }
 
   public get selectedSpecies(): SpeciesDto | null {
@@ -132,6 +254,109 @@ export class BuilderViewModel {
     );
   }
 
+  public get derivedAbilities(): Record<AbilityKey, DerivedAbilityScore> {
+    return deriveAllAbilityScores(ABILITY_KEYS.map((key) => this.abilityScores[key]));
+  }
+
+  public get pointsSpent(): number {
+    if (this.abilityMode === 'manual') return 0;
+    return calculatePointBuySpent(ABILITY_KEYS.map((key) => this.abilityScores[key]));
+  }
+
+  public get pointsRemaining(): number {
+    if (this.abilityMode === 'manual') return 0;
+    return calculatePointBuyRemaining(ABILITY_KEYS.map((key) => this.abilityScores[key]));
+  }
+
+  public get canContinueFromAbilities(): boolean {
+    if (this.abilityMode === 'manual') {
+      return ABILITY_KEYS.every((key) => {
+        const score = this.abilityScores[key].baseScore;
+        return Number.isInteger(score) && score >= MANUAL_MIN_SCORE && score <= MANUAL_MAX_SCORE;
+      });
+    }
+    return validatePointBuy(ABILITY_KEYS.map((key) => this.abilityScores[key])).valid;
+  }
+
+  public get inventory(): InventoryEntry[] {
+    const byId = new Map(this.itemList.map((item) => [item.id, item]));
+    const entries = new Map<string, InventoryEntry>();
+
+    const addEntry = (itemId: string, quantity: number) => {
+      const item = byId.get(itemId);
+      if (!item) return;
+      const existing = entries.get(itemId);
+      if (existing) {
+        existing.quantity += quantity;
+      } else {
+        entries.set(itemId, {
+          item,
+          quantity,
+          equipped:
+            item.category === 'armor' || item.category === 'shield' || item.category === 'weapon',
+        });
+      }
+    };
+
+    if (this.classEquipmentOption === 'A') {
+      const kit = CLASS_STARTER_KITS[this.selectedClassId ?? 'paladin'] ?? DEFAULT_STARTER_KIT;
+      for (const piece of kit) {
+        addEntry(piece.itemId, piece.quantity);
+      }
+    }
+
+    if (this.backgroundEquipmentOption === 'A') {
+      if (this.selectedBackgroundId === 'criminal') {
+        addEntry('thieves-tools', 1);
+      } else {
+        addEntry('healers-kit', 1);
+      }
+    }
+
+    for (const customId of this.customInventoryItemIds) {
+      addEntry(customId, 1);
+    }
+
+    return Array.from(entries.values());
+  }
+
+  public get goldPieces(): number {
+    const classGold = this.classEquipmentOption === 'A' ? 9 : 150;
+    const bgGold = this.backgroundEquipmentOption === 'A' ? 14 : 50;
+    return classGold + bgGold;
+  }
+
+  public get characterSummary(): DerivedCharacterSummary {
+    const currentInventory = this.inventory;
+    const equippedArmor =
+      currentInventory.find((e) => e.equipped && e.item.category === 'armor')?.item ?? null;
+    const hasShield = currentInventory.some((e) => e.equipped && e.item.category === 'shield');
+
+    const skillProficiencies = [
+      ...(this.selectedBackground?.skillProficiencies ?? []),
+      ...Object.values(this.speciesChoices),
+      ...Object.values(this.classChoices),
+    ];
+
+    const hasToughFeat = Object.values(this.speciesChoices).some((v) =>
+      v.toLowerCase().includes('tough'),
+    );
+
+    return deriveCharacterSummary({
+      level: this.previewLevel,
+      hitDie: this.selectedClass?.hitDie ?? 10,
+      speedFt: this.selectedSpecies?.speedFt ?? 30,
+      abilities: this.abilityScores,
+      savingThrowProficiencies: this.selectedClass?.savingThrowProficiencies ?? [],
+      skillProficiencies,
+      equippedArmor,
+      hasShield,
+      unarmoredDefenseAbility: this.selectedClass?.unarmoredDefenseAbility ?? null,
+      hpBonusPerLevel: hasToughFeat ? 2 : 0,
+      inventory: currentInventory,
+    });
+  }
+
   public subscribe(listener: Listener): () => void {
     this.listeners.add(listener);
     return () => {
@@ -140,6 +365,10 @@ export class BuilderViewModel {
   }
 
   public getSnapshot(): BuilderSnapshot {
+    const abilityScoresCopy = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      abilityScoresCopy[key] = { ...this.abilityScores[key] };
+    }
     return {
       editingCharacterId: this.editingCharacterId,
       speciesList: this.speciesList,
@@ -162,6 +391,20 @@ export class BuilderViewModel {
       characterName: this.characterName,
       story: { ...this.story },
       canContinueFromBackground: this.canContinueFromBackground,
+      abilityMode: this.abilityMode,
+      abilityScores: abilityScoresCopy,
+      derivedAbilities: this.derivedAbilities,
+      pointsSpent: this.pointsSpent,
+      pointsRemaining: this.pointsRemaining,
+      canContinueFromAbilities: this.canContinueFromAbilities,
+      itemList: this.itemList,
+      classEquipmentOption: this.classEquipmentOption,
+      backgroundEquipmentOption: this.backgroundEquipmentOption,
+      customInventoryItemIds: [...this.customInventoryItemIds],
+      inventory: this.inventory,
+      goldPieces: this.goldPieces,
+      characterSummary: this.characterSummary,
+      isSaving: this.isSaving,
       isLoading: this.isLoading,
       error: this.error,
     };
@@ -193,7 +436,7 @@ export class BuilderViewModel {
 
   public async loadCharacterForEdit(characterId: string): Promise<void> {
     if (
-      !this.characterModel ||
+      !this.characterModel.getById ||
       this.editingCharacterId === characterId ||
       this.lastAttemptedEditId === characterId
     ) {
@@ -201,7 +444,7 @@ export class BuilderViewModel {
     }
     this.lastAttemptedEditId = characterId;
     await this.runLoad(async () => {
-      const detail = await this.characterModel!.getById(characterId);
+      const detail = await this.characterModel.getById!(characterId);
       const flattenChoices = (map: Record<string, string[]>): Record<string, string> => {
         const result: Record<string, string> = {};
         for (const [groupId, options] of Object.entries(map)) {
@@ -277,17 +520,51 @@ export class BuilderViewModel {
     this.story = { ...draft.story };
   }
 
+  public async loadItems(): Promise<void> {
+    if (!this.rulesModel.getItems) return;
+    await this.runLoad(async () => {
+      this.itemList = (await this.rulesModel.getItems?.()) ?? [];
+    }, 'Failed to load equipment items');
+  }
+
+  public setClassEquipmentOption(option: EquipmentOption): void {
+    this.classEquipmentOption = option;
+    this.commitUserChange();
+  }
+
+  public setBackgroundEquipmentOption(option: EquipmentOption): void {
+    this.backgroundEquipmentOption = option;
+    this.commitUserChange();
+  }
+
+  public addCustomItem(itemId: string): void {
+    if (!itemId) return;
+    this.customInventoryItemIds = [...this.customInventoryItemIds, itemId];
+    this.commitUserChange();
+  }
+
+  public removeCustomItem(itemId: string): void {
+    const idx = this.customInventoryItemIds.indexOf(itemId);
+    if (idx >= 0) {
+      this.customInventoryItemIds = [
+        ...this.customInventoryItemIds.slice(0, idx),
+        ...this.customInventoryItemIds.slice(idx + 1),
+      ];
+      this.commitUserChange();
+    }
+  }
+
   public selectSpecies(speciesId: string): void {
     if (this.selectedSpeciesId !== speciesId) {
       this.selectedSpeciesId = speciesId;
       this.speciesChoices = {};
-      this.notify();
+      this.commitUserChange();
     }
   }
 
   public setSpeciesChoice(groupId: string, optionId: string): void {
     this.speciesChoices = { ...this.speciesChoices, [groupId]: optionId };
-    this.notify();
+    this.commitUserChange();
   }
 
   public selectClass(classId: string): void {
@@ -295,43 +572,153 @@ export class BuilderViewModel {
       this.selectedClassId = classId;
       this.classChoices = {};
       this.selectedSpellIds = [];
-      this.notify();
+      this.commitUserChange();
     }
   }
 
   public setPreviewLevel(level: number): void {
     this.previewLevel = Math.min(20, Math.max(1, Math.trunc(level)));
-    this.notify();
+    this.commitUserChange();
   }
 
   public setClassChoice(groupId: string, optionId: string): void {
     this.classChoices = { ...this.classChoices, [groupId]: optionId };
-    this.notify();
+    this.commitUserChange();
   }
 
   public toggleSpell(spellId: string): void {
     this.selectedSpellIds = this.selectedSpellIds.includes(spellId)
       ? this.selectedSpellIds.filter((id) => id !== spellId)
       : [...this.selectedSpellIds, spellId];
-    this.notify();
+    this.commitUserChange();
   }
 
   public selectBackground(backgroundId: string): void {
     if (this.selectedBackgroundId !== backgroundId) {
       this.selectedBackgroundId = backgroundId;
       this.backgroundChoices = {};
-      this.notify();
+      this.syncBackgroundAbilityBonuses();
+      this.commitUserChange();
     }
   }
 
   public setBackgroundChoice(groupId: string, optionId: string): void {
     this.backgroundChoices = { ...this.backgroundChoices, [groupId]: optionId };
-    this.notify();
+    this.syncBackgroundAbilityBonuses();
+    this.commitUserChange();
+  }
+
+  public setAbilityMode(mode: AbilityGenerationMode): void {
+    this.abilityMode = mode;
+    if (mode === 'standard') {
+      this.applyStandardArray();
+      return;
+    }
+    if (mode === 'point-buy') {
+      this.resetAbilities();
+      return;
+    }
+    this.commitUserChange();
+  }
+
+  public incrementAbility(ability: AbilityKey): void {
+    const current = this.abilityScores[ability];
+    const allowed =
+      this.abilityMode === 'manual'
+        ? current.baseScore < MANUAL_MAX_SCORE
+        : canIncrementBaseScore(current.baseScore, this.pointsRemaining);
+    if (!allowed) {
+      return;
+    }
+    this.abilityScores = {
+      ...this.abilityScores,
+      [ability]: { ...current, baseScore: current.baseScore + 1 },
+    };
+    this.commitUserChange();
+  }
+
+  public decrementAbility(ability: AbilityKey): void {
+    const current = this.abilityScores[ability];
+    const allowed =
+      this.abilityMode === 'manual'
+        ? current.baseScore > MANUAL_MIN_SCORE
+        : canDecrementBaseScore(current.baseScore);
+    if (!allowed) {
+      return;
+    }
+    this.abilityScores = {
+      ...this.abilityScores,
+      [ability]: { ...current, baseScore: current.baseScore - 1 },
+    };
+    this.commitUserChange();
+  }
+
+  public setAbilityOtherModifier(ability: AbilityKey, value: number): void {
+    const clamped = Number.isFinite(value) ? Math.min(10, Math.max(-10, Math.trunc(value))) : 0;
+    this.abilityScores = {
+      ...this.abilityScores,
+      [ability]: { ...this.abilityScores[ability], otherModifier: clamped },
+    };
+    this.commitUserChange();
+  }
+
+  public setAbilityOverrideScore(ability: AbilityKey, value: number | null): void {
+    const overrideScore =
+      value === null || !Number.isFinite(value)
+        ? null
+        : Math.min(30, Math.max(1, Math.trunc(value)));
+    this.abilityScores = {
+      ...this.abilityScores,
+      [ability]: { ...this.abilityScores[ability], overrideScore },
+    };
+    this.commitUserChange();
+  }
+
+  public applyStandardArray(): void {
+    const next = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      next[key] = {
+        ...this.abilityScores[key],
+        baseScore: STANDARD_ARRAY_SCORES[key],
+      };
+    }
+    this.abilityScores = next;
+    this.commitUserChange();
+  }
+
+  public resetAbilities(): void {
+    const next = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      next[key] = {
+        ...this.abilityScores[key],
+        baseScore: POINT_BUY_MIN_SCORE,
+        otherModifier: 0,
+        overrideScore: null,
+      };
+    }
+    this.abilityScores = next;
+    this.commitUserChange();
+  }
+
+  private syncBackgroundAbilityBonuses(): void {
+    const bg = this.selectedBackground;
+    const bonusGroup = bg?.choices.find((g) => g.id.includes('ability-bonus'));
+    const chosenOptionId = bonusGroup ? this.backgroundChoices[bonusGroup.id] : undefined;
+    const parsed = parseBackgroundAbilityBonuses(chosenOptionId);
+
+    const next = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      next[key] = {
+        ...this.abilityScores[key],
+        bonus: parsed[key] ?? 0,
+      };
+    }
+    this.abilityScores = next;
   }
 
   public setCharacterName(name: string): void {
     this.characterName = name.slice(0, 80);
-    this.notify();
+    this.commitUserChange();
   }
 
   public setUseAlignment(useAlignment: boolean): void {
@@ -340,21 +727,175 @@ export class BuilderViewModel {
       useAlignment,
       alignment: useAlignment ? this.story.alignment : null,
     };
-    this.notify();
+    this.commitUserChange();
   }
 
   public setAlignment(alignment: AlignmentCode | null): void {
     this.story = { ...this.story, alignment };
-    this.notify();
+    this.commitUserChange();
   }
 
   public updateAppearance(fields: Partial<AppearanceFields>): void {
     this.story = { ...this.story, ...fields };
-    this.notify();
+    this.commitUserChange();
   }
 
   public setBackstory(backstory: string): void {
     this.story = { ...this.story, backstory: backstory.slice(0, 5000) };
+    this.commitUserChange();
+  }
+
+  public buildCreatePayload(): CreateCharacterDto {
+    return {
+      name: this.characterName.trim() || 'Unnamed Adventurer',
+      level: this.previewLevel,
+      speciesIndex: this.selectedSpeciesId ?? 'human',
+      subspeciesIndex: null,
+      classIndex: this.selectedClassId ?? 'paladin',
+      subclassIndex: null,
+      backgroundIndex: this.selectedBackgroundId ?? 'soldier',
+      abilityMode: this.abilityMode,
+      bio: {
+        useAlignment: this.story.useAlignment,
+        alignmentIndex: this.story.useAlignment ? this.story.alignment : null,
+        hair: this.story.hair.trim() || null,
+        skin: this.story.skin.trim() || null,
+        eyes: this.story.eyes.trim() || null,
+        height: this.story.height.trim() || null,
+        age: this.story.age.trim() || null,
+        gender: this.story.gender.trim() || null,
+        backstory: this.story.backstory.trim() || null,
+      },
+      abilityScores: ABILITY_KEYS.map((key) => ({ ...this.abilityScores[key] })),
+    };
+  }
+
+  public async finishAndOpenSheet(isAuthenticated: boolean): Promise<FinishCharacterResult> {
+    const payload = this.buildCreatePayload();
+
+    if (!isAuthenticated) {
+      this.draftStorage.save({
+        payload,
+        pendingAutoSave: true,
+        savedAt: new Date().toISOString(),
+        builderState: this.buildPartialState(),
+      });
+      return { status: 'requires_auth' };
+    }
+
+    this.isSaving = true;
+    this.error = null;
+    this.notify();
+
+    try {
+      const character = await this.characterModel.create(payload);
+      this.draftStorage.clear();
+      return { status: 'saved', character };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to save character';
+      this.error = message;
+      return { status: 'error', message };
+    } finally {
+      this.isSaving = false;
+      this.notify();
+    }
+  }
+
+  public async completePendingAutoSave(): Promise<CharacterDto | null> {
+    const draft = this.draftStorage.load();
+    if (!draft?.pendingAutoSave) {
+      return null;
+    }
+
+    this.isSaving = true;
+    this.error = null;
+    this.notify();
+
+    try {
+      const character = await this.characterModel.create(draft.payload);
+      this.draftStorage.clear();
+      return character;
+    } catch (err) {
+      this.error = err instanceof Error ? err.message : 'Failed to auto-save character draft';
+      return null;
+    } finally {
+      this.isSaving = false;
+      this.notify();
+    }
+  }
+
+  private buildPartialState(): BuilderPartialState {
+    const abilityScoresCopy = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      abilityScoresCopy[key] = { ...this.abilityScores[key] };
+    }
+    return {
+      selectedSpeciesId: this.selectedSpeciesId,
+      speciesChoices: { ...this.speciesChoices },
+      selectedClassId: this.selectedClassId,
+      previewLevel: this.previewLevel,
+      classChoices: { ...this.classChoices },
+      selectedSpellIds: [...this.selectedSpellIds],
+      selectedBackgroundId: this.selectedBackgroundId,
+      backgroundChoices: { ...this.backgroundChoices },
+      characterName: this.characterName,
+      story: { ...this.story },
+      abilityMode: this.abilityMode,
+      abilityScores: abilityScoresCopy,
+      classEquipmentOption: this.classEquipmentOption,
+      backgroundEquipmentOption: this.backgroundEquipmentOption,
+      customInventoryItemIds: [...this.customInventoryItemIds],
+    };
+  }
+
+  private persistPartialDraft(): void {
+    const existing = this.draftStorage.load();
+    this.draftStorage.save({
+      payload: this.buildCreatePayload(),
+      pendingAutoSave: existing?.pendingAutoSave ?? false,
+      savedAt: new Date().toISOString(),
+      builderState: this.buildPartialState(),
+    });
+  }
+
+  private restorePartialDraft(): void {
+    const saved = this.draftStorage.load()?.builderState;
+    if (!saved) return;
+
+    this.selectedSpeciesId = saved.selectedSpeciesId ?? null;
+    this.speciesChoices = saved.speciesChoices ? { ...saved.speciesChoices } : {};
+    this.selectedClassId = saved.selectedClassId ?? null;
+    this.previewLevel =
+      typeof saved.previewLevel === 'number'
+        ? Math.min(20, Math.max(1, Math.trunc(saved.previewLevel)))
+        : 1;
+    this.classChoices = saved.classChoices ? { ...saved.classChoices } : {};
+    this.selectedSpellIds = Array.isArray(saved.selectedSpellIds)
+      ? [...saved.selectedSpellIds]
+      : [];
+    this.selectedBackgroundId = saved.selectedBackgroundId ?? null;
+    this.backgroundChoices = saved.backgroundChoices ? { ...saved.backgroundChoices } : {};
+    this.characterName = typeof saved.characterName === 'string' ? saved.characterName : '';
+    this.story = saved.story ? { ...DEFAULT_STORY, ...saved.story } : { ...DEFAULT_STORY };
+    this.abilityMode = saved.abilityMode ?? 'point-buy';
+    if (saved.abilityScores) {
+      const restored = createDefaultAbilityScores();
+      for (const key of ABILITY_KEYS) {
+        if (saved.abilityScores[key]) {
+          restored[key] = { ...restored[key], ...saved.abilityScores[key] };
+        }
+      }
+      this.abilityScores = restored;
+    }
+    this.classEquipmentOption = saved.classEquipmentOption ?? 'A';
+    this.backgroundEquipmentOption = saved.backgroundEquipmentOption ?? 'A';
+    this.customInventoryItemIds = Array.isArray(saved.customInventoryItemIds)
+      ? [...saved.customInventoryItemIds]
+      : [];
+  }
+
+  private commitUserChange(): void {
+    this.persistPartialDraft();
     this.notify();
   }
 

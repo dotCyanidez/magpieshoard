@@ -25,12 +25,12 @@
 
   /* Typography Families */
   --mh-font-ui: 'DM Sans', system-ui, -apple-system, sans-serif;
-  --mh-font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --mh-font-display: 'EB Garamond', Georgia, 'Times New Roman', serif;
 
   /* Layout */
   --mh-radius-sm: 6px;
   --mh-radius-md: 8px;
   --mh-radius-lg: 12px;
-  --mh-nav-height: 64px;
+  --mh-nav-height: 68px;
   --mh-max-width: 1280px;
 }
