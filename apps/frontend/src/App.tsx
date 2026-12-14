@@ -42,7 +42,9 @@ function AppRoutes() {
   const { vm: rosterVm, state: rosterState } = useRosterViewModel();
   const { vm: rulesVm, state: rulesState } = useRulesViewModel();
   const { vm: sheetVm, state: sheetState } = useCharacterSheetViewModel();
-  const { vm: tourVm, state: tourState } = useGuidedTourViewModel(location.pathname);
+  const isEditMode =
+    Boolean(builderState.editingCharacterId) || new URLSearchParams(location.search).has('edit');
+  const { vm: tourVm, state: tourState } = useGuidedTourViewModel(location.pathname, isEditMode);
   const autoSaveInFlightRef = useRef(false);
 
   const handleLoadCharacterForEdit = useCallback(
@@ -55,6 +57,33 @@ function AppRoutes() {
   const handleClearEditingCharacter = useCallback(() => {
     builderVm.clearEditingCharacter();
   }, [builderVm]);
+
+  const handleLoadClasses = useCallback(() => {
+    void builderVm.loadClasses();
+  }, [builderVm]);
+
+  const handleLoadSpells = useCallback(
+    (id: string) => {
+      void builderVm.loadSpells(id);
+    },
+    [builderVm],
+  );
+
+  const handleLoadBackgrounds = useCallback(() => {
+    void builderVm.loadBackgrounds();
+  }, [builderVm]);
+
+  const handleLoadItems = useCallback(() => {
+    void builderVm.loadItems();
+  }, [builderVm]);
+
+  const handleSignOut = useCallback(() => {
+    void authVm.logout().finally(() => {
+      rosterVm.reset();
+      sheetVm.reset();
+      builderVm.clearEditingCharacter();
+    });
+  }, [authVm, rosterVm, sheetVm, builderVm]);
 
   useEffect(() => {
     const handleOpenGuide = () => {
@@ -129,7 +158,7 @@ function AppRoutes() {
       <GlobalNav
         user={authState.user}
         onOpenSignIn={() => authVm.openModal('login')}
-        onSignOut={() => void authVm.logout()}
+        onSignOut={handleSignOut}
       />
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -177,7 +206,7 @@ function AppRoutes() {
               editingCharacterId={builderState.editingCharacterId}
               isLoading={builderState.isLoading}
               error={builderState.error}
-              onLoadClasses={() => void builderVm.loadClasses()}
+              onLoadClasses={handleLoadClasses}
               onSelectClass={(id) => builderVm.selectClass(id)}
               onSetCharacterName={(name) => builderVm.setCharacterName(name)}
             />
@@ -197,8 +226,8 @@ function AppRoutes() {
               editingCharacterId={builderState.editingCharacterId}
               canContinue={builderState.canContinueFromClass}
               isLoading={builderState.isLoading}
-              onLoadClasses={() => void builderVm.loadClasses()}
-              onLoadSpells={(id) => void builderVm.loadSpells(id)}
+              onLoadClasses={handleLoadClasses}
+              onLoadSpells={handleLoadSpells}
               onSelectClass={(id) => builderVm.selectClass(id)}
               onSetLevel={(lv) => builderVm.setPreviewLevel(lv)}
               onSetChoice={(groupId, optionId) => builderVm.setClassChoice(groupId, optionId)}
@@ -219,7 +248,7 @@ function AppRoutes() {
               story={builderState.story}
               canContinue={builderState.canContinueFromBackground}
               isLoading={builderState.isLoading}
-              onLoadBackgrounds={() => void builderVm.loadBackgrounds()}
+              onLoadBackgrounds={handleLoadBackgrounds}
               onSelectBackground={(id) => builderVm.selectBackground(id)}
               onSetChoice={(groupId, optionId) => builderVm.setBackgroundChoice(groupId, optionId)}
               onSetCharacterName={(name) => builderVm.setCharacterName(name)}
@@ -269,7 +298,7 @@ function AppRoutes() {
               totalWeightLb={builderState.characterSummary.totalWeightLb}
               carryCapacityLb={builderState.characterSummary.carryCapacityLb}
               isLoading={builderState.isLoading}
-              onLoadItems={() => void builderVm.loadItems()}
+              onLoadItems={handleLoadItems}
               onSelectClassOption={(opt) => builderVm.setClassEquipmentOption(opt)}
               onSelectBackgroundOption={(opt) => builderVm.setBackgroundEquipmentOption(opt)}
               onAddCustomItem={(id) => builderVm.addCustomItem(id)}
@@ -331,7 +360,10 @@ function AppRoutes() {
       <AuthModal
         state={authState}
         googleOAuthUrl={authVm.getGoogleOAuthUrl('/characters')}
-        onClose={() => authVm.closeModal()}
+        onClose={() => {
+          builderVm.clearPendingAutoSave();
+          authVm.closeModal();
+        }}
         onModeChange={(mode) => authVm.setMode(mode)}
         onLogin={(email, password) => authVm.login(email, password)}
         onRegister={(email, password, displayName) => authVm.register(email, password, displayName)}

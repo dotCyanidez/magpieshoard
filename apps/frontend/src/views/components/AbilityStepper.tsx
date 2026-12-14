@@ -1,5 +1,5 @@
 import type { AbilityKey, DerivedAbilityScore } from '@magpies-hoard/domain';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 export interface AbilityMeta {
   key: AbilityKey;
@@ -75,9 +75,20 @@ export function AbilityStepper({
   onChangeOverrideScore,
 }: AbilityStepperProps) {
   const [showBonusTip, setShowBonusTip] = useState(false);
+  const [otherDraft, setOtherDraft] = useState(() =>
+    derived.otherModifier === 0 ? '' : String(derived.otherModifier),
+  );
   const tooltipId = useId();
   const otherId = useId();
   const overrideId = useId();
+
+  useEffect(() => {
+    setOtherDraft((prev) => {
+      const expected = derived.otherModifier === 0 ? '' : String(derived.otherModifier);
+      if (prev === '-' && derived.otherModifier === 0) return prev;
+      return expected;
+    });
+  }, [derived.otherModifier]);
 
   const meta = ABILITY_META[derived.ability];
   const hasBonus = derived.bonus > 0;
@@ -198,23 +209,30 @@ export function AbilityStepper({
           </label>
           <input
             id={otherId}
-            type="number"
-            min={-10}
-            max={10}
+            type="text"
+            inputMode="numeric"
             className="mh-ability-input-row__input"
             placeholder="--"
             aria-label={`Other Modifier (${meta.titleCase})`}
-            value={derived.otherModifier === 0 ? '' : String(derived.otherModifier)}
+            value={otherDraft}
             onChange={(e) => {
               const raw = e.target.value.trim();
-              if (raw === '') {
-                onChangeOtherModifier(0);
+              if (raw === '' || raw === '-') {
+                setOtherDraft(raw);
+                if (raw === '') {
+                  onChangeOtherModifier(0);
+                }
                 return;
               }
-              const parsed = Number.parseInt(raw, 10);
-              if (!Number.isNaN(parsed)) {
-                onChangeOtherModifier(parsed);
+              if (/^-?\d+$/.test(raw)) {
+                const parsed = Number.parseInt(raw, 10);
+                const clamped = Math.max(-10, Math.min(10, parsed));
+                setOtherDraft(String(clamped));
+                onChangeOtherModifier(clamped);
               }
+            }}
+            onBlur={() => {
+              setOtherDraft(derived.otherModifier === 0 ? '' : String(derived.otherModifier));
             }}
           />
         </div>
