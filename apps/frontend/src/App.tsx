@@ -39,6 +39,7 @@ import { ClassCreatorPage } from './views/pages/homebrew/ClassCreatorPage';
 import { ClassOverviewPage } from './views/pages/homebrew/ClassOverviewPage';
 import { FeatCreatorPage } from './views/pages/homebrew/FeatCreatorPage';
 import { FeatOverviewPage } from './views/pages/homebrew/FeatOverviewPage';
+import { HomebrewDetailPage } from './views/pages/homebrew/HomebrewDetailPage';
 import { HomebrewHubPage } from './views/pages/homebrew/HomebrewHubPage';
 import { ItemCreatorPage } from './views/pages/homebrew/ItemCreatorPage';
 import { ItemOverviewPage } from './views/pages/homebrew/ItemOverviewPage';
@@ -164,9 +165,17 @@ function AppRoutes() {
     void authVm.logout().finally(() => {
       rosterVm.reset();
       sheetVm.reset();
+      homebrewVm.reset();
       builderVm.clearEditingCharacter();
     });
-  }, [authVm, rosterVm, sheetVm, builderVm]);
+  }, [authVm, rosterVm, sheetVm, homebrewVm, builderVm]);
+
+  const handleLoadHomebrewEntry = useCallback(
+    (id: string) => {
+      void homebrewVm.loadEntryById(id);
+    },
+    [homebrewVm],
+  );
 
   useEffect(() => {
     const handleOpenGuide = () => {
@@ -302,6 +311,8 @@ function AppRoutes() {
               classList={builderState.classList}
               selectedClass={builderState.selectedClass}
               spellList={builderState.spellList}
+              maxSpellSlotLevel={builderState.maxSpellSlotLevel}
+              eligibleSpells={builderState.eligibleSpells}
               previewLevel={builderState.previewLevel}
               classChoices={builderState.classChoices}
               selectedSpellIds={builderState.selectedSpellIds}
@@ -376,6 +387,7 @@ function AppRoutes() {
               inventory={builderState.inventory}
               classEquipmentOption={builderState.classEquipmentOption}
               backgroundEquipmentOption={builderState.backgroundEquipmentOption}
+              classOptionALabel={builderState.classOptionALabel}
               customInventoryItemIds={builderState.customInventoryItemIds}
               goldPieces={builderState.goldPieces}
               totalWeightLb={builderState.characterSummary.totalWeightLb}
@@ -440,6 +452,7 @@ function AppRoutes() {
           path="/homebrew"
           element={
             <MyHomebrewPage
+              user={authState.user}
               items={homebrewState.items}
               filteredItems={homebrewState.filteredItems}
               typeCounts={homebrewState.typeCounts}
@@ -452,6 +465,7 @@ function AppRoutes() {
               onTypeFilterChange={(filter) => homebrewVm.setTypeFilter(filter)}
               onSearchChange={(query) => homebrewVm.setSearchQuery(query)}
               onDeleteHomebrew={(id) => homebrewVm.deleteHomebrew(id)}
+              onOpenSignIn={() => authVm.openModal('login')}
             />
           }
         />
@@ -764,7 +778,7 @@ function AppRoutes() {
               featureDraft={subclassCreatorState.featureDraft}
               activeAttachmentModal={subclassCreatorState.activeAttachmentModal}
               editingAttachment={subclassCreatorState.editingAttachment}
-              onStartNewFeature={() => handleStartNewSubclassFeature()}
+              onStartNewFeature={handleStartNewSubclassFeature}
               onStartEditFeature={handleStartEditSubclassFeature}
               onUpdateFeatureDraft={(partial) => subclassCreatorVm.updateFeatureDraft(partial)}
               onOpenAttachmentModal={(cat) => subclassCreatorVm.openAttachmentModal(cat)}
@@ -819,7 +833,7 @@ function AppRoutes() {
               featureDraft={subclassCreatorState.featureDraft}
               activeAttachmentModal={subclassCreatorState.activeAttachmentModal}
               editingAttachment={subclassCreatorState.editingAttachment}
-              onStartNewFeature={() => handleStartNewSubclassFeature()}
+              onStartNewFeature={handleStartNewSubclassFeature}
               onStartEditFeature={handleStartEditSubclassFeature}
               onUpdateFeatureDraft={(partial) => subclassCreatorVm.updateFeatureDraft(partial)}
               onOpenAttachmentModal={(cat) => subclassCreatorVm.openAttachmentModal(cat)}
@@ -1106,6 +1120,21 @@ function AppRoutes() {
           }
         />
         <Route path="/homebrew/new/:type" element={<PlaceholderRoute title="Homebrew Creator" />} />
+        <Route
+          path="/homebrew/:homebrewId"
+          element={
+            <HomebrewDetailPage
+              entry={homebrewState.selectedEntry}
+              isLoading={homebrewState.isLoading}
+              isSaving={homebrewState.isSaving}
+              deletingId={homebrewState.deletingId}
+              error={homebrewState.error}
+              onLoadEntry={handleLoadHomebrewEntry}
+              onUpdateEntry={(id, input) => homebrewVm.updateEntry(id, input)}
+              onDeleteEntry={(id) => homebrewVm.deleteHomebrew(id)}
+            />
+          }
+        />
         <Route path="/homebrew/*" element={<PlaceholderRoute title="Homebrew Forge" />} />
         <Route path="/rules" element={<RulesPage vm={rulesVm} state={rulesState} />} />
       </Routes>

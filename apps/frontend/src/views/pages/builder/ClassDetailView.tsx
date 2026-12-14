@@ -18,6 +18,8 @@ export interface ClassDetailViewProps {
   classList: ClassDto[];
   selectedClass: ClassDto | null;
   spellList: SpellDto[];
+  maxSpellSlotLevel?: number;
+  eligibleSpells?: SpellDto[];
   previewLevel: number;
   classChoices: Record<string, string>;
   selectedSpellIds: string[];
@@ -38,6 +40,8 @@ export function ClassDetailView({
   classList,
   selectedClass,
   spellList,
+  maxSpellSlotLevel = 0,
+  eligibleSpells: eligibleSpellsProp,
   previewLevel,
   classChoices,
   selectedSpellIds,
@@ -197,18 +201,8 @@ export function ClassDetailView({
                   {activeClass.spellcastingAbility &&
                     spellList.length > 0 &&
                     (() => {
-                      const prog = activeClass.spellcastingProgression;
-                      const maxSlotLevel =
-                        prog === 'full'
-                          ? Math.min(9, Math.ceil(previewLevel / 2))
-                          : prog === 'pact'
-                            ? Math.min(5, Math.ceil(previewLevel / 2))
-                            : prog === 'half'
-                              ? Math.min(5, Math.ceil(previewLevel / 4))
-                              : 0;
-                      const eligibleSpells = spellList.filter(
-                        (s) => s.level === 0 || s.level <= maxSlotLevel,
-                      );
+                      const eligibleSpells = eligibleSpellsProp ?? spellList;
+                      const maxSlotLevel = maxSpellSlotLevel;
                       if (eligibleSpells.length === 0) return null;
                       const selectedSpells = eligibleSpells.filter((s) =>
                         selectedSpellIds.includes(s.id),

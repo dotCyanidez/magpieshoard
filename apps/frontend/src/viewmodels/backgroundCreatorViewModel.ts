@@ -331,7 +331,6 @@ export class BackgroundCreatorViewModel {
   public startEditFeature(featureId: string): void {
     const existing = this.draft.features.find((feature) => feature.id === featureId);
     if (!existing) {
-      this.startNewFeature();
       return;
     }
 

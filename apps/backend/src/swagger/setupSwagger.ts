@@ -32,5 +32,9 @@ export function mountSwaggerUi(app: Express): void {
     res.json(openApiDoc);
   });
 
+  app.get('/api/openapi.json', (_req, res) => {
+    res.json(openApiDoc);
+  });
+
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDoc));
 }

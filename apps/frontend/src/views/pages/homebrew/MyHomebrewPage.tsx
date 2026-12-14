@@ -1,9 +1,10 @@
-import type { HomebrewEntryDto, HomebrewType } from '@magpies-hoard/domain';
+import type { HomebrewEntryDto, HomebrewType, UserDto } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { HomebrewTypeCounts, HomebrewTypeFilter } from '../../../viewmodels/homebrewViewModel';
 
 export interface MyHomebrewPageProps {
+  user?: UserDto | null;
   items: HomebrewEntryDto[];
   filteredItems: HomebrewEntryDto[];
   typeCounts: HomebrewTypeCounts;
@@ -16,6 +17,7 @@ export interface MyHomebrewPageProps {
   onTypeFilterChange: (filter: HomebrewTypeFilter) => void;
   onSearchChange: (query: string) => void;
   onDeleteHomebrew: (id: string) => Promise<boolean> | void;
+  onOpenSignIn?: () => void;
 }
 
 const TYPE_BADGE_LABELS: Record<HomebrewType, string> = {
@@ -64,12 +66,25 @@ function formatVaultMetadata(entry: HomebrewEntryDto): string {
       const parts: string[] = [];
       if (typeof payload.hitDie === 'number' && payload.hitDie > 0) {
         parts.push(`d${payload.hitDie} Hit Die`);
+      } else if (typeof payload.hitDie === 'string' && payload.hitDie.trim()) {
+        const normalizedDie = payload.hitDie.trim().toLowerCase().startsWith('d')
+          ? payload.hitDie.trim()
+          : `d${payload.hitDie.trim()}`;
+        parts.push(`${normalizedDie} Hit Die`);
       }
-      if (typeof payload.casterType === 'string' && payload.casterType.trim()) {
-        parts.push(payload.casterType.trim());
+      const casterLabel =
+        typeof payload.casterType === 'string' && payload.casterType.trim()
+          ? payload.casterType.trim()
+          : typeof payload.spellcasting === 'string' && payload.spellcasting.trim()
+            ? payload.spellcasting.trim()
+            : '';
+      if (casterLabel) {
+        parts.push(casterLabel);
       }
       if (Array.isArray(payload.primaryAbilities) && payload.primaryAbilities.length > 0) {
         parts.push(payload.primaryAbilities.join(' / '));
+      } else if (typeof payload.keyStats === 'string' && payload.keyStats.trim()) {
+        parts.push(payload.keyStats.trim());
       }
       return parts.length > 0 ? parts.join(' · ') : 'L1–20 Custom Class';
     }
@@ -147,6 +162,7 @@ function formatVaultMetadata(entry: HomebrewEntryDto): string {
 }
 
 export function MyHomebrewPage({
+  user = null,
   items,
   filteredItems,
   typeCounts,
@@ -159,16 +175,18 @@ export function MyHomebrewPage({
   onTypeFilterChange,
   onSearchChange,
   onDeleteHomebrew,
+  onOpenSignIn,
 }: MyHomebrewPageProps) {
   const [pendingDelete, setPendingDelete] = useState<HomebrewEntryDto | null>(null);
 
   useEffect(() => {
     onLoadHomebrew();
-  }, [onLoadHomebrew]);
+  }, [onLoadHomebrew, user]);
 
   const totalCount = items.length;
   const visibleCount = filteredItems.length;
   const hasSavedItems = totalCount > 0;
+  const isAuthError = Boolean(!user && error && /not authenticated|unauthorized|401/i.test(error));
 
   const handleConfirmDelete = async () => {
     if (!pendingDelete) {
@@ -276,109 +294,129 @@ export function MyHomebrewPage({
         </section>
       )}
 
-      {error && (
-        <p className="mh-modal__error mh-vault__error" role="alert">
-          {error}
-        </p>
-      )}
-
-      <p className="mh-homebrew__counter">YOUR CREATIONS &nbsp;/&nbsp; {visibleCount}</p>
-
-      {!hasSavedItems ? (
-        <>
-          <section
-            className="mh-homebrew__empty-card"
-            aria-label="Empty homebrew vault"
-            aria-busy={isLoading}
-          >
-            <div className="mh-homebrew__emblem">
-              <img
-                src="/assets/golden-d20-emblem.svg"
-                alt="Golden d20 emblem"
-                width={64}
-                height={64}
-              />
-            </div>
-
-            <h2 className="mh-homebrew__empty-title">What will you forge next?</h2>
-
-            <p className="mh-homebrew__empty-body">
-              Oh no! Your homebrew vault is empty — forge your first species, class, subclass, item,
-              or feat step by step.
-            </p>
-
-            <Link to="/homebrew/new" className="mh-homebrew__empty-cta">
-              Start a new homebrew →
-            </Link>
-          </section>
-
-          <aside className="mh-homebrew__tip-banner" aria-label="Homebrew guidance">
-            <p className="mh-homebrew__tip-title">An idea is all you need.</p>
-            <p className="mh-homebrew__tip-body">
-              Start from scratch or copy an official SRD 5.2 template — every homebrew creation
-              plugs cleanly into your character sheets without digital dice.
-            </p>
-          </aside>
-        </>
-      ) : filteredItems.length === 0 ? (
-        <section className="mh-vault__no-matches" aria-label="No matching homebrew creations">
-          <h2 className="mh-vault__no-matches-title">No creations match your current filters</h2>
-          <p className="mh-vault__no-matches-body">
-            Try clearing your search or switching back to all categories to view your saved vault.
+      {isAuthError ? (
+        <section className="mh-homebrew__empty-card" aria-label="Sign in required">
+          <h2 className="mh-homebrew__empty-title">Sign in to open your homebrew vault</h2>
+          <p className="mh-homebrew__empty-body">
+            Your private homebrew creations stay safely tied to your account.
           </p>
-          <button type="button" className="mh-vault__clear-btn" onClick={handleClearFilters}>
-            Clear filters
-          </button>
+          {onOpenSignIn ? (
+            <button type="button" className="mh-homebrew__empty-cta" onClick={onOpenSignIn}>
+              Sign in to My Homebrew →
+            </button>
+          ) : null}
         </section>
       ) : (
-        <section
-          className="mh-vault__grid"
-          aria-label="Saved homebrew creations"
-          aria-busy={isLoading}
-        >
-          {filteredItems.map((entry) => {
-            const isDeleting = deletingId === entry.id;
-            const summaryText = (entry.shortDescription ?? '').trim() || entry.description.trim();
+        <>
+          {error ? (
+            <p className="mh-modal__error mh-vault__error" role="alert">
+              {error}
+            </p>
+          ) : null}
 
-            return (
-              <article key={entry.id} className="mh-vault-card">
-                <div className="mh-vault-card__top">
-                  <span className="mh-vault-card__badge">{TYPE_BADGE_LABELS[entry.type]}</span>
-                  <span className="mh-vault-card__status">● Active in Builder</span>
+          <p className="mh-homebrew__counter">YOUR CREATIONS &nbsp;/&nbsp; {visibleCount}</p>
+
+          {!hasSavedItems ? (
+            <>
+              <section
+                className="mh-homebrew__empty-card"
+                aria-label="Empty homebrew vault"
+                aria-busy={isLoading}
+              >
+                <div className="mh-homebrew__emblem">
+                  <img
+                    src="/assets/golden-d20-emblem.svg"
+                    alt="Golden d20 emblem"
+                    width={64}
+                    height={64}
+                  />
                 </div>
 
-                <h2 className="mh-vault-card__title">{entry.name}</h2>
+                <h2 className="mh-homebrew__empty-title">What will you forge next?</h2>
 
-                <p className="mh-vault-card__meta">{formatVaultMetadata(entry)}</p>
+                <p className="mh-homebrew__empty-body">
+                  Oh no! Your homebrew vault is empty — forge your first species, class, subclass,
+                  item, or feat step by step.
+                </p>
 
-                <p className="mh-vault-card__desc">{summaryText}</p>
+                <Link to="/homebrew/new" className="mh-homebrew__empty-cta">
+                  Start a new homebrew →
+                </Link>
+              </section>
 
-                <div className="mh-vault-card__actions">
-                  <Link
-                    to={`/homebrew/${entry.id}`}
-                    className="mh-vault-card__btn mh-vault-card__btn--view"
-                  >
-                    View ↗
-                  </Link>
-                  <Link
-                    to={`/homebrew/new/${entry.type}?edit=${entry.id}`}
-                    className="mh-vault-card__btn mh-vault-card__btn--secondary"
-                  >
-                    Edit
-                  </Link>
-                  <button
-                    type="button"
-                    className="mh-vault-card__btn mh-vault-card__btn--secondary"
-                    disabled={isDeleting}
-                    onClick={() => setPendingDelete(entry)}
-                  >
-                    {isDeleting ? 'Deleting…' : 'Delete'}
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </section>
+              <aside className="mh-homebrew__tip-banner" aria-label="Homebrew guidance">
+                <p className="mh-homebrew__tip-title">An idea is all you need.</p>
+                <p className="mh-homebrew__tip-body">
+                  Start from scratch or copy an official SRD 5.2 template — every homebrew creation
+                  plugs cleanly into your character sheets without digital dice.
+                </p>
+              </aside>
+            </>
+          ) : filteredItems.length === 0 ? (
+            <section className="mh-vault__no-matches" aria-label="No matching homebrew creations">
+              <h2 className="mh-vault__no-matches-title">
+                No creations match your current filters
+              </h2>
+              <p className="mh-vault__no-matches-body">
+                Try clearing your search or switching back to all categories to view your saved
+                vault.
+              </p>
+              <button type="button" className="mh-vault__clear-btn" onClick={handleClearFilters}>
+                Clear filters
+              </button>
+            </section>
+          ) : (
+            <section
+              className="mh-vault__grid"
+              aria-label="Saved homebrew creations"
+              aria-busy={isLoading}
+            >
+              {filteredItems.map((entry) => {
+                const isDeleting = deletingId === entry.id;
+                const summaryText =
+                  (entry.shortDescription ?? '').trim() || entry.description.trim();
+
+                return (
+                  <article key={entry.id} className="mh-vault-card">
+                    <div className="mh-vault-card__top">
+                      <span className="mh-vault-card__badge">{TYPE_BADGE_LABELS[entry.type]}</span>
+                      <span className="mh-vault-card__status">● Active in Builder</span>
+                    </div>
+
+                    <h2 className="mh-vault-card__title">{entry.name}</h2>
+
+                    <p className="mh-vault-card__meta">{formatVaultMetadata(entry)}</p>
+
+                    <p className="mh-vault-card__desc">{summaryText}</p>
+
+                    <div className="mh-vault-card__actions">
+                      <Link
+                        to={`/homebrew/${entry.id}`}
+                        className="mh-vault-card__btn mh-vault-card__btn--view"
+                      >
+                        View ↗
+                      </Link>
+                      <Link
+                        to={`/homebrew/${entry.id}?edit=1`}
+                        className="mh-vault-card__btn mh-vault-card__btn--secondary"
+                      >
+                        Edit
+                      </Link>
+                      <button
+                        type="button"
+                        className="mh-vault-card__btn mh-vault-card__btn--secondary"
+                        disabled={isDeleting}
+                        onClick={() => setPendingDelete(entry)}
+                      >
+                        {isDeleting ? 'Deleting…' : 'Delete'}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </section>
+          )}
+        </>
       )}
 
       {pendingDelete && (

@@ -1,9 +1,10 @@
-import type { HomebrewEntryDto, HomebrewType } from '@magpies-hoard/domain';
+import type { CreateHomebrewRequest, HomebrewEntryDto, HomebrewType } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
 import {
   HomebrewModel,
   type IDeleteHomebrewModel,
   type IHomebrewModel,
+  type IWriteHomebrewModel,
 } from '../models/homebrewModel.js';
 
 export type HomebrewTypeFilter = HomebrewType | 'all';
@@ -92,32 +93,47 @@ export interface HomebrewSnapshot {
   activeTypeFilter: HomebrewTypeFilter;
   searchQuery: string;
   isLoading: boolean;
+  isSaving: boolean;
   deletingId: string | null;
   error: string | null;
   blueprints: readonly HomebrewBlueprint[];
   selectedCreationType: HomebrewType | null;
+  selectedEntry: HomebrewEntryDto | null;
 }
 
 export class HomebrewViewModel {
   private readonly homebrewModel: IHomebrewModel;
   private readonly deleteModel?: IDeleteHomebrewModel;
+  private readonly writeModel?: IWriteHomebrewModel;
   private readonly listeners = new Set<Listener>();
+  private loadRequestSeq = 0;
 
   public readonly blueprints: readonly HomebrewBlueprint[] = HOMEBREW_CREATION_BLUEPRINTS;
   public items: HomebrewEntryDto[] = [];
   public activeTypeFilter: HomebrewTypeFilter = 'all';
   public searchQuery = '';
   public isLoading = false;
+  public isSaving = false;
   public deletingId: string | null = null;
   public error: string | null = null;
   public selectedCreationType: HomebrewType | null = null;
+  public selectedEntry: HomebrewEntryDto | null = null;
 
-  public constructor(homebrewModel: IHomebrewModel, deleteModel?: IDeleteHomebrewModel) {
+  public constructor(
+    homebrewModel: IHomebrewModel,
+    deleteModel?: IDeleteHomebrewModel,
+    writeModel?: IWriteHomebrewModel,
+  ) {
     this.homebrewModel = homebrewModel;
     this.deleteModel =
       deleteModel ??
       (typeof (homebrewModel as Partial<IDeleteHomebrewModel>).delete === 'function'
         ? (homebrewModel as IHomebrewModel & IDeleteHomebrewModel)
+        : undefined);
+    this.writeModel =
+      writeModel ??
+      (typeof (homebrewModel as Partial<IWriteHomebrewModel>).create === 'function'
+        ? (homebrewModel as IHomebrewModel & IWriteHomebrewModel)
         : undefined);
   }
 
@@ -174,26 +190,102 @@ export class HomebrewViewModel {
       activeTypeFilter: this.activeTypeFilter,
       searchQuery: this.searchQuery,
       isLoading: this.isLoading,
+      isSaving: this.isSaving,
       deletingId: this.deletingId,
       error: this.error,
       blueprints: this.blueprints,
       selectedCreationType: this.selectedCreationType,
+      selectedEntry: this.selectedEntry,
     };
   }
 
   public async loadHomebrew(): Promise<void> {
+    const seq = ++this.loadRequestSeq;
     this.isLoading = true;
     this.error = null;
     this.notify();
 
     try {
-      this.items = await this.homebrewModel.list();
+      const list = await this.homebrewModel.list();
+      if (seq !== this.loadRequestSeq) {
+        return;
+      }
+      this.items = list;
       this.error = null;
     } catch (err) {
+      if (seq !== this.loadRequestSeq) {
+        return;
+      }
       this.items = [];
       this.error = err instanceof Error ? err.message : 'Failed to load homebrew vault';
     } finally {
-      this.isLoading = false;
+      if (seq === this.loadRequestSeq) {
+        this.isLoading = false;
+        this.notify();
+      }
+    }
+  }
+
+  public async loadEntryById(id: string): Promise<HomebrewEntryDto | null> {
+    const seq = ++this.loadRequestSeq;
+    const cached = this.items.find((item) => item.id === id) ?? null;
+    this.selectedEntry = cached;
+    this.isLoading = true;
+    this.error = null;
+    this.notify();
+
+    try {
+      const entry = this.homebrewModel.getById
+        ? await this.homebrewModel.getById(id)
+        : ((await this.homebrewModel.list()).find((item) => item.id === id) ?? null);
+      if (seq !== this.loadRequestSeq) {
+        return null;
+      }
+      this.selectedEntry = entry;
+      if (!entry) {
+        this.error = 'Homebrew entry not found';
+      }
+      return entry;
+    } catch (err) {
+      if (seq !== this.loadRequestSeq) {
+        return null;
+      }
+      this.selectedEntry = cached;
+      this.error = err instanceof Error ? err.message : 'Failed to load homebrew entry';
+      return null;
+    } finally {
+      if (seq === this.loadRequestSeq) {
+        this.isLoading = false;
+        this.notify();
+      }
+    }
+  }
+
+  public async updateEntry(
+    id: string,
+    input: CreateHomebrewRequest,
+  ): Promise<HomebrewEntryDto | null> {
+    if (!this.writeModel?.update) {
+      this.error = 'Update operation is not configured';
+      this.notify();
+      return null;
+    }
+
+    this.isSaving = true;
+    this.error = null;
+    this.notify();
+
+    try {
+      const updated = await this.writeModel.update(id, input);
+      this.selectedEntry = updated;
+      this.items = this.items.map((item) => (item.id === id ? updated : item));
+      this.error = null;
+      return updated;
+    } catch (err) {
+      this.error = err instanceof Error ? err.message : 'Failed to update homebrew entry';
+      return null;
+    } finally {
+      this.isSaving = false;
       this.notify();
     }
   }
@@ -212,6 +304,9 @@ export class HomebrewViewModel {
     try {
       await this.deleteModel.delete(id);
       this.items = this.items.filter((entry) => entry.id !== id);
+      if (this.selectedEntry?.id === id) {
+        this.selectedEntry = null;
+      }
       this.error = null;
       return true;
     } catch (err) {
@@ -221,6 +316,20 @@ export class HomebrewViewModel {
       this.deletingId = null;
       this.notify();
     }
+  }
+
+  public reset(): void {
+    this.loadRequestSeq += 1;
+    this.items = [];
+    this.activeTypeFilter = 'all';
+    this.searchQuery = '';
+    this.isLoading = false;
+    this.isSaving = false;
+    this.deletingId = null;
+    this.error = null;
+    this.selectedCreationType = null;
+    this.selectedEntry = null;
+    this.notify();
   }
 
   public setTypeFilter(filter: HomebrewTypeFilter): void {

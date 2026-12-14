@@ -65,7 +65,7 @@ export function FeatOverviewPage({
         </header>
 
         {error ? (
-          <div className="mh-alert mh-alert--error" role="alert">
+          <div className="mh-hb-error" role="alert">
             {error}
           </div>
         ) : null}

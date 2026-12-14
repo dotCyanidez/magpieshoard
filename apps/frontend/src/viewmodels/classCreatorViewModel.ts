@@ -1,4 +1,9 @@
-import type { CreateHomebrewRequest, HomebrewEntryDto } from '@magpies-hoard/domain';
+import {
+  AbilityCalculator,
+  SpellcastingCalculator,
+  type CreateHomebrewRequest,
+  type HomebrewEntryDto,
+} from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
 import { HomebrewModel, type IWriteHomebrewModel } from '../models/homebrewModel.js';
 import type {
@@ -638,117 +643,44 @@ function createDefaultClassDraft(): ClassCreatorDraft {
   };
 }
 
-const FULL_CASTER_SLOTS_L1_TO_L5: readonly string[] = [
-  '2 / — / — / — / —',
-  '3 / — / — / — / —',
-  '4 / 2 / — / — / —',
-  '4 / 3 / — / — / —',
-  '4 / 3 / 2 / — / —',
-  '4 / 3 / 3 / — / —',
-  '4 / 3 / 3 / 1 / —',
-  '4 / 3 / 3 / 2 / —',
-  '4 / 3 / 3 / 3 / 1',
-  '4 / 3 / 3 / 3 / 2',
-  '4 / 3 / 3 / 3 / 2',
-  '4 / 3 / 3 / 3 / 2',
-  '4 / 3 / 3 / 3 / 2',
-  '4 / 3 / 3 / 3 / 2',
-  '4 / 3 / 3 / 3 / 2',
-  '4 / 3 / 3 / 3 / 2',
-  '4 / 3 / 3 / 3 / 2',
-  '4 / 3 / 3 / 3 / 2',
-  '4 / 3 / 3 / 3 / 3',
-  '4 / 3 / 3 / 3 / 3',
-];
+const classAbilityCalc = new AbilityCalculator();
+const classSpellCalc = new SpellcastingCalculator();
 
-const HALF_CASTER_SLOTS_L1_TO_L5: readonly string[] = [
-  '2 / — / — / — / —',
-  '2 / — / — / — / —',
-  '3 / — / — / — / —',
-  '3 / — / — / — / —',
-  '4 / 2 / — / — / —',
-  '4 / 2 / — / — / —',
-  '4 / 3 / — / — / —',
-  '4 / 3 / — / — / —',
-  '4 / 3 / 2 / — / —',
-  '4 / 3 / 2 / — / —',
-  '4 / 3 / 3 / — / —',
-  '4 / 3 / 3 / — / —',
-  '4 / 3 / 3 / 1 / —',
-  '4 / 3 / 3 / 1 / —',
-  '4 / 3 / 3 / 2 / —',
-  '4 / 3 / 3 / 2 / —',
-  '4 / 3 / 3 / 3 / 1',
-  '4 / 3 / 3 / 3 / 1',
-  '4 / 3 / 3 / 3 / 2',
-  '4 / 3 / 3 / 3 / 2',
-];
-
-const THIRD_CASTER_SLOTS_L1_TO_L5: readonly string[] = [
-  '—',
-  '—',
-  '2 / — / — / — / —',
-  '3 / — / — / — / —',
-  '3 / — / — / — / —',
-  '3 / — / — / — / —',
-  '4 / 2 / — / — / —',
-  '4 / 2 / — / — / —',
-  '4 / 2 / — / — / —',
-  '4 / 3 / — / — / —',
-  '4 / 3 / — / — / —',
-  '4 / 3 / — / — / —',
-  '4 / 3 / 2 / — / —',
-  '4 / 3 / 2 / — / —',
-  '4 / 3 / 2 / — / —',
-  '4 / 3 / 3 / — / —',
-  '4 / 3 / 3 / — / —',
-  '4 / 3 / 3 / — / —',
-  '4 / 3 / 3 / 1 / —',
-  '4 / 3 / 3 / 1 / —',
-];
-
-const PACT_MAGIC_SLOTS: readonly string[] = [
-  '1 (Lv 1)',
-  '2 (Lv 1)',
-  '2 (Lv 2)',
-  '2 (Lv 2)',
-  '2 (Lv 3)',
-  '2 (Lv 3)',
-  '2 (Lv 4)',
-  '2 (Lv 4)',
-  '2 (Lv 5)',
-  '2 (Lv 5)',
-  '3 (Lv 5)',
-  '3 (Lv 5)',
-  '3 (Lv 5)',
-  '3 (Lv 5)',
-  '3 (Lv 5)',
-  '3 (Lv 5)',
-  '4 (Lv 5)',
-  '4 (Lv 5)',
-  '4 (Lv 5)',
-  '4 (Lv 5)',
-];
+function formatSlotLevels1To5(slots: Record<string, number>): string {
+  const levels = ['1', '2', '3', '4', '5'];
+  const values = levels.map((lv) => (slots[lv] ? String(slots[lv]) : '—'));
+  return values.every((v) => v === '—') ? '—' : values.join(' / ');
+}
 
 function getProficiencyBonus(level: number): string {
-  if (level <= 4) return '+2';
-  if (level <= 8) return '+3';
-  if (level <= 12) return '+4';
-  if (level <= 16) return '+5';
-  return '+6';
+  return `+${classAbilityCalc.calculateProficiencyBonus(level)}`;
 }
 
 function getSpellSlotsForLevel(spellcasting: string, level: number): string {
-  const index = Math.max(0, Math.min(19, level - 1));
+  const clampedLevel = Math.max(1, Math.min(20, Math.floor(level)));
   switch (spellcasting) {
     case 'Full Caster':
-      return FULL_CASTER_SLOTS_L1_TO_L5[index] ?? '—';
+      return formatSlotLevels1To5(classSpellCalc.getSpellSlotsForProgression('full', clampedLevel));
     case 'Half Caster':
-      return HALF_CASTER_SLOTS_L1_TO_L5[index] ?? '—';
-    case 'Third Caster':
-      return THIRD_CASTER_SLOTS_L1_TO_L5[index] ?? '—';
-    case 'Pact Magic':
-      return PACT_MAGIC_SLOTS[index] ?? '—';
+      return formatSlotLevels1To5(classSpellCalc.getSpellSlotsForProgression('half', clampedLevel));
+    case 'Third Caster': {
+      if (clampedLevel < 3) {
+        return '—';
+      }
+      const effectiveCasterLevel = Math.ceil(clampedLevel / 3);
+      return formatSlotLevels1To5(
+        classSpellCalc.getSpellSlotsForProgression('full', effectiveCasterLevel),
+      );
+    }
+    case 'Pact Magic': {
+      const pactSlots = classSpellCalc.getSpellSlotsForProgression('pact', clampedLevel);
+      const entry = Object.entries(pactSlots)[0];
+      if (!entry) {
+        return '—';
+      }
+      const [slotLevel, count] = entry;
+      return `${count} (Lv ${slotLevel})`;
+    }
     default:
       return '—';
   }
@@ -897,7 +829,6 @@ export class ClassCreatorViewModel {
   public startEditFeature(featureId: string): void {
     const existing = this.draft.features.find((feature) => feature.id === featureId);
     if (!existing) {
-      this.startNewFeature();
       return;
     }
 

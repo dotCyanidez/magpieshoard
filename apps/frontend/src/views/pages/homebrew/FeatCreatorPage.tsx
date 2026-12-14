@@ -181,7 +181,7 @@ export function FeatCreatorPage({
             <h2 id="feat-mechanics-heading" className="mh-hb-card__eyebrow">
               MECHANICS &amp; ATTACHMENTS
             </h2>
-            <p className="mh-hb-card__hint">
+            <p className="mh-hb-card__subtitle">
               Add modular D&amp;D 5e (2024) rules blocks — no digital dice required.
             </p>
 
@@ -202,8 +202,8 @@ export function FeatCreatorPage({
                         <span
                           className={
                             items.length > 0
-                              ? 'mh-hb-attach-count mh-hb-attach-count--active'
-                              : 'mh-hb-attach-count'
+                              ? 'mh-hb-attach-row__count mh-hb-attach-row__count--active'
+                              : 'mh-hb-attach-row__count'
                           }
                         >
                           {items.length} added

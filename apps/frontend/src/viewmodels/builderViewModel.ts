@@ -21,6 +21,7 @@ import {
   type ClassDto,
   type CreateCharacterDto,
   type CreateCharacterRequest,
+  type CurrencyDto,
   type DerivedAbilityScore,
   type DerivedCharacterSummary,
   type EquipmentEntry,
@@ -130,6 +131,8 @@ export interface BuilderSnapshot {
   canContinueFromSpecies: boolean;
   classList: ClassDto[];
   spellList: SpellDto[];
+  maxSpellSlotLevel: number;
+  eligibleSpells: SpellDto[];
   selectedClassId: string | null;
   selectedClass: ClassDto | null;
   previewLevel: number;
@@ -152,6 +155,7 @@ export interface BuilderSnapshot {
   itemList: ItemDto[];
   classEquipmentOption: EquipmentOption;
   backgroundEquipmentOption: EquipmentOption;
+  classOptionALabel: string;
   customInventoryItemIds: string[];
   inventory: InventoryEntry[];
   goldPieces: number;
@@ -198,6 +202,9 @@ export class BuilderViewModel {
   private readonly listeners = new Set<Listener>();
   private lastAttemptedEditId: string | null = null;
   private editDraftBackup: BuilderDraftFields | null = null;
+  private editingSubclassId: string | null = null;
+  private editingCurrency: CurrencyDto | null = null;
+  private hasChangedEquipmentInEdit = false;
 
   public editingCharacterId: string | null = null;
   public speciesList: SpeciesDto[] = [];
@@ -260,6 +267,44 @@ export class BuilderViewModel {
   public get canContinueFromClass(): boolean {
     const cls = this.selectedClass;
     return Boolean(cls && cls.choices.every((g) => Boolean(this.classChoices[g.id])));
+  }
+
+  public get maxSpellSlotLevel(): number {
+    const cls = this.selectedClass;
+    if (!cls?.spellcastingAbility) {
+      return 0;
+    }
+    const slots = cls.spellcastingProgression
+      ? this.spellCalc.getSpellSlotsForProgression(cls.spellcastingProgression, this.previewLevel)
+      : this.spellCalc.getSpellSlotsForClass(cls.id, this.previewLevel);
+    const levels = Object.keys(slots)
+      .map(Number)
+      .filter((lv) => Number.isFinite(lv));
+    return levels.length > 0 ? Math.max(...levels) : 0;
+  }
+
+  public get eligibleSpells(): SpellDto[] {
+    if (!this.selectedClass?.spellcastingAbility || this.spellList.length === 0) {
+      return [];
+    }
+    const maxSlot = this.maxSpellSlotLevel;
+    return this.spellList.filter((spell) => spell.level === 0 || spell.level <= maxSlot);
+  }
+
+  public get classOptionALabel(): string {
+    const kit = CLASS_STARTER_KITS[this.selectedClassId ?? 'paladin'] ?? DEFAULT_STARTER_KIT;
+    const itemById = new Map(this.itemList.map((item) => [item.id, item.name]));
+    const formatId = (itemId: string): string =>
+      itemById.get(itemId) ??
+      itemId
+        .split('-')
+        .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1) : ''))
+        .join(' ');
+    const parts = kit.map((piece) => {
+      const label = formatId(piece.itemId);
+      return piece.quantity > 1 ? `${label} (${piece.quantity})` : label;
+    });
+    return `${parts.join(', ')} + 9 GP`;
   }
 
   public get selectedBackground(): BackgroundDto | null {
@@ -411,6 +456,8 @@ export class BuilderViewModel {
       canContinueFromSpecies: this.canContinueFromSpecies,
       classList: this.classList,
       spellList: this.spellList,
+      maxSpellSlotLevel: this.maxSpellSlotLevel,
+      eligibleSpells: this.eligibleSpells,
       selectedClassId: this.selectedClassId,
       selectedClass: this.selectedClass,
       previewLevel: this.previewLevel,
@@ -433,6 +480,7 @@ export class BuilderViewModel {
       itemList: this.itemList,
       classEquipmentOption: this.classEquipmentOption,
       backgroundEquipmentOption: this.backgroundEquipmentOption,
+      classOptionALabel: this.classOptionALabel,
       customInventoryItemIds: [...this.customInventoryItemIds],
       inventory: this.inventory,
       goldPieces: this.goldPieces,
@@ -491,6 +539,9 @@ export class BuilderViewModel {
       }
 
       this.editingCharacterId = detail.id;
+      this.editingSubclassId = detail.choices.subclassId ?? null;
+      this.editingCurrency = detail.liveState?.currency ? { ...detail.liveState.currency } : null;
+      this.hasChangedEquipmentInEdit = false;
       this.selectedSpeciesId = detail.speciesId;
       this.speciesChoices = flattenChoices(detail.choices.speciesChoices);
       this.selectedClassId = detail.classId;
@@ -630,6 +681,9 @@ export class BuilderViewModel {
 
     if (this.editingCharacterId !== null) {
       this.editingCharacterId = null;
+      this.editingSubclassId = null;
+      this.editingCurrency = null;
+      this.hasChangedEquipmentInEdit = false;
       if (this.editDraftBackup) {
         this.restoreDraftFields(this.editDraftBackup);
         this.editDraftBackup = null;
@@ -694,11 +748,17 @@ export class BuilderViewModel {
 
   public setClassEquipmentOption(option: EquipmentOption): void {
     this.classEquipmentOption = option;
+    if (this.editingCharacterId !== null) {
+      this.hasChangedEquipmentInEdit = true;
+    }
     this.commitUserChange();
   }
 
   public setBackgroundEquipmentOption(option: EquipmentOption): void {
     this.backgroundEquipmentOption = option;
+    if (this.editingCharacterId !== null) {
+      this.hasChangedEquipmentInEdit = true;
+    }
     this.commitUserChange();
   }
 
@@ -735,6 +795,7 @@ export class BuilderViewModel {
   public selectClass(classId: string): void {
     if (this.selectedClassId !== classId) {
       this.selectedClassId = classId;
+      this.editingSubclassId = null;
       this.classChoices = {};
       this.selectedSpellIds = [];
       this.commitUserChange();
@@ -965,7 +1026,7 @@ export class BuilderViewModel {
       speciesIndex: this.selectedSpeciesId ?? 'human',
       subspeciesIndex: null,
       classIndex: this.selectedClassId ?? 'paladin',
-      subclassIndex: null,
+      subclassIndex: this.editingSubclassId,
       backgroundIndex: this.selectedBackgroundId ?? 'soldier',
       abilityMode: this.abilityMode,
       bio: {
@@ -984,7 +1045,7 @@ export class BuilderViewModel {
         speciesChoices: wrapChoices(this.speciesChoices),
         classChoices: wrapChoices(this.classChoices),
         backgroundChoices: wrapChoices(this.backgroundChoices),
-        subclassId: null,
+        subclassId: this.editingSubclassId,
       },
       spells: {
         knownSpellIds: selectedSpells,
@@ -1019,7 +1080,7 @@ export class BuilderViewModel {
         speciesChoices: {},
         classChoices: {},
         backgroundChoices: {},
-        subclassId: null,
+        subclassId: this.editingSubclassId,
       },
       abilityScores: abilityMap,
       story: {
@@ -1035,13 +1096,19 @@ export class BuilderViewModel {
       },
       equipment: dto.equipment ?? [],
       spells: dto.spells ?? { knownSpellIds: [], preparedSpellIds: [] },
-      currency: dto.currency,
+      currency:
+        !this.hasChangedEquipmentInEdit && this.editingCurrency
+          ? { ...this.editingCurrency }
+          : dto.currency,
     };
   }
 
   public resetDraft(): void {
     this.draftStorage.clear();
     this.editingCharacterId = null;
+    this.editingSubclassId = null;
+    this.editingCurrency = null;
+    this.hasChangedEquipmentInEdit = false;
     this.editDraftBackup = null;
     this.selectedSpeciesId = null;
     this.speciesChoices = {};
