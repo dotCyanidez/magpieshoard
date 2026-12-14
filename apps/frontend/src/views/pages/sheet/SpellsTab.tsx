@@ -44,6 +44,8 @@ export function SpellsTab({
   onToggleKnownSpell,
 }: SpellsTabProps) {
   const [manageMode, setManageMode] = useState(false);
+  const [manageQuery, setManageQuery] = useState('');
+  const [manageFilter, setManageFilter] = useState<'all' | 'prepared' | number>('all');
   const [selectedCastSlots, setSelectedCastSlots] = useState<Record<string, number>>({});
 
   const catalogById = new Map(spellsCatalog.map((spell) => [spell.id, spell]));
@@ -88,17 +90,39 @@ export function SpellsTab({
   const maxCastableSpellLevel = slotLevels.length > 0 ? Math.max(...slotLevels) : 0;
   const isSpellcaster = Boolean(classRules?.spellcastingAbility) || slotLevels.length > 0;
 
-  const learnableCatalogSpells =
+  const eligibleCatalogSpells =
     classRules && isSpellcaster
       ? spellsCatalog
           .filter(
             (spell) =>
               spell.classIds.includes(classRules.id) &&
-              !knownIds.includes(spell.id) &&
               (spell.level === 0 || spell.level <= maxCastableSpellLevel),
           )
           .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
       : [];
+
+  const manageFilterLevels = Array.from(
+    new Set(eligibleCatalogSpells.map((s) => s.level).filter((lv) => lv > 0)),
+  ).sort((a, b) => a - b);
+
+  const normalizedManageQuery = manageQuery.trim().toLowerCase();
+  const filteredManageSpells = eligibleCatalogSpells.filter((spell) => {
+    const isPrepared = characterSpells.preparedSpellIds.includes(spell.id);
+    const filterMatch =
+      manageFilter === 'all'
+        ? true
+        : manageFilter === 'prepared'
+          ? isPrepared
+          : spell.level === manageFilter;
+    if (!filterMatch) return false;
+    if (!normalizedManageQuery) return true;
+    return (
+      spell.name.toLowerCase().includes(normalizedManageQuery) ||
+      spell.school.toLowerCase().includes(normalizedManageQuery) ||
+      spell.castingTime.toLowerCase().includes(normalizedManageQuery) ||
+      spell.description.toLowerCase().includes(normalizedManageQuery)
+    );
+  });
 
   return (
     <div className="mh-tab-panel" role="tabpanel" aria-labelledby="rail-tab-3">
@@ -174,42 +198,136 @@ export function SpellsTab({
       </div>
 
       {manageMode && onToggleKnownSpell && (
-        <section className="mh-sheet-block" aria-label="Add Class Spells">
-          <h3 className="mh-sheet-subhead">
-            Add {classRules?.name ? `${classRules.name} ` : ''}Spells
-          </h3>
+        <section className="mh-manage-drawer mh-manage-drawer--v8" aria-label="Manage Class Spells">
           {!isSpellcaster ? (
             <p className="mh-empty-note">
               {classRules?.name ?? 'This class'} does not have spellcasting at Level {level}.
             </p>
-          ) : learnableCatalogSpells.length === 0 ? (
-            <p className="mh-empty-note">
-              All available {classRules?.name ?? 'class'} spells up to Level {maxCastableSpellLevel}{' '}
-              in the SRD catalog are already in your spellbook.
-            </p>
           ) : (
-            <ul className="mh-gear-list mh-manage-catalog">
-              {learnableCatalogSpells.map((spell) => (
-                <li key={spell.id} className="mh-gear-row">
-                  <div>
-                    <span className="mh-gear-row__name">{spell.name}</span>
-                    <span className="mh-gear-row__meta">
-                      {' '}
-                      · {spell.level === 0 ? 'Cantrip' : `Level ${spell.level}`} · {spell.school}
-                    </span>
-                  </div>
+            <>
+              <input
+                type="search"
+                className="mh-manage-search"
+                aria-label="Search spells"
+                placeholder="Search spells by name, school, casting time, or effect..."
+                value={manageQuery}
+                onChange={(e) => setManageQuery(e.target.value)}
+              />
+
+              <div className="mh-spell-filters" role="group" aria-label="Filter manage spells">
+                <button
+                  type="button"
+                  className={
+                    manageFilter === 'all'
+                      ? 'mh-filter-pill mh-filter-pill--active'
+                      : 'mh-filter-pill'
+                  }
+                  onClick={() => setManageFilter('all')}
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  className={
+                    manageFilter === 0 ? 'mh-filter-pill mh-filter-pill--active' : 'mh-filter-pill'
+                  }
+                  onClick={() => setManageFilter(0)}
+                >
+                  Cantrips
+                </button>
+                {manageFilterLevels.map((lv) => (
                   <button
+                    key={lv}
                     type="button"
-                    className="mh-btn mh-btn--ghost mh-btn--compact"
-                    data-testid={`learn-spell-${spell.id}`}
-                    disabled={disabled}
-                    onClick={() => onToggleKnownSpell(spell.id)}
+                    className={
+                      manageFilter === lv
+                        ? 'mh-filter-pill mh-filter-pill--active'
+                        : 'mh-filter-pill'
+                    }
+                    onClick={() => setManageFilter(lv)}
                   >
-                    + Learn
+                    Lv {lv}
                   </button>
-                </li>
-              ))}
-            </ul>
+                ))}
+                <button
+                  type="button"
+                  className={
+                    manageFilter === 'prepared'
+                      ? 'mh-filter-pill mh-filter-pill--active'
+                      : 'mh-filter-pill'
+                  }
+                  onClick={() => setManageFilter('prepared')}
+                >
+                  Prepared
+                </button>
+              </div>
+
+              <div className="mh-manage-catalog-box">
+                <div className="mh-manage-catalog-head">
+                  <span>
+                    Showing {filteredManageSpells.length} of {eligibleCatalogSpells.length} spells
+                  </span>
+                  <span>Toggle Learned / Prepared</span>
+                </div>
+
+                {filteredManageSpells.length === 0 ? (
+                  <p className="mh-manage-catalog-empty">
+                    No spells match &ldquo;{manageQuery}&rdquo; for this filter.
+                  </p>
+                ) : (
+                  <ul className="mh-manage-catalog-list">
+                    {filteredManageSpells.map((spell) => {
+                      const isKnown = knownIds.includes(spell.id);
+                      const isPrepared = characterSpells.preparedSpellIds.includes(spell.id);
+                      const lvLabel = spell.level === 0 ? 'Cantrip' : `Lv ${spell.level}`;
+                      return (
+                        <li key={spell.id} className="mh-manage-catalog-row">
+                          <div className="mh-gear-row__info">
+                            <span className="mh-gear-row__name">
+                              {spell.name}{' '}
+                              <span className="mh-gear-row__stat mh-gear-row__stat--gold">
+                                · {lvLabel} · {spell.school} · {spell.castingTime}
+                              </span>
+                            </span>
+                            <span className="mh-gear-row__sub">{spell.description}</span>
+                          </div>
+                          <div className="mh-manage-catalog-actions">
+                            <button
+                              type="button"
+                              className={
+                                isKnown
+                                  ? 'mh-btn mh-btn--gold-outline mh-btn--compact'
+                                  : 'mh-btn mh-btn--ghost mh-btn--compact'
+                              }
+                              data-testid={`learn-spell-${spell.id}`}
+                              disabled={disabled}
+                              onClick={() => onToggleKnownSpell(spell.id)}
+                            >
+                              {isKnown ? '✓ Known' : '+ Learn'}
+                            </button>
+                            {isKnown && spell.level > 0 && (
+                              <button
+                                type="button"
+                                className={
+                                  isPrepared
+                                    ? 'mh-btn mh-btn--gold-outline mh-btn--compact'
+                                    : 'mh-btn mh-btn--ghost mh-btn--compact'
+                                }
+                                data-testid={`prepare-spell-${spell.id}`}
+                                disabled={disabled}
+                                onClick={() => onTogglePreparedSpell(spell.id)}
+                              >
+                                {isPrepared ? 'Prepared' : 'Prepare'}
+                              </button>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            </>
           )}
         </section>
       )}
@@ -351,7 +469,7 @@ export function SpellsTab({
                             </div>
                           )}
 
-                          {manageMode && (
+                          {manageMode && !onToggleKnownSpell && (
                             <div className="mh-qty-controls">
                               {spell.level > 0 && (
                                 <button
@@ -362,17 +480,6 @@ export function SpellsTab({
                                   onClick={() => onTogglePreparedSpell(spell.id)}
                                 >
                                   {isPrepared ? 'Unprepare' : 'Prepare'}
-                                </button>
-                              )}
-                              {onToggleKnownSpell && (
-                                <button
-                                  type="button"
-                                  className="mh-btn mh-btn--danger mh-btn--compact"
-                                  data-testid={`remove-spell-${spell.id}`}
-                                  disabled={disabled}
-                                  onClick={() => onToggleKnownSpell(spell.id)}
-                                >
-                                  Remove
                                 </button>
                               )}
                             </div>
