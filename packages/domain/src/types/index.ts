@@ -170,6 +170,59 @@ export interface FeatDto {
   source: RuleSource;
 }
 
+/** A chapter of the Rules page (e.g. Conditions, Combat). */
+export interface RulesChapterDto {
+  id: string;
+  name: string;
+}
+
+/** One step of a rules scale, e.g. `{ value: '15', label: 'Medium' }` for Difficulty Class. */
+export interface RulesScaleEntryDto {
+  value: string;
+  label: string;
+}
+
+/** A quick-reference rule card (e.g. Advantage, Death saves). */
+export interface RulesTopicDto {
+  id: string;
+  chapterId: string;
+  name: string;
+  /** Short glanceable number or tag shown next to the name, e.g. `DC 10`. */
+  keyValue: string;
+  summary: string;
+  details: string[];
+  scale?: RulesScaleEntryDto[];
+}
+
+/** One effect of a condition, e.g. `{ label: 'Speed 0', text: '...' }`. */
+export interface RulesEffectDto {
+  label: string;
+  text: string;
+}
+
+export interface RulesConditionDto {
+  id: string;
+  name: string;
+  summary: string;
+  effects: RulesEffectDto[];
+  howItEnds: string;
+}
+
+export interface RulesActionDto {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+/** The full SRD 5.2 rules reference served to the Rules page. */
+export interface RulesReferenceDto {
+  source: RuleSource;
+  chapters: RulesChapterDto[];
+  topics: RulesTopicDto[];
+  conditions: RulesConditionDto[];
+  actions: RulesActionDto[];
+}
+
 export interface SpellDto {
   id: string;
   name: string;

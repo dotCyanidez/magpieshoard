@@ -5,6 +5,7 @@ import './styles/tokens.css';
 import './styles/global.css';
 import './styles/liveSheet.css';
 import './styles/roster.css';
+import './styles/rules.css';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {

@@ -207,6 +207,67 @@ components:
         description: { type: string }
         source: { type: string, enum: [srd-2024, homebrew] }
 
+    RulesChapterDto:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, example: conditions }
+        name: { type: string, example: Conditions }
+
+    RulesScaleEntryDto:
+      type: object
+      required: [value, label]
+      properties:
+        value: { type: string, example: '15' }
+        label: { type: string, example: Medium }
+
+    RulesTopicDto:
+      type: object
+      required: [id, chapterId, name, keyValue, summary, details]
+      properties:
+        id: { type: string, example: death-saves }
+        chapterId: { type: string, example: combat }
+        name: { type: string, example: Death saves }
+        keyValue: { type: string, description: Glanceable number or tag shown beside the name, example: DC 10 }
+        summary: { type: string }
+        details: { type: array, items: { type: string } }
+        scale: { type: array, items: { $ref: '#/components/schemas/RulesScaleEntryDto' } }
+
+    RulesEffectDto:
+      type: object
+      required: [label, text]
+      properties:
+        label: { type: string, example: Speed 0 }
+        text: { type: string }
+
+    RulesConditionDto:
+      type: object
+      required: [id, name, summary, effects, howItEnds]
+      properties:
+        id: { type: string, example: grappled }
+        name: { type: string, example: Grappled }
+        summary: { type: string }
+        effects: { type: array, items: { $ref: '#/components/schemas/RulesEffectDto' } }
+        howItEnds: { type: string }
+
+    RulesActionDto:
+      type: object
+      required: [id, name, summary]
+      properties:
+        id: { type: string, example: dash }
+        name: { type: string, example: Dash }
+        summary: { type: string }
+
+    RulesReferenceDto:
+      type: object
+      required: [source, chapters, topics, conditions, actions]
+      properties:
+        source: { type: string, enum: [srd-2024, homebrew] }
+        chapters: { type: array, items: { $ref: '#/components/schemas/RulesChapterDto' } }
+        topics: { type: array, items: { $ref: '#/components/schemas/RulesTopicDto' } }
+        conditions: { type: array, items: { $ref: '#/components/schemas/RulesConditionDto' } }
+        actions: { type: array, items: { $ref: '#/components/schemas/RulesActionDto' } }
+
     SpellDto:
       type: object
       required: [id, name, level, school, castingTime, range, duration, components, classIds, description, source]
@@ -787,6 +848,20 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/FeatDto' }
+
+  /api/rules/reference:
+    get:
+      tags: [Rules]
+      summary: SRD 5.2 (2024) rules reference for the public Rules page
+      description: >-
+        Plain-English quick-reference topics, the 15 conditions and the 12 actions of
+        D&D 5e (2024), grouped into chapters. Public — no authentication required.
+      responses:
+        '200':
+          description: The rules reference (source-tagged)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RulesReferenceDto' }
 
   /api/characters:
     get:

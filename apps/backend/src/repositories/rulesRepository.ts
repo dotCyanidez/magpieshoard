@@ -8,6 +8,7 @@ import type {
   FeatDto,
   ItemCategory,
   ItemDto,
+  RulesReferenceDto,
   SpeciesDto,
   SpellDto,
 } from '@magpies-hoard/domain';
@@ -32,6 +33,7 @@ export interface IRulesRepository {
   findItems(categoryOrFilter?: ItemCategory | ItemFilter): Promise<ItemDto[]>;
   findMonsters(): Promise<CharacterCreatureDto[]>;
   findFeats(): Promise<FeatDto[]>;
+  findRulesReference(): Promise<RulesReferenceDto>;
 }
 
 export class JsonRulesRepository implements IRulesRepository {
@@ -42,6 +44,7 @@ export class JsonRulesRepository implements IRulesRepository {
   private itemsCache: ItemDto[] | null = null;
   private monstersCache: CharacterCreatureDto[] | null = null;
   private featsCache: FeatDto[] | null = null;
+  private rulesReferenceCache: RulesReferenceDto | null = null;
 
   public async findSpecies(): Promise<SpeciesDto[]> {
     this.speciesCache ??= this.loadJson<SpeciesDto[]>('species.json');
@@ -83,6 +86,11 @@ export class JsonRulesRepository implements IRulesRepository {
   public async findFeats(): Promise<FeatDto[]> {
     this.featsCache ??= this.loadJson<FeatDto[]>('feats.json');
     return this.featsCache;
+  }
+
+  public async findRulesReference(): Promise<RulesReferenceDto> {
+    this.rulesReferenceCache ??= this.loadJson<RulesReferenceDto>('rulesReference.json');
+    return this.rulesReferenceCache;
   }
 
   private loadJson<T>(filename: string): T {
