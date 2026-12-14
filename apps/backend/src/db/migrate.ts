@@ -352,6 +352,22 @@ CREATE TABLE IF NOT EXISTS character_spells (
   PRIMARY KEY (character_id, spell_index)
 );
 
+CREATE TABLE IF NOT EXISTS homebrew_entries (
+  id VARCHAR(64) PRIMARY KEY,
+  owner_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type VARCHAR(24) NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  short_description VARCHAR(500),
+  description TEXT NOT NULL,
+  template_source_id VARCHAR(64),
+  payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS homebrew_entries_owner_type_idx
+  ON homebrew_entries(owner_user_id, type);
+
 ALTER TABLE equipment ALTER COLUMN weight TYPE DOUBLE PRECISION;
 ALTER TABLE character_equipment ALTER COLUMN weight_lb TYPE DOUBLE PRECISION;
 `;

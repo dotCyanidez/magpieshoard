@@ -501,6 +501,8 @@ function AppRoutes() {
                 classList={builderState.classList}
                 selectedClass={builderState.selectedClass}
                 spellList={builderState.spellList}
+                maxSpellSlotLevel={builderState.maxSpellSlotLevel}
+                eligibleSpells={builderState.eligibleSpells}
                 previewLevel={builderState.previewLevel}
                 classChoices={builderState.classChoices}
                 selectedSpellIds={builderState.selectedSpellIds}
@@ -581,6 +583,7 @@ function AppRoutes() {
                 inventory={builderState.inventory}
                 classEquipmentOption={builderState.classEquipmentOption}
                 backgroundEquipmentOption={builderState.backgroundEquipmentOption}
+                classOptionALabel={builderState.classOptionALabel}
                 customInventoryItemIds={builderState.customInventoryItemIds}
                 goldPieces={builderState.goldPieces}
                 totalWeightLb={builderState.characterSummary.totalWeightLb}
@@ -985,7 +988,7 @@ function AppRoutes() {
                 featureDraft={subclassCreatorState.featureDraft}
                 activeAttachmentModal={subclassCreatorState.activeAttachmentModal}
                 editingAttachment={subclassCreatorState.editingAttachment}
-                onStartNewFeature={() => handleStartNewSubclassFeature()}
+                onStartNewFeature={handleStartNewSubclassFeature}
                 onStartEditFeature={handleStartEditSubclassFeature}
                 onUpdateFeatureDraft={(partial) => subclassCreatorVm.updateFeatureDraft(partial)}
                 onOpenAttachmentModal={(cat) => subclassCreatorVm.openAttachmentModal(cat)}
@@ -1042,7 +1045,7 @@ function AppRoutes() {
                 featureDraft={subclassCreatorState.featureDraft}
                 activeAttachmentModal={subclassCreatorState.activeAttachmentModal}
                 editingAttachment={subclassCreatorState.editingAttachment}
-                onStartNewFeature={() => handleStartNewSubclassFeature()}
+                onStartNewFeature={handleStartNewSubclassFeature}
                 onStartEditFeature={handleStartEditSubclassFeature}
                 onUpdateFeatureDraft={(partial) => subclassCreatorVm.updateFeatureDraft(partial)}
                 onOpenAttachmentModal={(cat) => subclassCreatorVm.openAttachmentModal(cat)}

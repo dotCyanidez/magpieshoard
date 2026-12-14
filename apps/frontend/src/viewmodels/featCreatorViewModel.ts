@@ -55,7 +55,10 @@ function createEmptyFeatDraft(): FeatDraft {
 }
 
 function cloneOptionAction(action: OptionActionDraft): OptionActionDraft {
-  return { ...action };
+  return {
+    ...action,
+    ...(action.levelOverride ? { levelOverride: { ...action.levelOverride } } : {}),
+  };
 }
 
 function cloneAttachment(attachment: TraitAttachment): TraitAttachment {

@@ -1,7 +1,9 @@
 import {
   boolean,
   doublePrecision,
+  index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   smallint,
@@ -402,4 +404,27 @@ export const characterSpells = pgTable(
     isPrepared: boolean('is_prepared').default(false).notNull(),
   },
   (table) => [primaryKey({ columns: [table.characterId, table.spellIndex] })],
+);
+
+// ============================================================================
+// ZONE 7 — Private Homebrew Forge Entries (Lossless Structured Persistence)
+// ============================================================================
+
+export const homebrewEntries = pgTable(
+  'homebrew_entries',
+  {
+    id: varchar('id', { length: 64 }).primaryKey(),
+    ownerUserId: uuid('owner_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    type: varchar('type', { length: 24 }).notNull(),
+    name: varchar('name', { length: 100 }).notNull(),
+    shortDescription: varchar('short_description', { length: 500 }),
+    description: text('description').notNull(),
+    templateSourceId: varchar('template_source_id', { length: 64 }),
+    payload: jsonb('payload').$type<Record<string, unknown>>().default({}).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('homebrew_entries_owner_type_idx').on(table.ownerUserId, table.type)],
 );

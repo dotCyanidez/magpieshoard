@@ -97,6 +97,27 @@ function resolveSpeciesBonusHpPerLevel(species: SpeciesDto): number {
   return hasToughnessTrait ? 1 : 0;
 }
 
+function hasToughOriginFeat(choices: CharacterChoicesDto, background: BackgroundDto): boolean {
+  if (background.originFeatName?.trim().toLowerCase() === 'tough') {
+    return true;
+  }
+  const allChoiceValues = [
+    ...Object.values(choices.speciesChoices).flat(),
+    ...Object.values(choices.backgroundChoices).flat(),
+  ];
+  return allChoiceValues.some((value) => value.trim().toLowerCase().includes('tough'));
+}
+
+function resolveBonusHpPerLevel(
+  species: SpeciesDto,
+  choices: CharacterChoicesDto,
+  background: BackgroundDto,
+): number {
+  const speciesBonus = resolveSpeciesBonusHpPerLevel(species);
+  const toughBonus = hasToughOriginFeat(choices, background) ? 2 : 0;
+  return speciesBonus + toughBonus;
+}
+
 export function deriveKnownLanguages(
   species: SpeciesDto | null,
   choices?: CharacterChoicesDto,
@@ -175,7 +196,7 @@ export class CharacterDerivationEngine {
 
     const passiveSenses = this.skillCalc.derivePassiveSenses(skills);
 
-    const bonusHpPerLevel = resolveSpeciesBonusHpPerLevel(input.species);
+    const bonusHpPerLevel = resolveBonusHpPerLevel(input.species, input.choices, input.background);
     const maxHp = this.combatCalc.calculateMaxHp(
       input.classRules.hitDie,
       input.level,

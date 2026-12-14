@@ -53,7 +53,7 @@ export const abilityScoresMapSchema = z.object({
 
 export const characterBioSchema = z.object({
   useAlignment: z.boolean().default(false),
-  alignmentIndex: z.string().max(40).nullable().default(null),
+  alignmentIndex: alignmentCodeSchema.nullable().default(null),
   hair: z.string().max(60).nullable().default(null),
   skin: z.string().max(60).nullable().default(null),
   eyes: z.string().max(60).nullable().default(null),
