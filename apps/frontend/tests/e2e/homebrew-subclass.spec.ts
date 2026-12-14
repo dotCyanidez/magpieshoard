@@ -173,7 +173,7 @@ test.describe('Homebrew Subclass Creator Flow — HB-04 → HB-04f → HB-04b', 
     await assertNoDigitalDiceControls(page);
 
     // Fill feature basics
-    await page.getByLabel(/^Name$/i).fill('Aura of the Vault');
+    await page.getByLabel(/^Name\s*\*?$/i).fill('Aura of the Vault');
     await selectDropdownOption(page, /Level Available/i, /^(Level\s*)?7$/i);
     await page
       .getByLabel(/^Description$/i)

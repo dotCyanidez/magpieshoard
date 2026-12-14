@@ -180,7 +180,7 @@ test.describe('Homebrew Species Creator Flow — HB-02 → HB-02t → HB-02b', (
     await assertNoDigitalDiceControls(page);
 
     // Fill trait basics
-    await page.getByLabel(/^Name$/i).fill('Starlight Resistance');
+    await page.getByLabel(/^Name\s*\*?$/i).fill('Starlight Resistance');
     await page
       .getByLabel(/^Description$/i)
       .fill('You have resistance to radiant damage and emit dim light in a 10-foot radius.');

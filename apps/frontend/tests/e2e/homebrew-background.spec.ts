@@ -172,7 +172,7 @@ test.describe('Homebrew Background Creator Flow — HB-07 → HB-07f → HB-07b'
     await expect(continueBtn).toBeDisabled();
 
     await page.getByLabel(/Background Name/i).fill('Guild Archivist');
-    await selectDropdownOption(page, /Origin Feat/i, /^Skilled$/i, 'Skilled');
+    await selectDropdownOption(page, /Origin Feat/i, /^Skilled\b/i, 'Skilled');
     await selectMultiOption(
       page,
       /Allowed Ability Score Bonuses/i,
@@ -204,7 +204,7 @@ test.describe('Homebrew Background Creator Flow — HB-07 → HB-07f → HB-07b'
     await expect(page.getByText('Spells', { exact: true })).toBeVisible();
 
     // Fill feature Name & Description
-    await page.getByLabel(/^Name$/i).fill("Archivist's Recall");
+    await page.getByLabel(/^Name\s*\*?$/i).fill("Archivist's Recall");
     await page
       .getByLabel(/^Description$/i)
       .fill('You can swiftly locate obscure guild charters, deeds, and historical references.');

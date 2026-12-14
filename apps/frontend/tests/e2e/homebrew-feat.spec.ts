@@ -150,7 +150,7 @@ test.describe('Homebrew Feat Creator Flow — 10 → 10b', () => {
 
     // Add a Prerequisite attachment and verify count increments to "1 added"
     const prereqRow = page
-      .locator('div, section, li')
+      .locator('.mh-hb-attach-row')
       .filter({ has: page.getByText('Prerequisites', { exact: true }) })
       .filter({ has: page.getByRole('button', { name: /\+\s*Add/i }) })
       .last();

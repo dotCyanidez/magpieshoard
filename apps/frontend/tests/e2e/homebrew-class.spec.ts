@@ -155,7 +155,7 @@ test.describe('Homebrew Full Class Creator Flow — HB-03 → HB-03f → HB-03b'
     await assertNoDigitalDiceControls(page);
 
     // Fill feature basics
-    await page.getByLabel(/^Name$/i).fill('Runic Infusion');
+    await page.getByLabel(/^Name\s*\*?$/i).fill('Runic Infusion');
 
     const levelDropdown = page.getByRole('button', { name: /Level Available/i });
     if ((await levelDropdown.count()) > 0) {

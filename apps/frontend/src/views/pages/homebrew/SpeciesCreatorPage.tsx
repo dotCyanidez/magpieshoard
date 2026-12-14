@@ -162,8 +162,10 @@ export function SpeciesCreatorPage({
               </label>
 
               <div className="mh-hb-form__row">
-                <label className="mh-field" htmlFor="species-size">
-                  <span className="mh-field__label">Size</span>
+                <div className="mh-field">
+                  <label className="mh-field__label" htmlFor="species-size">
+                    Size
+                  </label>
                   <select
                     id="species-size"
                     className="mh-input"
@@ -176,7 +178,7 @@ export function SpeciesCreatorPage({
                       </option>
                     ))}
                   </select>
-                </label>
+                </div>
 
                 <label className="mh-field" htmlFor="species-speed">
                   <span className="mh-field__label">Walking Speed (ft)</span>
