@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 import { ChoiceDropdown } from '../../components/ChoiceDropdown';
 import { SeamlessCollapsible } from '../../components/SeamlessCollapsible';
+import { BuilderSpellPickerModal } from '../../modals/BuilderSpellPickerModal';
 
 const LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
 
@@ -55,6 +56,7 @@ export function ClassDetailView({
   const { classId } = useParams<{ classId: string }>();
   const navigate = useNavigate();
   const [showMissing, setShowMissing] = useState(false);
+  const [isSpellModalOpen, setIsSpellModalOpen] = useState(false);
 
   useEffect(() => {
     if (classList.length === 0) onLoadClasses();
@@ -208,33 +210,70 @@ export function ClassDetailView({
                         (s) => s.level === 0 || s.level <= maxSlotLevel,
                       );
                       if (eligibleSpells.length === 0) return null;
+                      const selectedSpells = eligibleSpells.filter((s) =>
+                        selectedSpellIds.includes(s.id),
+                      );
                       return (
-                        <div className="mh-spell-picker">
-                          <p
-                            className="mh-field__label mh-field__label--gold"
-                            style={{ marginTop: '20px', marginBottom: '8px' }}
-                          >
-                            Starting Spells ({activeClass.spellcastingAbility})
-                          </p>
-                          <div className="mh-spell-chips">
-                            {eligibleSpells.map((spell) => {
-                              const active = selectedSpellIds.includes(spell.id);
-                              return (
-                                <button
-                                  key={spell.id}
-                                  type="button"
-                                  className={
-                                    active ? 'mh-spell-chip mh-spell-chip--active' : 'mh-spell-chip'
-                                  }
-                                  aria-pressed={active}
-                                  onClick={() => onToggleSpell(spell.id)}
-                                >
-                                  {spell.name} ·{' '}
-                                  {spell.level === 0 ? 'Cantrip' : `Lv ${spell.level}`}
-                                </button>
-                              );
-                            })}
+                        <div className="mh-spell-launcher">
+                          <div className="mh-spell-launcher__head">
+                            <p className="mh-field__label mh-field__label--gold">
+                              Starting Spells ({activeClass.spellcastingAbility})
+                              {selectedSpells.length > 0
+                                ? ` · ${selectedSpells.length} chosen`
+                                : ''}
+                            </p>
+                            <button
+                              type="button"
+                              className="mh-spell-launcher__link"
+                              onClick={() => setIsSpellModalOpen(true)}
+                            >
+                              {selectedSpells.length > 0 ? 'Edit Spells →' : 'Choose Spells →'}
+                            </button>
                           </div>
+
+                          {selectedSpells.length > 0 ? (
+                            <ul
+                              className="mh-spell-launcher__list"
+                              aria-label="Selected starting spells"
+                            >
+                              {selectedSpells.map((spell) => (
+                                <li key={spell.id} className="mh-spell-launcher__item">
+                                  <span className="mh-spell-launcher__item-name">{spell.name}</span>
+                                  <span className="mh-spell-launcher__item-right">
+                                    <span className="mh-spell-launcher__item-meta">
+                                      {spell.level === 0 ? 'Cantrip' : `Lv ${spell.level}`} ·{' '}
+                                      {spell.castingTime}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      className="mh-spell-launcher__remove"
+                                      aria-label={`Remove ${spell.name}`}
+                                      onClick={() => onToggleSpell(spell.id)}
+                                    >
+                                      ✕
+                                    </button>
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="mh-spell-launcher__empty">
+                              No spells chosen yet · Unlocks up to{' '}
+                              {maxSlotLevel > 0 ? `Lv ${maxSlotLevel}` : 'Cantrips'}.
+                            </p>
+                          )}
+
+                          <BuilderSpellPickerModal
+                            isOpen={isSpellModalOpen}
+                            className={activeClass.name}
+                            spellcastingAbility={activeClass.spellcastingAbility}
+                            previewLevel={previewLevel}
+                            maxSlotLevel={maxSlotLevel}
+                            eligibleSpells={eligibleSpells}
+                            selectedSpellIds={selectedSpellIds}
+                            onToggleSpell={onToggleSpell}
+                            onClose={() => setIsSpellModalOpen(false)}
+                          />
                         </div>
                       );
                     })()}
