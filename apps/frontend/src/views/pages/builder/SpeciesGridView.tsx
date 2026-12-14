@@ -1,33 +1,59 @@
 import type { SpeciesDto } from '@magpies-hoard/domain';
 import { Link } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
+import { RibbonBanner } from '../../components/RibbonBanner';
+
+const SPECIES_ART: Record<string, string> = {
+  human: '/assets/species-human.png',
+  elf: '/assets/species-elf.png',
+  orc: '/assets/species-orc.png',
+  dwarf: '/assets/species-dwarf.png',
+  tiefling: '/assets/species-tiefling.png',
+  dragonborn: '/assets/species-dragonborn.png',
+};
+
+const SPECIES_TAGLINE: Record<string, string> = {
+  human: 'Adaptable · +1 Skill · +1 Feat',
+  elf: 'Darkvision · Fey Ancestry · Lineage',
+  orc: 'Adrenaline Rush · Relentless',
+  dwarf: 'Darkvision 120 ft · Toughness',
+  tiefling: 'Fiendish Legacy · Innate Magic',
+  dragonborn: 'Breath Weapon · Draconic Flight',
+};
 
 export interface SpeciesGridViewProps {
   speciesList: SpeciesDto[];
   selectedSpeciesId: string | null;
+  characterName: string;
   isLoading: boolean;
   error: string | null;
   onSelectSpecies: (speciesId: string) => void;
+  onSetCharacterName: (name: string) => void;
 }
 
 export function SpeciesGridView({
   speciesList,
   selectedSpeciesId,
+  characterName,
   isLoading,
   error,
   onSelectSpecies,
+  onSetCharacterName,
 }: SpeciesGridViewProps) {
   return (
     <div className="mh-builder">
-      <BuilderStepBar activeStep="species" />
+      <BuilderStepBar
+        activeStep="species"
+        characterName={characterName}
+        onCharacterNameChange={onSetCharacterName}
+      />
 
       <main className="mh-builder__container">
         <header className="mh-builder__header">
-          <p className="mh-home__eyebrow">Step I — Choose Your Lineage</p>
+          <p className="mh-chapter-eyebrow">CHAPTER I &nbsp;—&nbsp; ANCESTRY</p>
           <h1 className="mh-builder__title">Choose a Species</h1>
           <p className="mh-builder__subtitle">
-            Your species shapes your character&apos;s natural traits, speed, and heritage in D&amp;D
-            5e (2024).
+            Select a species to inspect its traits, choices, and lore.
           </p>
         </header>
 
@@ -38,28 +64,35 @@ export function SpeciesGridView({
           </p>
         )}
 
-        <section className="mh-species-grid" aria-label="Available species">
+        <section className="mh-ribbon-grid" aria-label="Available species" data-tour="species-grid">
           {speciesList.map((species) => {
             const isSelected = species.id === selectedSpeciesId;
+            const artUrl = SPECIES_ART[species.id];
+            const tagline =
+              SPECIES_TAGLINE[species.id] ?? `${species.size} · ${species.speedFt} ft.`;
+
             return (
               <Link
                 key={species.id}
                 to={`/builder/species/${species.id}`}
                 className={
-                  isSelected ? 'mh-species-card mh-species-card--selected' : 'mh-species-card'
+                  isSelected ? 'mh-ribbon-card mh-ribbon-card--selected' : 'mh-ribbon-card'
                 }
                 onClick={() => onSelectSpecies(species.id)}
               >
-                <div className="mh-species-card__ribbon" aria-hidden="true">
-                  <span className="mh-species-card__badge">{species.speedFt} ft.</span>
-                  <span className="mh-species-card__size">{species.size}</span>
+                <div className="mh-ribbon-card__frame">
+                  <div className="mh-ribbon-card__portrait">
+                    {artUrl ? (
+                      <img src={artUrl} alt="" className="mh-ribbon-card__img" />
+                    ) : (
+                      <div className="mh-ribbon-card__fallback" aria-hidden="true">
+                        <span>{species.name.slice(0, 2).toUpperCase()}</span>
+                      </div>
+                    )}
+                  </div>
+                  <p className="mh-ribbon-card__tagline">{tagline}</p>
                 </div>
-                <h2 className="mh-species-card__name">{species.name}</h2>
-                <p className="mh-species-card__lore">{species.lore}</p>
-                <span className="mh-species-card__meta">
-                  {species.features.length} traits · {species.choices.length} choice
-                  {species.choices.length === 1 ? '' : 's'}
-                </span>
+                <RibbonBanner label={species.name} />
               </Link>
             );
           })}

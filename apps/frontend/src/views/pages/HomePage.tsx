@@ -4,90 +4,60 @@ export function HomePage() {
   return (
     <main className="mh-home">
       <section className="mh-home__hero">
-        <div>
-          <p className="mh-home__eyebrow">D&amp;D 5e (2024) · Built for Real Table Dice</p>
-          <h1 className="mh-home__title">Craft your hero. Keep your hoard at the table.</h1>
+        <div className="mh-home__copy">
+          <p className="mh-home__eyebrow">YOUR NEXT GREAT ADVENTURE STARTS HERE</p>
+          <h1 className="mh-home__title">
+            Every hero has
+            <br />a beginning.
+          </h1>
+          <p className="mh-home__tagline">Give yours a home.</p>
           <p className="mh-home__subtitle">
-            A calm, beginner-friendly character creator, live character sheet, and homebrew forge
-            made for players rolling real physical dice together around the table.
+            Bring your D&amp;D characters to life. Gather your creations, build your world, and keep
+            every adventure close.
           </p>
           <div className="mh-home__actions">
             <Link to="/builder/species" className="mh-btn-primary">
-              Create a character →
+              Create a character &nbsp;→
             </Link>
             <Link to="/characters" className="mh-btn-secondary">
               Explore your hoard
             </Link>
           </div>
+          <p className="mh-home__footnote">
+            For first-time adventurers and seasoned storytellers alike.
+          </p>
         </div>
 
-        <div className="mh-home__emblem" aria-label="Magpies Hoard emblem">
-          <svg
-            width="120"
-            height="120"
-            viewBox="0 0 120 120"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            <polygon
-              points="60,8 108,34 108,86 60,112 12,86 12,34"
-              stroke="#D6AB61"
-              strokeWidth="2.5"
-              fill="#171B20"
-            />
-            <polygon
-              points="60,22 94,41 94,79 60,98 26,79 26,41"
-              stroke="#464D54"
-              strokeWidth="1.5"
-              fill="none"
-            />
-            <text
-              x="60"
-              y="68"
-              textAnchor="middle"
-              fill="#D6AB61"
-              fontFamily="Cinzel, Georgia, serif"
-              fontSize="26"
-              fontWeight="700"
-            >
-              20
-            </text>
-          </svg>
-          <p className="mh-home__emblem-caption">
-            Bring your own physical dice — Magpies Hoard handles the sheet math.
-          </p>
+        <div className="mh-home__artwork">
+          <img
+            src="/assets/hero-magpie.png"
+            alt="Magpie perched on a gilded spellbook and twenty-sided die"
+            className="mh-home__artwork-img"
+          />
         </div>
       </section>
 
       <section className="mh-home__cards" aria-label="Core features">
         <Link to="/builder/species" className="mh-card">
           <span className="mh-card__num">01</span>
-          <h2 className="mh-card__title">Guided 6-Step Builder</h2>
-          <p className="mh-card__desc">
-            Choose Species, Class, Background, Point Buy abilities, and gear with beginner hover
-            tips at every step.
-          </p>
+          <h2 className="mh-card__title">Make a character &nbsp;↗</h2>
+          <p className="mh-card__desc">From a spark of an idea to a table-ready hero.</p>
         </Link>
 
         <Link to="/homebrew" className="mh-card">
           <span className="mh-card__num">02</span>
-          <h2 className="mh-card__title">Make It Your Own</h2>
-          <p className="mh-card__desc">
-            Forge private Homebrew Species, Classes, Subclasses, Backgrounds, Magic Items, and Feats
-            for your table.
-          </p>
+          <h2 className="mh-card__title">Make it your own &nbsp;↗</h2>
+          <p className="mh-card__desc">Collect original spells, items, and possibilities.</p>
         </Link>
 
         <Link to="/characters" className="mh-card">
           <span className="mh-card__num">03</span>
-          <h2 className="mh-card__title">Calm Live Sheet</h2>
-          <p className="mh-card__desc">
-            Track HP, Death Saves, spell slots, inventory, companions, and Short or Long Rests
-            without clutter.
-          </p>
+          <h2 className="mh-card__title">Bring the party together &nbsp;↗</h2>
+          <p className="mh-card__desc">Your campaigns, companions, and next chapter.</p>
         </Link>
       </section>
+
+      <p className="mh-home__bottom-eyebrow">THE STORIES YOU’RE TELLING</p>
     </main>
   );
 }

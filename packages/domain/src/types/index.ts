@@ -160,6 +160,65 @@ export interface BackgroundDto {
   choices: RulesChoiceGroupDto[];
 }
 
+export type ItemCategory = 'weapon' | 'armor' | 'shield' | 'gear';
+
+export type ArmorType = 'light' | 'medium' | 'heavy';
+
+export interface ItemDto {
+  id: string;
+  name: string;
+  category: ItemCategory;
+  weightLb: number;
+  costGp: number;
+  summary: string;
+  armorClassBase?: number;
+  armorType?: ArmorType;
+  acBonus?: number;
+  damageDice?: string;
+  damageType?: string;
+  mastery?: string;
+  source: RuleSource;
+}
+
+export interface InventoryEntry {
+  item: ItemDto;
+  quantity: number;
+  equipped: boolean;
+}
+
+export type AbilityGenerationMode = 'standard' | 'point-buy' | 'manual';
+
+export interface CreateCharacterDto {
+  name: string;
+  level: number;
+  speciesIndex: string;
+  subspeciesIndex: string | null;
+  classIndex: string;
+  subclassIndex: string | null;
+  backgroundIndex: string;
+  abilityMode?: AbilityGenerationMode;
+  bio: CharacterBioInput;
+  abilityScores: AbilityScoreInput[];
+}
+
+export interface CharacterDto {
+  id: string;
+  userId: string;
+  name: string;
+  level: number;
+  speciesIndex: string;
+  subspeciesIndex: string | null;
+  classIndex: string;
+  subclassIndex: string | null;
+  backgroundIndex: string;
+  abilityMode?: AbilityGenerationMode;
+  bio: CharacterBioInput;
+  abilityScores: AbilityScoreInput[];
+  liveState: CharacterLiveState;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ApiErrorResponse {
   error: string;
   message?: string;

@@ -1,15 +1,21 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthViewModel } from './viewmodels/authViewModel';
 import { useBuilderViewModel } from './viewmodels/builderViewModel';
+import { useGuidedTourViewModel } from './viewmodels/guidedTourViewModel';
 import { Footer } from './views/components/Footer';
 import { GlobalNav } from './views/components/GlobalNav';
+import { GuidedTourOverlay } from './views/components/GuidedTourOverlay';
 import { AuthModal } from './views/modals/AuthModal';
 import { HomePage } from './views/pages/HomePage';
+import { AbilitiesView } from './views/pages/builder/AbilitiesView';
 import { BackgroundView } from './views/pages/builder/BackgroundView';
 import { ClassDetailView } from './views/pages/builder/ClassDetailView';
 import { ClassGridView } from './views/pages/builder/ClassGridView';
+import { EquipmentView } from './views/pages/builder/EquipmentView';
 import { SpeciesDetailView } from './views/pages/builder/SpeciesDetailView';
 import { SpeciesGridView } from './views/pages/builder/SpeciesGridView';
+import { SummaryView } from './views/pages/builder/SummaryView';
 
 function PlaceholderRoute({ title }: { title: string }) {
   return (
@@ -22,12 +28,84 @@ function PlaceholderRoute({ title }: { title: string }) {
   );
 }
 
-export function App() {
+function AppRoutes() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const { vm: authVm, state: authState } = useAuthViewModel();
   const { vm: builderVm, state: builderState } = useBuilderViewModel();
+  const { vm: tourVm, state: tourState } = useGuidedTourViewModel(location.pathname);
+  const autoSaveInFlightRef = useRef(false);
+
+  useEffect(() => {
+    const handleOpenGuide = () => {
+      tourVm.openForCurrentStep(location.pathname);
+    };
+    window.addEventListener('mh:open-guide', handleOpenGuide);
+    return () => window.removeEventListener('mh:open-guide', handleOpenGuide);
+  }, [tourVm, location.pathname]);
+
+  // MH-202: Complete any pending builder draft save immediately once the user is authenticated
+  useEffect(() => {
+    if (!authState.user || autoSaveInFlightRef.current) return;
+    autoSaveInFlightRef.current = true;
+    void builderVm
+      .completePendingAutoSave()
+      .then((created) => {
+        if (created) {
+          navigate(`/characters/${created.id}`);
+        }
+      })
+      .finally(() => {
+        autoSaveInFlightRef.current = false;
+      });
+  }, [authState.user, builderVm, navigate]);
+
+  const handleFinishAndOpenSheet = () => {
+    void builderVm.finishAndOpenSheet(Boolean(authState.user)).then((result) => {
+      if (result.status === 'requires_auth') {
+        authVm.openModal('login');
+      } else if (result.status === 'saved') {
+        navigate(`/characters/${result.character.id}`);
+      }
+    });
+  };
+
+  const handleTourContinueToNextStep = () => {
+    const routeKey = tourState.currentStop?.routeKey;
+    switch (routeKey) {
+      case 'species-grid': {
+        const speciesId =
+          builderState.selectedSpeciesId ?? builderState.speciesList[0]?.id ?? 'human';
+        navigate(`/builder/species/${speciesId}`);
+        break;
+      }
+      case 'species-detail':
+        navigate('/builder/class');
+        break;
+      case 'class-grid': {
+        const classId = builderState.selectedClassId ?? builderState.classList[0]?.id ?? 'paladin';
+        navigate(`/builder/class/${classId}`);
+        break;
+      }
+      case 'class-detail':
+        navigate('/builder/background');
+        break;
+      case 'background':
+        navigate('/builder/abilities');
+        break;
+      case 'abilities':
+        navigate('/builder/equipment');
+        break;
+      case 'equipment':
+        navigate('/builder/summary');
+        break;
+      default:
+        break;
+    }
+  };
 
   return (
-    <BrowserRouter>
+    <>
       <GlobalNav
         user={authState.user}
         onOpenSignIn={() => authVm.openModal('login')}
@@ -41,9 +119,11 @@ export function App() {
             <SpeciesGridView
               speciesList={builderState.speciesList}
               selectedSpeciesId={builderState.selectedSpeciesId}
+              characterName={builderState.characterName}
               isLoading={builderState.isLoading}
               error={builderState.error}
               onSelectSpecies={(id) => builderVm.selectSpecies(id)}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
             />
           }
         />
@@ -54,10 +134,12 @@ export function App() {
               speciesList={builderState.speciesList}
               selectedSpecies={builderState.selectedSpecies}
               speciesChoices={builderState.speciesChoices}
+              characterName={builderState.characterName}
               canContinue={builderState.canContinueFromSpecies}
               isLoading={builderState.isLoading}
               onSelectSpecies={(id) => builderVm.selectSpecies(id)}
               onSetChoice={(groupId, optionId) => builderVm.setSpeciesChoice(groupId, optionId)}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
             />
           }
         />
@@ -67,10 +149,12 @@ export function App() {
             <ClassGridView
               classList={builderState.classList}
               selectedClassId={builderState.selectedClassId}
+              characterName={builderState.characterName}
               isLoading={builderState.isLoading}
               error={builderState.error}
               onLoadClasses={() => void builderVm.loadClasses()}
               onSelectClass={(id) => builderVm.selectClass(id)}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
             />
           }
         />
@@ -84,6 +168,7 @@ export function App() {
               previewLevel={builderState.previewLevel}
               classChoices={builderState.classChoices}
               selectedSpellIds={builderState.selectedSpellIds}
+              characterName={builderState.characterName}
               canContinue={builderState.canContinueFromClass}
               isLoading={builderState.isLoading}
               onLoadClasses={() => void builderVm.loadClasses()}
@@ -92,6 +177,7 @@ export function App() {
               onSetLevel={(lv) => builderVm.setPreviewLevel(lv)}
               onSetChoice={(groupId, optionId) => builderVm.setClassChoice(groupId, optionId)}
               onToggleSpell={(spellId) => builderVm.toggleSpell(spellId)}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
             />
           }
         />
@@ -117,6 +203,72 @@ export function App() {
             />
           }
         />
+        <Route
+          path="/builder/abilities"
+          element={
+            <AbilitiesView
+              abilityMode={builderState.abilityMode}
+              derivedAbilities={builderState.derivedAbilities}
+              pointsRemaining={builderState.pointsRemaining}
+              canContinue={builderState.canContinueFromAbilities}
+              selectedClass={builderState.selectedClass}
+              selectedBackground={builderState.selectedBackground}
+              characterName={builderState.characterName}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
+              onSetAbilityMode={(mode) => builderVm.setAbilityMode(mode)}
+              onIncrement={(ability) => builderVm.incrementAbility(ability)}
+              onDecrement={(ability) => builderVm.decrementAbility(ability)}
+              onSetOtherModifier={(ability, val) => builderVm.setAbilityOtherModifier(ability, val)}
+              onSetOverrideScore={(ability, val) => builderVm.setAbilityOverrideScore(ability, val)}
+            />
+          }
+        />
+        <Route
+          path="/builder/equipment"
+          element={
+            <EquipmentView
+              selectedClass={builderState.selectedClass}
+              selectedBackground={builderState.selectedBackground}
+              characterName={builderState.characterName}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
+              itemList={builderState.itemList}
+              inventory={builderState.inventory}
+              classEquipmentOption={builderState.classEquipmentOption}
+              backgroundEquipmentOption={builderState.backgroundEquipmentOption}
+              customInventoryItemIds={builderState.customInventoryItemIds}
+              goldPieces={builderState.goldPieces}
+              totalWeightLb={builderState.characterSummary.totalWeightLb}
+              carryCapacityLb={builderState.characterSummary.carryCapacityLb}
+              isLoading={builderState.isLoading}
+              onLoadItems={() => void builderVm.loadItems()}
+              onSelectClassOption={(opt) => builderVm.setClassEquipmentOption(opt)}
+              onSelectBackgroundOption={(opt) => builderVm.setBackgroundEquipmentOption(opt)}
+              onAddCustomItem={(id) => builderVm.addCustomItem(id)}
+              onRemoveCustomItem={(id) => builderVm.removeCustomItem(id)}
+            />
+          }
+        />
+        <Route
+          path="/builder/summary"
+          element={
+            <SummaryView
+              characterName={builderState.characterName}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
+              selectedSpecies={builderState.selectedSpecies}
+              selectedClass={builderState.selectedClass}
+              selectedBackground={builderState.selectedBackground}
+              story={builderState.story}
+              spellList={builderState.spellList}
+              selectedSpellIds={builderState.selectedSpellIds}
+              inventory={builderState.inventory}
+              goldPieces={builderState.goldPieces}
+              summary={builderState.characterSummary}
+              isSaving={builderState.isSaving}
+              error={builderState.error}
+              onFinishAndOpenSheet={handleFinishAndOpenSheet}
+            />
+          }
+        />
         <Route path="/builder/*" element={<PlaceholderRoute title="Character Creator" />} />
         <Route path="/characters/*" element={<PlaceholderRoute title="My Characters" />} />
         <Route path="/homebrew/*" element={<PlaceholderRoute title="Homebrew Forge" />} />
@@ -130,6 +282,23 @@ export function App() {
         onLogin={(email, password) => authVm.login(email, password)}
         onRegister={(email, password, displayName) => authVm.register(email, password, displayName)}
       />
+      <GuidedTourOverlay
+        state={tourState}
+        onStartTour={() => tourVm.startTour(location.pathname)}
+        onDismissWelcome={() => tourVm.dismissWelcome()}
+        onNext={() => tourVm.nextStop()}
+        onPrev={() => tourVm.prevStop()}
+        onSkip={() => tourVm.skipTour()}
+        onContinueToNextStep={handleTourContinueToNextStep}
+      />
+    </>
+  );
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
     </BrowserRouter>
   );
 }
