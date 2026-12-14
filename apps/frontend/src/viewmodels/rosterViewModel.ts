@@ -3,9 +3,34 @@ import { useEffect, useState } from 'react';
 import { CharacterModel, type ICharacterModel } from '../models/characterModel.js';
 
 type Listener = () => void;
+type Clock = () => Date;
+
+const MINUTE_MS = 60_000;
+const DAY_MS = 86_400_000;
+const ACTIVITY_PREFIX = 'Magpies Hoard · ';
+
+/** Species with bundled Figma V8 artwork in `public/assets/species-<id>.png`. */
+const SPECIES_WITH_PORTRAIT = new Set(['human', 'elf', 'orc', 'dwarf', 'tiefling', 'dragonborn']);
+
+/** Display-ready data for one saved character card (Figma V8 `00c`). */
+export interface RosterCardView {
+  id: string;
+  name: string;
+  level: number;
+  metaLine: string;
+  activityLabel: string;
+  portraitUrl: string | null;
+  initials: string;
+  viewHref: string;
+  editHref: string;
+}
 
 export interface RosterSnapshot {
   characters: CharacterSummaryDto[];
+  cards: RosterCardView[];
+  searchQuery: string;
+  totalCount: number;
+  visibleCount: number;
   isLoading: boolean;
   error: string | null;
   pendingDeleteId: string | null;
@@ -13,15 +38,18 @@ export interface RosterSnapshot {
 
 export class RosterViewModel {
   private readonly characterModel: ICharacterModel;
+  private readonly now: Clock;
   private readonly listeners = new Set<Listener>();
 
   public characters: CharacterSummaryDto[] = [];
+  public searchQuery = '';
   public isLoading = false;
   public error: string | null = null;
   public pendingDeleteId: string | null = null;
 
-  public constructor(characterModel: ICharacterModel) {
+  public constructor(characterModel: ICharacterModel, now: Clock = () => new Date()) {
     this.characterModel = characterModel;
+    this.now = now;
   }
 
   public subscribe(listener: Listener): () => void {
@@ -32,12 +60,27 @@ export class RosterViewModel {
   }
 
   public getSnapshot(): RosterSnapshot {
+    const now = this.now();
+    const cards = this.filterCharacters().map((summary) => toCardView(summary, now));
     return {
       characters: [...this.characters],
+      cards,
+      searchQuery: this.searchQuery,
+      totalCount: this.characters.length,
+      visibleCount: cards.length,
       isLoading: this.isLoading,
       error: this.error,
       pendingDeleteId: this.pendingDeleteId,
     };
+  }
+
+  public setSearchQuery(query: string): void {
+    this.searchQuery = query;
+    this.notify();
+  }
+
+  public clearSearch(): void {
+    this.setSearchQuery('');
   }
 
   public async loadCharacters(): Promise<void> {
@@ -96,15 +139,25 @@ export class RosterViewModel {
       this.characters.length === 0 &&
       this.pendingDeleteId === null &&
       this.error === null &&
+      this.searchQuery === '' &&
       !this.isLoading
     ) {
       return;
     }
     this.characters = [];
+    this.searchQuery = '';
     this.pendingDeleteId = null;
     this.error = null;
     this.isLoading = false;
     this.notify();
+  }
+
+  private filterCharacters(): CharacterSummaryDto[] {
+    const needle = this.searchQuery.trim().toLowerCase();
+    if (!needle) return this.characters;
+    return this.characters.filter((c) =>
+      [c.name, c.className, c.speciesName].some((field) => field.toLowerCase().includes(needle)),
+    );
   }
 
   private notify(): void {
@@ -112,6 +165,45 @@ export class RosterViewModel {
       listener();
     }
   }
+}
+
+function toCardView(summary: CharacterSummaryDto, now: Date): RosterCardView {
+  return {
+    id: summary.id,
+    name: summary.name,
+    level: summary.level,
+    metaLine: `${summary.speciesName} · ${summary.className} · ${summary.backgroundName}`,
+    activityLabel: ACTIVITY_PREFIX + describeActivity(summary, now),
+    portraitUrl: SPECIES_WITH_PORTRAIT.has(summary.speciesId)
+      ? `/assets/species-${summary.speciesId}.png`
+      : null,
+    initials: toInitials(summary.name),
+    viewHref: `/characters/${summary.id}`,
+    editHref: `/builder/species?edit=${encodeURIComponent(summary.id)}`,
+  };
+}
+
+function describeActivity(summary: CharacterSummaryDto, now: Date): string {
+  const created = Date.parse(summary.createdAt);
+  const updated = Date.parse(summary.updatedAt);
+  const neverEdited = Math.abs(updated - created) <= MINUTE_MS;
+  if (neverEdited && now.getTime() - created < DAY_MS) {
+    return 'Just created';
+  }
+
+  const sinceUpdate = now.getTime() - updated;
+  if (sinceUpdate < DAY_MS) return 'Updated today';
+  if (sinceUpdate < 2 * DAY_MS) return 'Updated yesterday';
+  return `Updated ${Math.floor(sinceUpdate / DAY_MS)} days ago`;
+}
+
+function toInitials(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('');
 }
 
 const sharedRosterViewModel = new RosterViewModel(new CharacterModel());

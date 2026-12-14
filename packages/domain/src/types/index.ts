@@ -390,6 +390,8 @@ export interface CharacterSummaryDto {
   className: string;
   level: number;
   backgroundId: string;
+  backgroundName: string;
+  createdAt: string;
   updatedAt: string;
 }
 

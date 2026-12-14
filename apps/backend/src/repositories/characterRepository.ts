@@ -76,6 +76,7 @@ export interface StoredCharacterSummaryRecord {
   classId: string;
   level: number;
   backgroundId: string;
+  createdAt: Date;
   updatedAt: Date;
 }
 
@@ -150,6 +151,7 @@ export class InMemoryCharacterRepository implements ICharacterRepository {
           classId: record.classId,
           level: record.level,
           backgroundId: record.backgroundId,
+          createdAt: new Date(record.createdAt.getTime()),
           updatedAt: new Date(record.updatedAt.getTime()),
         });
       }
@@ -287,6 +289,7 @@ export class PgCharacterRepository implements ICharacterRepository {
         classId: characters.classIndex,
         level: characters.level,
         backgroundId: characters.backgroundIndex,
+        createdAt: characters.createdAt,
         updatedAt: characters.updatedAt,
       })
       .from(characters)

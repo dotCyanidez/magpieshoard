@@ -465,7 +465,20 @@ components:
 
     CharacterSummaryDto:
       type: object
-      required: [id, name, speciesId, speciesName, classId, className, level, backgroundId, updatedAt]
+      required:
+        [
+          id,
+          name,
+          speciesId,
+          speciesName,
+          classId,
+          className,
+          level,
+          backgroundId,
+          backgroundName,
+          createdAt,
+          updatedAt,
+        ]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
@@ -475,6 +488,8 @@ components:
         className: { type: string }
         level: { type: integer, minimum: 1, maximum: 20 }
         backgroundId: { type: string }
+        backgroundName: { type: string, description: 'Display name of the background, e.g. "Soldier"' }
+        createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
     CharacterDetailDto:
