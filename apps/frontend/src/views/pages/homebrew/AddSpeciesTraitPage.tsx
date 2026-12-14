@@ -170,7 +170,12 @@ export function AddSpeciesTraitPage({
 
             <div className="mh-hb-form">
               <label className="mh-field" htmlFor="trait-name">
-                <span className="mh-field__label">Name</span>
+                <span className="mh-field__label">
+                  Name
+                  <span className="mh-required-star" aria-hidden="true">
+                    *
+                  </span>
+                </span>
                 <input
                   id="trait-name"
                   type="text"

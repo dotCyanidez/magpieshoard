@@ -70,6 +70,8 @@ describe('ClassCreatorViewModel — HB-03 / HB-03f / HB-03b / HB-m2', () => {
       keyStats: 'Intelligence / Constitution',
       savingThrows: 'Constitution, Intelligence',
       proficiencies: 'Light armor, medium armor, simple weapons, smith tools',
+      armour: ['Light Armour', 'Medium Armour'],
+      weapons: ['Simple Weapons'],
       startingEquipment: 'Scale mail, warhammer, smith tools, explorer pack',
       lore: 'Arcane artisans who bind primordial runes into forged steel.',
     });

@@ -131,7 +131,12 @@ export function SpeciesCreatorPage({
 
             <div className="mh-hb-form">
               <label className="mh-field" htmlFor="species-name">
-                <span className="mh-field__label">Species Name</span>
+                <span className="mh-field__label">
+                  Species Name
+                  <span className="mh-required-star" aria-hidden="true">
+                    *
+                  </span>
+                </span>
                 <input
                   id="species-name"
                   type="text"

@@ -135,6 +135,8 @@ test.describe('Homebrew Full Class Creator Flow — HB-03 → HB-03f → HB-03b'
     await selectCustomDropdownOption(page, /Hit Die/i, /d8/i);
     await selectCustomDropdownOption(page, /Subclass Level/i, /3/i);
     await selectCustomDropdownOption(page, /Spellcasting/i, /Full Caster/i);
+    await selectCustomDropdownOption(page, /Armour Proficiency/i, /Light Armour/i);
+    await selectCustomDropdownOption(page, /Weapon Proficiency/i, /Simple Weapons/i);
     await page
       .getByLabel(/Class Lore\s*&\s*Role/i)
       .fill('Arcane artisans who inscribe primordial runes into living steel.');

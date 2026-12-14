@@ -11,6 +11,7 @@ export interface HoardDropdownProps {
   value: string;
   options: readonly (string | HoardDropdownOption)[];
   placeholder?: string;
+  hasError?: boolean;
   onChange: (value: string) => void;
 }
 
@@ -28,6 +29,7 @@ export function HoardDropdown({
   value,
   options,
   placeholder,
+  hasError = false,
   onChange,
 }: HoardDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -69,11 +71,14 @@ export function HoardDropdown({
       <button
         type="button"
         id={id}
-        className={
-          isOpen
-            ? 'mh-input mh-dropdown__trigger mh-dropdown__trigger--open'
-            : 'mh-input mh-dropdown__trigger'
-        }
+        className={[
+          'mh-input',
+          'mh-dropdown__trigger',
+          isOpen ? 'mh-dropdown__trigger--open' : '',
+          hasError ? 'mh-dropdown__trigger--error' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-labelledby={`${labelId} ${id}`}
