@@ -102,7 +102,12 @@ export function validatePointBuy(
   }
 
   let pointsSpent = 0;
+  const seenAbilities = new Set<AbilityKey>();
   for (const entry of list) {
+    if (seenAbilities.has(entry.ability)) {
+      errors.push(`Duplicate ability key: ${entry.ability}.`);
+    }
+    seenAbilities.add(entry.ability);
     if (
       !Number.isInteger(entry.baseScore) ||
       entry.baseScore < POINT_BUY_MIN_SCORE ||

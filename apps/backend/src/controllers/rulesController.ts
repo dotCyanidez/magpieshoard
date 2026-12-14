@@ -59,7 +59,8 @@ export class RulesController {
   ): Promise<void> => {
     try {
       const classId = typeof req.query.classId === 'string' ? req.query.classId : undefined;
-      const rawLevel = typeof req.query.level === 'string' ? Number(req.query.level) : undefined;
+      const rawLevelStr = typeof req.query.level === 'string' ? req.query.level.trim() : '';
+      const rawLevel = rawLevelStr.length > 0 ? Number(rawLevelStr) : undefined;
       const level = rawLevel !== undefined && !Number.isNaN(rawLevel) ? rawLevel : undefined;
       res.status(200).json(await this.rulesService.listSpells({ classId, level }));
     } catch (err) {

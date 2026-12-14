@@ -37,7 +37,8 @@ export class RestCalculator {
     const nextExpendedHitDice = Math.min(level, liveState.expendedHitDice + spent);
 
     // D&D 5e (2024): Hit Point healing during a Short Rest requires spending at least 1 Hit Die
-    const heal = spent > 0 ? Math.max(0, Math.floor(hitDiceHealed)) : 0;
+    // and each spent Hit Die restores at least 1 HP (even with a negative CON modifier).
+    const heal = spent > 0 ? Math.max(spent, Math.floor(hitDiceHealed)) : 0;
     const nextCurrentHp = Math.min(maxHp, liveState.currentHp + heal);
     const nextDeathSaves =
       nextCurrentHp > 0 ? { successes: 0, failures: 0 } : { ...liveState.deathSaves };
