@@ -1,79 +1,55 @@
-import type {
-  RulesActionDto,
-  RulesConditionDto,
-  RulesReferenceDto,
-  RulesTopicDto,
+import {
+  RulesCodexResolver,
+  type CodexCategory,
+  type ResolvedArchiveCodex,
+  type RulesCatalogBundle,
 } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
-import { RulesReferenceModel, type IRulesReferenceModel } from '../models/rulesReferenceModel.js';
+import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
 
 type Listener = () => void;
 
-export const ALL_CHAPTER_ID = 'all';
-const ALL_CHAPTER_NAME = 'Quick reference';
-const CONDITIONS_CHAPTER_ID = 'conditions';
-const ACTIONS_CHAPTER_ID = 'actions';
-
-/** Quick searches offered under the search box (Figma-style "Popular:" row). */
-export const POPULAR_SEARCHES: readonly string[] = [
-  'Grappled',
-  'Opportunity Attack',
-  'Short Rest',
-  'Concentration',
-];
-
-export interface RulesChapterNavItem {
-  id: string;
-  name: string;
-  isActive: boolean;
-}
-
-export interface RulesTopicView extends RulesTopicDto {
-  isExpanded: boolean;
-}
-
-export interface RulesConditionChip {
-  id: string;
-  name: string;
-  isSelected: boolean;
-}
+export type ArchiveDisplayMode = 'hub' | 'reader';
 
 export interface RulesSnapshot {
   isLoading: boolean;
+  isLoaded: boolean;
   error: string | null;
-  hasLoaded: boolean;
+  archiveMode: ArchiveDisplayMode;
+  categoryFilter: CodexCategory | 'All';
   searchQuery: string;
-  popularSearches: string[];
-  activeChapterId: string;
-  chapters: RulesChapterNavItem[];
-  topicsHeading: string;
-  topics: RulesTopicView[];
-  conditions: RulesConditionChip[];
-  selectedCondition: RulesConditionDto | null;
-  isConditionExpanded: boolean;
-  actions: RulesActionDto[];
-  resultCount: number;
+  selectedEntryId: string | null;
+  catalog: RulesCatalogBundle;
 }
 
-/**
- * Rules page ViewModel: holds the SRD rules reference and derives what is visible from the
- * active chapter and the search query. Pure UI state — no rules math lives here.
- */
 export class RulesViewModel {
-  private readonly model: IRulesReferenceModel;
+  private readonly rulesModel: IRulesModel;
+  private readonly resolver: RulesCodexResolver;
   private readonly listeners = new Set<Listener>();
-  private readonly expandedTopicIds = new Set<string>();
 
-  private reference: RulesReferenceDto | null = null;
-  private isLoading = false;
-  private error: string | null = null;
-  private searchQuery = '';
-  private activeChapterId = ALL_CHAPTER_ID;
-  private selectedConditionId: string | null = null;
-  private isConditionExpanded = true;
+  public isLoading = false;
+  public isLoaded = false;
+  public error: string | null = null;
+  public archiveMode: ArchiveDisplayMode = 'hub';
+  public categoryFilter: CodexCategory | 'All' = 'All';
+  public searchQuery = '';
+  public selectedEntryId: string | null = null;
 
-  public constructor(model: IRulesReferenceModel) {
-    this.model = model;
+  public catalog: RulesCatalogBundle = {
+    species: [],
+    classes: [],
+    backgrounds: [],
+    spells: [],
+    items: [],
+    glossary: [],
+  };
+
+  public constructor(
+    rulesModel: IRulesModel,
+    resolver: RulesCodexResolver = new RulesCodexResolver(),
+  ) {
+    this.rulesModel = rulesModel;
+    this.resolver = resolver;
   }
 
   public subscribe(listener: Listener): () => void {
@@ -84,74 +60,48 @@ export class RulesViewModel {
   }
 
   public getSnapshot(): RulesSnapshot {
-    const reference = this.reference;
-    const needle = this.searchQuery.trim().toLowerCase();
-    const chapterId = this.activeChapterId;
-
-    const topics = (reference?.topics ?? [])
-      .filter((topic) => chapterId === ALL_CHAPTER_ID || topic.chapterId === chapterId)
-      .filter((topic) => matches(needle, topicSearchText(topic)))
-      .map((topic) => ({ ...topic, isExpanded: this.expandedTopicIds.has(topic.id) }));
-
-    const showConditions = chapterId === ALL_CHAPTER_ID || chapterId === CONDITIONS_CHAPTER_ID;
-    const visibleConditions = showConditions
-      ? (reference?.conditions ?? []).filter((c) => matches(needle, conditionSearchText(c)))
-      : [];
-
-    const showActions = chapterId === ALL_CHAPTER_ID || chapterId === ACTIONS_CHAPTER_ID;
-    const actions = showActions
-      ? (reference?.actions ?? []).filter((a) => matches(needle, [a.name, a.summary]))
-      : [];
-
-    const selectedCondition =
-      visibleConditions.find((c) => c.id === this.selectedConditionId) ??
-      visibleConditions[0] ??
-      null;
-
-    const chapters: RulesChapterNavItem[] = [
-      { id: ALL_CHAPTER_ID, name: ALL_CHAPTER_NAME },
-      ...(reference?.chapters ?? []),
-    ].map((chapter) => ({
-      id: chapter.id,
-      name: chapter.name,
-      isActive: chapter.id === chapterId,
-    }));
-
     return {
       isLoading: this.isLoading,
+      isLoaded: this.isLoaded,
       error: this.error,
-      hasLoaded: reference !== null,
+      archiveMode: this.archiveMode,
+      categoryFilter: this.categoryFilter,
       searchQuery: this.searchQuery,
-      popularSearches: [...POPULAR_SEARCHES],
-      activeChapterId: chapterId,
-      chapters,
-      topicsHeading:
-        chapters.find((c) => c.isActive && c.id !== ALL_CHAPTER_ID)?.name ?? ALL_CHAPTER_NAME,
-      topics,
-      conditions: visibleConditions.map((c) => ({
-        id: c.id,
-        name: c.name,
-        isSelected: c.id === selectedCondition?.id,
-      })),
-      selectedCondition,
-      isConditionExpanded: this.isConditionExpanded,
-      actions,
-      resultCount: topics.length + visibleConditions.length + actions.length,
+      selectedEntryId: this.selectedEntryId,
+      catalog: this.catalog,
     };
   }
 
-  public async load(): Promise<void> {
+  public async loadCatalog(force = false): Promise<void> {
+    if (this.isLoading || (this.isLoaded && !force)) return;
     this.isLoading = true;
     this.error = null;
     this.notify();
+
     try {
-      this.reference = await this.model.getRulesReference();
+      const [species, classes, backgrounds, spells, items, glossary] = await Promise.all([
+        this.rulesModel.getSpecies(),
+        this.rulesModel.getClasses(),
+        this.rulesModel.getBackgrounds(),
+        this.rulesModel.getSpells(),
+        this.rulesModel.getItems ? this.rulesModel.getItems() : Promise.resolve([]),
+        this.rulesModel.getGlossary ? this.rulesModel.getGlossary() : Promise.resolve([]),
+      ]);
+
+      this.catalog = { species, classes, backgrounds, spells, items, glossary };
+      this.isLoaded = true;
+      this.error = null;
     } catch (err) {
-      this.error = err instanceof Error && err.message ? err.message : 'Failed to load rules';
+      this.error = err instanceof Error ? err.message : 'Failed to load rules catalog';
     } finally {
       this.isLoading = false;
       this.notify();
     }
+  }
+
+  public setCategoryFilter(category: CodexCategory | 'All'): void {
+    this.categoryFilter = category;
+    this.notify();
   }
 
   public setSearchQuery(query: string): void {
@@ -159,36 +109,37 @@ export class RulesViewModel {
     this.notify();
   }
 
-  public clearSearch(): void {
-    this.setSearchQuery('');
-  }
-
-  public selectChapter(id: string): void {
-    const known =
-      id === ALL_CHAPTER_ID || (this.reference?.chapters ?? []).some((c) => c.id === id);
-    if (!known) return;
-    this.activeChapterId = id;
+  public selectEntry(entryId: string | null): void {
+    this.selectedEntryId = entryId;
     this.notify();
   }
 
-  public selectCondition(id: string): void {
-    this.selectedConditionId = id;
-    this.isConditionExpanded = true;
+  public openArchiveCategory(category: CodexCategory | 'All', firstEntryId: string | null): void {
+    this.archiveMode = 'reader';
+    this.categoryFilter = category;
+    this.searchQuery = '';
+    this.selectedEntryId = firstEntryId;
     this.notify();
   }
 
-  public toggleConditionExpanded(): void {
-    this.isConditionExpanded = !this.isConditionExpanded;
+  public openArchiveSearch(query: string): void {
+    this.archiveMode = 'reader';
+    this.categoryFilter = 'All';
+    this.searchQuery = query;
+    this.selectedEntryId = null;
     this.notify();
   }
 
-  public toggleTopic(id: string): void {
-    if (this.expandedTopicIds.has(id)) {
-      this.expandedTopicIds.delete(id);
-    } else {
-      this.expandedTopicIds.add(id);
-    }
+  public returnToArchiveHub(): void {
+    this.archiveMode = 'hub';
+    this.searchQuery = '';
+    this.categoryFilter = 'All';
+    this.selectedEntryId = null;
     this.notify();
+  }
+
+  public resolveArchiveCodex(): ResolvedArchiveCodex {
+    return this.resolver.resolveArchive(this.catalog);
   }
 
   private notify(): void {
@@ -198,43 +149,15 @@ export class RulesViewModel {
   }
 }
 
-function matches(needle: string, fields: readonly string[]): boolean {
-  if (!needle) return true;
-  return fields.some((field) => field.toLowerCase().includes(needle));
-}
-
-function topicSearchText(topic: RulesTopicDto): string[] {
-  return [
-    topic.name,
-    topic.keyValue,
-    topic.summary,
-    ...topic.details,
-    ...(topic.scale ?? []).map((step) => step.label),
-  ];
-}
-
-function conditionSearchText(condition: RulesConditionDto): string[] {
-  return [
-    condition.name,
-    condition.summary,
-    condition.howItEnds,
-    ...condition.effects.flatMap((effect) => [effect.label, effect.text]),
-  ];
-}
-
-const sharedRulesViewModel = new RulesViewModel(new RulesReferenceModel());
+const sharedRulesViewModel = new RulesViewModel(new RulesModel());
 
 export function useRulesViewModel(): { vm: RulesViewModel; state: RulesSnapshot } {
   const [state, setState] = useState<RulesSnapshot>(() => sharedRulesViewModel.getSnapshot());
 
   useEffect(() => {
-    const unsubscribe = sharedRulesViewModel.subscribe(() => {
+    return sharedRulesViewModel.subscribe(() => {
       setState(sharedRulesViewModel.getSnapshot());
     });
-    // Child effects (e.g. RulesPage starting `load()`) run before this parent effect subscribes,
-    // so pick up any change that happened in between — otherwise "Loading rules…" is missed.
-    setState(sharedRulesViewModel.getSnapshot());
-    return unsubscribe;
   }, []);
 
   return { vm: sharedRulesViewModel, state };

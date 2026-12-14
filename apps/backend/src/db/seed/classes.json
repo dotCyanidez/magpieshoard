@@ -139,7 +139,9 @@
           }
         ]
       }
-    ]
+    ],
+    "weaponProficiencies": ["Simple Weapons", "Martial Weapons"],
+    "armorTraining": ["Light Armor", "Medium Armor", "Heavy Armor", "Shields"]
   },
   {
     "id": "fighter",
@@ -230,7 +232,9 @@
           }
         ]
       }
-    ]
+    ],
+    "weaponProficiencies": ["Simple Weapons", "Martial Weapons"],
+    "armorTraining": ["Light Armor", "Medium Armor", "Heavy Armor", "Shields"]
   },
   {
     "id": "wizard",
@@ -326,7 +330,9 @@
           }
         ]
       }
-    ]
+    ],
+    "weaponProficiencies": ["Simple Weapons"],
+    "armorTraining": []
   },
   {
     "id": "rogue",
@@ -420,7 +426,9 @@
           }
         ]
       }
-    ]
+    ],
+    "weaponProficiencies": ["Simple Weapons", "Martial Weapons (Finesse or Light)"],
+    "armorTraining": ["Light Armor"]
   },
   {
     "id": "cleric",
@@ -504,7 +512,9 @@
           }
         ]
       }
-    ]
+    ],
+    "weaponProficiencies": ["Simple Weapons"],
+    "armorTraining": ["Light Armor", "Medium Armor", "Shields"]
   },
   {
     "id": "ranger",
@@ -593,7 +603,9 @@
           }
         ]
       }
-    ]
+    ],
+    "weaponProficiencies": ["Simple Weapons", "Martial Weapons"],
+    "armorTraining": ["Light Armor", "Medium Armor", "Shields"]
   },
   {
     "id": "barbarian",
@@ -664,7 +676,9 @@
         ]
       }
     ],
-    "choices": []
+    "choices": [],
+    "weaponProficiencies": ["Simple Weapons", "Martial Weapons"],
+    "armorTraining": ["Light Armor", "Medium Armor", "Shields"]
   },
   {
     "id": "bard",
@@ -721,7 +735,9 @@
         ]
       }
     ],
-    "choices": []
+    "choices": [],
+    "weaponProficiencies": ["Simple Weapons"],
+    "armorTraining": ["Light Armor"]
   },
   {
     "id": "druid",
@@ -787,7 +803,9 @@
         ]
       }
     ],
-    "choices": []
+    "choices": [],
+    "weaponProficiencies": ["Simple Weapons"],
+    "armorTraining": ["Light Armor", "Shields"]
   },
   {
     "id": "monk",
@@ -851,7 +869,9 @@
         ]
       }
     ],
-    "choices": []
+    "choices": [],
+    "weaponProficiencies": ["Simple Weapons", "Martial Weapons (Light)"],
+    "armorTraining": []
   },
   {
     "id": "sorcerer",
@@ -910,7 +930,9 @@
         ]
       }
     ],
-    "choices": []
+    "choices": [],
+    "weaponProficiencies": ["Simple Weapons"],
+    "armorTraining": []
   },
   {
     "id": "warlock",
@@ -976,6 +998,8 @@
         ]
       }
     ],
-    "choices": []
+    "choices": [],
+    "weaponProficiencies": ["Simple Weapons"],
+    "armorTraining": ["Light Armor"]
   }
 ]

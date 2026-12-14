@@ -20,7 +20,6 @@ import { AuthModal } from './views/modals/AuthModal';
 import { ResumeDraftModal } from './views/modals/ResumeDraftModal';
 import { HomePage } from './views/pages/HomePage';
 import { MyCharactersPage } from './views/pages/MyCharactersPage';
-import { RulesPage } from './views/pages/RulesPage';
 import { AbilitiesView } from './views/pages/builder/AbilitiesView';
 import { BackgroundView } from './views/pages/builder/BackgroundView';
 import { ClassDetailView } from './views/pages/builder/ClassDetailView';
@@ -48,6 +47,7 @@ import { SpeciesCreatorPage } from './views/pages/homebrew/SpeciesCreatorPage';
 import { SpeciesOverviewPage } from './views/pages/homebrew/SpeciesOverviewPage';
 import { SubclassCreatorPage } from './views/pages/homebrew/SubclassCreatorPage';
 import { SubclassOverviewPage } from './views/pages/homebrew/SubclassOverviewPage';
+import { RulesPage } from './views/pages/rules/RulesPage';
 import { LiveSheetPage } from './views/pages/sheet/LiveSheetPage';
 
 function PlaceholderRoute({ title }: { title: string }) {
@@ -1255,7 +1255,7 @@ function AppRoutes() {
           }
         />
         <Route path="/homebrew/*" element={<PlaceholderRoute title="Homebrew Forge" />} />
-        <Route path="/rules" element={<RulesPage vm={rulesVm} state={rulesState} />} />
+        <Route path="/rules" element={<RulesPage rulesVm={rulesVm} rulesState={rulesState} />} />
       </Routes>
       <Footer />
       <AuthModal

@@ -6,6 +6,8 @@ import type {
   CharacterCreatureDto,
   ClassDto,
   FeatDto,
+  GlossaryCategory,
+  GlossaryEntryDto,
   ItemCategory,
   ItemDto,
   RulesReferenceDto,
@@ -25,6 +27,10 @@ export interface ItemFilter {
   category?: ItemCategory;
 }
 
+export interface GlossaryFilter {
+  category?: GlossaryCategory;
+}
+
 export interface IRulesRepository {
   findSpecies(): Promise<SpeciesDto[]>;
   findClasses(): Promise<ClassDto[]>;
@@ -33,6 +39,7 @@ export interface IRulesRepository {
   findItems(categoryOrFilter?: ItemCategory | ItemFilter): Promise<ItemDto[]>;
   findMonsters(): Promise<CharacterCreatureDto[]>;
   findFeats(): Promise<FeatDto[]>;
+  findGlossary(filter?: GlossaryFilter): Promise<GlossaryEntryDto[]>;
   findRulesReference(): Promise<RulesReferenceDto>;
 }
 
@@ -44,6 +51,7 @@ export class JsonRulesRepository implements IRulesRepository {
   private itemsCache: ItemDto[] | null = null;
   private monstersCache: CharacterCreatureDto[] | null = null;
   private featsCache: FeatDto[] | null = null;
+  private glossaryCache: GlossaryEntryDto[] | null = null;
   private rulesReferenceCache: RulesReferenceDto | null = null;
 
   public async findSpecies(): Promise<SpeciesDto[]> {
@@ -86,6 +94,12 @@ export class JsonRulesRepository implements IRulesRepository {
   public async findFeats(): Promise<FeatDto[]> {
     this.featsCache ??= this.loadJson<FeatDto[]>('feats.json');
     return this.featsCache;
+  }
+
+  public async findGlossary(filter: GlossaryFilter = {}): Promise<GlossaryEntryDto[]> {
+    this.glossaryCache ??= this.loadJson<GlossaryEntryDto[]>('glossary.json');
+    if (!filter.category) return this.glossaryCache;
+    return this.glossaryCache.filter((entry) => entry.category === filter.category);
   }
 
   public async findRulesReference(): Promise<RulesReferenceDto> {
