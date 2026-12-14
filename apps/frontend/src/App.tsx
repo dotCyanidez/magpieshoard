@@ -73,9 +73,11 @@ function AppRoutes() {
             <SpeciesGridView
               speciesList={builderState.speciesList}
               selectedSpeciesId={builderState.selectedSpeciesId}
+              characterName={builderState.characterName}
               isLoading={builderState.isLoading}
               error={builderState.error}
               onSelectSpecies={(id) => builderVm.selectSpecies(id)}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
             />
           }
         />
@@ -86,10 +88,12 @@ function AppRoutes() {
               speciesList={builderState.speciesList}
               selectedSpecies={builderState.selectedSpecies}
               speciesChoices={builderState.speciesChoices}
+              characterName={builderState.characterName}
               canContinue={builderState.canContinueFromSpecies}
               isLoading={builderState.isLoading}
               onSelectSpecies={(id) => builderVm.selectSpecies(id)}
               onSetChoice={(groupId, optionId) => builderVm.setSpeciesChoice(groupId, optionId)}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
             />
           }
         />
@@ -99,10 +103,12 @@ function AppRoutes() {
             <ClassGridView
               classList={builderState.classList}
               selectedClassId={builderState.selectedClassId}
+              characterName={builderState.characterName}
               isLoading={builderState.isLoading}
               error={builderState.error}
               onLoadClasses={() => void builderVm.loadClasses()}
               onSelectClass={(id) => builderVm.selectClass(id)}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
             />
           }
         />
@@ -116,6 +122,7 @@ function AppRoutes() {
               previewLevel={builderState.previewLevel}
               classChoices={builderState.classChoices}
               selectedSpellIds={builderState.selectedSpellIds}
+              characterName={builderState.characterName}
               canContinue={builderState.canContinueFromClass}
               isLoading={builderState.isLoading}
               onLoadClasses={() => void builderVm.loadClasses()}
@@ -124,6 +131,7 @@ function AppRoutes() {
               onSetLevel={(lv) => builderVm.setPreviewLevel(lv)}
               onSetChoice={(groupId, optionId) => builderVm.setClassChoice(groupId, optionId)}
               onToggleSpell={(spellId) => builderVm.toggleSpell(spellId)}
+              onSetCharacterName={(name) => builderVm.setCharacterName(name)}
             />
           }
         />
