@@ -10,6 +10,7 @@ import { Footer } from './views/components/Footer';
 import { GlobalNav } from './views/components/GlobalNav';
 import { GuidedTourOverlay } from './views/components/GuidedTourOverlay';
 import { AuthModal } from './views/modals/AuthModal';
+import { ResumeDraftModal } from './views/modals/ResumeDraftModal';
 import { HomePage } from './views/pages/HomePage';
 import { MyCharactersPage } from './views/pages/MyCharactersPage';
 import { RulesPage } from './views/pages/RulesPage';
@@ -44,8 +45,15 @@ function AppRoutes() {
   const { vm: sheetVm, state: sheetState } = useCharacterSheetViewModel();
   const isEditMode =
     Boolean(builderState.editingCharacterId) || new URLSearchParams(location.search).has('edit');
-  const { vm: tourVm, state: tourState } = useGuidedTourViewModel(location.pathname, isEditMode);
+  const { vm: tourVm, state: tourState } = useGuidedTourViewModel(
+    location.pathname,
+    isEditMode || builderState.showResumeDraftModal,
+  );
   const autoSaveInFlightRef = useRef(false);
+
+  useEffect(() => {
+    builderVm.onBuilderRouteChange(location.pathname, isEditMode);
+  }, [builderVm, location.pathname, isEditMode]);
 
   const handleLoadCharacterForEdit = useCallback(
     (id: string) => {
@@ -367,6 +375,12 @@ function AppRoutes() {
         onModeChange={(mode) => authVm.setMode(mode)}
         onLogin={(email, password) => authVm.login(email, password)}
         onRegister={(email, password, displayName) => authVm.register(email, password, displayName)}
+      />
+      <ResumeDraftModal
+        isOpen={builderState.showResumeDraftModal}
+        summary={builderState.resumeDraftSummary}
+        onContinue={() => builderVm.continueSavedDraft()}
+        onStartOver={() => builderVm.startOverFresh()}
       />
       <GuidedTourOverlay
         state={tourState}

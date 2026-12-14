@@ -221,4 +221,71 @@ describe('MH-202 — DraftStorageModel & BuilderViewModel Auth Gate Preservation
     expect(vm2.abilityScores.INT.baseScore).toBe(9);
     expect(vm2.customInventoryItemIds).toEqual(['rope-hempen']);
   });
+
+  it('resets in-memory builder state after creating a new character so next Create starts blank', async () => {
+    const storage = createMemoryStorage();
+    const draftModel = new DraftStorageModel(storage);
+    const characterModel = createMockCharacterModel();
+    const vm = new BuilderViewModel(createMockRulesModel(), characterModel, draftModel);
+
+    populateBuilder(vm);
+    const result = await vm.finishAndOpenSheet(true);
+
+    expect(result.status).toBe('saved');
+    expect(vm.characterName).toBe('');
+    expect(vm.selectedSpeciesId).toBeNull();
+    expect(vm.selectedClassId).toBeNull();
+    expect(vm.selectedBackgroundId).toBeNull();
+    expect(draftModel.load()).toBeNull();
+  });
+
+  it('opens ResumeDraftModal when entering /builder/species with an unsaved draft, and supports Continue vs Start Over', () => {
+    const storage = createMemoryStorage();
+    const draftModel = new DraftStorageModel(storage);
+    const vm = new BuilderViewModel(createMockRulesModel(), createMockCharacterModel(), draftModel);
+
+    vm.selectSpecies('human');
+    vm.selectClass('paladin');
+    vm.setCharacterName('Linx');
+
+    // Leave builder, then re-enter /builder/species (not edit mode)
+    vm.onBuilderRouteChange('/characters', false);
+    vm.onBuilderRouteChange('/builder/species', false);
+
+    const snap = vm.getSnapshot();
+    expect(snap.showResumeDraftModal).toBe(true);
+    expect(snap.resumeDraftSummary?.name).toBe('Linx');
+    expect(snap.resumeDraftSummary?.metaLine).toContain('Human');
+    expect(snap.resumeDraftSummary?.metaLine).toContain('Paladin');
+
+    // Continue keeps the draft and closes the modal
+    vm.continueSavedDraft();
+    expect(vm.getSnapshot().showResumeDraftModal).toBe(false);
+    expect(vm.characterName).toBe('Linx');
+    expect(vm.selectedSpeciesId).toBe('human');
+
+    // Re-entering after leaving prompts again; Start Over wipes draft and state
+    vm.onBuilderRouteChange('/characters', false);
+    vm.onBuilderRouteChange('/builder/species', false);
+    expect(vm.getSnapshot().showResumeDraftModal).toBe(true);
+
+    vm.startOverFresh();
+    expect(vm.getSnapshot().showResumeDraftModal).toBe(false);
+    expect(vm.characterName).toBe('');
+    expect(vm.selectedSpeciesId).toBeNull();
+    expect(draftModel.load()).toBeNull();
+  });
+
+  it('never opens ResumeDraftModal in Edit mode even if a localStorage draft exists', () => {
+    const storage = createMemoryStorage();
+    const draftModel = new DraftStorageModel(storage);
+    const vm = new BuilderViewModel(createMockRulesModel(), createMockCharacterModel(), draftModel);
+
+    vm.selectSpecies('elf');
+    vm.setCharacterName('Draft Hero');
+    vm.onBuilderRouteChange('/characters', false);
+    vm.onBuilderRouteChange('/builder/species', true);
+
+    expect(vm.getSnapshot().showResumeDraftModal).toBe(false);
+  });
 });
