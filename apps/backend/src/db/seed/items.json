@@ -3,192 +3,382 @@
     "id": "chain-mail",
     "name": "Chain Mail",
     "category": "armor",
+    "source": "srd-2024",
     "weightLb": 55,
     "costGp": 75,
     "summary": "AC 16 · Heavy Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 16,
+      "armorType": "heavy",
+      "maxDexBonus": 0,
+      "mastery": null,
+      "tooltip": "Heavy armor providing AC 16 (no Dexterity modifier; requires STR 13)."
+    },
     "armorClassBase": 16,
-    "armorType": "heavy",
-    "source": "srd-2024"
+    "armorType": "heavy"
   },
   {
     "id": "scale-mail",
     "name": "Scale Mail",
     "category": "armor",
+    "source": "srd-2024",
     "weightLb": 45,
     "costGp": 50,
     "summary": "AC 14 + DEX (max 2) · Medium Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 14,
+      "armorType": "medium",
+      "maxDexBonus": 2,
+      "mastery": null,
+      "tooltip": "Medium armor providing AC 14 + Dexterity modifier (max +2)."
+    },
     "armorClassBase": 14,
-    "armorType": "medium",
-    "source": "srd-2024"
+    "armorType": "medium"
   },
   {
     "id": "leather-armor",
     "name": "Leather Armor",
     "category": "armor",
+    "source": "srd-2024",
     "weightLb": 10,
     "costGp": 10,
     "summary": "AC 11 + DEX · Light Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 11,
+      "armorType": "light",
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Light armor providing AC 11 + full Dexterity modifier."
+    },
     "armorClassBase": 11,
-    "armorType": "light",
-    "source": "srd-2024"
-  },
-  {
-    "id": "studded-leather",
-    "name": "Studded Leather Armor",
-    "category": "armor",
-    "weightLb": 13,
-    "costGp": 45,
-    "summary": "AC 12 + DEX · Light Armor",
-    "armorClassBase": 12,
-    "armorType": "light",
-    "source": "srd-2024"
+    "armorType": "light"
   },
   {
     "id": "shield",
     "name": "Shield",
     "category": "shield",
+    "source": "srd-2024",
     "weightLb": 6,
     "costGp": 10,
     "summary": "+2 AC",
-    "acBonus": 2,
-    "source": "srd-2024"
+    "properties": {
+      "damage": null,
+      "acBase": 2,
+      "armorType": "shield",
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Grants +2 bonus to Armor Class while carried in one hand."
+    },
+    "armorClassBase": 2,
+    "armorType": "shield"
   },
   {
     "id": "longsword",
     "name": "Longsword",
     "category": "weapon",
+    "source": "srd-2024",
     "weightLb": 3,
     "costGp": 15,
     "summary": "1d8 Slashing · Sap Mastery",
-    "damageDice": "1d8",
-    "damageType": "Slashing",
+    "properties": {
+      "damage": "1d8 slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Sap",
+      "tooltip": "Versatile (1d10 two-handed). Mastery — Sap: target has Disadvantage on its next attack roll."
+    },
     "mastery": "Sap",
-    "source": "srd-2024"
+    "damageDice": "1d8",
+    "damageType": "Slashing"
+  },
+  {
+    "id": "shortsword",
+    "name": "Shortsword",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 0,
+    "summary": "Finesse, Light. Mastery — Vex: gain Advantage on your next attack roll against that target.",
+    "properties": {
+      "damage": "1d6 piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Vex",
+      "tooltip": "Finesse, Light. Mastery — Vex: gain Advantage on your next attack roll against that target."
+    },
+    "mastery": "Vex"
   },
   {
     "id": "javelin",
     "name": "Javelin",
     "category": "weapon",
+    "source": "srd-2024",
     "weightLb": 2,
     "costGp": 0.5,
     "summary": "1d6 Piercing · Slow Mastery",
-    "damageDice": "1d6",
-    "damageType": "Piercing",
+    "properties": {
+      "damage": "1d6 piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Slow",
+      "tooltip": "Thrown (range 30/120). Mastery — Slow: reduce target Speed by 10 feet until your next turn."
+    },
     "mastery": "Slow",
-    "source": "srd-2024"
-  },
-  {
-    "id": "greataxe",
-    "name": "Greataxe",
-    "category": "weapon",
-    "weightLb": 7,
-    "costGp": 30,
-    "summary": "1d12 Slashing · Cleave Mastery",
-    "damageDice": "1d12",
-    "damageType": "Slashing",
-    "mastery": "Cleave",
-    "source": "srd-2024"
-  },
-  {
-    "id": "rapier",
-    "name": "Rapier",
-    "category": "weapon",
-    "weightLb": 2,
-    "costGp": 25,
-    "summary": "1d8 Piercing · Vex Mastery",
-    "damageDice": "1d8",
-    "damageType": "Piercing",
-    "mastery": "Vex",
-    "source": "srd-2024"
-  },
-  {
-    "id": "shortbow",
-    "name": "Shortbow",
-    "category": "weapon",
-    "weightLb": 2,
-    "costGp": 25,
-    "summary": "1d6 Piercing · Vex Mastery",
     "damageDice": "1d6",
-    "damageType": "Piercing",
-    "mastery": "Vex",
-    "source": "srd-2024"
+    "damageType": "Piercing"
   },
   {
     "id": "dagger",
     "name": "Dagger",
     "category": "weapon",
+    "source": "srd-2024",
     "weightLb": 1,
     "costGp": 2,
     "summary": "1d4 Piercing · Nick Mastery",
-    "damageDice": "1d4",
-    "damageType": "Piercing",
+    "properties": {
+      "damage": "1d4 piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Nick",
+      "tooltip": "Finesse, Light, Thrown (20/60). Mastery — Nick: extra Light weapon attack as part of the Attack action."
+    },
     "mastery": "Nick",
-    "source": "srd-2024"
+    "damageDice": "1d4",
+    "damageType": "Piercing"
+  },
+  {
+    "id": "longbow",
+    "name": "Longbow",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 0,
+    "summary": "Ammunition (150/600), Heavy, Two-Handed.",
+    "properties": {
+      "damage": "1d8 piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Slow",
+      "tooltip": "Ammunition (150/600), Heavy, Two-Handed."
+    },
+    "mastery": "Slow"
   },
   {
     "id": "quarterstaff",
     "name": "Quarterstaff",
     "category": "weapon",
+    "source": "srd-2024",
     "weightLb": 4,
     "costGp": 0.2,
     "summary": "1d6 Bludgeoning · Topple Mastery",
-    "damageDice": "1d6",
-    "damageType": "Bludgeoning",
+    "properties": {
+      "damage": "1d6 bludgeoning",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Topple",
+      "tooltip": "Versatile (1d8 two-handed). Mastery — Topple: target makes a CON save or falls Prone."
+    },
     "mastery": "Topple",
-    "source": "srd-2024"
-  },
-  {
-    "id": "priests-pack",
-    "name": "Priest's Pack",
-    "category": "gear",
-    "weightLb": 29,
-    "costGp": 33,
-    "summary": "Adventuring Gear",
-    "source": "srd-2024"
+    "damageDice": "1d6",
+    "damageType": "Bludgeoning"
   },
   {
     "id": "explorers-pack",
-    "name": "Explorer's Pack",
-    "category": "gear",
-    "weightLb": 55,
+    "name": "Explorer\u0027s Pack",
+    "category": "pack",
+    "source": "srd-2024",
+    "weightLb": 10,
     "costGp": 10,
     "summary": "Adventuring Gear",
-    "source": "srd-2024"
+    "properties": {
+      "tooltip": "Includes a backpack, bedroll, oil, rations, rope, tinderbox, torches, and waterskin."
+    }
   },
   {
-    "id": "healers-kit",
-    "name": "Healer's Kit",
-    "category": "gear",
-    "weightLb": 3,
-    "costGp": 5,
-    "summary": "Adventuring Gear · 10 uses",
-    "source": "srd-2024"
+    "id": "priests-pack",
+    "name": "Priest\u0027s Pack",
+    "category": "pack",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "costGp": 33,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "tooltip": "Includes a backpack, blanket, holy water, lamp, rations, robe, and tinderbox."
+    }
   },
   {
     "id": "holy-symbol",
     "name": "Holy Symbol",
     "category": "gear",
+    "source": "srd-2024",
     "weightLb": 1,
     "costGp": 5,
     "summary": "Spellcasting Focus",
-    "source": "srd-2024"
+    "properties": {
+      "tooltip": "Spellcasting focus for Clerics and Paladins."
+    }
+  },
+  {
+    "id": "backpack",
+    "name": "Backpack",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 0,
+    "summary": "Holds up to 30 pounds of adventuring gear.",
+    "properties": {
+      "tooltip": "Holds up to 30 pounds of adventuring gear."
+    }
+  },
+  {
+    "id": "torch",
+    "name": "Torch",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 0,
+    "summary": "Burns for 1 hour, shedding Bright Light in a 20-foot radius.",
+    "properties": {
+      "tooltip": "Burns for 1 hour, shedding Bright Light in a 20-foot radius."
+    }
+  },
+  {
+    "id": "studded-leather",
+    "name": "Studded Leather Armor",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 13,
+    "costGp": 45,
+    "summary": "AC 12 + DEX · Light Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 12,
+      "armorType": "light",
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "AC 12 + DEX · Light Armor"
+    },
+    "armorClassBase": 12,
+    "armorType": "light"
+  },
+  {
+    "id": "greataxe",
+    "name": "Greataxe",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 7,
+    "costGp": 30,
+    "summary": "1d12 Slashing · Cleave Mastery",
+    "properties": {
+      "damage": "1d12 Slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Cleave",
+      "tooltip": "1d12 Slashing · Cleave Mastery"
+    },
+    "mastery": "Cleave",
+    "damageDice": "1d12",
+    "damageType": "Slashing"
+  },
+  {
+    "id": "rapier",
+    "name": "Rapier",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 25,
+    "summary": "1d8 Piercing · Vex Mastery",
+    "properties": {
+      "damage": "1d8 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Vex",
+      "tooltip": "1d8 Piercing · Vex Mastery"
+    },
+    "mastery": "Vex",
+    "damageDice": "1d8",
+    "damageType": "Piercing"
+  },
+  {
+    "id": "shortbow",
+    "name": "Shortbow",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 25,
+    "summary": "1d6 Piercing · Vex Mastery",
+    "properties": {
+      "damage": "1d6 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Vex",
+      "tooltip": "1d6 Piercing · Vex Mastery"
+    },
+    "mastery": "Vex",
+    "damageDice": "1d6",
+    "damageType": "Piercing"
+  },
+  {
+    "id": "healers-kit",
+    "name": "Healer\u0027s Kit",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 5,
+    "summary": "Adventuring Gear · 10 uses",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear · 10 uses"
+    }
   },
   {
     "id": "rope-hempen",
     "name": "Rope (50 ft)",
     "category": "gear",
+    "source": "srd-2024",
     "weightLb": 5,
     "costGp": 1,
     "summary": "Adventuring Gear · 50 feet",
-    "source": "srd-2024"
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear · 50 feet"
+    }
   },
   {
     "id": "thieves-tools",
-    "name": "Thieves' Tools",
+    "name": "Thieves\u0027 Tools",
     "category": "gear",
+    "source": "srd-2024",
     "weightLb": 1,
     "costGp": 25,
-    "summary": "Tool Kit · Locks & Traps",
-    "source": "srd-2024"
+    "summary": "Tool Kit · Locks \u0026 Traps",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool Kit · Locks \u0026 Traps"
+    }
   }
 ]

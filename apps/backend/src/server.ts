@@ -1,34 +1,39 @@
-import { createApp } from './app.js';
-import { bootstrapDatabase } from './db/bootstrap.js';
-import { createDbClient } from './db/client.js';
-import { DrizzleCharacterRepository } from './repositories/characterRepository.js';
+import { createApp, shouldSeedDemoData } from './app.js';
+import { initializeDatabase } from './db/migrate.js';
+import { PgCharacterRepository } from './repositories/characterRepository.js';
+import { JsonRulesRepository } from './repositories/rulesRepository.js';
 import { PgUserRepository } from './repositories/userRepository.js';
 
-const port = Number(process.env.PORT ?? 3001);
-
-async function start(): Promise<void> {
+async function bootstrap(): Promise<void> {
+  const port = Number(process.env.PORT ?? 3001);
   const databaseUrl = process.env.DATABASE_URL;
-  let app = createApp();
+  const rulesRepo = new JsonRulesRepository();
 
   if (databaseUrl) {
-    const { db, pool } = createDbClient(databaseUrl);
-    await bootstrapDatabase(pool);
-    app = createApp({
-      userRepo: new PgUserRepository(db),
-      characterRepo: new DrizzleCharacterRepository(db),
+    const { db } = await initializeDatabase(databaseUrl, {
+      seedDemo: shouldSeedDemoData(),
+      rulesRepo,
     });
-    console.log('[magpies-hoard-backend] Connected to PostgreSQL 16 (3NF tables ready)');
-  } else {
-    console.log('[magpies-hoard-backend] DATABASE_URL not set; using in-memory repositories');
+    const app = createApp({
+      userRepo: new PgUserRepository(db),
+      characterRepo: new PgCharacterRepository(db),
+      rulesRepo,
+    });
+    app.listen(port, () => {
+      console.log(`[magpies-hoard-backend] Listening on http://localhost:${port} (PostgreSQL 16)`);
+      console.log(`[magpies-hoard-backend] Swagger UI at http://localhost:${port}/api/docs`);
+    });
+    return;
   }
 
+  const app = createApp({ rulesRepo });
   app.listen(port, () => {
-    console.log(`[magpies-hoard-backend] Listening on http://localhost:${port}`);
+    console.log(`[magpies-hoard-backend] Listening on http://localhost:${port} (in-memory)`);
     console.log(`[magpies-hoard-backend] Swagger UI at http://localhost:${port}/api/docs`);
   });
 }
 
-start().catch((err) => {
+bootstrap().catch((err) => {
   console.error('[magpies-hoard-backend] Fatal startup error:', err);
   process.exit(1);
 });

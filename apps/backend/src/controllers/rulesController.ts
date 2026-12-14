@@ -1,8 +1,16 @@
 import type { ItemCategory } from '@magpies-hoard/domain';
 import { Router, type NextFunction, type Request, type Response } from 'express';
+import { HttpError } from '../middleware/errorHandler.js';
 import type { IRulesService } from '../services/rulesService.js';
 
-const VALID_ITEM_CATEGORIES = new Set<ItemCategory>(['weapon', 'armor', 'shield', 'gear']);
+const VALID_ITEM_CATEGORIES = new Set<ItemCategory>([
+  'weapon',
+  'armor',
+  'shield',
+  'gear',
+  'pack',
+  'tool',
+]);
 
 export class RulesController {
   public readonly router: Router;
@@ -16,6 +24,7 @@ export class RulesController {
     this.router.get('/spells', this.listSpells);
     this.router.get('/backgrounds', this.listBackgrounds);
     this.router.get('/items', this.listItems);
+    this.router.get('/feats', this.listFeats);
   }
 
   private readonly listSpecies = async (
@@ -75,12 +84,24 @@ export class RulesController {
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const rawCat = typeof req.query.category === 'string' ? req.query.category : undefined;
-      const category =
-        rawCat && VALID_ITEM_CATEGORIES.has(rawCat as ItemCategory)
-          ? (rawCat as ItemCategory)
-          : undefined;
-      res.status(200).json(await this.rulesService.listItems({ category }));
+      const rawCategory = typeof req.query.category === 'string' ? req.query.category : undefined;
+      if (rawCategory !== undefined && !VALID_ITEM_CATEGORIES.has(rawCategory as ItemCategory)) {
+        throw new HttpError(400, `Invalid item category: ${rawCategory}`);
+      }
+      const category = rawCategory as ItemCategory | undefined;
+      res.status(200).json(await this.rulesService.listItems(category));
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  private readonly listFeats = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      res.status(200).json(await this.rulesService.listFeats());
     } catch (err) {
       next(err);
     }

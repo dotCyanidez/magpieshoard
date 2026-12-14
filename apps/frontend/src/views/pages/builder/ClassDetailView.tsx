@@ -13,7 +13,6 @@ const CLASS_ART: Record<string, string> = {
   wizard: '/assets/class-wizard.png',
   ranger: '/assets/class-ranger.png',
 };
-
 export interface ClassDetailViewProps {
   classList: ClassDto[];
   selectedClass: ClassDto | null;

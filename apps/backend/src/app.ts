@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
@@ -5,6 +6,12 @@ import { AuthController } from './controllers/authController.js';
 import { CharacterController } from './controllers/characterController.js';
 import { HealthController } from './controllers/healthController.js';
 import { RulesController } from './controllers/rulesController.js';
+import {
+  DEMO_USER_DISPLAY_NAME,
+  DEMO_USER_EMAIL,
+  DEMO_USER_ID,
+  DEMO_USER_PASSWORD,
+} from './db/seed/demoCharacter.js';
 import { createAuthMiddleware } from './middleware/authMiddleware.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import {
@@ -12,7 +19,11 @@ import {
   type ICharacterRepository,
 } from './repositories/characterRepository.js';
 import { JsonRulesRepository, type IRulesRepository } from './repositories/rulesRepository.js';
-import { InMemoryUserRepository, type IUserRepository } from './repositories/userRepository.js';
+import {
+  InMemoryUserRepository,
+  type IUserRepository,
+  type UserRecord,
+} from './repositories/userRepository.js';
 import { AuthService } from './services/authService.js';
 import { CharacterService } from './services/characterService.js';
 import { HealthService } from './services/healthService.js';
@@ -29,6 +40,22 @@ export interface AppDependencies {
   oauthClient?: IOAuthProviderClient;
   rulesRepo?: IRulesRepository;
   characterRepo?: ICharacterRepository;
+}
+
+export function createDemoUserRecord(): UserRecord {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derivedKey = crypto.scryptSync(DEMO_USER_PASSWORD, salt, 64).toString('hex');
+  return {
+    id: DEMO_USER_ID,
+    email: DEMO_USER_EMAIL,
+    displayName: DEMO_USER_DISPLAY_NAME,
+    passwordHash: `${salt}:${derivedKey}`,
+    createdAt: new Date('2026-12-12T08:00:00.000Z'),
+  };
+}
+
+export function shouldSeedDemoData(): boolean {
+  return process.env.NODE_ENV !== 'production' || process.env.ENABLE_DEMO_SEED === 'true';
 }
 
 export function createApp(deps: AppDependencies = {}): Express {
@@ -50,7 +77,9 @@ export function createApp(deps: AppDependencies = {}): Express {
   const healthController = new HealthController(healthService);
   app.use('/api', healthController.router);
 
-  const userRepo = deps.userRepo ?? new InMemoryUserRepository();
+  const seedDemo = shouldSeedDemoData();
+  const userRepo =
+    deps.userRepo ?? new InMemoryUserRepository(seedDemo ? [createDemoUserRecord()] : []);
   const useMockOAuth = process.env.OAUTH_MOCK_ENABLED === 'true' || !process.env.GOOGLE_CLIENT_ID;
   const oauthClient =
     deps.oauthClient ??
@@ -72,7 +101,8 @@ export function createApp(deps: AppDependencies = {}): Express {
   const rulesController = new RulesController(rulesService);
   app.use('/api/rules', rulesController.router);
 
-  const characterRepo = deps.characterRepo ?? new InMemoryCharacterRepository();
+  const characterRepo =
+    deps.characterRepo ?? new InMemoryCharacterRepository(seedDemo ? undefined : []);
   const characterService = new CharacterService(characterRepo, rulesRepo);
   const characterController = new CharacterController(characterService, requireAuth);
   app.use('/api/characters', characterController.router);

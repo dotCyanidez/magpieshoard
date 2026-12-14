@@ -87,7 +87,7 @@ export function EquipmentView({
         (item) =>
           item.name.toLowerCase().includes(normalizedQuery) ||
           item.category.toLowerCase().includes(normalizedQuery) ||
-          item.summary.toLowerCase().includes(normalizedQuery),
+          (item.summary ?? item.properties?.tooltip ?? '').toLowerCase().includes(normalizedQuery),
       )
     : itemList;
 

@@ -3,7 +3,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type {
   BackgroundDto,
+  CharacterCreatureDto,
   ClassDto,
+  FeatDto,
   ItemCategory,
   ItemDto,
   SpeciesDto,
@@ -27,16 +29,19 @@ export interface IRulesRepository {
   findClasses(): Promise<ClassDto[]>;
   findSpells(filter?: SpellFilter): Promise<SpellDto[]>;
   findBackgrounds(): Promise<BackgroundDto[]>;
-  findItems(filter?: ItemFilter): Promise<ItemDto[]>;
+  findItems(categoryOrFilter?: ItemCategory | ItemFilter): Promise<ItemDto[]>;
+  findMonsters(): Promise<CharacterCreatureDto[]>;
+  findFeats(): Promise<FeatDto[]>;
 }
 
 export class JsonRulesRepository implements IRulesRepository {
   private speciesCache: SpeciesDto[] | null = null;
   private classesCache: ClassDto[] | null = null;
-  // shortcut: starter SRD 5.2 spell subset, expand to full ~339 SRD spells in MH-501
   private spellsCache: SpellDto[] | null = null;
   private backgroundsCache: BackgroundDto[] | null = null;
   private itemsCache: ItemDto[] | null = null;
+  private monstersCache: CharacterCreatureDto[] | null = null;
+  private featsCache: FeatDto[] | null = null;
 
   public async findSpecies(): Promise<SpeciesDto[]> {
     this.speciesCache ??= this.loadJson<SpeciesDto[]>('species.json');
@@ -62,10 +67,22 @@ export class JsonRulesRepository implements IRulesRepository {
     return this.backgroundsCache;
   }
 
-  public async findItems(filter: ItemFilter = {}): Promise<ItemDto[]> {
+  public async findItems(categoryOrFilter?: ItemCategory | ItemFilter): Promise<ItemDto[]> {
     this.itemsCache ??= this.loadJson<ItemDto[]>('items.json');
-    if (!filter.category) return this.itemsCache;
-    return this.itemsCache.filter((item) => item.category === filter.category);
+    const category =
+      typeof categoryOrFilter === 'string' ? categoryOrFilter : categoryOrFilter?.category;
+    if (!category) return this.itemsCache;
+    return this.itemsCache.filter((item) => item.category === category);
+  }
+
+  public async findMonsters(): Promise<CharacterCreatureDto[]> {
+    this.monstersCache ??= this.loadJson<CharacterCreatureDto[]>('monsters.json');
+    return this.monstersCache;
+  }
+
+  public async findFeats(): Promise<FeatDto[]> {
+    this.featsCache ??= this.loadJson<FeatDto[]>('feats.json');
+    return this.featsCache;
   }
 
   private loadJson<T>(filename: string): T {

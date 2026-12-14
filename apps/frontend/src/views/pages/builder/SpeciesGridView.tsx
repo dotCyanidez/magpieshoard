@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react';
 import type { SpeciesDto } from '@magpies-hoard/domain';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 import { RibbonBanner } from '../../components/RibbonBanner';
 
@@ -24,22 +25,51 @@ const SPECIES_TAGLINE: Record<string, string> = {
 export interface SpeciesGridViewProps {
   speciesList: SpeciesDto[];
   selectedSpeciesId: string | null;
-  characterName: string;
+  editingCharacterId?: string | null;
+  characterName?: string;
   isLoading: boolean;
   error: string | null;
   onSelectSpecies: (speciesId: string) => void;
-  onSetCharacterName: (name: string) => void;
+  onSetCharacterName?: (name: string) => void;
+  onLoadCharacterForEdit?: (characterId: string) => void;
+  onClearEditingCharacter?: () => void;
 }
 
 export function SpeciesGridView({
   speciesList,
   selectedSpeciesId,
-  characterName,
+  editingCharacterId = null,
+  characterName = '',
   isLoading,
   error,
   onSelectSpecies,
   onSetCharacterName,
+  onLoadCharacterForEdit,
+  onClearEditingCharacter,
 }: SpeciesGridViewProps) {
+  const [searchParams] = useSearchParams();
+  const editId = searchParams.get('edit');
+  const attemptedEditIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!editId) {
+      attemptedEditIdRef.current = null;
+      if (onClearEditingCharacter) {
+        onClearEditingCharacter();
+      }
+      return;
+    }
+
+    if (
+      editId !== editingCharacterId &&
+      editId !== attemptedEditIdRef.current &&
+      onLoadCharacterForEdit
+    ) {
+      attemptedEditIdRef.current = editId;
+      onLoadCharacterForEdit(editId);
+    }
+  }, [editId, editingCharacterId, onLoadCharacterForEdit, onClearEditingCharacter]);
+
   return (
     <div className="mh-builder">
       <BuilderStepBar
@@ -55,6 +85,12 @@ export function SpeciesGridView({
           <p className="mh-builder__subtitle">
             Select a species to inspect its traits, choices, and lore.
           </p>
+          {editingCharacterId && (
+            <p className="mh-builder__status" data-testid="editing-character-banner">
+              Editing saved character{characterName ? `: ${characterName}` : ''}. Live tabletop
+              state is preserved when saving changes.
+            </p>
+          )}
         </header>
 
         {isLoading && <p className="mh-builder__status">Loading SRD 5.2 species...</p>}

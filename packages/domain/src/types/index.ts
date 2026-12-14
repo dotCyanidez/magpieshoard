@@ -10,6 +10,30 @@ export type CreatureRole = 'wildshape' | 'familiar' | 'companion';
 
 export type RechargeType = 'short_rest' | 'long_rest' | 'passive';
 
+export type ItemCategory = 'weapon' | 'armor' | 'shield' | 'gear' | 'pack' | 'tool';
+
+export type ArmorType = 'light' | 'medium' | 'heavy' | 'shield';
+
+export type SkillKey =
+  | 'acrobatics'
+  | 'animal_handling'
+  | 'arcana'
+  | 'athletics'
+  | 'deception'
+  | 'history'
+  | 'insight'
+  | 'intimidation'
+  | 'investigation'
+  | 'medicine'
+  | 'nature'
+  | 'perception'
+  | 'performance'
+  | 'persuasion'
+  | 'religion'
+  | 'sleight_of_hand'
+  | 'stealth'
+  | 'survival';
+
 export interface AbilityScoreInput {
   ability: AbilityKey;
   baseScore: number; // 8..15 (Point Buy)
@@ -17,6 +41,15 @@ export interface AbilityScoreInput {
   otherModifier: number; // -10..10
   overrideScore: number | null; // 1..30
 }
+
+export interface AbilityScoreEntry {
+  base: number; // 8..15 (Point Buy)
+  bonus: number; // 0..2 (2024 Background)
+  otherModifier: number; // -10..10
+  overrideScore: number | null; // 1..30
+}
+
+export type AbilityScoresMap = Record<AbilityKey, AbilityScoreEntry>;
 
 export interface CharacterBioInput {
   useAlignment: boolean; // defaults to false (V8 Toggle/UseAlignment)
@@ -83,6 +116,10 @@ export interface RulesChoiceGroupDto {
   options: RulesChoiceOptionDto[];
 }
 
+export type SpellcastingProgression = 'full' | 'half' | 'pact' | 'none';
+
+export type FeatCategory = 'origin' | 'general' | 'fighting_style' | 'epic_boon';
+
 export interface SpeciesDto {
   id: string;
   name: string;
@@ -91,6 +128,8 @@ export interface SpeciesDto {
   size: string;
   lore: string;
   artworkKey: string | null;
+  bonusHpPerLevel?: number;
+  languages?: string[];
   features: RulesFeatureDto[];
   choices: RulesChoiceGroupDto[];
 }
@@ -112,12 +151,23 @@ export interface ClassDto {
   savingThrowProficiencies: readonly AbilityKey[];
   spellcastingAbility: 'INT' | 'WIS' | 'CHA' | null;
   spellSlotRecovery: 'long_rest' | 'short_rest' | 'none';
+  spellcastingProgression?: SpellcastingProgression;
   unarmoredDefenseAbility: 'CON' | 'WIS' | null;
   lore: string;
   artworkKey: string | null;
   features: RulesFeatureDto[];
   subclasses: SubclassDto[];
   choices: RulesChoiceGroupDto[];
+}
+
+export interface FeatDto {
+  id: string;
+  name: string;
+  category: FeatCategory;
+  repeatable: boolean;
+  summary: string;
+  description: string;
+  source: RuleSource;
 }
 
 export interface SpellDto {
@@ -133,6 +183,40 @@ export interface SpellDto {
   description: string;
   source: RuleSource;
 }
+
+export interface ItemPropertiesDto {
+  damage?: string | null;
+  acBase?: number | null;
+  armorType?: ArmorType | null;
+  maxDexBonus?: number | null;
+  mastery?: string | null;
+  tooltip?: string;
+}
+
+export interface ItemDto {
+  id: string;
+  name: string;
+  category: ItemCategory;
+  source: RuleSource;
+  weightLb: number;
+  properties?: ItemPropertiesDto;
+  costGp?: number;
+  summary?: string;
+  armorClassBase?: number;
+  armorType?: ArmorType;
+  acBonus?: number;
+  damageDice?: string;
+  damageType?: string;
+  mastery?: string;
+}
+
+export interface InventoryEntry {
+  item: ItemDto;
+  quantity: number;
+  equipped: boolean;
+}
+
+export type AbilityGenerationMode = 'standard' | 'point-buy' | 'manual';
 
 export type AlignmentCode = 'LG' | 'NG' | 'CG' | 'LN' | 'TN' | 'CN' | 'LE' | 'NE' | 'CE';
 
@@ -160,33 +244,163 @@ export interface BackgroundDto {
   choices: RulesChoiceGroupDto[];
 }
 
-export type ItemCategory = 'weapon' | 'armor' | 'shield' | 'gear';
-
-export type ArmorType = 'light' | 'medium' | 'heavy';
-
-export interface ItemDto {
-  id: string;
+export interface EquipmentEntry {
+  itemId: string;
   name: string;
-  category: ItemCategory;
-  weightLb: number;
-  costGp: number;
-  summary: string;
-  armorClassBase?: number;
-  armorType?: ArmorType;
-  acBonus?: number;
-  damageDice?: string;
-  damageType?: string;
-  mastery?: string;
-  source: RuleSource;
-}
-
-export interface InventoryEntry {
-  item: ItemDto;
   quantity: number;
   equipped: boolean;
+  category: ItemCategory;
+  weightLb: number;
+  damage?: string | null;
+  acBase?: number | null;
+  armorType?: ArmorType | null;
+  maxDexBonus?: number | null;
+  mastery?: string | null;
+  tooltip?: string;
 }
 
-export type AbilityGenerationMode = 'standard' | 'point-buy' | 'manual';
+export interface CurrencyDto {
+  gp: number;
+  sp: number;
+  cp: number;
+}
+
+export type SavingThrowOverridesDto = Partial<Record<AbilityKey, boolean>>;
+
+export interface DeathSavesDto {
+  successes: number;
+  failures: number;
+}
+
+export interface LiveStateDto {
+  currentHp: number;
+  tempHp: number;
+  expendedHitDice: number;
+  deathSaves: DeathSavesDto;
+  expendedSpellSlots: Record<string, number>;
+  expendedFeatures: Record<string, number>;
+  savingThrowProficiencyOverrides: SavingThrowOverridesDto;
+  currency: CurrencyDto;
+  creatureFavorites?: Record<string, boolean>;
+}
+
+export interface PartialLiveStateDto {
+  currentHp?: number;
+  tempHp?: number;
+  expendedHitDice?: number;
+  deathSaves?: Partial<DeathSavesDto>;
+  expendedSpellSlots?: Record<string, number>;
+  expendedFeatures?: Record<string, number>;
+  savingThrowProficiencyOverrides?: SavingThrowOverridesDto;
+  currency?: CurrencyDto;
+  creatureFavorites?: Record<string, boolean>;
+}
+
+export interface CharacterChoicesDto {
+  speciesChoices: Record<string, string[]>;
+  classChoices: Record<string, string[]>;
+  backgroundChoices: Record<string, string[]>;
+  subclassId?: string | null;
+}
+
+export interface CharacterSpellsDto {
+  knownSpellIds: string[];
+  preparedSpellIds: string[];
+}
+
+export interface CreatureActionDto {
+  name: string;
+  description: string;
+}
+
+export interface CharacterCreatureDto {
+  monsterId: string;
+  name: string;
+  role: CreatureRole;
+  size: string;
+  creatureType: string;
+  armorClass: number;
+  hitPoints: number;
+  speed: string;
+  challengeRating: string;
+  isFavorite: boolean;
+  summary?: string;
+  actions?: CreatureActionDto[];
+}
+
+export interface DerivedAbilityDto {
+  totalScore: number;
+  modifier: number;
+}
+
+export interface DerivedSavingThrowDto {
+  bonus: number;
+  proficient: boolean;
+}
+
+export interface DerivedSkillDto {
+  bonus: number;
+  proficient: boolean;
+  expertise: boolean;
+  ability: AbilityKey;
+}
+
+export interface PassiveSensesDto {
+  perception: number;
+  investigation: number;
+  insight: number;
+}
+
+export interface DerivedCharacterStatsDto {
+  proficiencyBonus: number;
+  maxHp: number;
+  armorClass: number;
+  initiative: number;
+  speedFt: number;
+  totalWeightLb: number;
+  abilities: Record<AbilityKey, DerivedAbilityDto>;
+  savingThrows: Record<AbilityKey, DerivedSavingThrowDto>;
+  skills: Record<SkillKey, DerivedSkillDto>;
+  passiveSenses: PassiveSensesDto;
+  spellSaveDc: number | null;
+  spellAttackBonus: number | null;
+  spellSlotsMax: Record<string, number>;
+}
+
+export interface CreateCharacterRequest {
+  name: string;
+  speciesId: string;
+  classId: string;
+  level: number;
+  backgroundId: string;
+  choices: CharacterChoicesDto;
+  abilityScores: AbilityScoresMap;
+  story: StoryDto;
+  equipment: EquipmentEntry[];
+  spells: CharacterSpellsDto;
+  creatures?: CharacterCreatureDto[];
+}
+
+export interface CharacterSummaryDto {
+  id: string;
+  name: string;
+  speciesId: string;
+  speciesName: string;
+  classId: string;
+  className: string;
+  level: number;
+  backgroundId: string;
+  updatedAt: string;
+}
+
+export interface CharacterDetailDto extends CreateCharacterRequest {
+  id: string;
+  userId: string;
+  liveState: LiveStateDto;
+  derived: DerivedCharacterStatsDto;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface CreateCharacterDto {
   name: string;
@@ -219,6 +433,32 @@ export interface CharacterDto {
   updatedAt: string;
 }
 
+export interface PatchLiveStateRequest {
+  level?: number;
+  liveState?: PartialLiveStateDto;
+  equipment?: EquipmentEntry[];
+  spells?: Partial<CharacterSpellsDto>;
+}
+
+export interface RestRequest {
+  restType: 'short' | 'long';
+  hitDiceSpent?: number;
+  hitDiceHealed?: number;
+}
+
+export interface DerivedWeaponActionDto {
+  itemId: string;
+  name: string;
+  attackBonus: number;
+  damageDisplay: string;
+  mastery: string | null;
+  tooltip: string;
+}
+
+export interface ClassifiedActionFeaturesDto {
+  actions: RulesFeatureDto[];
+  bonusActions: RulesFeatureDto[];
+}
 export interface ApiErrorResponse {
   error: string;
   message?: string;
