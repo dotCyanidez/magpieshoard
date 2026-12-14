@@ -15,8 +15,10 @@ import {
   type SpellDto,
 } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { ApiClient } from '../models/apiClient.js';
 import { CharacterModel, type ICharacterModel } from '../models/characterModel.js';
 import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 
 export type RailTabIndex = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type SpellLevelFilter = 'all' | number;
@@ -707,9 +709,10 @@ export class CharacterSheetViewModel {
   }
 }
 
+const sharedSheetApiClient = new ApiClient(undefined, sharedCookieConsentViewModel);
 const sharedCharacterSheetViewModel = new CharacterSheetViewModel(
-  new CharacterModel(),
-  new RulesModel(),
+  new CharacterModel(sharedSheetApiClient),
+  new RulesModel(sharedSheetApiClient),
 );
 
 export function useCharacterSheetViewModel(): {

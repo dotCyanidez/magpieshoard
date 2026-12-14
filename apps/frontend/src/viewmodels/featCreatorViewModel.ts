@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from 'react';
 import type { CreateHomebrewRequest, HomebrewEntryDto } from '@magpies-hoard/domain';
+import { ApiClient } from '../models/apiClient';
 import {
   clearHomebrewDraft,
   loadHomebrewDraft,
   saveHomebrewDraft,
 } from '../models/homebrewDraftStorage';
 import { HomebrewModel, type IWriteHomebrewModel } from '../models/homebrewModel';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel';
 import type {
   CreatureConfigDraft,
   ModifierConfigDraft,
@@ -395,7 +397,10 @@ export class FeatCreatorViewModel {
   }
 }
 
-const featCreatorViewModel = new FeatCreatorViewModel(new HomebrewModel(), 'mh_hb_draft_feat');
+const featCreatorViewModel = new FeatCreatorViewModel(
+  new HomebrewModel(new ApiClient(undefined, sharedCookieConsentViewModel)),
+  'mh_hb_draft_feat',
+);
 
 export function useFeatCreatorViewModel(): {
   vm: FeatCreatorViewModel;

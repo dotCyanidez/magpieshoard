@@ -1,4 +1,8 @@
-export function Footer() {
+export interface FooterProps {
+  onOpenCookieSettings?: () => void;
+}
+
+export function Footer({ onOpenCookieSettings }: FooterProps) {
   return (
     <footer className="mh-footer">
       <p>
@@ -14,6 +18,11 @@ export function Footer() {
         </a>
         . The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License.
       </p>
+      {onOpenCookieSettings && (
+        <button type="button" className="mh-footer__link" onClick={onOpenCookieSettings}>
+          Cookie settings
+        </button>
+      )}
     </footer>
   );
 }

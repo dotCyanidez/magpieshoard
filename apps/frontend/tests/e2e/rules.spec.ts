@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { seedAcceptedCookieConsent } from './helpers/cookieConsent.js';
 
 const FORBIDDEN_DICE_CONTROL_PATTERN = /roll\s*d\d+|roll\s*dice|digital\s*dice|auto[-\s]?roll/i;
 
@@ -205,6 +206,10 @@ async function mockRulesCatalog(page: Page) {
     }),
   );
 }
+
+test.beforeEach(async ({ page }) => {
+  await seedAcceptedCookieConsent(page);
+});
 
 test.describe('Rules Archive Hub (/rules)', () => {
   test.beforeEach(async ({ page }) => {

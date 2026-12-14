@@ -7,6 +7,7 @@ import {
   type Response,
 } from 'express';
 import { SESSION_COOKIE_NAME, type AuthenticatedRequest } from '../middleware/authMiddleware.js';
+import { HttpError } from '../middleware/errorHandler.js';
 import { validateBody } from '../middleware/validateRequest.js';
 import type { IAuthService } from '../services/authService.js';
 
@@ -20,13 +21,54 @@ export class AuthController {
     this.authService = authService;
     this.router = Router();
 
-    this.router.post('/register', validateBody(registerUserSchema), this.register);
-    this.router.post('/login', validateBody(loginUserSchema), this.login);
+    this.router.post(
+      '/register',
+      this.requireCookieConsent,
+      validateBody(registerUserSchema),
+      this.register,
+    );
+    this.router.post(
+      '/login',
+      this.requireCookieConsent,
+      validateBody(loginUserSchema),
+      this.login,
+    );
     this.router.post('/logout', this.logout);
-    this.router.get('/me', requireAuth, this.me);
-    this.router.get('/oauth/:provider', this.initiateOAuth);
-    this.router.get('/oauth/:provider/callback', this.handleOAuthCallback);
+    this.router.get('/me', this.requireCookieConsent, requireAuth, this.me);
+    this.router.get('/oauth/:provider', this.requireCookieConsent, this.initiateOAuth);
+    this.router.get(
+      '/oauth/:provider/callback',
+      this.requireCookieConsent,
+      this.handleOAuthCallback,
+    );
   }
+
+  private readonly requireCookieConsent = (
+    req: Request,
+    _res: Response,
+    next: NextFunction,
+  ): void => {
+    const rawHeader = req.headers['x-cookie-consent'];
+    const headerValue = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
+    const normalizedHeader =
+      typeof headerValue === 'string' ? headerValue.trim().toLowerCase() : '';
+    const rawQuery = typeof req.query.cookieConsent === 'string' ? req.query.cookieConsent : '';
+    const normalizedQuery = rawQuery.trim().toLowerCase();
+
+    if (
+      normalizedHeader === 'declined' ||
+      normalizedHeader === 'false' ||
+      normalizedQuery === 'declined' ||
+      normalizedQuery === 'false'
+    ) {
+      next(
+        new HttpError(403, 'Cookie consent is required to sign in, register, or use Google OAuth.'),
+      );
+      return;
+    }
+
+    next();
+  };
 
   private setSessionCookie(res: Response, token: string): void {
     res.cookie(SESSION_COOKIE_NAME, token, {
@@ -78,6 +120,12 @@ export class AuthController {
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',
       path: '/',
+    });
+    res.clearCookie(OAUTH_STATE_COOKIE, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/api/auth/oauth',
     });
     res.status(204).send();
   };

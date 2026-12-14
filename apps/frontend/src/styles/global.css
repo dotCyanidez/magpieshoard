@@ -348,6 +348,35 @@ button {
   border-top: 1px solid var(--mh-border);
   font-size: 0.75rem;
   color: var(--mh-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.mh-footer p {
+  margin: 0;
+  flex: 1 1 28rem;
+}
+
+.mh-footer__link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--mh-gold);
+  font-family: var(--mh-font-ui);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mh-footer__link:hover,
+.mh-footer__link:focus-visible {
+  color: var(--mh-text-primary);
 }
 
 /* Auth Nav & Modal (Hoard Dark Gold) */
@@ -2802,6 +2831,132 @@ button {
   text-align: center;
   font-size: 0.7188rem;
   color: var(--mh-text-muted);
+}
+
+/* Cookie Consent Modal & Auth Cookie Gate (Spec 003 — Hoard Dark Gold) */
+.mh-cookie-backdrop {
+  z-index: 80;
+  background: rgba(8, 10, 14, 0.82);
+}
+
+.mh-cookie-modal {
+  max-width: 31rem;
+  border: 1px solid var(--mh-gold);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(214, 171, 97, 0.18);
+}
+
+.mh-cookie-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.mh-cookie-modal__eyebrow {
+  margin: 0 0 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--mh-gold);
+  text-transform: uppercase;
+}
+
+.mh-cookie-modal__title {
+  margin: 0;
+  font-family: var(--mh-font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--mh-text-primary);
+}
+
+.mh-cookie-modal__status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--mh-radius-sm);
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-recessed);
+  font-size: 0.8125rem;
+}
+
+.mh-cookie-modal__status-label {
+  color: var(--mh-text-muted);
+}
+
+.mh-cookie-modal__badge {
+  padding: 0.1875rem 0.5625rem;
+  border-radius: 62.4375rem;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  color: var(--mh-text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.mh-cookie-modal__badge--accepted {
+  border-color: rgba(214, 171, 97, 0.5);
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-gold);
+}
+
+.mh-cookie-modal__copy {
+  margin: 0 0 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--mh-text-muted);
+}
+
+.mh-cookie-modal__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.mh-cookie-modal__btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.mh-cookie-modal__hint {
+  margin: 0.875rem 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--mh-text-muted);
+}
+
+.mh-cookie-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1rem;
+  border-radius: var(--mh-radius-md);
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+}
+
+.mh-cookie-gate__title {
+  margin: 0;
+  font-family: var(--mh-font-display);
+  font-size: 1.125rem;
+  color: var(--mh-text-primary);
+}
+
+.mh-cookie-gate__copy {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--mh-text-muted);
+}
+
+.mh-cookie-gate__btn {
+  width: 100%;
+  justify-content: center;
 }
 
 /* ============================================================================

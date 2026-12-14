@@ -1,6 +1,8 @@
 import type { CharacterSummaryDto } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { ApiClient } from '../models/apiClient.js';
 import { CharacterModel, type ICharacterModel } from '../models/characterModel.js';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 
 type Listener = () => void;
 type Clock = () => Date;
@@ -219,7 +221,9 @@ function toInitials(name: string): string {
     .join('');
 }
 
-const sharedRosterViewModel = new RosterViewModel(new CharacterModel());
+const sharedRosterViewModel = new RosterViewModel(
+  new CharacterModel(new ApiClient(undefined, sharedCookieConsentViewModel)),
+);
 
 export function useRosterViewModel(): { vm: RosterViewModel; state: RosterSnapshot } {
   const [state, setState] = useState<RosterSnapshot>(() => sharedRosterViewModel.getSnapshot());

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { seedAcceptedCookieConsent } from './helpers/cookieConsent.js';
 
 const FORBIDDEN_DICE_CONTROL_PATTERN = /roll\s*d\d+|roll\s*dice|digital\s*dice|auto[-\s]?roll/i;
 
@@ -54,6 +55,10 @@ const BLUEPRINT_CARDS = [
 ] as const;
 
 test.use({ viewport: { width: 1280, height: 840 } });
+
+test.beforeEach(async ({ page }) => {
+  await seedAcceptedCookieConsent(page);
+});
 
 test.describe('HB-01 — Choose Homebrew Type', () => {
   test.beforeEach(async ({ page }) => {

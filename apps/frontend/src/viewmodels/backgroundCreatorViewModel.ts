@@ -1,11 +1,13 @@
 import type { CreateHomebrewRequest, HomebrewEntryDto } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { ApiClient } from '../models/apiClient.js';
 import {
   clearHomebrewDraft,
   loadHomebrewDraft,
   saveHomebrewDraft,
 } from '../models/homebrewDraftStorage.js';
 import { HomebrewModel, type IWriteHomebrewModel } from '../models/homebrewModel.js';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 import type {
   ModifierConfigDraft,
   OptionActionDraft,
@@ -694,7 +696,7 @@ export class BackgroundCreatorViewModel {
 }
 
 const sharedBackgroundCreatorViewModel = new BackgroundCreatorViewModel(
-  new HomebrewModel(),
+  new HomebrewModel(new ApiClient(undefined, sharedCookieConsentViewModel)),
   'mh_hb_draft_background',
 );
 

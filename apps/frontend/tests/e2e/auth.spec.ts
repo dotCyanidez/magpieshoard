@@ -1,8 +1,13 @@
 import { expect, test } from '@playwright/test';
+import { seedAcceptedCookieConsent } from './helpers/cookieConsent.js';
 
 const FORBIDDEN_DICE_CONTROL_PATTERN = /roll\s*d\d+|roll\s*dice|digital\s*dice|auto[-\s]?roll/i;
 
 test.use({ viewport: { width: 1280, height: 840 } });
+
+test.beforeEach(async ({ page }) => {
+  await seedAcceptedCookieConsent(page);
+});
 
 test.describe('MH-201 — AuthModal (Google OAuth + Email/Password)', () => {
   test('opens AuthModal from GlobalNav Sign in button with Google OAuth, Email/Password form, mode tabs, and zero dice rollers', async ({

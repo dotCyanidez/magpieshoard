@@ -5,7 +5,9 @@ import {
   type RulesCatalogBundle,
 } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { ApiClient } from '../models/apiClient.js';
 import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 
 type Listener = () => void;
 
@@ -149,7 +151,9 @@ export class RulesViewModel {
   }
 }
 
-const sharedRulesViewModel = new RulesViewModel(new RulesModel());
+const sharedRulesViewModel = new RulesViewModel(
+  new RulesModel(new ApiClient(undefined, sharedCookieConsentViewModel)),
+);
 
 export function useRulesViewModel(): { vm: RulesViewModel; state: RulesSnapshot } {
   const [state, setState] = useState<RulesSnapshot>(() => sharedRulesViewModel.getSnapshot());

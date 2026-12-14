@@ -1,10 +1,12 @@
 import type { HomebrewEntryDto, HomebrewType } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { ApiClient } from '../models/apiClient.js';
 import {
   HomebrewModel,
   type IDeleteHomebrewModel,
   type IHomebrewModel,
 } from '../models/homebrewModel.js';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 
 export type HomebrewTypeFilter = HomebrewType | 'all';
 
@@ -301,7 +303,9 @@ export class HomebrewViewModel {
   }
 }
 
-const sharedHomebrewViewModel = new HomebrewViewModel(new HomebrewModel());
+const sharedHomebrewViewModel = new HomebrewViewModel(
+  new HomebrewModel(new ApiClient(undefined, sharedCookieConsentViewModel)),
+);
 
 export function useHomebrewViewModel(): { vm: HomebrewViewModel; state: HomebrewSnapshot } {
   const [state, setState] = useState<HomebrewSnapshot>(() => sharedHomebrewViewModel.getSnapshot());

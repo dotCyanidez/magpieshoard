@@ -1,11 +1,13 @@
 import type { CreateHomebrewRequest, HomebrewEntryDto } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { ApiClient } from '../models/apiClient.js';
 import {
   clearHomebrewDraft,
   loadHomebrewDraft,
   saveHomebrewDraft,
 } from '../models/homebrewDraftStorage.js';
 import { HomebrewModel, type IWriteHomebrewModel } from '../models/homebrewModel.js';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 
 export type TraitAttachmentCategory =
   'prerequisites' | 'options' | 'modifiers' | 'spells' | 'actions' | 'creatures';
@@ -591,7 +593,7 @@ export class SpeciesCreatorViewModel {
 }
 
 const sharedSpeciesCreatorViewModel = new SpeciesCreatorViewModel(
-  new HomebrewModel(),
+  new HomebrewModel(new ApiClient(undefined, sharedCookieConsentViewModel)),
   'mh_hb_draft_species',
 );
 
