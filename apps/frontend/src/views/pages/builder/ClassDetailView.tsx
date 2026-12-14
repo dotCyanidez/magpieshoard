@@ -213,8 +213,6 @@ export function ClassDetailView({
                       const selectedSpells = eligibleSpells.filter((s) =>
                         selectedSpellIds.includes(s.id),
                       );
-                      const visibleBadges = selectedSpells.slice(0, 4);
-                      const extraCount = Math.max(0, selectedSpells.length - visibleBadges.length);
                       return (
                         <div className="mh-spell-launcher">
                           <div className="mh-spell-launcher__head">
@@ -226,26 +224,6 @@ export function ClassDetailView({
                             </span>
                           </div>
 
-                          {selectedSpells.length > 0 ? (
-                            <div className="mh-spell-launcher__badges">
-                              {visibleBadges.map((spell) => (
-                                <span key={spell.id} className="mh-spell-launcher__badge">
-                                  {spell.name}
-                                </span>
-                              ))}
-                              {extraCount > 0 && (
-                                <span className="mh-spell-launcher__badge mh-spell-launcher__badge--more">
-                                  +{extraCount} more
-                                </span>
-                              )}
-                            </div>
-                          ) : (
-                            <p className="mh-spell-launcher__empty">
-                              No spells chosen yet — pick cantrips &amp; leveled spells for Level{' '}
-                              {previewLevel}.
-                            </p>
-                          )}
-
                           <button
                             type="button"
                             className="mh-btn-secondary mh-spell-launcher__btn"
@@ -255,6 +233,40 @@ export function ClassDetailView({
                               ? `Edit Spells (${selectedSpells.length}) →`
                               : 'Choose Spells →'}
                           </button>
+
+                          {selectedSpells.length > 0 ? (
+                            <ul
+                              className="mh-spell-launcher__list"
+                              aria-label="Selected starting spells"
+                            >
+                              {selectedSpells.map((spell) => (
+                                <li key={spell.id} className="mh-spell-launcher__item">
+                                  <div className="mh-spell-launcher__item-info">
+                                    <span className="mh-spell-launcher__item-name">
+                                      {spell.name}
+                                    </span>
+                                    <span className="mh-spell-launcher__item-meta">
+                                      {spell.level === 0 ? 'Cantrip' : `Lv ${spell.level}`} ·{' '}
+                                      {spell.school} · {spell.castingTime}
+                                    </span>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    className="mh-spell-launcher__remove"
+                                    aria-label={`Remove ${spell.name}`}
+                                    onClick={() => onToggleSpell(spell.id)}
+                                  >
+                                    ✕
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="mh-spell-launcher__empty">
+                              No spells chosen yet — pick cantrips &amp; leveled spells for Level{' '}
+                              {previewLevel}.
+                            </p>
+                          )}
 
                           <BuilderSpellPickerModal
                             isOpen={isSpellModalOpen}
