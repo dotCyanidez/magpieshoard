@@ -47,12 +47,15 @@ export function AbilitiesView({
 }: AbilitiesViewProps) {
   const navigate = useNavigate();
   const [showCalcHelp, setShowCalcHelp] = useState(false);
+  const [showMissing, setShowMissing] = useState(false);
 
   const keyStats = new Set<AbilityKey>(selectedClass?.keyStats ?? []);
   const firstKeyStat = ABILITY_KEYS.find((k) => keyStats.has(k)) ?? 'STR';
   const firstBonusStat = ABILITY_KEYS.find((k) => derivedAbilities[k].bonus > 0) ?? 'STR';
   const bonusSourceLabel = selectedBackground?.name ?? null;
   const isManual = abilityMode === 'manual';
+
+  const shouldHighlightBudget = showMissing && !canContinue;
 
   return (
     <div className="mh-builder">
@@ -68,14 +71,30 @@ export function AbilitiesView({
             <p className="mh-chapter-eyebrow">CHAPTER IV &nbsp;—&nbsp; CORE ATTRIBUTES</p>
             <h1 className="mh-builder__title">Ability Scores</h1>
           </div>
-          <button
-            type="button"
-            className="mh-btn-primary"
-            disabled={!canContinue}
-            onClick={() => navigate('/builder/equipment')}
-          >
-            Continue to Equipment →
-          </button>
+          <div className="mh-abilities-cta">
+            <div
+              className={
+                !canContinue ? 'mh-continue-wrap mh-continue-wrap--blocked' : 'mh-continue-wrap'
+              }
+              onClick={!canContinue ? () => setShowMissing(true) : undefined}
+            >
+              <button
+                type="button"
+                className="mh-btn-primary"
+                disabled={!canContinue}
+                onClick={() => navigate('/builder/equipment')}
+              >
+                Continue to Equipment →
+              </button>
+            </div>
+            {shouldHighlightBudget && (
+              <p className="mh-missing-hint" role="status">
+                {isManual
+                  ? 'Keep all base scores between 3 and 18'
+                  : 'Adjust Point Buy scores within the 27-point budget'}
+              </p>
+            )}
+          </div>
         </header>
 
         <div className="mh-abilities-toolbar" data-tour="abilities-methods">
@@ -122,7 +141,13 @@ export function AbilitiesView({
           </div>
 
           <div className="mh-abilities-meta">
-            <span className="mh-abilities-budget">
+            <span
+              className={
+                shouldHighlightBudget
+                  ? 'mh-abilities-budget mh-missing-highlight'
+                  : 'mh-abilities-budget'
+              }
+            >
               {isManual
                 ? 'Physical Dice Mode (Base 3–18)'
                 : `Points Remaining: ${pointsRemaining} / ${POINT_BUY_BUDGET}`}

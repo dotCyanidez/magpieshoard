@@ -58,10 +58,35 @@ export function BackgroundView({
   const navigate = useNavigate();
   const [loreOpen, setLoreOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
+  const [showMissing, setShowMissing] = useState(false);
 
   useEffect(() => {
     if (backgroundList.length === 0) onLoadBackgrounds();
   }, [backgroundList.length, onLoadBackgrounds]);
+
+  useEffect(() => {
+    if (canContinue && showMissing) setShowMissing(false);
+  }, [canContinue, showMissing]);
+
+  const isNameMissing = characterName.trim().length === 0;
+  const missingItems: string[] = [];
+  if (!selectedBackground) {
+    missingItems.push('Select Origin');
+  } else {
+    for (const group of selectedBackground.choices) {
+      if (!backgroundChoices[group.id]) missingItems.push(group.label);
+    }
+  }
+  if (isNameMissing) missingItems.push('Adventurer Name (top left)');
+
+  const handleBlockedContinue = () => {
+    setShowMissing(true);
+    if (isNameMissing) {
+      const nameInput = document.getElementById('mh-adventurer-name');
+      nameInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      nameInput?.focus();
+    }
+  };
 
   const originOptions = backgroundList.map((bg) => ({
     id: bg.id,
@@ -75,6 +100,7 @@ export function BackgroundView({
         activeStep="background"
         characterName={characterName}
         onCharacterNameChange={onSetCharacterName}
+        highlightName={showMissing && isNameMissing}
       />
 
       <main className="mh-builder__container">
@@ -146,6 +172,7 @@ export function BackgroundView({
                   value={selectedBackground?.id ?? ''}
                   options={originOptions}
                   onChange={onSelectBackground}
+                  highlightMissing={showMissing}
                 />
 
                 {selectedBackground?.choices.map((group) => (
@@ -156,6 +183,7 @@ export function BackgroundView({
                     value={backgroundChoices[group.id] ?? ''}
                     options={group.options}
                     onChange={(optionId) => onSetChoice(group.id, optionId)}
+                    highlightMissing={showMissing}
                   />
                 ))}
               </div>
@@ -253,14 +281,26 @@ export function BackgroundView({
               >
                 Tell us your story &nbsp;↗
               </button>
-              <button
-                type="button"
-                className="mh-btn-primary mh-detail-continue"
-                disabled={!canContinue}
-                onClick={() => navigate('/builder/abilities')}
+              <div
+                className={
+                  !canContinue ? 'mh-continue-wrap mh-continue-wrap--blocked' : 'mh-continue-wrap'
+                }
+                onClick={!canContinue ? handleBlockedContinue : undefined}
               >
-                Continue to Abilities &nbsp;→
-              </button>
+                <button
+                  type="button"
+                  className="mh-btn-primary mh-detail-continue"
+                  disabled={!canContinue}
+                  onClick={() => navigate('/builder/abilities')}
+                >
+                  Continue to Abilities &nbsp;→
+                </button>
+              </div>
+              {showMissing && missingItems.length > 0 && (
+                <p className="mh-missing-hint" role="status">
+                  Missing: {missingItems.join(', ')}
+                </p>
+              )}
             </div>
           </section>
         </div>

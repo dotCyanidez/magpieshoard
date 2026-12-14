@@ -1,5 +1,5 @@
 import type { SpeciesDto } from '@magpies-hoard/domain';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 import { ChoiceDropdown } from '../../components/ChoiceDropdown';
@@ -39,6 +39,7 @@ export function SpeciesDetailView({
 }: SpeciesDetailViewProps) {
   const { speciesId } = useParams<{ speciesId: string }>();
   const navigate = useNavigate();
+  const [showMissing, setShowMissing] = useState(false);
 
   useEffect(() => {
     if (speciesId && speciesList.length > 0 && selectedSpecies?.id !== speciesId) {
@@ -46,8 +47,15 @@ export function SpeciesDetailView({
     }
   }, [speciesId, speciesList.length, selectedSpecies?.id, onSelectSpecies]);
 
+  useEffect(() => {
+    if (canContinue && showMissing) setShowMissing(false);
+  }, [canContinue, showMissing]);
+
   const activeSpecies =
     selectedSpecies ?? speciesList.find((item) => item.id === speciesId) ?? null;
+
+  const missingChoices =
+    activeSpecies?.choices.filter((g) => !speciesChoices[g.id]).map((g) => g.label) ?? [];
 
   const artUrl = activeSpecies ? SPECIES_ART[activeSpecies.id] : undefined;
 
@@ -142,6 +150,7 @@ export function SpeciesDetailView({
                           value={speciesChoices[group.id] ?? ''}
                           options={group.options}
                           onChange={(optionId) => onSetChoice(group.id, optionId)}
+                          highlightMissing={showMissing}
                         />
                       ))}
                     </div>
@@ -164,15 +173,29 @@ export function SpeciesDetailView({
                 </div>
 
                 <div>
-                  <button
-                    type="button"
-                    className="mh-btn-primary mh-detail-continue"
-                    data-tour="species-continue"
-                    disabled={!canContinue}
-                    onClick={() => navigate('/builder/class')}
+                  <div
+                    className={
+                      !canContinue
+                        ? 'mh-continue-wrap mh-continue-wrap--blocked'
+                        : 'mh-continue-wrap'
+                    }
+                    onClick={!canContinue ? () => setShowMissing(true) : undefined}
                   >
-                    Continue to Class &nbsp;→
-                  </button>
+                    <button
+                      type="button"
+                      className="mh-btn-primary mh-detail-continue"
+                      data-tour="species-continue"
+                      disabled={!canContinue}
+                      onClick={() => navigate('/builder/class')}
+                    >
+                      Continue to Class &nbsp;→
+                    </button>
+                  </div>
+                  {showMissing && missingChoices.length > 0 && (
+                    <p className="mh-missing-hint" role="status">
+                      Missing: {missingChoices.join(', ')}
+                    </p>
+                  )}
                   <p className="mh-lore-quote">
                     Your ancestry is a beginning, not a limit on who your character can become.
                   </p>

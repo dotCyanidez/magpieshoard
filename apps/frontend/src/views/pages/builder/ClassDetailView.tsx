@@ -1,5 +1,5 @@
 import type { ClassDto, SpellDto } from '@magpies-hoard/domain';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 import { ChoiceDropdown } from '../../components/ChoiceDropdown';
@@ -53,6 +53,7 @@ export function ClassDetailView({
 }: ClassDetailViewProps) {
   const { classId } = useParams<{ classId: string }>();
   const navigate = useNavigate();
+  const [showMissing, setShowMissing] = useState(false);
 
   useEffect(() => {
     if (classList.length === 0) onLoadClasses();
@@ -64,7 +65,13 @@ export function ClassDetailView({
     }
   }, [classId, classList.length, selectedClass?.id, onSelectClass]);
 
+  useEffect(() => {
+    if (canContinue && showMissing) setShowMissing(false);
+  }, [canContinue, showMissing]);
+
   const activeClass = selectedClass ?? classList.find((c) => c.id === classId) ?? null;
+  const missingChoices =
+    activeClass?.choices.filter((g) => !classChoices[g.id]).map((g) => g.label) ?? [];
   const loadedSpellsForRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -177,6 +184,7 @@ export function ClassDetailView({
                           value={classChoices[group.id] ?? ''}
                           options={group.options}
                           onChange={(optionId) => onSetChoice(group.id, optionId)}
+                          highlightMissing={showMissing}
                         />
                       ))}
                     </div>
@@ -228,14 +236,28 @@ export function ClassDetailView({
                 </div>
 
                 <div>
-                  <button
-                    type="button"
-                    className="mh-btn-primary mh-detail-continue"
-                    disabled={!canContinue}
-                    onClick={() => navigate('/builder/background')}
+                  <div
+                    className={
+                      !canContinue
+                        ? 'mh-continue-wrap mh-continue-wrap--blocked'
+                        : 'mh-continue-wrap'
+                    }
+                    onClick={!canContinue ? () => setShowMissing(true) : undefined}
                   >
-                    Continue to Background &nbsp;→
-                  </button>
+                    <button
+                      type="button"
+                      className="mh-btn-primary mh-detail-continue"
+                      disabled={!canContinue}
+                      onClick={() => navigate('/builder/background')}
+                    >
+                      Continue to Background &nbsp;→
+                    </button>
+                  </div>
+                  {showMissing && missingChoices.length > 0 && (
+                    <p className="mh-missing-hint" role="status">
+                      Missing: {missingChoices.join(', ')}
+                    </p>
+                  )}
                   <p className="mh-lore-quote">
                     An oath sworn in steel and light — steady in the storm, unyielding at the table.
                   </p>

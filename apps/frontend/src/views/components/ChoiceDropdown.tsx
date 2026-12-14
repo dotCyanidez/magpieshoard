@@ -7,6 +7,7 @@ export interface ChoiceDropdownProps {
   value: string;
   options: RulesChoiceOptionDto[];
   onChange: (optionId: string) => void;
+  highlightMissing?: boolean;
 }
 
 /**
@@ -14,7 +15,14 @@ export interface ChoiceDropdownProps {
  * gold-accented side tooltip card (#28241A wash + #D6AB61 border) explaining
  * what that choice does for beginners.
  */
-export function ChoiceDropdown({ id, label, value, options, onChange }: ChoiceDropdownProps) {
+export function ChoiceDropdown({
+  id,
+  label,
+  value,
+  options,
+  onChange,
+  highlightMissing = false,
+}: ChoiceDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredOption, setHoveredOption] = useState<RulesChoiceOptionDto | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -65,9 +73,13 @@ export function ChoiceDropdown({ id, label, value, options, onChange }: ChoiceDr
           aria-haspopup="listbox"
           aria-controls={`${id}-listbox`}
           aria-label={label}
-          className={
-            isOpen ? 'mh-dropdown__trigger mh-dropdown__trigger--open' : 'mh-dropdown__trigger'
-          }
+          className={[
+            'mh-dropdown__trigger',
+            isOpen ? 'mh-dropdown__trigger--open' : '',
+            highlightMissing && !value ? 'mh-missing-highlight' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
           onClick={() => setIsOpen((prev) => !prev)}
         >
           <span className={selected ? 'mh-dropdown__value' : 'mh-dropdown__placeholder'}>

@@ -2558,3 +2558,60 @@ button {
   font-weight: 600;
   color: var(--mh-gold);
 }
+
+/* Missing-field highlight when clicking Continue while incomplete */
+.mh-continue-wrap {
+  display: inline-block;
+  width: 100%;
+}
+
+.mh-abilities-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.mh-abilities-cta .mh-continue-wrap {
+  width: auto;
+}
+
+.mh-continue-wrap--blocked {
+  cursor: not-allowed;
+}
+
+.mh-continue-wrap--blocked button:disabled {
+  pointer-events: none;
+}
+
+.mh-missing-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #e6a95a;
+  line-height: 1.4;
+}
+
+@keyframes mh-missing-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(230, 169, 90, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(230, 169, 90, 0.25);
+  }
+}
+
+.mh-missing-highlight {
+  border-color: #e6a95a !important;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px rgba(230, 169, 90, 0.55);
+  animation: mh-missing-pulse 1.2s ease-in-out 2;
+}
+
+.mh-stepbar__adventurer.mh-missing-highlight {
+  padding: 4px 10px;
+  margin-left: -10px;
+  background-color: rgba(230, 169, 90, 0.08);
+  border: 1px solid #e6a95a;
+}

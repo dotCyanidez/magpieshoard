@@ -16,6 +16,7 @@ export interface BuilderStepBarProps {
   activeStep: BuilderStepKey;
   characterName?: string;
   onCharacterNameChange?: (name: string) => void;
+  highlightName?: boolean;
 }
 
 /**
@@ -26,6 +27,7 @@ export function BuilderStepBar({
   activeStep,
   characterName = '',
   onCharacterNameChange,
+  highlightName = false,
 }: BuilderStepBarProps) {
   const activeIndex = STEPS.findIndex((s) => s.key === activeStep);
   const prevStep = activeIndex > 0 ? STEPS[activeIndex - 1] : null;
@@ -36,7 +38,14 @@ export function BuilderStepBar({
     <div className="mh-stepbar">
       <div className="mh-stepbar__wrap">
         <div className="mh-stepbar__top-row">
-          <div className="mh-stepbar__adventurer" data-tour="adventurer-name">
+          <div
+            className={
+              highlightName
+                ? 'mh-stepbar__adventurer mh-missing-highlight'
+                : 'mh-stepbar__adventurer'
+            }
+            data-tour="adventurer-name"
+          >
             <label htmlFor="mh-adventurer-name" className="mh-stepbar__adv-label">
               ADVENTURER
             </label>
@@ -47,7 +56,7 @@ export function BuilderStepBar({
               className="mh-stepbar__adv-input"
               maxLength={80}
               value={characterName}
-              placeholder="Rowan Halstead"
+              placeholder="Enter character name..."
               onChange={(e) => onCharacterNameChange?.(e.target.value)}
             />
           </div>
