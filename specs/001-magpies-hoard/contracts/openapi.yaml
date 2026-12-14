@@ -127,6 +127,8 @@ components:
         size: { type: string }
         lore: { type: string }
         artworkKey: { type: string, nullable: true }
+        bonusHpPerLevel: { type: integer, minimum: 0 }
+        languages: { type: array, items: { type: string } }
         features: { type: array, items: { $ref: '#/components/schemas/RulesFeatureDto' } }
         choices: { type: array, items: { $ref: '#/components/schemas/RulesChoiceGroupDto' } }
 
@@ -142,6 +144,7 @@ components:
         savingThrowProficiencies: { type: array, items: { type: string, enum: [STR, DEX, CON, INT, WIS, CHA] } }
         spellcastingAbility: { type: string, nullable: true, enum: [INT, WIS, CHA, null] }
         spellSlotRecovery: { type: string, enum: [long_rest, short_rest, none] }
+        spellcastingProgression: { type: string, enum: [full, half, pact, none] }
         unarmoredDefenseAbility: { type: string, nullable: true, enum: [CON, WIS, null] }
         lore: { type: string }
         artworkKey: { type: string, nullable: true }
@@ -188,8 +191,21 @@ components:
             damage: { type: string, nullable: true }
             acBase: { type: integer, nullable: true }
             armorType: { type: string, nullable: true, enum: [light, medium, heavy, shield, null] }
+            maxDexBonus: { type: integer, nullable: true }
             mastery: { type: string, nullable: true }
             tooltip: { type: string }
+
+    FeatDto:
+      type: object
+      required: [id, name, category, repeatable, summary, description, source]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        category: { type: string, enum: [origin, general, fighting_style, epic_boon] }
+        repeatable: { type: boolean }
+        summary: { type: string }
+        description: { type: string }
+        source: { type: string, enum: [srd-2024, homebrew] }
 
     SpellDto:
       type: object
@@ -254,6 +270,36 @@ components:
         equipped: { type: boolean }
         category: { type: string, enum: [weapon, armor, shield, gear, pack, tool] }
         weightLb: { type: number, minimum: 0 }
+        damage: { type: string, nullable: true }
+        acBase: { type: integer, nullable: true }
+        armorType: { type: string, nullable: true, enum: [light, medium, heavy, shield, null] }
+        maxDexBonus: { type: integer, nullable: true }
+        mastery: { type: string, nullable: true }
+        tooltip: { type: string }
+
+    CharacterCreatureDto:
+      type: object
+      required: [monsterId, name, role, size, creatureType, armorClass, hitPoints, speed, challengeRating, isFavorite]
+      properties:
+        monsterId: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [wildshape, familiar, companion] }
+        size: { type: string }
+        creatureType: { type: string }
+        armorClass: { type: integer, minimum: 1 }
+        hitPoints: { type: integer, minimum: 1 }
+        speed: { type: string }
+        challengeRating: { type: string }
+        isFavorite: { type: boolean }
+        summary: { type: string }
+        actions:
+          type: array
+          items:
+            type: object
+            required: [name, description]
+            properties:
+              name: { type: string }
+              description: { type: string }
 
     CurrencyDto:
       type: object
@@ -294,6 +340,9 @@ components:
           additionalProperties: { type: integer, minimum: 0 }
         savingThrowProficiencyOverrides: { $ref: '#/components/schemas/SavingThrowOverridesDto' }
         currency: { $ref: '#/components/schemas/CurrencyDto' }
+        creatureFavorites:
+          type: object
+          additionalProperties: { type: boolean }
 
     PartialLiveStateDto:
       type: object
@@ -315,6 +364,9 @@ components:
           additionalProperties: { type: integer, minimum: 0 }
         savingThrowProficiencyOverrides: { $ref: '#/components/schemas/SavingThrowOverridesDto' }
         currency: { $ref: '#/components/schemas/CurrencyDto' }
+        creatureFavorites:
+          type: object
+          additionalProperties: { type: boolean }
 
     CharacterChoicesDto:
       type: object
@@ -407,10 +459,26 @@ components:
           properties:
             knownSpellIds: { type: array, items: { type: string } }
             preparedSpellIds: { type: array, items: { type: string } }
+        creatures:
+          type: array
+          items: { $ref: '#/components/schemas/CharacterCreatureDto' }
 
     CharacterSummaryDto:
       type: object
-      required: [id, name, speciesId, speciesName, classId, className, level, backgroundId, updatedAt]
+      required:
+        [
+          id,
+          name,
+          speciesId,
+          speciesName,
+          classId,
+          className,
+          level,
+          backgroundId,
+          backgroundName,
+          createdAt,
+          updatedAt,
+        ]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
@@ -420,6 +488,8 @@ components:
         className: { type: string }
         level: { type: integer, minimum: 1, maximum: 20 }
         backgroundId: { type: string }
+        backgroundName: { type: string, description: 'Display name of the background, e.g. "Soldier"' }
+        createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
     CharacterDetailDto:
@@ -679,6 +749,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/ItemDto' }
+        '400':
+          description: Invalid item category filter
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
 
   /api/rules/spells:
     get:
@@ -699,6 +774,19 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/SpellDto' }
+
+  /api/rules/feats:
+    get:
+      tags: [Rules]
+      summary: List all 17 SRD 5.2 (2024) feats
+      responses:
+        '200':
+          description: Array of feat definitions (source-tagged)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/FeatDto' }
 
   /api/characters:
     get:
