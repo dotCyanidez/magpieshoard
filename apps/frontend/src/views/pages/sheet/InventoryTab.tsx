@@ -169,72 +169,6 @@ export function InventoryTab({
         </div>
       </div>
 
-      {itemsCatalog.length > 0 && onAddItem && (
-        <div className="mh-gear-picker mh-gear-picker--down mh-sheet-gear-picker" ref={pickerRef}>
-          <button
-            type="button"
-            className={
-              gearMenuOpen
-                ? 'mh-gear-picker__trigger mh-gear-picker__trigger--open'
-                : 'mh-gear-picker__trigger'
-            }
-            aria-label="Search and add inventory item"
-            aria-haspopup="listbox"
-            aria-expanded={gearMenuOpen}
-            disabled={disabled}
-            onClick={() => setGearMenuOpen((prev) => !prev)}
-          >
-            <span>+ Search &amp; Add Gear, Weapons, or Armor...</span>
-            <span aria-hidden="true">{gearMenuOpen ? '▴' : '▾'}</span>
-          </button>
-
-          {gearMenuOpen && (
-            <div className="mh-gear-picker__menu">
-              <input
-                ref={searchInputRef}
-                type="search"
-                className="mh-gear-picker__search"
-                aria-label="Search inventory items"
-                placeholder="Search gear, weapons, armor..."
-                value={gearQuery}
-                onChange={(e) => setGearQuery(e.target.value)}
-              />
-              <div className="mh-gear-picker__list" role="listbox" aria-label="Available SRD items">
-                {filteredCatalog.length === 0 ? (
-                  <div className="mh-gear-picker__empty">
-                    No items match &ldquo;{gearQuery}&rdquo;
-                  </div>
-                ) : (
-                  filteredCatalog.map((catalogItem) => (
-                    <button
-                      key={catalogItem.id}
-                      type="button"
-                      role="option"
-                      aria-selected={false}
-                      className="mh-gear-picker__opt"
-                      disabled={disabled}
-                      onClick={() => {
-                        onAddItem(catalogItem);
-                        setGearQuery('');
-                        setGearMenuOpen(false);
-                      }}
-                    >
-                      <span className="mh-gear-picker__opt-name">{catalogItem.name}</span>
-                      <span className="mh-gear-picker__opt-meta">
-                        {catalogItem.summary ??
-                          catalogItem.properties?.tooltip ??
-                          catalogItem.category}{' '}
-                        · {catalogItem.weightLb} lb
-                      </span>
-                    </button>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
       <section className="mh-v8-section" aria-label="Equipped Items">
         <div className="mh-v8-subrow">
           <h3 className="mh-v8-subhead mh-v8-subhead--gold">Equipped:</h3>
@@ -347,31 +281,77 @@ export function InventoryTab({
         {manageMode && (
           <div className="mh-manage-drawer">
             <p className="mh-sheet-block__hint">
-              Check any backpack item to equip it immediately, adjust quantities, or add SRD 5.2
-              gear below.
+              Search SRD 5.2 gear to add to your backpack, check items to equip them, or adjust
+              quantities above.
             </p>
             {itemsCatalog.length > 0 && onAddItem && (
-              <ul className="mh-gear-list mh-manage-catalog">
-                {itemsCatalog.map((catalogItem) => (
-                  <li key={catalogItem.id} className="mh-gear-row mh-gear-row--v8">
-                    <div>
-                      <span className="mh-gear-row__name">{catalogItem.name}</span>
-                      <span className="mh-gear-row__meta">
-                        {' '}
-                        · {catalogItem.category} · {catalogItem.weightLb} lb
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      className="mh-btn mh-btn--ghost mh-btn--compact"
-                      disabled={disabled}
-                      onClick={() => onAddItem(catalogItem)}
+              <div className="mh-gear-picker mh-sheet-gear-picker" ref={pickerRef}>
+                <button
+                  type="button"
+                  className={
+                    gearMenuOpen
+                      ? 'mh-gear-picker__trigger mh-gear-picker__trigger--open'
+                      : 'mh-gear-picker__trigger'
+                  }
+                  aria-label="Search and add inventory item"
+                  aria-haspopup="listbox"
+                  aria-expanded={gearMenuOpen}
+                  disabled={disabled}
+                  onClick={() => setGearMenuOpen((prev) => !prev)}
+                >
+                  <span>+ Search &amp; Add Gear, Weapons, or Armor...</span>
+                  <span aria-hidden="true">{gearMenuOpen ? '▴' : '▾'}</span>
+                </button>
+
+                {gearMenuOpen && (
+                  <div className="mh-gear-picker__menu">
+                    <input
+                      ref={searchInputRef}
+                      type="search"
+                      className="mh-gear-picker__search"
+                      aria-label="Search inventory items"
+                      placeholder="Search gear, weapons, armor..."
+                      value={gearQuery}
+                      onChange={(e) => setGearQuery(e.target.value)}
+                    />
+                    <div
+                      className="mh-gear-picker__list"
+                      role="listbox"
+                      aria-label="Available SRD items"
                     >
-                      + Add
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                      {filteredCatalog.length === 0 ? (
+                        <div className="mh-gear-picker__empty">
+                          No items match &ldquo;{gearQuery}&rdquo;
+                        </div>
+                      ) : (
+                        filteredCatalog.map((catalogItem) => (
+                          <button
+                            key={catalogItem.id}
+                            type="button"
+                            role="option"
+                            aria-selected={false}
+                            className="mh-gear-picker__opt"
+                            disabled={disabled}
+                            onClick={() => {
+                              onAddItem(catalogItem);
+                              setGearQuery('');
+                              setGearMenuOpen(false);
+                            }}
+                          >
+                            <span className="mh-gear-picker__opt-name">{catalogItem.name}</span>
+                            <span className="mh-gear-picker__opt-meta">
+                              {catalogItem.summary ??
+                                catalogItem.properties?.tooltip ??
+                                catalogItem.category}{' '}
+                              · {catalogItem.weightLb} lb
+                            </span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         )}
