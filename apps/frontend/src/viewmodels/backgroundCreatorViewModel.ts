@@ -1,6 +1,13 @@
 import type { CreateHomebrewRequest, HomebrewEntryDto } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { ApiClient } from '../models/apiClient.js';
+import {
+  clearHomebrewDraft,
+  loadHomebrewDraft,
+  saveHomebrewDraft,
+} from '../models/homebrewDraftStorage.js';
 import { HomebrewModel, type IWriteHomebrewModel } from '../models/homebrewModel.js';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 import type {
   ModifierConfigDraft,
   OptionActionDraft,
@@ -200,18 +207,97 @@ function createDefaultBackgroundDraft(): BackgroundCreatorDraft {
 
 export class BackgroundCreatorViewModel {
   private readonly writeModel: IWriteHomebrewModel;
+  private readonly storageKey?: string;
   private readonly listeners = new Set<Listener>();
 
   public draft: BackgroundCreatorDraft = createDefaultBackgroundDraft();
   public featureDraft: BackgroundFeatureDraft | null = null;
   public activeAttachmentModal: BackgroundAttachmentCategory | null = null;
   public editingAttachment: TraitAttachment | null = null;
+  public editingId: string | null = null;
   public isSaving = false;
   public error: string | null = null;
   public savedEntry: HomebrewEntryDto | null = null;
 
-  public constructor(writeModel: IWriteHomebrewModel) {
+  public constructor(writeModel: IWriteHomebrewModel, storageKey?: string) {
     this.writeModel = writeModel;
+    this.storageKey = storageKey;
+    const saved = loadHomebrewDraft<BackgroundCreatorDraft>(storageKey);
+    if (saved) {
+      this.draft = {
+        ...createDefaultBackgroundDraft(),
+        ...saved,
+        abilityBonuses: Array.isArray(saved.abilityBonuses) ? [...saved.abilityBonuses] : [],
+        skills: Array.isArray(saved.skills) ? [...saved.skills] : [],
+        features: Array.isArray(saved.features)
+          ? saved.features.map((f) => ({
+              ...f,
+              attachments: cloneBackgroundAttachments(f.attachments),
+            }))
+          : [],
+      };
+    }
+  }
+
+  public loadForEdit(entry: HomebrewEntryDto): void {
+    const payload = (entry.payload ?? {}) as Record<string, unknown>;
+    const rawFeatures = Array.isArray(payload.features)
+      ? (payload.features as BackgroundFeatureDraft[])
+      : [];
+    this.editingId = entry.id;
+    this.draft = {
+      name: entry.name ?? '',
+      originFeat: typeof payload.originFeat === 'string' ? payload.originFeat : '',
+      abilityBonuses: Array.isArray(payload.abilityBonuses)
+        ? payload.abilityBonuses.filter((v): v is string => typeof v === 'string')
+        : [],
+      skills: Array.isArray(payload.skills)
+        ? payload.skills.filter((v): v is string => typeof v === 'string')
+        : [],
+      toolProficiency: typeof payload.toolProficiency === 'string' ? payload.toolProficiency : '',
+      lore: entry.description ?? '',
+      equipmentPackageA:
+        typeof payload.equipmentPackageA === 'string' ? payload.equipmentPackageA : '',
+      equipmentPackageB:
+        typeof payload.equipmentPackageB === 'string' ? payload.equipmentPackageB : '50 GP',
+      features: rawFeatures.map((f) => ({
+        ...f,
+        attachments: cloneBackgroundAttachments(f.attachments),
+      })),
+    };
+    this.featureDraft = null;
+    this.activeAttachmentModal = null;
+    this.editingAttachment = null;
+    this.error = null;
+    this.savedEntry = null;
+    this.notify();
+  }
+
+  public clearEditing(): void {
+    if (!this.editingId) {
+      return;
+    }
+    this.editingId = null;
+    const saved = loadHomebrewDraft<BackgroundCreatorDraft>(this.storageKey);
+    this.draft = saved
+      ? {
+          ...createDefaultBackgroundDraft(),
+          ...saved,
+          abilityBonuses: Array.isArray(saved.abilityBonuses) ? [...saved.abilityBonuses] : [],
+          skills: Array.isArray(saved.skills) ? [...saved.skills] : [],
+          features: Array.isArray(saved.features)
+            ? saved.features.map((f) => ({
+                ...f,
+                attachments: cloneBackgroundAttachments(f.attachments),
+              }))
+            : [],
+        }
+      : createDefaultBackgroundDraft();
+    this.featureDraft = null;
+    this.activeAttachmentModal = null;
+    this.editingAttachment = null;
+    this.error = null;
+    this.notify();
   }
 
   public get canContinueToOverview(): boolean {
@@ -564,10 +650,17 @@ export class BackgroundCreatorViewModel {
 
     try {
       const request = this.buildCreateRequest();
-      const created = await this.writeModel.create(request);
-      this.savedEntry = created;
+      const saved =
+        this.editingId && this.writeModel.update
+          ? await this.writeModel.update(this.editingId, request)
+          : await this.writeModel.create(request);
+      this.savedEntry = saved;
       this.error = null;
-      return created;
+      if (!this.editingId) {
+        clearHomebrewDraft(this.storageKey);
+      }
+      this.editingId = null;
+      return saved;
     } catch (err) {
       this.error = err instanceof Error ? err.message : 'Failed to save homebrew background';
       this.savedEntry = null;
@@ -583,20 +676,28 @@ export class BackgroundCreatorViewModel {
     this.featureDraft = null;
     this.activeAttachmentModal = null;
     this.editingAttachment = null;
+    this.editingId = null;
     this.isSaving = false;
     this.error = null;
     this.savedEntry = null;
+    clearHomebrewDraft(this.storageKey);
     this.notify();
   }
 
   private notify(): void {
+    if (this.storageKey && !this.editingId) {
+      saveHomebrewDraft(this.storageKey, this.draft);
+    }
     for (const listener of this.listeners) {
       listener();
     }
   }
 }
 
-const sharedBackgroundCreatorViewModel = new BackgroundCreatorViewModel(new HomebrewModel());
+const sharedBackgroundCreatorViewModel = new BackgroundCreatorViewModel(
+  new HomebrewModel(new ApiClient(undefined, sharedCookieConsentViewModel)),
+  'mh_hb_draft_background',
+);
 
 export function useBackgroundCreatorViewModel(): {
   vm: BackgroundCreatorViewModel;

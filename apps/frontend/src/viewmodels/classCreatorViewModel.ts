@@ -5,7 +5,14 @@ import {
   type HomebrewEntryDto,
 } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { ApiClient } from '../models/apiClient.js';
+import {
+  clearHomebrewDraft,
+  loadHomebrewDraft,
+  saveHomebrewDraft,
+} from '../models/homebrewDraftStorage.js';
 import { HomebrewModel, type IWriteHomebrewModel } from '../models/homebrewModel.js';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 import type {
   CreatureConfigDraft,
   ModifierConfigDraft,
@@ -688,19 +695,127 @@ function getSpellSlotsForLevel(spellcasting: string, level: number): string {
 
 export class ClassCreatorViewModel {
   private readonly writeModel: IWriteHomebrewModel;
+  private readonly storageKey?: string;
   private readonly listeners = new Set<Listener>();
 
   public draft: ClassCreatorDraft = createDefaultClassDraft();
   public featureDraft: ClassFeatureDraft | null = null;
   public activeAttachmentModal: TraitAttachmentCategory | null = null;
   public editingAttachment: TraitAttachment | null = null;
+  public editingId: string | null = null;
   public isLevelScalingModalOpen = false;
   public isSaving = false;
   public error: string | null = null;
   public savedEntry: HomebrewEntryDto | null = null;
 
-  public constructor(writeModel: IWriteHomebrewModel) {
+  public constructor(writeModel: IWriteHomebrewModel, storageKey?: string) {
     this.writeModel = writeModel;
+    this.storageKey = storageKey;
+    const saved = loadHomebrewDraft<ClassCreatorDraft>(storageKey);
+    if (saved) {
+      this.draft = {
+        ...createDefaultClassDraft(),
+        ...saved,
+        armour: Array.isArray(saved.armour) ? [...saved.armour] : [],
+        weapons: Array.isArray(saved.weapons) ? [...saved.weapons] : [],
+        features: Array.isArray(saved.features)
+          ? saved.features.map((f) => ({ ...f, attachments: cloneAttachments(f.attachments) }))
+          : [],
+        levelScaling: saved.levelScaling
+          ? {
+              ...createDefaultLevelScaling(),
+              ...saved.levelScaling,
+              rows: Array.isArray(saved.levelScaling.rows)
+                ? saved.levelScaling.rows.map((r) => ({ ...r }))
+                : [],
+            }
+          : createDefaultLevelScaling(),
+      };
+    }
+  }
+
+  public loadForEdit(entry: HomebrewEntryDto): void {
+    const payload = (entry.payload ?? {}) as Record<string, unknown>;
+    const rawFeatures = Array.isArray(payload.features)
+      ? (payload.features as ClassFeatureDraft[])
+      : [];
+    const rawScaling =
+      payload.levelScaling && typeof payload.levelScaling === 'object'
+        ? (payload.levelScaling as Partial<ClassLevelScalingDraft>)
+        : null;
+    this.editingId = entry.id;
+    this.draft = {
+      name: entry.name ?? '',
+      hitDie: typeof payload.hitDie === 'string' ? payload.hitDie : '',
+      subclassLevel: typeof payload.subclassLevel === 'number' ? payload.subclassLevel : 3,
+      spellcasting: typeof payload.spellcasting === 'string' ? payload.spellcasting : '',
+      keyStats: typeof payload.keyStats === 'string' ? payload.keyStats : '',
+      savingThrows: typeof payload.savingThrows === 'string' ? payload.savingThrows : '',
+      proficiencies: typeof payload.proficiencies === 'string' ? payload.proficiencies : '',
+      armour: Array.isArray(payload.armour)
+        ? payload.armour.filter((v): v is string => typeof v === 'string')
+        : [],
+      weapons: Array.isArray(payload.weapons)
+        ? payload.weapons.filter((v): v is string => typeof v === 'string')
+        : [],
+      startingEquipment:
+        typeof payload.startingEquipment === 'string' ? payload.startingEquipment : '',
+      lore: entry.description ?? '',
+      usePresetTemplate: false,
+      presetTemplateName: '',
+      features: rawFeatures.map((f) => ({
+        ...f,
+        attachments: cloneAttachments(f.attachments),
+      })),
+      levelScaling: rawScaling
+        ? {
+            ...createDefaultLevelScaling(),
+            ...rawScaling,
+            rows: Array.isArray(rawScaling.rows) ? rawScaling.rows.map((r) => ({ ...r })) : [],
+          }
+        : createDefaultLevelScaling(),
+    };
+    this.featureDraft = null;
+    this.activeAttachmentModal = null;
+    this.editingAttachment = null;
+    this.isLevelScalingModalOpen = false;
+    this.error = null;
+    this.savedEntry = null;
+    this.notify();
+  }
+
+  public clearEditing(): void {
+    if (!this.editingId) {
+      return;
+    }
+    this.editingId = null;
+    const saved = loadHomebrewDraft<ClassCreatorDraft>(this.storageKey);
+    this.draft = saved
+      ? {
+          ...createDefaultClassDraft(),
+          ...saved,
+          armour: Array.isArray(saved.armour) ? [...saved.armour] : [],
+          weapons: Array.isArray(saved.weapons) ? [...saved.weapons] : [],
+          features: Array.isArray(saved.features)
+            ? saved.features.map((f) => ({ ...f, attachments: cloneAttachments(f.attachments) }))
+            : [],
+          levelScaling: saved.levelScaling
+            ? {
+                ...createDefaultLevelScaling(),
+                ...saved.levelScaling,
+                rows: Array.isArray(saved.levelScaling.rows)
+                  ? saved.levelScaling.rows.map((r) => ({ ...r }))
+                  : [],
+              }
+            : createDefaultLevelScaling(),
+        }
+      : createDefaultClassDraft();
+    this.featureDraft = null;
+    this.activeAttachmentModal = null;
+    this.editingAttachment = null;
+    this.isLevelScalingModalOpen = false;
+    this.error = null;
+    this.notify();
   }
 
   public get canContinueToOverview(): boolean {
@@ -1156,10 +1271,17 @@ export class ClassCreatorViewModel {
 
     try {
       const request = this.buildCreateRequest();
-      const created = await this.writeModel.create(request);
-      this.savedEntry = created;
+      const saved =
+        this.editingId && this.writeModel.update
+          ? await this.writeModel.update(this.editingId, request)
+          : await this.writeModel.create(request);
+      this.savedEntry = saved;
       this.error = null;
-      return created;
+      if (!this.editingId) {
+        clearHomebrewDraft(this.storageKey);
+      }
+      this.editingId = null;
+      return saved;
     } catch (err) {
       this.error = err instanceof Error ? err.message : 'Failed to save homebrew class';
       this.savedEntry = null;
@@ -1175,21 +1297,29 @@ export class ClassCreatorViewModel {
     this.featureDraft = null;
     this.activeAttachmentModal = null;
     this.editingAttachment = null;
+    this.editingId = null;
     this.isLevelScalingModalOpen = false;
     this.isSaving = false;
     this.error = null;
     this.savedEntry = null;
+    clearHomebrewDraft(this.storageKey);
     this.notify();
   }
 
   private notify(): void {
+    if (this.storageKey && !this.editingId) {
+      saveHomebrewDraft(this.storageKey, this.draft);
+    }
     for (const listener of this.listeners) {
       listener();
     }
   }
 }
 
-const sharedClassCreatorViewModel = new ClassCreatorViewModel(new HomebrewModel());
+const sharedClassCreatorViewModel = new ClassCreatorViewModel(
+  new HomebrewModel(new ApiClient(undefined, sharedCookieConsentViewModel)),
+  'mh_hb_draft_class',
+);
 
 export function useClassCreatorViewModel(): {
   vm: ClassCreatorViewModel;

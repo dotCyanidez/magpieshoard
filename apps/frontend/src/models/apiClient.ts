@@ -1,3 +1,5 @@
+import type { ICookieConsentReader } from './cookieConsentModel.js';
+
 export interface IApiClient {
   get<T>(path: string): Promise<T>;
   post<T>(path: string, body?: unknown): Promise<T>;
@@ -8,9 +10,14 @@ export interface IApiClient {
 
 export class ApiClient implements IApiClient {
   private readonly baseUrl: string;
+  private readonly consentReader?: ICookieConsentReader;
 
-  public constructor(baseUrl = import.meta.env.VITE_API_BASE_URL ?? '') {
+  public constructor(
+    baseUrl = import.meta.env.VITE_API_BASE_URL ?? '',
+    consentReader?: ICookieConsentReader,
+  ) {
     this.baseUrl = baseUrl.replace(/\/$/, '');
+    this.consentReader = consentReader;
   }
 
   public async get<T>(path: string): Promise<T> {
@@ -34,10 +41,23 @@ export class ApiClient implements IApiClient {
   }
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const normalizedPath = path.split('?')[0];
+    const isLogoutRequest = method === 'POST' && normalizedPath === '/api/auth/logout';
+    const cookiesDeclined = Boolean(this.consentReader && !this.consentReader.hasAcceptedCookies());
+    const omitCookies = cookiesDeclined && !isLogoutRequest;
+
+    const headers: Record<string, string> = {};
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+    }
+    if (omitCookies) {
+      headers['X-Cookie-Consent'] = 'declined';
+    }
+
     const response = await fetch(`${this.baseUrl}${path}`, {
       method,
-      credentials: 'include',
-      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      credentials: omitCookies ? 'omit' : 'include',
+      headers: Object.keys(headers).length > 0 ? headers : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
 

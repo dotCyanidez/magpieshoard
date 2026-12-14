@@ -1,6 +1,13 @@
 import type { CreateHomebrewRequest, HomebrewEntryDto } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { ApiClient } from '../models/apiClient.js';
+import {
+  clearHomebrewDraft,
+  loadHomebrewDraft,
+  saveHomebrewDraft,
+} from '../models/homebrewDraftStorage.js';
 import { HomebrewModel, type IWriteHomebrewModel } from '../models/homebrewModel.js';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 
 export type TraitAttachmentCategory =
   'prerequisites' | 'options' | 'modifiers' | 'spells' | 'actions' | 'creatures';
@@ -196,18 +203,77 @@ function createDefaultDraft(): SpeciesCreatorDraft {
 
 export class SpeciesCreatorViewModel {
   private readonly writeModel: IWriteHomebrewModel;
+  private readonly storageKey?: string;
   private readonly listeners = new Set<Listener>();
 
   public draft: SpeciesCreatorDraft = createDefaultDraft();
   public traitDraft: SpeciesTraitDraft | null = null;
   public activeAttachmentModal: TraitAttachmentCategory | null = null;
   public editingAttachment: TraitAttachment | null = null;
+  public editingId: string | null = null;
   public isSaving = false;
   public error: string | null = null;
   public savedEntry: HomebrewEntryDto | null = null;
 
-  public constructor(writeModel: IWriteHomebrewModel) {
+  public constructor(writeModel: IWriteHomebrewModel, storageKey?: string) {
     this.writeModel = writeModel;
+    this.storageKey = storageKey;
+    const saved = loadHomebrewDraft<SpeciesCreatorDraft>(storageKey);
+    if (saved) {
+      this.draft = {
+        ...createDefaultDraft(),
+        ...saved,
+        traits: Array.isArray(saved.traits) ? saved.traits.map(cloneTrait) : [],
+      };
+    }
+  }
+
+  public loadForEdit(entry: HomebrewEntryDto): void {
+    const payload = (entry.payload ?? {}) as Record<string, unknown>;
+    const rawTraits = Array.isArray(payload.traits) ? (payload.traits as SpeciesTraitDraft[]) : [];
+    this.editingId = entry.id;
+    this.draft = {
+      name: entry.name ?? '',
+      shortDescription: entry.shortDescription ?? '',
+      size: typeof payload.size === 'string' ? payload.size : 'Medium or Small',
+      speedFt: typeof payload.speedFt === 'number' ? payload.speedFt : 30,
+      ...(typeof payload.climbingSpeedFt === 'number'
+        ? { climbingSpeedFt: payload.climbingSpeedFt }
+        : {}),
+      ...(typeof payload.swimmingSpeedFt === 'number'
+        ? { swimmingSpeedFt: payload.swimmingSpeedFt }
+        : {}),
+      creatureType: typeof payload.creatureType === 'string' ? payload.creatureType : 'Humanoid',
+      hasSubspecies: Boolean(payload.hasSubspecies),
+      lore: entry.description ?? '',
+      traits: rawTraits.map(cloneTrait),
+    };
+    this.traitDraft = null;
+    this.activeAttachmentModal = null;
+    this.editingAttachment = null;
+    this.error = null;
+    this.savedEntry = null;
+    this.notify();
+  }
+
+  public clearEditing(): void {
+    if (!this.editingId) {
+      return;
+    }
+    this.editingId = null;
+    const saved = loadHomebrewDraft<SpeciesCreatorDraft>(this.storageKey);
+    this.draft = saved
+      ? {
+          ...createDefaultDraft(),
+          ...saved,
+          traits: Array.isArray(saved.traits) ? saved.traits.map(cloneTrait) : [],
+        }
+      : createDefaultDraft();
+    this.traitDraft = null;
+    this.activeAttachmentModal = null;
+    this.editingAttachment = null;
+    this.error = null;
+    this.notify();
   }
 
   public get canContinueToOverview(): boolean {
@@ -482,10 +548,18 @@ export class SpeciesCreatorViewModel {
     this.notify();
 
     try {
-      const created = await this.writeModel.create(this.buildCreateRequest());
-      this.savedEntry = created;
+      const request = this.buildCreateRequest();
+      const saved =
+        this.editingId && this.writeModel.update
+          ? await this.writeModel.update(this.editingId, request)
+          : await this.writeModel.create(request);
+      this.savedEntry = saved;
       this.error = null;
-      return created;
+      if (!this.editingId) {
+        clearHomebrewDraft(this.storageKey);
+      }
+      this.editingId = null;
+      return saved;
     } catch (err) {
       this.error = err instanceof Error ? err.message : 'Failed to save homebrew species';
       return null;
@@ -500,20 +574,28 @@ export class SpeciesCreatorViewModel {
     this.traitDraft = null;
     this.activeAttachmentModal = null;
     this.editingAttachment = null;
+    this.editingId = null;
     this.isSaving = false;
     this.error = null;
     this.savedEntry = null;
+    clearHomebrewDraft(this.storageKey);
     this.notify();
   }
 
   private notify(): void {
+    if (this.storageKey && !this.editingId) {
+      saveHomebrewDraft(this.storageKey, this.draft);
+    }
     for (const listener of this.listeners) {
       listener();
     }
   }
 }
 
-const sharedSpeciesCreatorViewModel = new SpeciesCreatorViewModel(new HomebrewModel());
+const sharedSpeciesCreatorViewModel = new SpeciesCreatorViewModel(
+  new HomebrewModel(new ApiClient(undefined, sharedCookieConsentViewModel)),
+  'mh_hb_draft_species',
+);
 
 export function useSpeciesCreatorViewModel(): {
   vm: SpeciesCreatorViewModel;

@@ -93,7 +93,9 @@
     },
     "mastery": "Sap",
     "damageDice": "1d8",
-    "damageType": "Slashing"
+    "damageType": "Slashing",
+    "weaponCategory": "martial",
+    "weaponProperties": ["Versatile"]
   },
   {
     "id": "shortsword",
@@ -113,6 +115,8 @@
     },
     "mastery": "Vex",
     "damageDice": "1d6",
+    "weaponCategory": "martial",
+    "weaponProperties": ["Finesse", "Light"],
     "damageType": "Piercing"
   },
   {
@@ -133,7 +137,10 @@
     },
     "mastery": "Slow",
     "damageDice": "1d6",
-    "damageType": "Piercing"
+    "damageType": "Piercing",
+    "weaponCategory": "simple",
+    "weaponProperties": ["Thrown"],
+    "rangeDisplay": "30/120 ft"
   },
   {
     "id": "dagger",
@@ -153,7 +160,10 @@
     },
     "mastery": "Nick",
     "damageDice": "1d4",
-    "damageType": "Piercing"
+    "damageType": "Piercing",
+    "weaponCategory": "simple",
+    "weaponProperties": ["Finesse", "Light", "Thrown"],
+    "rangeDisplay": "20/60 ft"
   },
   {
     "id": "longbow",
@@ -173,6 +183,9 @@
     },
     "mastery": "Slow",
     "damageDice": "1d8",
+    "weaponCategory": "martial",
+    "weaponProperties": ["Ammunition", "Heavy", "Two-Handed"],
+    "rangeDisplay": "150/600 ft",
     "damageType": "Piercing"
   },
   {
@@ -193,11 +206,13 @@
     },
     "mastery": "Topple",
     "damageDice": "1d6",
-    "damageType": "Bludgeoning"
+    "damageType": "Bludgeoning",
+    "weaponCategory": "simple",
+    "weaponProperties": ["Versatile"]
   },
   {
     "id": "explorers-pack",
-    "name": "Explorer\u0027s Pack",
+    "name": "Explorer's Pack",
     "category": "pack",
     "source": "srd-2024",
     "weightLb": 10,
@@ -209,7 +224,7 @@
   },
   {
     "id": "priests-pack",
-    "name": "Priest\u0027s Pack",
+    "name": "Priest's Pack",
     "category": "pack",
     "source": "srd-2024",
     "weightLb": 10,
@@ -292,7 +307,9 @@
     },
     "mastery": "Cleave",
     "damageDice": "1d12",
-    "damageType": "Slashing"
+    "damageType": "Slashing",
+    "weaponCategory": "martial",
+    "weaponProperties": ["Heavy", "Two-Handed"]
   },
   {
     "id": "rapier",
@@ -312,7 +329,9 @@
     },
     "mastery": "Vex",
     "damageDice": "1d8",
-    "damageType": "Piercing"
+    "damageType": "Piercing",
+    "weaponCategory": "martial",
+    "weaponProperties": ["Finesse"]
   },
   {
     "id": "shortbow",
@@ -332,11 +351,14 @@
     },
     "mastery": "Vex",
     "damageDice": "1d6",
-    "damageType": "Piercing"
+    "damageType": "Piercing",
+    "weaponCategory": "simple",
+    "weaponProperties": ["Ammunition", "Two-Handed"],
+    "rangeDisplay": "80/320 ft"
   },
   {
     "id": "healers-kit",
-    "name": "Healer\u0027s Kit",
+    "name": "Healer's Kit",
     "category": "gear",
     "source": "srd-2024",
     "weightLb": 3,
@@ -370,19 +392,19 @@
   },
   {
     "id": "thieves-tools",
-    "name": "Thieves\u0027 Tools",
+    "name": "Thieves' Tools",
     "category": "gear",
     "source": "srd-2024",
     "weightLb": 1,
     "costGp": 25,
-    "summary": "Tool Kit · Locks \u0026 Traps",
+    "summary": "Tool Kit · Locks & Traps",
     "properties": {
       "damage": null,
       "acBase": null,
       "armorType": null,
       "maxDexBonus": null,
       "mastery": null,
-      "tooltip": "Tool Kit · Locks \u0026 Traps"
+      "tooltip": "Tool Kit · Locks & Traps"
     }
   }
 ]

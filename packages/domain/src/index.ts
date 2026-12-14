@@ -7,3 +7,4 @@ export * from './rules/combat.js';
 export * from './rules/spells.js';
 export * from './rules/rest.js';
 export * from './rules/deriveCharacter.js';
+export * from './rules/rulesCodex.js';

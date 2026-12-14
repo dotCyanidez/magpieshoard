@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { seedAcceptedCookieConsent } from './helpers/cookieConsent.js';
 
 const FORBIDDEN_DICE_CONTROL_PATTERN = /roll\s*d\d+|roll\s*dice|digital\s*dice|auto[-\s]?roll/i;
 
@@ -195,6 +196,10 @@ async function assertEmptyHoardState(page: Page) {
 }
 
 test.use({ viewport: { width: 1280, height: 840 } });
+
+test.beforeEach(async ({ page }) => {
+  await seedAcceptedCookieConsent(page);
+});
 
 test.describe('MH-203 — My Characters Roster (Figma V8 00b Empty State & 00c Saved Cards)', () => {
   test('00b — renders the Hoard Dark Gold empty state with exact Figma copy and zero dice rollers', async ({

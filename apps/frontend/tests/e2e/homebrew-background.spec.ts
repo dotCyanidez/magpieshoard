@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { seedAcceptedCookieConsent } from './helpers/cookieConsent.js';
 
 const FORBIDDEN_DICE_CONTROL_PATTERN = /roll\s*d\d+|roll\s*dice|digital\s*dice|auto[-\s]?roll/i;
 
@@ -63,6 +64,10 @@ async function selectMultiOption(
 }
 
 test.use({ viewport: { width: 1280, height: 840 } });
+
+test.beforeEach(async ({ page }) => {
+  await seedAcceptedCookieConsent(page);
+});
 
 test.describe('Homebrew Background Creator Flow — HB-07 → HB-07f → HB-07b', () => {
   test.beforeEach(async ({ page }) => {

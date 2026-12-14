@@ -193,7 +193,7 @@ export function BackgroundCreatorPage({
 
             <div className="mh-hb-field">
               <label id="bg-abilities-label" htmlFor="bg-abilities" className="mh-hb-field__label">
-                Allowed Ability Score Bonuses (Pick 3)
+                Allowed Ability Score Bonuses (Pick up to 3)
                 <span className="mh-required-star" aria-hidden="true">
                   *
                 </span>
@@ -232,7 +232,7 @@ export function BackgroundCreatorPage({
 
             <div className="mh-hb-field">
               <label id="bg-skills-label" htmlFor="bg-skills" className="mh-hb-field__label">
-                Skill Proficiencies (Pick 2)
+                Skill Proficiencies (Pick up to 2)
                 <span className="mh-required-star" aria-hidden="true">
                   *
                 </span>

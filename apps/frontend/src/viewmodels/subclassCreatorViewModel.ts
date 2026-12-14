@@ -1,6 +1,13 @@
 import type { CreateHomebrewRequest, HomebrewEntryDto } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { ApiClient } from '../models/apiClient.js';
+import {
+  clearHomebrewDraft,
+  loadHomebrewDraft,
+  saveHomebrewDraft,
+} from '../models/homebrewDraftStorage.js';
 import { HomebrewModel, type IWriteHomebrewModel } from '../models/homebrewModel.js';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 import type { ClassFeatureDraft } from './classCreatorViewModel.js';
 import type {
   CreatureConfigDraft,
@@ -447,18 +454,82 @@ function createDefaultSubclassDraft(): SubclassCreatorDraft {
 
 export class SubclassCreatorViewModel {
   private readonly writeModel: IWriteHomebrewModel;
+  private readonly storageKey?: string;
   private readonly listeners = new Set<Listener>();
 
   public draft: SubclassCreatorDraft = createDefaultSubclassDraft();
   public featureDraft: ClassFeatureDraft | null = null;
   public activeAttachmentModal: TraitAttachmentCategory | null = null;
   public editingAttachment: TraitAttachment | null = null;
+  public editingId: string | null = null;
   public isSaving = false;
   public error: string | null = null;
   public savedEntry: HomebrewEntryDto | null = null;
 
-  public constructor(writeModel: IWriteHomebrewModel) {
+  public constructor(writeModel: IWriteHomebrewModel, storageKey?: string) {
     this.writeModel = writeModel;
+    this.storageKey = storageKey;
+    const saved = loadHomebrewDraft<SubclassCreatorDraft>(storageKey);
+    if (saved) {
+      this.draft = {
+        ...createDefaultSubclassDraft(),
+        ...saved,
+        features: Array.isArray(saved.features)
+          ? saved.features.map((f) => ({ ...f, attachments: cloneAttachments(f.attachments) }))
+          : [],
+      };
+    }
+  }
+
+  public loadForEdit(entry: HomebrewEntryDto): void {
+    const payload = (entry.payload ?? {}) as Record<string, unknown>;
+    const rawFeatures = Array.isArray(payload.features)
+      ? (payload.features as ClassFeatureDraft[])
+      : [];
+    this.editingId = entry.id;
+    this.draft = {
+      baseClass: typeof payload.parentClass === 'string' ? payload.parentClass : '',
+      copyFromSubclass:
+        typeof payload.copyFromSubclass === 'string' ? payload.copyFromSubclass : '',
+      name: entry.name ?? '',
+      grantsAdditionalSpellcasting: Boolean(payload.grantsAdditionalSpellcasting),
+      spellcastingAbility:
+        typeof payload.spellcastingAbility === 'string' ? payload.spellcastingAbility : '',
+      shortDescription: entry.shortDescription ?? '',
+      lore: entry.description ?? '',
+      features: rawFeatures.map((f) => ({
+        ...f,
+        attachments: cloneAttachments(f.attachments),
+      })),
+    };
+    this.featureDraft = null;
+    this.activeAttachmentModal = null;
+    this.editingAttachment = null;
+    this.error = null;
+    this.savedEntry = null;
+    this.notify();
+  }
+
+  public clearEditing(): void {
+    if (!this.editingId) {
+      return;
+    }
+    this.editingId = null;
+    const saved = loadHomebrewDraft<SubclassCreatorDraft>(this.storageKey);
+    this.draft = saved
+      ? {
+          ...createDefaultSubclassDraft(),
+          ...saved,
+          features: Array.isArray(saved.features)
+            ? saved.features.map((f) => ({ ...f, attachments: cloneAttachments(f.attachments) }))
+            : [],
+        }
+      : createDefaultSubclassDraft();
+    this.featureDraft = null;
+    this.activeAttachmentModal = null;
+    this.editingAttachment = null;
+    this.error = null;
+    this.notify();
   }
 
   public get levelGaps(): readonly number[] {
@@ -835,10 +906,17 @@ export class SubclassCreatorViewModel {
 
     try {
       const request = this.buildCreateRequest();
-      const created = await this.writeModel.create(request);
-      this.savedEntry = created;
+      const saved =
+        this.editingId && this.writeModel.update
+          ? await this.writeModel.update(this.editingId, request)
+          : await this.writeModel.create(request);
+      this.savedEntry = saved;
       this.error = null;
-      return created;
+      if (!this.editingId) {
+        clearHomebrewDraft(this.storageKey);
+      }
+      this.editingId = null;
+      return saved;
     } catch (err) {
       this.error = err instanceof Error ? err.message : 'Failed to save homebrew subclass';
       this.savedEntry = null;
@@ -854,20 +932,28 @@ export class SubclassCreatorViewModel {
     this.featureDraft = null;
     this.activeAttachmentModal = null;
     this.editingAttachment = null;
+    this.editingId = null;
     this.isSaving = false;
     this.error = null;
     this.savedEntry = null;
+    clearHomebrewDraft(this.storageKey);
     this.notify();
   }
 
   private notify(): void {
+    if (this.storageKey && !this.editingId) {
+      saveHomebrewDraft(this.storageKey, this.draft);
+    }
     for (const listener of this.listeners) {
       listener();
     }
   }
 }
 
-const sharedSubclassCreatorViewModel = new SubclassCreatorViewModel(new HomebrewModel());
+const sharedSubclassCreatorViewModel = new SubclassCreatorViewModel(
+  new HomebrewModel(new ApiClient(undefined, sharedCookieConsentViewModel)),
+  'mh_hb_draft_subclass',
+);
 
 export function useSubclassCreatorViewModel(): {
   vm: SubclassCreatorViewModel;

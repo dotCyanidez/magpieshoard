@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { seedAcceptedCookieConsent } from './helpers/cookieConsent.js';
 
 const DRAFT_STORAGE_KEY = 'magpies_hoard_builder_draft_v1';
 
@@ -171,6 +172,10 @@ const MOCK_USER = {
 };
 
 test.use({ viewport: { width: 1280, height: 840 } });
+
+test.beforeEach(async ({ page }) => {
+  await seedAcceptedCookieConsent(page);
+});
 
 test.describe('MH-202 — Save Builder Draft & Auth Gate Preservation (1280×840)', () => {
   test('preserves draft in localStorage when logged out, opens AuthModal, and auto-saves character upon account creation', async ({
