@@ -2955,8 +2955,9 @@ button {
 
 .mh-spell-modal {
   width: 100%;
-  max-width: 54rem;
-  max-height: 85vh;
+  max-width: 66rem;
+  min-height: 36rem;
+  max-height: 88vh;
   background-color: var(--mh-bg-card);
   border: 1px solid var(--mh-gold);
   border-radius: 0.625rem;
@@ -3012,12 +3013,13 @@ button {
 }
 
 .mh-spell-modal__body {
-  padding: 1.25rem 1.5rem 1.5rem;
+  padding: 1.5rem 1.75rem 1.75rem;
   display: grid;
-  grid-template-columns: 1.55fr 1fr;
-  gap: 1.25rem;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 1.5rem;
   overflow: hidden;
   min-height: 0;
+  flex: 1;
 }
 
 .mh-spell-modal__browser {
@@ -3074,8 +3076,8 @@ button {
   flex-direction: column;
   gap: 1rem;
   overflow-y: auto;
-  max-height: 22rem;
-  padding-right: 0.25rem;
+  max-height: 32rem;
+  padding-right: 0.375rem;
 }
 
 .mh-spell-modal__group-title {
