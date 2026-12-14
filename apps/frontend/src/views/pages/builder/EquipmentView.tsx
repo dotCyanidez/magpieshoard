@@ -1,5 +1,5 @@
 import type { BackgroundDto, ClassDto, InventoryEntry, ItemDto } from '@magpies-hoard/domain';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { EquipmentOption } from '../../../viewmodels/builderViewModel';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
@@ -43,6 +43,10 @@ export function EquipmentView({
 }: EquipmentViewProps) {
   const navigate = useNavigate();
   const loadedRef = useRef(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [gearMenuOpen, setGearMenuOpen] = useState(false);
+  const [gearQuery, setGearQuery] = useState('');
 
   useEffect(() => {
     if (itemList.length === 0 && !loadedRef.current) {
@@ -50,6 +54,35 @@ export function EquipmentView({
       onLoadItems();
     }
   }, [itemList.length, onLoadItems]);
+
+  useEffect(() => {
+    if (!gearMenuOpen) return;
+    searchInputRef.current?.focus();
+    const handleOutside = (e: MouseEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setGearMenuOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setGearMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [gearMenuOpen]);
+
+  const normalizedQuery = gearQuery.trim().toLowerCase();
+  const filteredItems = normalizedQuery
+    ? itemList.filter(
+        (item) =>
+          item.name.toLowerCase().includes(normalizedQuery) ||
+          item.category.toLowerCase().includes(normalizedQuery) ||
+          item.summary.toLowerCase().includes(normalizedQuery),
+      )
+    : itemList;
 
   const classLabel = (selectedClass?.name ?? 'Paladin').toUpperCase();
   const bgLabel = (selectedBackground?.name ?? 'Soldier').toUpperCase();
@@ -204,27 +237,66 @@ export function EquipmentView({
           </div>
         </section>
 
-        {/* Footer: Add Adventuring Gear + Coin Purse */}
+        {/* Footer: Searchable Add Adventuring Gear Dropdown + Coin Purse */}
         <div className="mh-equip-footer">
-          <select
-            aria-label="Add Adventuring Gear"
-            className="mh-equip-add-select"
-            defaultValue=""
-            onChange={(e) => {
-              const id = e.target.value;
-              if (id) {
-                onAddCustomItem(id);
-                e.target.value = '';
+          <div className="mh-gear-picker" ref={pickerRef}>
+            <button
+              type="button"
+              className={
+                gearMenuOpen
+                  ? 'mh-gear-picker__trigger mh-gear-picker__trigger--open'
+                  : 'mh-gear-picker__trigger'
               }
-            }}
-          >
-            <option value="">+ Add Adventuring Gear...</option>
-            {itemList.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name} ({item.weightLb} lb · {item.costGp} GP)
-              </option>
-            ))}
-          </select>
+              aria-label="Add Adventuring Gear"
+              aria-haspopup="listbox"
+              aria-expanded={gearMenuOpen}
+              onClick={() => setGearMenuOpen((prev) => !prev)}
+            >
+              <span>+ Add Adventuring Gear...</span>
+              <span aria-hidden="true">{gearMenuOpen ? '▴' : '▾'}</span>
+            </button>
+
+            {gearMenuOpen && (
+              <div className="mh-gear-picker__menu">
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  className="mh-gear-picker__search"
+                  aria-label="Search adventuring gear"
+                  placeholder="Search gear, weapons, armor..."
+                  value={gearQuery}
+                  onChange={(e) => setGearQuery(e.target.value)}
+                />
+                <div className="mh-gear-picker__list" role="listbox" aria-label="Available items">
+                  {filteredItems.length === 0 ? (
+                    <div className="mh-gear-picker__empty">
+                      No items match &ldquo;{gearQuery}&rdquo;
+                    </div>
+                  ) : (
+                    filteredItems.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="option"
+                        aria-selected={false}
+                        className="mh-gear-picker__opt"
+                        onClick={() => {
+                          onAddCustomItem(item.id);
+                          setGearQuery('');
+                          setGearMenuOpen(false);
+                        }}
+                      >
+                        <span className="mh-gear-picker__opt-name">{item.name}</span>
+                        <span className="mh-gear-picker__opt-meta">
+                          {item.summary} · {item.weightLb} lb · {item.costGp} GP
+                        </span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
 
           <div className="mh-coin-purse" aria-label="Starting coin purse">
             <span>PP [ 0 ]</span>

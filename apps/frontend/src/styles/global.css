@@ -1300,14 +1300,108 @@ button {
   margin-top: 20px;
 }
 
-.mh-equip-add-select {
-  min-width: 240px;
+.mh-gear-picker {
+  position: relative;
+  min-width: 280px;
+}
+
+.mh-gear-picker__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
   padding: 10px 14px;
   border: 1px solid var(--mh-border-strong);
   border-radius: var(--mh-radius-sm);
   background-color: var(--mh-bg-recessed);
   color: var(--mh-text-primary);
   font-size: 13px;
+  cursor: pointer;
+}
+
+.mh-gear-picker__trigger:hover,
+.mh-gear-picker__trigger--open {
+  border-color: var(--mh-gold);
+}
+
+.mh-gear-picker__menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 40;
+  width: 340px;
+  border: 1px solid var(--mh-gold);
+  border-radius: var(--mh-radius-md);
+  background-color: var(--mh-bg-card);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.mh-gear-picker__search {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-canvas);
+  color: var(--mh-text-primary);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.mh-gear-picker__search:focus {
+  outline: none;
+}
+
+.mh-gear-picker__list {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.mh-gear-picker__opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--mh-border);
+  background: transparent;
+  color: var(--mh-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mh-gear-picker__opt:last-child {
+  border-bottom: 0;
+}
+
+.mh-gear-picker__opt:hover,
+.mh-gear-picker__opt:focus {
+  background-color: var(--mh-gold-wash);
+  outline: none;
+}
+
+.mh-gear-picker__opt-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mh-text-primary);
+}
+
+.mh-gear-picker__opt:hover .mh-gear-picker__opt-name {
+  color: var(--mh-gold);
+}
+
+.mh-gear-picker__opt-meta {
+  font-size: 11.5px;
+  color: var(--mh-text-muted);
+}
+
+.mh-gear-picker__empty {
+  padding: 14px 12px;
+  font-size: 12.5px;
+  color: var(--mh-text-muted);
 }
 
 .mh-coin-purse {
