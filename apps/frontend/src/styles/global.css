@@ -2869,18 +2869,23 @@ button {
 }
 
 .mh-spell-launcher__link {
-  border: 0;
-  background: transparent;
+  padding: 0.375rem 0.875rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--mh-gold);
+  background-color: var(--mh-gold-wash);
   color: var(--mh-gold);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  padding: 0.125rem 0;
   white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .mh-spell-launcher__link:hover {
-  text-decoration: underline;
+  background-color: var(--mh-gold);
+  color: var(--mh-bg-canvas);
 }
 
 .mh-spell-launcher__list {
