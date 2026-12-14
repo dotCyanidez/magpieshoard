@@ -406,25 +406,11 @@ test.describe('MH-105 — Full 6-Step Character Builder Flow (1280×840)', () =>
     await optionAControl.click();
     await expect(page.getByText(/Chain Mail/i).first()).toBeVisible();
 
-    // Add an item from "+ Add Adventuring Gear..."
-    const addGearControl = page
-      .getByRole('combobox', { name: /Add Adventuring Gear/i })
-      .or(page.locator('select').filter({ hasText: /Add Adventuring Gear/i }))
-      .or(page.getByRole('button', { name: /Add Adventuring Gear/i }))
-      .first();
-    await expect(addGearControl).toBeVisible();
-
-    const tagName = await addGearControl.evaluate((el) => el.tagName.toLowerCase());
-    if (tagName === 'select') {
-      await addGearControl.selectOption('rope-hempen');
-    } else {
-      await addGearControl.click();
-      await page
-        .getByRole('button', { name: /Rope/i })
-        .or(page.getByRole('option', { name: /Rope/i }))
-        .first()
-        .click();
-    }
+    // Add an item from the always-visible Adventuring Gear catalog
+    const gearSearch = page.getByRole('searchbox', { name: /Search adventuring gear/i });
+    await expect(gearSearch).toBeVisible();
+    await gearSearch.fill('Rope');
+    await page.getByRole('button', { name: /Rope/i }).first().click();
     await expect(page.getByText(/Rope/i).first()).toBeVisible();
 
     await assertNoDigitalDiceControls(page);

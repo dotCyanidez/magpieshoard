@@ -2118,6 +2118,70 @@ button {
   border-top: 1px solid var(--mh-border);
 }
 
+.mh-equip-options-grid,
+.mh-equip-workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+  align-items: stretch;
+}
+
+.mh-equip-card {
+  background-color: var(--mh-bg-card);
+  border: 1px solid var(--mh-border-strong);
+  border-radius: 0.75rem;
+  padding: 1.125rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.mh-equip-card--tall {
+  min-height: 31rem;
+}
+
+.mh-equip-list--boxed {
+  flex: 1;
+  margin-top: 0.875rem;
+  max-height: 24rem;
+  overflow-y: auto;
+  scrollbar-color: var(--mh-gold) transparent;
+}
+
+.mh-equip-row--compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+  padding: 0.75rem 0.25rem;
+}
+
+.mh-equip-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--mh-border);
+}
+
+.mh-equip-catalog-drawer {
+  margin-top: 0.875rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  flex: 1;
+}
+
+@media (max-width: 960px) {
+  .mh-equip-options-grid,
+  .mh-equip-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
 .mh-equip-row {
   display: grid;
   grid-template-columns: 15rem 1fr 6.875rem;
