@@ -5,7 +5,9 @@ import type {
   RulesTopicDto,
 } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { ApiClient } from '../models/apiClient.js';
 import { RulesReferenceModel, type IRulesReferenceModel } from '../models/rulesReferenceModel.js';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 
 type Listener = () => void;
 
@@ -222,7 +224,9 @@ function conditionSearchText(condition: RulesConditionDto): string[] {
   ];
 }
 
-const sharedRulesViewModel = new RulesViewModel(new RulesReferenceModel());
+const sharedRulesViewModel = new RulesViewModel(
+  new RulesReferenceModel(new ApiClient(undefined, sharedCookieConsentViewModel)),
+);
 
 export function useRulesViewModel(): { vm: RulesViewModel; state: RulesSnapshot } {
   const [state, setState] = useState<RulesSnapshot>(() => sharedRulesViewModel.getSnapshot());

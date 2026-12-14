@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { seedAcceptedCookieConsent } from './helpers/cookieConsent.js';
 
 const FORBIDDEN_DICE_CONTROL_PATTERN =
   /\broll\b|roll\s*4d6|roll\s*d\d+|\bd20\b|roll\s*dice|digital\s*dice|auto[-\s]?roll/i;
@@ -255,6 +256,10 @@ async function assertNoDigitalDiceControls(page: Page) {
 }
 
 test.use({ viewport: { width: 1280, height: 840 } });
+
+test.beforeEach(async ({ page }) => {
+  await seedAcceptedCookieConsent(page);
+});
 
 test.describe('MH-105 — Full 6-Step Character Builder Flow (1280×840)', () => {
   test.beforeEach(async ({ page }) => {

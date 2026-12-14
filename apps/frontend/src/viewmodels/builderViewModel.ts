@@ -31,6 +31,7 @@ import {
   type StoryDto,
 } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
+import { ApiClient } from '../models/apiClient.js';
 import { CharacterModel, type IBuilderCharacterModel } from '../models/characterModel.js';
 import {
   DraftStorageModel,
@@ -38,6 +39,7 @@ import {
   type IDraftStorageModel,
 } from '../models/draftStorageModel.js';
 import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
+import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 
 export type { AbilityGenerationMode };
 
@@ -1350,7 +1352,11 @@ export class BuilderViewModel {
   }
 }
 
-const sharedBuilderViewModel = new BuilderViewModel(new RulesModel(), new CharacterModel());
+const sharedBuilderApiClient = new ApiClient(undefined, sharedCookieConsentViewModel);
+const sharedBuilderViewModel = new BuilderViewModel(
+  new RulesModel(sharedBuilderApiClient),
+  new CharacterModel(sharedBuilderApiClient),
+);
 
 export function useBuilderViewModel(): { vm: BuilderViewModel; state: BuilderSnapshot } {
   const [state, setState] = useState<BuilderSnapshot>(() => sharedBuilderViewModel.getSnapshot());

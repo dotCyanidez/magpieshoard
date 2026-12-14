@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { seedAcceptedCookieConsent } from './helpers/cookieConsent.js';
 
 const FORBIDDEN_DICE_CONTROL_PATTERN = /roll\s*d\d+|roll\s*dice|digital\s*dice|auto[-\s]?roll/i;
 const ROWAN_ID = '00000000-0000-4000-8000-000000000001';
@@ -535,6 +536,10 @@ async function assertNoDigitalDiceControls(page: Page) {
 }
 
 test.use({ viewport: { width: 1280, height: 840 } });
+
+test.beforeEach(async ({ page }) => {
+  await seedAcceptedCookieConsent(page);
+});
 
 test.describe('MH-301 / MH-302 / MH-303 / MH-401 — Live Character Sheet (1280×840)', () => {
   test('renders Hoard Dark Gold Tab 1, persists HP/Death Saves/Saving Throw toggle across reload, renders 18-skill table, and scales Level 1 -> 5', async ({

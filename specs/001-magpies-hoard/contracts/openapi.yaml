@@ -642,6 +642,12 @@ paths:
     post:
       tags: [Auth]
       summary: Register a new player account
+      parameters:
+        - in: header
+          name: X-Cookie-Consent
+          required: false
+          schema: { type: string, enum: [accepted, declined] }
+          description: Signals user cookie consent; when set to declined, registration is rejected with 403 and no cookies are set
       requestBody:
         required: true
         content:
@@ -658,6 +664,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: Cookie consent declined; no cookies issued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
         '409':
           description: Email already registered
           content:
@@ -668,6 +679,12 @@ paths:
     post:
       tags: [Auth]
       summary: Log in with email and password
+      parameters:
+        - in: header
+          name: X-Cookie-Consent
+          required: false
+          schema: { type: string, enum: [accepted, declined] }
+          description: Signals user cookie consent; when set to declined, login is rejected with 403 and no cookies are set
       requestBody:
         required: true
         content:
@@ -684,11 +701,16 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: Cookie consent declined; no cookies issued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
 
   /api/auth/logout:
     post:
       tags: [Auth]
-      summary: Clear active session cookie
+      summary: Clear active session and OAuth state cookies (always allowed regardless of cookie consent)
       responses:
         '204':
           description: Logged out
@@ -697,6 +719,12 @@ paths:
     get:
       tags: [Auth]
       summary: Get currently authenticated user
+      parameters:
+        - in: header
+          name: X-Cookie-Consent
+          required: false
+          schema: { type: string, enum: [accepted, declined] }
+          description: When declined, session lookup is rejected with 403
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -708,6 +736,11 @@ paths:
               schema: { $ref: '#/components/schemas/UserDto' }
         '401':
           description: Not authenticated
+        '403':
+          description: Cookie consent declined
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
 
   /api/auth/oauth/{provider}:
     get:
@@ -723,11 +756,26 @@ paths:
           required: false
           schema: { type: string, example: /builder/summary }
           description: Safe relative frontend path to return to after OAuth callback
+        - in: header
+          name: X-Cookie-Consent
+          required: false
+          schema: { type: string, enum: [accepted, declined] }
+          description: When declined, OAuth initiation is rejected with 403 and no state cookie is set
+        - in: query
+          name: cookieConsent
+          required: false
+          schema: { type: string, enum: [accepted, declined] }
+          description: Optional query consent signal; when declined, OAuth initiation is rejected with 403
       responses:
         '302':
           description: Redirects browser to OAuth provider authorization screen with PKCE challenge and CSRF state cookie
         '400':
           description: Unsupported OAuth provider or invalid returnTo path
+        '403':
+          description: Cookie consent declined; no OAuth state cookie issued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
 
   /api/auth/oauth/{provider}/callback:
     get:
@@ -746,11 +794,26 @@ paths:
           name: state
           required: true
           schema: { type: string }
+        - in: header
+          name: X-Cookie-Consent
+          required: false
+          schema: { type: string, enum: [accepted, declined] }
+          description: When declined, OAuth callback is rejected with 403 and no session cookie is set
+        - in: query
+          name: cookieConsent
+          required: false
+          schema: { type: string, enum: [accepted, declined] }
+          description: Optional query consent signal; when declined, OAuth callback is rejected with 403
       responses:
         '302':
           description: Sets HttpOnly signed session cookie and redirects to frontend returnTo path
         '400':
           description: Invalid or expired OAuth state/PKCE verification
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: Cookie consent declined; no session cookie issued
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }

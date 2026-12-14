@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { seedAcceptedCookieConsent } from './helpers/cookieConsent.js';
 
 /*
  * RED e2e tests for spec 002 — Rules Reference Page (`/rules`, public).
@@ -469,6 +470,10 @@ async function expectFullReference(page: Page): Promise<void> {
 }
 
 test.use({ viewport: { width: 1280, height: 840 } });
+
+test.beforeEach(async ({ page }) => {
+  await seedAcceptedCookieConsent(page);
+});
 
 test.describe('Spec 002 — Rules Reference Page (/rules, 1280×840)', () => {
   test.beforeEach(async ({ page }) => {
