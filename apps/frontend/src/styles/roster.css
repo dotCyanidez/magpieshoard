@@ -1,0 +1,469 @@
+/* ============================================================================
+   My Characters (MH-203) — Figma V8 `00b — My Characters` (56:3) &
+   `00c — My Characters (Saved)` (60:2), 1280×840 reference.
+   Values are taken 1:1 from the Figma nodes (positions, sizes, type, colours).
+   ============================================================================ */
+.mh-hoard {
+  max-width: var(--mh-max-width);
+  margin: 0 auto;
+  padding: 36px 64px 22px;
+}
+
+/* Header ------------------------------------------------------------------ */
+.mh-hoard__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.mh-hoard__eyebrow {
+  margin: 0;
+  font-size: 10px;
+  line-height: 13px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: var(--mh-gold);
+}
+
+.mh-hoard__title {
+  margin: 11px 0 0;
+  font-family: var(--mh-font-display);
+  font-size: 42px;
+  line-height: 55px;
+  font-weight: 400;
+  color: var(--mh-text-primary);
+}
+
+.mh-hoard__subtitle {
+  margin: 1px 0 0;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--mh-text-muted);
+}
+
+.mh-hoard__create {
+  margin-top: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 156px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--mh-radius-sm);
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-canvas);
+  color: var(--mh-text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: pre;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mh-hoard__create:hover {
+  border-color: var(--mh-gold);
+  color: var(--mh-gold);
+}
+
+/* Toolbar: filter pill + search --------------------------------------------- */
+.mh-hoard__toolbar {
+  display: flex;
+  gap: 12px;
+  margin-top: 23px;
+}
+
+.mh-hoard__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 138px;
+  height: 40px;
+  flex: none;
+  border: none;
+  border-radius: var(--mh-radius-sm);
+  background-color: var(--mh-gold);
+  color: var(--mh-bg-canvas);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mh-hoard__search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--mh-radius-sm);
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-card);
+  color: var(--mh-text-muted);
+  font-size: 13px;
+  transition: border-color 0.15s ease;
+}
+
+.mh-hoard__search:focus-within {
+  border-color: var(--mh-gold);
+}
+
+.mh-hoard__search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--mh-text-primary);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.mh-hoard__search-input::placeholder {
+  color: var(--mh-text-muted);
+  opacity: 1;
+}
+
+.mh-hoard__counter {
+  margin: 24px 0 0;
+  font-size: 10px;
+  line-height: 13px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--mh-text-muted);
+  white-space: pre;
+}
+
+/* 00b empty hoard (also sign-in, loading & no-match states) ----------------- */
+.mh-hoard__state {
+  margin-top: 15px;
+  height: 416px;
+  padding: 91px 24px 0;
+  border-radius: 10px;
+  border: 1px solid var(--mh-border);
+  background-color: #151920;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.mh-hoard__state--centered {
+  padding-top: 0;
+  justify-content: center;
+}
+
+.mh-hoard__d20 {
+  display: block;
+  flex: none;
+}
+
+.mh-hoard__state-title {
+  margin: 20px 0 0;
+  font-family: var(--mh-font-display);
+  font-size: 32px;
+  line-height: 42px;
+  font-weight: 400;
+  color: var(--mh-text-primary);
+}
+
+.mh-hoard__state--centered .mh-hoard__state-title {
+  margin-top: 0;
+}
+
+.mh-hoard__state-copy {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--mh-text-muted);
+}
+
+.mh-hoard__state-cta {
+  margin-top: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 210px;
+  height: 44px;
+  padding: 0 24px;
+  border: none;
+  border-radius: var(--mh-radius-sm);
+  background-color: var(--mh-gold);
+  color: var(--mh-bg-canvas);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: pre;
+}
+
+.mh-hoard__state-cta:hover {
+  filter: brightness(1.06);
+}
+
+/* 00c saved characters grid ------------------------------------------------- */
+.mh-hoard__grid {
+  margin-top: 15px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.mh-hoard-card {
+  position: relative;
+  height: 416px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  border: 1.5px solid var(--mh-gold);
+  background-color: var(--mh-bg-card);
+  overflow: hidden;
+}
+
+.mh-hoard-card__portrait {
+  height: 196px;
+  flex: none;
+  background-color: var(--mh-bg-recessed);
+  overflow: hidden;
+}
+
+.mh-hoard-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.mh-hoard-card__initials {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mh-font-display);
+  font-size: 48px;
+  color: var(--mh-gold);
+  background: radial-gradient(circle at center, var(--mh-gold-wash), var(--mh-bg-recessed));
+}
+
+.mh-hoard-card__delete {
+  position: absolute;
+  top: 12.5px;
+  left: 12.5px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-canvas);
+  color: var(--mh-text-muted);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mh-hoard-card__delete:hover,
+.mh-hoard-card__delete:focus-visible {
+  border-color: #8b3a3a;
+  background-color: #2a1818;
+  color: #f3b5b5;
+}
+
+.mh-hoard-card__level {
+  position: absolute;
+  top: 12.5px;
+  right: 12.5px;
+  width: 42px;
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 4px;
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-canvas);
+}
+
+.mh-hoard-card__level-label {
+  margin-top: 5px;
+  font-size: 8px;
+  line-height: 12px;
+  font-weight: 700;
+  letter-spacing: 0.64px;
+  color: var(--mh-gold);
+}
+
+.mh-hoard-card__level-value {
+  margin-top: 2px;
+  font-family: var(--mh-font-display);
+  font-size: 20px;
+  line-height: 26px;
+  color: var(--mh-text-primary);
+}
+
+.mh-hoard-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 21px 25px;
+}
+
+.mh-hoard-card__name {
+  margin: 0;
+  font-family: var(--mh-font-display);
+  font-size: 26px;
+  line-height: 34px;
+  font-weight: 400;
+  color: var(--mh-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mh-hoard-card__meta {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--mh-text-muted);
+}
+
+.mh-hoard-card__activity {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--mh-text-muted);
+}
+
+.mh-hoard-card__status {
+  margin: 11px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--mh-text-muted);
+}
+
+.mh-hoard-card__status-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 4px;
+  background-color: var(--mh-sage);
+}
+
+.mh-hoard-card__actions {
+  margin-top: auto;
+  display: flex;
+  gap: 12px;
+}
+
+.mh-hoard-card__btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 42px;
+  border-radius: var(--mh-radius-sm);
+  font-size: 13px;
+  white-space: pre;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    filter 0.15s ease;
+}
+
+.mh-hoard-card__btn--view {
+  background-color: var(--mh-gold);
+  color: var(--mh-bg-canvas);
+  font-weight: 700;
+}
+
+.mh-hoard-card__btn--view:hover {
+  filter: brightness(1.06);
+}
+
+.mh-hoard-card__btn--edit {
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-weight: 500;
+}
+
+.mh-hoard-card__btn--edit:hover {
+  border-color: var(--mh-gold);
+  color: var(--mh-gold);
+}
+
+/* "Who will you be next?" create-another card ------------------------------- */
+.mh-hoard-new {
+  height: 416px;
+  padding-top: 145px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border-radius: 10px;
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-canvas);
+  transition: border-color 0.15s ease;
+}
+
+.mh-hoard-new:hover {
+  border-color: var(--mh-gold);
+}
+
+.mh-hoard-new__plus {
+  font-family: var(--mh-font-display);
+  font-size: 44px;
+  line-height: 48px;
+  color: var(--mh-gold);
+}
+
+.mh-hoard-new__title {
+  margin-top: 10px;
+  font-family: var(--mh-font-display);
+  font-size: 24px;
+  line-height: 32px;
+  color: var(--mh-text-primary);
+}
+
+.mh-hoard-new__cta {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 24px;
+  font-weight: 700;
+  color: var(--mh-gold);
+}
+
+/* Bottom callout ------------------------------------------------------------ */
+.mh-hoard__callout {
+  margin-top: 22px;
+  min-height: 64px;
+  padding: 12px 24px 10px;
+  border-radius: var(--mh-radius-md);
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-card);
+}
+
+.mh-hoard__callout-title {
+  margin: 0;
+  font-family: var(--mh-font-display);
+  font-size: 18px;
+  line-height: 23.5px;
+  color: var(--mh-text-primary);
+}
+
+.mh-hoard__callout-copy {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 15.6px;
+  color: var(--mh-text-muted);
+}

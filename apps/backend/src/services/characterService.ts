@@ -63,14 +63,16 @@ export class CharacterService implements ICharacterService {
   }
 
   public async listForUser(userId: string): Promise<CharacterSummaryDto[]> {
-    const [records, speciesList, classList] = await Promise.all([
+    const [records, speciesList, classList, backgroundList] = await Promise.all([
       this.characterRepo.findSummariesByUser(userId),
       this.rulesRepo.findSpecies(),
       this.rulesRepo.findClasses(),
+      this.rulesRepo.findBackgrounds(),
     ]);
 
     const speciesById = new Map(speciesList.map((s) => [s.id, s]));
     const classById = new Map(classList.map((c) => [c.id, c]));
+    const backgroundById = new Map(backgroundList.map((b) => [b.id, b]));
 
     return records.map((record) => ({
       id: record.id,
@@ -81,6 +83,8 @@ export class CharacterService implements ICharacterService {
       className: classById.get(record.classId)?.name ?? record.classId,
       level: record.level,
       backgroundId: record.backgroundId,
+      backgroundName: backgroundById.get(record.backgroundId)?.name ?? record.backgroundId,
+      createdAt: record.createdAt.toISOString(),
       updatedAt: record.updatedAt.toISOString(),
     }));
   }
