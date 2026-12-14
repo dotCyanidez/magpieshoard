@@ -70,6 +70,40 @@ function AppRoutes() {
     });
   };
 
+  const handleTourContinueToNextStep = () => {
+    const routeKey = tourState.currentStop?.routeKey;
+    switch (routeKey) {
+      case 'species-grid': {
+        const speciesId =
+          builderState.selectedSpeciesId ?? builderState.speciesList[0]?.id ?? 'human';
+        navigate(`/builder/species/${speciesId}`);
+        break;
+      }
+      case 'species-detail':
+        navigate('/builder/class');
+        break;
+      case 'class-grid': {
+        const classId = builderState.selectedClassId ?? builderState.classList[0]?.id ?? 'paladin';
+        navigate(`/builder/class/${classId}`);
+        break;
+      }
+      case 'class-detail':
+        navigate('/builder/background');
+        break;
+      case 'background':
+        navigate('/builder/abilities');
+        break;
+      case 'abilities':
+        navigate('/builder/equipment');
+        break;
+      case 'equipment':
+        navigate('/builder/summary');
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <>
       <GlobalNav
@@ -255,6 +289,7 @@ function AppRoutes() {
         onNext={() => tourVm.nextStop()}
         onPrev={() => tourVm.prevStop()}
         onSkip={() => tourVm.skipTour()}
+        onContinueToNextStep={handleTourContinueToNextStep}
       />
     </>
   );

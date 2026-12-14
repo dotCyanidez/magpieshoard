@@ -15,6 +15,7 @@ export interface GuidedTourOverlayProps {
   onNext: () => void;
   onPrev: () => void;
   onSkip: () => void;
+  onContinueToNextStep?: () => void;
 }
 
 const PAD = 8;
@@ -106,6 +107,7 @@ export function GuidedTourOverlay({
   onNext,
   onPrev,
   onSkip,
+  onContinueToNextStep,
 }: GuidedTourOverlayProps) {
   const [targetRect, setTargetRect] = useState<RectBox | null>(null);
   const [cardHeight, setCardHeight] = useState<number>(FALLBACK_CARD_HEIGHT);
@@ -207,8 +209,12 @@ export function GuidedTourOverlay({
         return;
       }
       if (!state.isActive || isEditableElement(document.activeElement)) return;
-      if (e.key === 'ArrowRight' && state.canGoNext) {
-        onNext();
+      if (e.key === 'ArrowRight') {
+        if (state.canGoNext) {
+          onNext();
+        } else if (state.isLastStopOnRoute && !state.isFinalStop && onContinueToNextStep) {
+          onContinueToNextStep();
+        }
       } else if (e.key === 'ArrowLeft' && state.canGoBack) {
         onPrev();
       }
@@ -220,10 +226,13 @@ export function GuidedTourOverlay({
     state.showWelcomePrompt,
     state.canGoNext,
     state.canGoBack,
+    state.isLastStopOnRoute,
+    state.isFinalStop,
     onSkip,
     onDismissWelcome,
     onNext,
     onPrev,
+    onContinueToNextStep,
   ]);
 
   // Welcome Prompt (non-blocking floating card on first visit to Step I)
@@ -357,6 +366,14 @@ export function GuidedTourOverlay({
             ) : state.canGoNext ? (
               <button type="button" className="mh-btn-primary mh-tour-btn" onClick={onNext}>
                 Next →
+              </button>
+            ) : onContinueToNextStep ? (
+              <button
+                type="button"
+                className="mh-btn-primary mh-tour-btn"
+                onClick={onContinueToNextStep}
+              >
+                Continue to next step →
               </button>
             ) : (
               <span className="mh-tour-action-hint">Continue to next step →</span>
