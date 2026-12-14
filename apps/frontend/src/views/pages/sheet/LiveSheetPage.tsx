@@ -6,6 +6,7 @@ import type {
   CharacterSheetViewModel,
 } from '../../../viewmodels/characterSheetViewModel';
 import { CompactAbilityCard } from '../../components/CompactAbilityCard';
+import { GoldHoverTip } from '../../components/GoldHoverTip';
 import { HpDeathSavesBar } from '../../components/HpDeathSavesBar';
 import { LevelSelector } from '../../components/LevelSelector';
 import { OctagonalRail } from '../../components/OctagonalRail';
@@ -228,40 +229,64 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
           />
 
           <section className="mh-combat-strip" aria-label="Combat Summary">
-            <div className="mh-combat-stat mh-combat-stat--gold" data-testid="combat-stat-ac">
-              <svg
-                className="mh-combat-stat__shield"
-                viewBox="0 0 16 18"
-                width="14"
-                height="16"
-                aria-hidden="true"
-              >
-                <path
-                  d="M8 1L14 3.5V8.5C14 12.5 11.4 15.6 8 17C4.6 15.6 2 12.5 2 8.5V3.5L8 1Z"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                />
-              </svg>
-              <span className="mh-combat-stat__value mh-combat-stat__value--gold">
-                {derived.armorClass}
-              </span>
-              <span className="mh-combat-stat__label">ARMOR CLASS</span>
-            </div>
-            <div className="mh-combat-stat" data-testid="combat-stat-init">
-              <span className="mh-combat-stat__label">INITIATIVE</span>
-              <span className="mh-combat-stat__value">{formatSigned(derived.initiative)}</span>
-            </div>
-            <div className="mh-combat-stat" data-testid="combat-stat-speed">
-              <span className="mh-combat-stat__label">SPEED</span>
-              <span className="mh-combat-stat__value">{derived.speedFt} ft.</span>
-            </div>
-            <div className="mh-combat-stat mh-combat-stat--gold" data-testid="combat-stat-prof">
-              <span className="mh-combat-stat__label">PROFICIENCY</span>
-              <span className="mh-combat-stat__value mh-combat-stat__value--gold">
-                {formatSigned(derived.proficiencyBonus)}
-              </span>
-            </div>
+            <GoldHoverTip
+              tip="Armor Class (AC) — How hard you are to hit. Attackers must meet or beat your AC on a d20 attack roll."
+              placement="top"
+              block
+            >
+              <div className="mh-combat-stat mh-combat-stat--gold" data-testid="combat-stat-ac">
+                <svg
+                  className="mh-combat-stat__shield"
+                  viewBox="0 0 16 18"
+                  width="14"
+                  height="16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 1L14 3.5V8.5C14 12.5 11.4 15.6 8 17C4.6 15.6 2 12.5 2 8.5V3.5L8 1Z"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                  />
+                </svg>
+                <span className="mh-combat-stat__value mh-combat-stat__value--gold">
+                  {derived.armorClass}
+                </span>
+                <span className="mh-combat-stat__label">ARMOR CLASS</span>
+              </div>
+            </GoldHoverTip>
+            <GoldHoverTip
+              tip="Initiative — Add this bonus to a physical d20 roll at the start of combat to determine turn order."
+              placement="top"
+              block
+            >
+              <div className="mh-combat-stat" data-testid="combat-stat-init">
+                <span className="mh-combat-stat__label">INITIATIVE</span>
+                <span className="mh-combat-stat__value">{formatSigned(derived.initiative)}</span>
+              </div>
+            </GoldHoverTip>
+            <GoldHoverTip
+              tip="Walking Speed — How many feet you can move on your turn in combat (typically 5 ft per grid square)."
+              placement="top"
+              block
+            >
+              <div className="mh-combat-stat" data-testid="combat-stat-speed">
+                <span className="mh-combat-stat__label">SPEED</span>
+                <span className="mh-combat-stat__value">{derived.speedFt} ft.</span>
+              </div>
+            </GoldHoverTip>
+            <GoldHoverTip
+              tip="Proficiency Bonus — Added to attacks, saving throws, and skills you are trained in. Scales automatically with Level."
+              placement="top"
+              block
+            >
+              <div className="mh-combat-stat mh-combat-stat--gold" data-testid="combat-stat-prof">
+                <span className="mh-combat-stat__label">PROFICIENCY</span>
+                <span className="mh-combat-stat__value mh-combat-stat__value--gold">
+                  {formatSigned(derived.proficiencyBonus)}
+                </span>
+              </div>
+            </GoldHoverTip>
           </section>
 
           <div className="mh-sheet-section-eyebrow">

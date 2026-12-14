@@ -147,19 +147,51 @@ button {
   align-items: center;
 }
 
+.mh-hover-tip--block {
+  display: block;
+  width: 100%;
+}
+
 .mh-hover-tip__card {
   position: absolute;
   left: calc(100% + 12px);
   top: 50%;
   transform: translateY(-50%);
   width: 260px;
-  padding: 12px 14px;
+  padding: 10px 13px;
   border-radius: var(--mh-radius-md);
   border: 1px solid var(--mh-gold);
   background-color: var(--mh-gold-wash);
   color: var(--mh-text-primary);
-  font-size: 13px;
+  font-size: 12.5px;
+  font-weight: 400;
   line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  z-index: 45;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.mh-hover-tip__card--top {
+  left: 50%;
+  top: auto;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+}
+
+.mh-hover-tip__card--bottom {
+  left: 50%;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+}
+
+.mh-hover-tip__card--left {
+  left: auto;
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+}
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   z-index: 30;
 }

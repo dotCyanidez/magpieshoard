@@ -6,6 +6,7 @@ import type {
   SpellDto,
 } from '@magpies-hoard/domain';
 import type { SpellLevelFilter } from '../../../viewmodels/characterSheetViewModel';
+import { GoldHoverTip } from '../../components/GoldHoverTip';
 
 export interface SpellsTabProps {
   level?: number;
@@ -103,22 +104,37 @@ export function SpellsTab({
     <div className="mh-tab-panel" role="tabpanel" aria-labelledby="rail-tab-3">
       <div className="mh-spells-header">
         <div className="mh-spells-stats">
-          <div className="mh-spell-stat">
-            <span className="mh-spell-stat__label">Ability</span>
-            <span className="mh-spell-stat__value">
-              {classRules?.spellcastingAbility ?? 'None'}
-            </span>
-          </div>
-          <div className="mh-spell-stat">
-            <span className="mh-spell-stat__label">Spell Save DC</span>
-            <span className="mh-spell-stat__value">{derived.spellSaveDc ?? '—'}</span>
-          </div>
-          <div className="mh-spell-stat">
-            <span className="mh-spell-stat__label">Spell Attack</span>
-            <span className="mh-spell-stat__value">
-              {derived.spellAttackBonus !== null ? formatSigned(derived.spellAttackBonus) : '—'}
-            </span>
-          </div>
+          <GoldHoverTip
+            tip="Spellcasting Ability — The core attribute that powers your class's magic."
+            placement="top"
+          >
+            <div className="mh-spell-stat">
+              <span className="mh-spell-stat__label">Ability</span>
+              <span className="mh-spell-stat__value">
+                {classRules?.spellcastingAbility ?? 'None'}
+              </span>
+            </div>
+          </GoldHoverTip>
+          <GoldHoverTip
+            tip="Spell Save DC (8 + Proficiency + Spell Mod) — The target number enemies must roll to resist your spells."
+            placement="top"
+          >
+            <div className="mh-spell-stat">
+              <span className="mh-spell-stat__label">Spell Save DC</span>
+              <span className="mh-spell-stat__value">{derived.spellSaveDc ?? '—'}</span>
+            </div>
+          </GoldHoverTip>
+          <GoldHoverTip
+            tip="Spell Attack Bonus — Add this to a physical d20 roll when casting a spell that makes an attack roll."
+            placement="top"
+          >
+            <div className="mh-spell-stat">
+              <span className="mh-spell-stat__label">Spell Attack</span>
+              <span className="mh-spell-stat__value">
+                {derived.spellAttackBonus !== null ? formatSigned(derived.spellAttackBonus) : '—'}
+              </span>
+            </div>
+          </GoldHoverTip>
         </div>
 
         <button

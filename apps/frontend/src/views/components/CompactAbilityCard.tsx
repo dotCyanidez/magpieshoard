@@ -32,7 +32,7 @@ function formatSigned(value: number): string {
 export function CompactAbilityCard({ ability, totalScore, modifier }: CompactAbilityCardProps) {
   const isPositive = modifier > 0;
   return (
-    <GoldHoverTip tip={ABILITY_TOOLTIPS[ability]}>
+    <GoldHoverTip tip={ABILITY_TOOLTIPS[ability]} placement="top" block>
       <div
         className={
           isPositive ? 'mh-compact-ability mh-compact-ability--gold' : 'mh-compact-ability'
