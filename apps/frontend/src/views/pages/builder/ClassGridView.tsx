@@ -24,6 +24,7 @@ export interface ClassGridViewProps {
   classList: ClassDto[];
   selectedClassId: string | null;
   characterName: string;
+  editingCharacterId?: string | null;
   isLoading: boolean;
   error: string | null;
   onLoadClasses: () => void;
@@ -35,6 +36,7 @@ export function ClassGridView({
   classList,
   selectedClassId,
   characterName,
+  editingCharacterId = null,
   isLoading,
   error,
   onLoadClasses,
@@ -51,6 +53,7 @@ export function ClassGridView({
         activeStep="class"
         characterName={characterName}
         onCharacterNameChange={onSetCharacterName}
+        editingCharacterId={editingCharacterId}
       />
 
       <main className="mh-builder__container">

@@ -155,6 +155,7 @@ function AppRoutes() {
               selectedSpecies={builderState.selectedSpecies}
               speciesChoices={builderState.speciesChoices}
               characterName={builderState.characterName}
+              editingCharacterId={builderState.editingCharacterId}
               canContinue={builderState.canContinueFromSpecies}
               isLoading={builderState.isLoading}
               onSelectSpecies={(id) => builderVm.selectSpecies(id)}
@@ -170,6 +171,7 @@ function AppRoutes() {
               classList={builderState.classList}
               selectedClassId={builderState.selectedClassId}
               characterName={builderState.characterName}
+              editingCharacterId={builderState.editingCharacterId}
               isLoading={builderState.isLoading}
               error={builderState.error}
               onLoadClasses={() => void builderVm.loadClasses()}
@@ -189,6 +191,7 @@ function AppRoutes() {
               classChoices={builderState.classChoices}
               selectedSpellIds={builderState.selectedSpellIds}
               characterName={builderState.characterName}
+              editingCharacterId={builderState.editingCharacterId}
               canContinue={builderState.canContinueFromClass}
               isLoading={builderState.isLoading}
               onLoadClasses={() => void builderVm.loadClasses()}
@@ -209,6 +212,7 @@ function AppRoutes() {
               selectedBackground={builderState.selectedBackground}
               backgroundChoices={builderState.backgroundChoices}
               characterName={builderState.characterName}
+              editingCharacterId={builderState.editingCharacterId}
               story={builderState.story}
               canContinue={builderState.canContinueFromBackground}
               isLoading={builderState.isLoading}
@@ -234,6 +238,7 @@ function AppRoutes() {
               selectedClass={builderState.selectedClass}
               selectedBackground={builderState.selectedBackground}
               characterName={builderState.characterName}
+              editingCharacterId={builderState.editingCharacterId}
               onSetCharacterName={(name) => builderVm.setCharacterName(name)}
               onSetAbilityMode={(mode) => builderVm.setAbilityMode(mode)}
               onIncrement={(ability) => builderVm.incrementAbility(ability)}
@@ -250,6 +255,7 @@ function AppRoutes() {
               selectedClass={builderState.selectedClass}
               selectedBackground={builderState.selectedBackground}
               characterName={builderState.characterName}
+              editingCharacterId={builderState.editingCharacterId}
               onSetCharacterName={(name) => builderVm.setCharacterName(name)}
               itemList={builderState.itemList}
               inventory={builderState.inventory}
@@ -273,6 +279,7 @@ function AppRoutes() {
           element={
             <SummaryView
               characterName={builderState.characterName}
+              editingCharacterId={builderState.editingCharacterId}
               onSetCharacterName={(name) => builderVm.setCharacterName(name)}
               selectedSpecies={builderState.selectedSpecies}
               selectedClass={builderState.selectedClass}

@@ -202,6 +202,9 @@ export const createCharacterSchema = z.object({
   abilityMode: z.enum(['standard', 'point-buy', 'manual']).default('point-buy'),
   bio: characterBioSchema.prefault({}),
   abilityScores: z.array(abilityScoreInputSchema).length(6),
+  choices: characterChoicesSchema.optional(),
+  spells: characterSpellsSchema.optional(),
+  equipment: z.array(equipmentEntrySchema).optional(),
 });
 
 export const registerUserSchema = z.object({

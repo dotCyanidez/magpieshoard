@@ -76,6 +76,7 @@ export function SpeciesGridView({
         activeStep="species"
         characterName={characterName}
         onCharacterNameChange={onSetCharacterName}
+        editingCharacterId={editingCharacterId}
       />
 
       <main className="mh-builder__container">

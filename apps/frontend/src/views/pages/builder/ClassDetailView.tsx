@@ -21,6 +21,7 @@ export interface ClassDetailViewProps {
   classChoices: Record<string, string>;
   selectedSpellIds: string[];
   characterName: string;
+  editingCharacterId?: string | null;
   canContinue: boolean;
   isLoading: boolean;
   onLoadClasses: () => void;
@@ -40,6 +41,7 @@ export function ClassDetailView({
   classChoices,
   selectedSpellIds,
   characterName,
+  editingCharacterId = null,
   canContinue,
   isLoading,
   onLoadClasses,
@@ -90,6 +92,7 @@ export function ClassDetailView({
         activeStep="class"
         characterName={characterName}
         onCharacterNameChange={onSetCharacterName}
+        editingCharacterId={editingCharacterId}
       />
 
       <main className="mh-builder__container">
