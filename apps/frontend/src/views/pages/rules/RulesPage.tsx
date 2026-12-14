@@ -35,10 +35,10 @@ export function RulesPage({ rulesVm, rulesState }: RulesPageProps) {
 
   const archiveData = useMemo(
     () => (rulesState.isLoaded ? rulesVm.resolveArchiveCodex() : null),
-    [rulesVm, rulesState.isLoaded, rulesState.catalog],
+    [rulesVm, rulesState.isLoaded],
   );
 
-  const allEntries = archiveData?.allEntries ?? [];
+  const allEntries = useMemo(() => archiveData?.allEntries ?? [], [archiveData]);
 
   const availableCategories = useMemo<Array<CodexCategory | 'All'>>(() => {
     const unique = new Set<CodexCategory>();
