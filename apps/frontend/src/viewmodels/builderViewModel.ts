@@ -28,7 +28,11 @@ import {
 } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
 import { CharacterModel, type ICharacterModel } from '../models/characterModel.js';
-import { DraftStorageModel, type IDraftStorageModel } from '../models/draftStorageModel.js';
+import {
+  DraftStorageModel,
+  type BuilderPartialState,
+  type IDraftStorageModel,
+} from '../models/draftStorageModel.js';
 import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
 
 export type { AbilityGenerationMode };
@@ -199,6 +203,7 @@ export class BuilderViewModel {
     this.rulesModel = rulesModel;
     this.characterModel = characterModel;
     this.draftStorage = draftStorage;
+    this.restorePartialDraft();
   }
 
   public get selectedSpecies(): SpeciesDto | null {
@@ -420,18 +425,18 @@ export class BuilderViewModel {
 
   public setClassEquipmentOption(option: EquipmentOption): void {
     this.classEquipmentOption = option;
-    this.notify();
+    this.commitUserChange();
   }
 
   public setBackgroundEquipmentOption(option: EquipmentOption): void {
     this.backgroundEquipmentOption = option;
-    this.notify();
+    this.commitUserChange();
   }
 
   public addCustomItem(itemId: string): void {
     if (!itemId) return;
     this.customInventoryItemIds = [...this.customInventoryItemIds, itemId];
-    this.notify();
+    this.commitUserChange();
   }
 
   public removeCustomItem(itemId: string): void {
@@ -441,7 +446,7 @@ export class BuilderViewModel {
         ...this.customInventoryItemIds.slice(0, idx),
         ...this.customInventoryItemIds.slice(idx + 1),
       ];
-      this.notify();
+      this.commitUserChange();
     }
   }
 
@@ -449,13 +454,13 @@ export class BuilderViewModel {
     if (this.selectedSpeciesId !== speciesId) {
       this.selectedSpeciesId = speciesId;
       this.speciesChoices = {};
-      this.notify();
+      this.commitUserChange();
     }
   }
 
   public setSpeciesChoice(groupId: string, optionId: string): void {
     this.speciesChoices = { ...this.speciesChoices, [groupId]: optionId };
-    this.notify();
+    this.commitUserChange();
   }
 
   public selectClass(classId: string): void {
@@ -463,25 +468,25 @@ export class BuilderViewModel {
       this.selectedClassId = classId;
       this.classChoices = {};
       this.selectedSpellIds = [];
-      this.notify();
+      this.commitUserChange();
     }
   }
 
   public setPreviewLevel(level: number): void {
     this.previewLevel = Math.min(20, Math.max(1, Math.trunc(level)));
-    this.notify();
+    this.commitUserChange();
   }
 
   public setClassChoice(groupId: string, optionId: string): void {
     this.classChoices = { ...this.classChoices, [groupId]: optionId };
-    this.notify();
+    this.commitUserChange();
   }
 
   public toggleSpell(spellId: string): void {
     this.selectedSpellIds = this.selectedSpellIds.includes(spellId)
       ? this.selectedSpellIds.filter((id) => id !== spellId)
       : [...this.selectedSpellIds, spellId];
-    this.notify();
+    this.commitUserChange();
   }
 
   public selectBackground(backgroundId: string): void {
@@ -489,14 +494,14 @@ export class BuilderViewModel {
       this.selectedBackgroundId = backgroundId;
       this.backgroundChoices = {};
       this.syncBackgroundAbilityBonuses();
-      this.notify();
+      this.commitUserChange();
     }
   }
 
   public setBackgroundChoice(groupId: string, optionId: string): void {
     this.backgroundChoices = { ...this.backgroundChoices, [groupId]: optionId };
     this.syncBackgroundAbilityBonuses();
-    this.notify();
+    this.commitUserChange();
   }
 
   public setAbilityMode(mode: AbilityGenerationMode): void {
@@ -509,7 +514,7 @@ export class BuilderViewModel {
       this.resetAbilities();
       return;
     }
-    this.notify();
+    this.commitUserChange();
   }
 
   public incrementAbility(ability: AbilityKey): void {
@@ -525,7 +530,7 @@ export class BuilderViewModel {
       ...this.abilityScores,
       [ability]: { ...current, baseScore: current.baseScore + 1 },
     };
-    this.notify();
+    this.commitUserChange();
   }
 
   public decrementAbility(ability: AbilityKey): void {
@@ -541,7 +546,7 @@ export class BuilderViewModel {
       ...this.abilityScores,
       [ability]: { ...current, baseScore: current.baseScore - 1 },
     };
-    this.notify();
+    this.commitUserChange();
   }
 
   public setAbilityOtherModifier(ability: AbilityKey, value: number): void {
@@ -550,7 +555,7 @@ export class BuilderViewModel {
       ...this.abilityScores,
       [ability]: { ...this.abilityScores[ability], otherModifier: clamped },
     };
-    this.notify();
+    this.commitUserChange();
   }
 
   public setAbilityOverrideScore(ability: AbilityKey, value: number | null): void {
@@ -562,7 +567,7 @@ export class BuilderViewModel {
       ...this.abilityScores,
       [ability]: { ...this.abilityScores[ability], overrideScore },
     };
-    this.notify();
+    this.commitUserChange();
   }
 
   public applyStandardArray(): void {
@@ -574,7 +579,7 @@ export class BuilderViewModel {
       };
     }
     this.abilityScores = next;
-    this.notify();
+    this.commitUserChange();
   }
 
   public resetAbilities(): void {
@@ -588,7 +593,7 @@ export class BuilderViewModel {
       };
     }
     this.abilityScores = next;
-    this.notify();
+    this.commitUserChange();
   }
 
   private syncBackgroundAbilityBonuses(): void {
@@ -609,7 +614,7 @@ export class BuilderViewModel {
 
   public setCharacterName(name: string): void {
     this.characterName = name.slice(0, 80);
-    this.notify();
+    this.commitUserChange();
   }
 
   public setUseAlignment(useAlignment: boolean): void {
@@ -618,22 +623,22 @@ export class BuilderViewModel {
       useAlignment,
       alignment: useAlignment ? this.story.alignment : null,
     };
-    this.notify();
+    this.commitUserChange();
   }
 
   public setAlignment(alignment: AlignmentCode | null): void {
     this.story = { ...this.story, alignment };
-    this.notify();
+    this.commitUserChange();
   }
 
   public updateAppearance(fields: Partial<AppearanceFields>): void {
     this.story = { ...this.story, ...fields };
-    this.notify();
+    this.commitUserChange();
   }
 
   public setBackstory(backstory: string): void {
     this.story = { ...this.story, backstory: backstory.slice(0, 5000) };
-    this.notify();
+    this.commitUserChange();
   }
 
   public buildCreatePayload(): CreateCharacterDto {
@@ -669,6 +674,7 @@ export class BuilderViewModel {
         payload,
         pendingAutoSave: true,
         savedAt: new Date().toISOString(),
+        builderState: this.buildPartialState(),
       });
       return { status: 'requires_auth' };
     }
@@ -712,6 +718,81 @@ export class BuilderViewModel {
       this.isSaving = false;
       this.notify();
     }
+  }
+
+  private buildPartialState(): BuilderPartialState {
+    const abilityScoresCopy = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      abilityScoresCopy[key] = { ...this.abilityScores[key] };
+    }
+    return {
+      selectedSpeciesId: this.selectedSpeciesId,
+      speciesChoices: { ...this.speciesChoices },
+      selectedClassId: this.selectedClassId,
+      previewLevel: this.previewLevel,
+      classChoices: { ...this.classChoices },
+      selectedSpellIds: [...this.selectedSpellIds],
+      selectedBackgroundId: this.selectedBackgroundId,
+      backgroundChoices: { ...this.backgroundChoices },
+      characterName: this.characterName,
+      story: { ...this.story },
+      abilityMode: this.abilityMode,
+      abilityScores: abilityScoresCopy,
+      classEquipmentOption: this.classEquipmentOption,
+      backgroundEquipmentOption: this.backgroundEquipmentOption,
+      customInventoryItemIds: [...this.customInventoryItemIds],
+    };
+  }
+
+  private persistPartialDraft(): void {
+    const existing = this.draftStorage.load();
+    this.draftStorage.save({
+      payload: this.buildCreatePayload(),
+      pendingAutoSave: existing?.pendingAutoSave ?? false,
+      savedAt: new Date().toISOString(),
+      builderState: this.buildPartialState(),
+    });
+  }
+
+  private restorePartialDraft(): void {
+    const saved = this.draftStorage.load()?.builderState;
+    if (!saved) return;
+
+    this.selectedSpeciesId = saved.selectedSpeciesId ?? null;
+    this.speciesChoices = saved.speciesChoices ? { ...saved.speciesChoices } : {};
+    this.selectedClassId = saved.selectedClassId ?? null;
+    this.previewLevel =
+      typeof saved.previewLevel === 'number'
+        ? Math.min(20, Math.max(1, Math.trunc(saved.previewLevel)))
+        : 1;
+    this.classChoices = saved.classChoices ? { ...saved.classChoices } : {};
+    this.selectedSpellIds = Array.isArray(saved.selectedSpellIds)
+      ? [...saved.selectedSpellIds]
+      : [];
+    this.selectedBackgroundId = saved.selectedBackgroundId ?? null;
+    this.backgroundChoices = saved.backgroundChoices ? { ...saved.backgroundChoices } : {};
+    this.characterName = typeof saved.characterName === 'string' ? saved.characterName : '';
+    this.story = saved.story ? { ...DEFAULT_STORY, ...saved.story } : { ...DEFAULT_STORY };
+    this.abilityMode = saved.abilityMode ?? 'point-buy';
+    if (saved.abilityScores) {
+      const restored = createDefaultAbilityScores();
+      for (const key of ABILITY_KEYS) {
+        if (saved.abilityScores[key]) {
+          restored[key] = { ...restored[key], ...saved.abilityScores[key] };
+        }
+      }
+      this.abilityScores = restored;
+    }
+    this.classEquipmentOption = saved.classEquipmentOption ?? 'A';
+    this.backgroundEquipmentOption = saved.backgroundEquipmentOption ?? 'A';
+    this.customInventoryItemIds = Array.isArray(saved.customInventoryItemIds)
+      ? [...saved.customInventoryItemIds]
+      : [];
+  }
+
+  private commitUserChange(): void {
+    this.persistPartialDraft();
+    this.notify();
   }
 
   private async runLoad(task: () => Promise<void>, fallbackMsg: string): Promise<void> {

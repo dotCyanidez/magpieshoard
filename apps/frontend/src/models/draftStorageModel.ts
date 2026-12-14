@@ -1,4 +1,10 @@
-import type { CreateCharacterDto } from '@magpies-hoard/domain';
+import type {
+  AbilityGenerationMode,
+  AbilityKey,
+  AbilityScoreInput,
+  CreateCharacterDto,
+  StoryDto,
+} from '@magpies-hoard/domain';
 
 export const BUILDER_DRAFT_STORAGE_KEY = 'magpies_hoard_builder_draft_v1';
 
@@ -8,10 +14,29 @@ export interface StorageLike {
   removeItem(key: string): void;
 }
 
+export interface BuilderPartialState {
+  selectedSpeciesId: string | null;
+  speciesChoices: Record<string, string>;
+  selectedClassId: string | null;
+  previewLevel: number;
+  classChoices: Record<string, string>;
+  selectedSpellIds: string[];
+  selectedBackgroundId: string | null;
+  backgroundChoices: Record<string, string>;
+  characterName: string;
+  story: StoryDto;
+  abilityMode: AbilityGenerationMode;
+  abilityScores: Record<AbilityKey, AbilityScoreInput>;
+  classEquipmentOption: 'A' | 'B';
+  backgroundEquipmentOption: 'A' | 'B';
+  customInventoryItemIds: string[];
+}
+
 export interface BuilderDraftRecord {
   payload: CreateCharacterDto;
   pendingAutoSave: boolean;
   savedAt: string;
+  builderState?: BuilderPartialState;
 }
 
 export interface IDraftStorageModel {
@@ -55,6 +80,7 @@ export class DraftStorageModel implements IDraftStorageModel {
         payload: parsed.payload,
         pendingAutoSave: Boolean(parsed.pendingAutoSave),
         savedAt: typeof parsed.savedAt === 'string' ? parsed.savedAt : new Date().toISOString(),
+        ...(parsed.builderState ? { builderState: parsed.builderState } : {}),
       };
     } catch {
       return null;

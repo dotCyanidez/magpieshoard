@@ -192,4 +192,33 @@ describe('MH-202 — DraftStorageModel & BuilderViewModel Auth Gate Preservation
     expect(draftModel.load()).toBeNull();
     expect(result).toEqual({ status: 'saved', character: CREATED_CHARACTER });
   });
+
+  it('auto-persists partial builder progress on user edits and restores it in a fresh ViewModel instance', () => {
+    const storage = createMemoryStorage();
+    const vm1 = new BuilderViewModel(
+      createMockRulesModel(),
+      createMockCharacterModel(),
+      new DraftStorageModel(storage),
+    );
+
+    vm1.selectSpecies('elf');
+    vm1.selectClass('wizard');
+    vm1.setPreviewLevel(6);
+    vm1.setCharacterName('Lyra Dawn');
+    vm1.incrementAbility('INT');
+    vm1.addCustomItem('rope-hempen');
+
+    const vm2 = new BuilderViewModel(
+      createMockRulesModel(),
+      createMockCharacterModel(),
+      new DraftStorageModel(storage),
+    );
+
+    expect(vm2.selectedSpeciesId).toBe('elf');
+    expect(vm2.selectedClassId).toBe('wizard');
+    expect(vm2.previewLevel).toBe(6);
+    expect(vm2.characterName).toBe('Lyra Dawn');
+    expect(vm2.abilityScores.INT.baseScore).toBe(9);
+    expect(vm2.customInventoryItemIds).toEqual(['rope-hempen']);
+  });
 });
