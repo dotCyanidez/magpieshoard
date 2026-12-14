@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CurrencyDto, EquipmentEntry, ItemDto } from '@magpies-hoard/domain';
 
 export interface InventoryTabProps {
@@ -28,12 +28,48 @@ export function InventoryTab({
   const [sp, setSp] = useState(String(currency.sp));
   const [cp, setCp] = useState(String(currency.cp));
   const [manageMode, setManageMode] = useState(false);
+  const [gearMenuOpen, setGearMenuOpen] = useState(false);
+  const [gearQuery, setGearQuery] = useState('');
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setGp(String(currency.gp));
     setSp(String(currency.sp));
     setCp(String(currency.cp));
   }, [currency.gp, currency.sp, currency.cp]);
+
+  useEffect(() => {
+    if (!gearMenuOpen) return;
+    searchInputRef.current?.focus();
+    const handleClickOutside = (event: MouseEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(event.target as Node)) {
+        setGearMenuOpen(false);
+      }
+    };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setGearMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [gearMenuOpen]);
+
+  const normalizedQuery = gearQuery.trim().toLowerCase();
+  const filteredCatalog = normalizedQuery
+    ? itemsCatalog.filter(
+        (item) =>
+          item.name.toLowerCase().includes(normalizedQuery) ||
+          item.category.toLowerCase().includes(normalizedQuery) ||
+          (item.summary ?? item.properties?.tooltip ?? '').toLowerCase().includes(normalizedQuery),
+      )
+    : itemsCatalog;
 
   const equippedItems = equipment.filter((item) => item.equipped);
   const backpackItems = equipment.filter((item) => !item.equipped);
@@ -132,6 +168,72 @@ export function InventoryTab({
           </label>
         </div>
       </div>
+
+      {itemsCatalog.length > 0 && onAddItem && (
+        <div className="mh-gear-picker mh-gear-picker--down mh-sheet-gear-picker" ref={pickerRef}>
+          <button
+            type="button"
+            className={
+              gearMenuOpen
+                ? 'mh-gear-picker__trigger mh-gear-picker__trigger--open'
+                : 'mh-gear-picker__trigger'
+            }
+            aria-label="Search and add inventory item"
+            aria-haspopup="listbox"
+            aria-expanded={gearMenuOpen}
+            disabled={disabled}
+            onClick={() => setGearMenuOpen((prev) => !prev)}
+          >
+            <span>+ Search &amp; Add Gear, Weapons, or Armor...</span>
+            <span aria-hidden="true">{gearMenuOpen ? '▴' : '▾'}</span>
+          </button>
+
+          {gearMenuOpen && (
+            <div className="mh-gear-picker__menu">
+              <input
+                ref={searchInputRef}
+                type="search"
+                className="mh-gear-picker__search"
+                aria-label="Search inventory items"
+                placeholder="Search gear, weapons, armor..."
+                value={gearQuery}
+                onChange={(e) => setGearQuery(e.target.value)}
+              />
+              <div className="mh-gear-picker__list" role="listbox" aria-label="Available SRD items">
+                {filteredCatalog.length === 0 ? (
+                  <div className="mh-gear-picker__empty">
+                    No items match &ldquo;{gearQuery}&rdquo;
+                  </div>
+                ) : (
+                  filteredCatalog.map((catalogItem) => (
+                    <button
+                      key={catalogItem.id}
+                      type="button"
+                      role="option"
+                      aria-selected={false}
+                      className="mh-gear-picker__opt"
+                      disabled={disabled}
+                      onClick={() => {
+                        onAddItem(catalogItem);
+                        setGearQuery('');
+                        setGearMenuOpen(false);
+                      }}
+                    >
+                      <span className="mh-gear-picker__opt-name">{catalogItem.name}</span>
+                      <span className="mh-gear-picker__opt-meta">
+                        {catalogItem.summary ??
+                          catalogItem.properties?.tooltip ??
+                          catalogItem.category}{' '}
+                        · {catalogItem.weightLb} lb
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       <section className="mh-v8-section" aria-label="Equipped Items">
         <div className="mh-v8-subrow">
