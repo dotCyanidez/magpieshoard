@@ -1,7 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { BackgroundDto, ClassDto, SpeciesDto, SpellDto } from '@magpies-hoard/domain';
+import type {
+  BackgroundDto,
+  ClassDto,
+  ItemCategory,
+  ItemDto,
+  SpeciesDto,
+  SpellDto,
+} from '@magpies-hoard/domain';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -11,11 +18,16 @@ export interface SpellFilter {
   level?: number;
 }
 
+export interface ItemFilter {
+  category?: ItemCategory;
+}
+
 export interface IRulesRepository {
   findSpecies(): Promise<SpeciesDto[]>;
   findClasses(): Promise<ClassDto[]>;
   findSpells(filter?: SpellFilter): Promise<SpellDto[]>;
   findBackgrounds(): Promise<BackgroundDto[]>;
+  findItems(filter?: ItemFilter): Promise<ItemDto[]>;
 }
 
 export class JsonRulesRepository implements IRulesRepository {
@@ -24,6 +36,7 @@ export class JsonRulesRepository implements IRulesRepository {
   // shortcut: starter SRD 5.2 spell subset, expand to full ~339 SRD spells in MH-501
   private spellsCache: SpellDto[] | null = null;
   private backgroundsCache: BackgroundDto[] | null = null;
+  private itemsCache: ItemDto[] | null = null;
 
   public async findSpecies(): Promise<SpeciesDto[]> {
     this.speciesCache ??= this.loadJson<SpeciesDto[]>('species.json');
@@ -47,6 +60,12 @@ export class JsonRulesRepository implements IRulesRepository {
   public async findBackgrounds(): Promise<BackgroundDto[]> {
     this.backgroundsCache ??= this.loadJson<BackgroundDto[]>('backgrounds.json');
     return this.backgroundsCache;
+  }
+
+  public async findItems(filter: ItemFilter = {}): Promise<ItemDto[]> {
+    this.itemsCache ??= this.loadJson<ItemDto[]>('items.json');
+    if (!filter.category) return this.itemsCache;
+    return this.itemsCache.filter((item) => item.category === filter.category);
   }
 
   private loadJson<T>(filename: string): T {

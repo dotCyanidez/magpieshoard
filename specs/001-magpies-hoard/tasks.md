@@ -92,9 +92,9 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 
 ### Vertical Slice MH-105: Step V & VI — Equipment & Summary Review
 
-- [ ] T025 [P] [US1] [TEST-SUBAGENT RED] Write Vitest domain tests for HP/AC/saves/skills/passive senses, API integration tests for `GET /api/rules/items`, and Playwright E2E full Steps I–VI walkthrough (asserting zero dice rollers) in `packages/domain/tests/combatAndSkills.test.ts`, `apps/backend/tests/integration/rules.items.test.ts`, and `apps/frontend/tests/e2e/builder-full-flow.spec.ts`
-- [ ] T026 [US1] Implement pure domain combat, skills, and derived character sheet calculator in `packages/domain/src/rules/combat.ts`, `packages/domain/src/rules/skills.ts`, and `packages/domain/src/rules/deriveCharacter.ts`
-- [ ] T027 [US1] Implement `rules_items` seed (`srd-2024`), `GET /api/rules/items`, `EquipmentView.tsx`, and `SummaryView.tsx` (`Finish & Open Sheet →`) in `apps/backend/src/db/seed/items.json`, `apps/backend/src/controllers/rulesController.ts`, and `apps/frontend/src/views/pages/builder/`
+- [x] T025 [P] [US1] [TEST-SUBAGENT RED] Write Vitest domain tests for HP/AC/saves/skills/passive senses, API integration tests for `GET /api/rules/items`, and Playwright E2E full Steps I–VI walkthrough (asserting zero dice rollers) in `packages/domain/tests/combatAndSkills.test.ts`, `apps/backend/tests/integration/rules.items.test.ts`, and `apps/frontend/tests/e2e/builder-full-flow.spec.ts`
+- [x] T026 [US1] Implement pure domain combat, skills, and derived character sheet calculator in `packages/domain/src/rules/combat.ts`, `packages/domain/src/rules/skills.ts`, and `packages/domain/src/rules/deriveCharacter.ts`
+- [x] T027 [US1] Implement `rules_items` seed (`srd-2024`), `GET /api/rules/items`, `EquipmentView.tsx`, and `SummaryView.tsx` (`Finish & Open Sheet →`) in `apps/backend/src/db/seed/items.json`, `apps/backend/src/controllers/rulesController.ts`, and `apps/frontend/src/views/pages/builder/`
 
 **Checkpoint**: User Story 1 (MVP) is independently functional, visually verified against V8, and passes all Red-Green TDD QA gates.
 

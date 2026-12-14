@@ -1,0 +1,194 @@
+[
+  {
+    "id": "chain-mail",
+    "name": "Chain Mail",
+    "category": "armor",
+    "weightLb": 55,
+    "costGp": 75,
+    "summary": "AC 16 · Heavy Armor",
+    "armorClassBase": 16,
+    "armorType": "heavy",
+    "source": "srd-2024"
+  },
+  {
+    "id": "scale-mail",
+    "name": "Scale Mail",
+    "category": "armor",
+    "weightLb": 45,
+    "costGp": 50,
+    "summary": "AC 14 + DEX (max 2) · Medium Armor",
+    "armorClassBase": 14,
+    "armorType": "medium",
+    "source": "srd-2024"
+  },
+  {
+    "id": "leather-armor",
+    "name": "Leather Armor",
+    "category": "armor",
+    "weightLb": 10,
+    "costGp": 10,
+    "summary": "AC 11 + DEX · Light Armor",
+    "armorClassBase": 11,
+    "armorType": "light",
+    "source": "srd-2024"
+  },
+  {
+    "id": "studded-leather",
+    "name": "Studded Leather Armor",
+    "category": "armor",
+    "weightLb": 13,
+    "costGp": 45,
+    "summary": "AC 12 + DEX · Light Armor",
+    "armorClassBase": 12,
+    "armorType": "light",
+    "source": "srd-2024"
+  },
+  {
+    "id": "shield",
+    "name": "Shield",
+    "category": "shield",
+    "weightLb": 6,
+    "costGp": 10,
+    "summary": "+2 AC",
+    "acBonus": 2,
+    "source": "srd-2024"
+  },
+  {
+    "id": "longsword",
+    "name": "Longsword",
+    "category": "weapon",
+    "weightLb": 3,
+    "costGp": 15,
+    "summary": "1d8 Slashing · Sap Mastery",
+    "damageDice": "1d8",
+    "damageType": "Slashing",
+    "mastery": "Sap",
+    "source": "srd-2024"
+  },
+  {
+    "id": "javelin",
+    "name": "Javelin",
+    "category": "weapon",
+    "weightLb": 2,
+    "costGp": 0.5,
+    "summary": "1d6 Piercing · Slow Mastery",
+    "damageDice": "1d6",
+    "damageType": "Piercing",
+    "mastery": "Slow",
+    "source": "srd-2024"
+  },
+  {
+    "id": "greataxe",
+    "name": "Greataxe",
+    "category": "weapon",
+    "weightLb": 7,
+    "costGp": 30,
+    "summary": "1d12 Slashing · Cleave Mastery",
+    "damageDice": "1d12",
+    "damageType": "Slashing",
+    "mastery": "Cleave",
+    "source": "srd-2024"
+  },
+  {
+    "id": "rapier",
+    "name": "Rapier",
+    "category": "weapon",
+    "weightLb": 2,
+    "costGp": 25,
+    "summary": "1d8 Piercing · Vex Mastery",
+    "damageDice": "1d8",
+    "damageType": "Piercing",
+    "mastery": "Vex",
+    "source": "srd-2024"
+  },
+  {
+    "id": "shortbow",
+    "name": "Shortbow",
+    "category": "weapon",
+    "weightLb": 2,
+    "costGp": 25,
+    "summary": "1d6 Piercing · Vex Mastery",
+    "damageDice": "1d6",
+    "damageType": "Piercing",
+    "mastery": "Vex",
+    "source": "srd-2024"
+  },
+  {
+    "id": "dagger",
+    "name": "Dagger",
+    "category": "weapon",
+    "weightLb": 1,
+    "costGp": 2,
+    "summary": "1d4 Piercing · Nick Mastery",
+    "damageDice": "1d4",
+    "damageType": "Piercing",
+    "mastery": "Nick",
+    "source": "srd-2024"
+  },
+  {
+    "id": "quarterstaff",
+    "name": "Quarterstaff",
+    "category": "weapon",
+    "weightLb": 4,
+    "costGp": 0.2,
+    "summary": "1d6 Bludgeoning · Topple Mastery",
+    "damageDice": "1d6",
+    "damageType": "Bludgeoning",
+    "mastery": "Topple",
+    "source": "srd-2024"
+  },
+  {
+    "id": "priests-pack",
+    "name": "Priest's Pack",
+    "category": "gear",
+    "weightLb": 29,
+    "costGp": 33,
+    "summary": "Adventuring Gear",
+    "source": "srd-2024"
+  },
+  {
+    "id": "explorers-pack",
+    "name": "Explorer's Pack",
+    "category": "gear",
+    "weightLb": 55,
+    "costGp": 10,
+    "summary": "Adventuring Gear",
+    "source": "srd-2024"
+  },
+  {
+    "id": "healers-kit",
+    "name": "Healer's Kit",
+    "category": "gear",
+    "weightLb": 3,
+    "costGp": 5,
+    "summary": "Adventuring Gear · 10 uses",
+    "source": "srd-2024"
+  },
+  {
+    "id": "holy-symbol",
+    "name": "Holy Symbol",
+    "category": "gear",
+    "weightLb": 1,
+    "costGp": 5,
+    "summary": "Spellcasting Focus",
+    "source": "srd-2024"
+  },
+  {
+    "id": "rope-hempen",
+    "name": "Rope (50 ft)",
+    "category": "gear",
+    "weightLb": 5,
+    "costGp": 1,
+    "summary": "Adventuring Gear · 50 feet",
+    "source": "srd-2024"
+  },
+  {
+    "id": "thieves-tools",
+    "name": "Thieves' Tools",
+    "category": "gear",
+    "weightLb": 1,
+    "costGp": 25,
+    "summary": "Tool Kit · Locks & Traps",
+    "source": "srd-2024"
+  }
+]

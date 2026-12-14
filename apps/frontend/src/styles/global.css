@@ -1171,3 +1171,276 @@ button {
   outline: none;
   border-color: var(--mh-gold);
 }
+
+/* Step V — Starting Equipment & Inventory (MH-105, Figma V8 07 — Equipment) */
+.mh-equip-section {
+  margin-bottom: 24px;
+}
+
+.mh-equip-section__eyebrow {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mh-text-muted);
+}
+
+.mh-equip-options {
+  border-top: 1px solid var(--mh-border);
+  border-bottom: 1px solid var(--mh-border);
+}
+
+.mh-equip-options--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  padding: 12px 14px;
+}
+
+.mh-equip-radio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  font-size: 14px;
+  color: var(--mh-text-muted);
+  cursor: pointer;
+}
+
+.mh-equip-radio + .mh-equip-radio {
+  border-top: 1px solid var(--mh-border);
+}
+
+.mh-equip-radio--inline {
+  padding: 4px 0;
+  border-top: 0 !important;
+}
+
+.mh-equip-radio--active {
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-text-primary);
+  font-weight: 500;
+}
+
+.mh-equip-radio--inline.mh-equip-radio--active {
+  background-color: transparent;
+  color: var(--mh-text-primary);
+}
+
+.mh-equip-radio input[type='radio'] {
+  accent-color: var(--mh-gold);
+}
+
+.mh-equip-inv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mh-equip-weight {
+  font-size: 12.5px;
+  color: var(--mh-text-muted);
+}
+
+.mh-equip-list {
+  border-top: 1px solid var(--mh-border);
+}
+
+.mh-equip-row {
+  display: grid;
+  grid-template-columns: 240px 1fr 110px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--mh-border);
+}
+
+.mh-equip-row__name {
+  font-family: var(--mh-font-display, 'EB Garamond', Georgia, serif);
+  font-size: 17px;
+  color: var(--mh-text-primary);
+}
+
+.mh-equip-row__summary {
+  font-size: 13px;
+  color: var(--mh-text-muted);
+}
+
+.mh-equip-row__weight {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--mh-text-muted);
+}
+
+.mh-equip-remove-btn {
+  border: 1px solid var(--mh-border-strong);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mh-text-muted);
+  cursor: pointer;
+  padding: 1px 6px;
+  font-size: 12px;
+}
+
+.mh-equip-remove-btn:hover {
+  border-color: var(--mh-gold);
+  color: var(--mh-gold);
+}
+
+.mh-equip-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.mh-equip-add-select {
+  min-width: 240px;
+  padding: 10px 14px;
+  border: 1px solid var(--mh-border-strong);
+  border-radius: var(--mh-radius-sm);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 13px;
+}
+
+.mh-coin-purse {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mh-text-primary);
+}
+
+.mh-coin-purse__gp {
+  color: var(--mh-gold);
+}
+
+/* Step VI — Character Summary (MH-105, Figma V8 08 — Summary) */
+.mh-summary-card {
+  border: 1px solid var(--mh-border);
+  border-radius: 8px;
+  background-color: var(--mh-bg-card);
+  padding: 28px;
+}
+
+.mh-summary-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--mh-border);
+}
+
+.mh-summary-name {
+  margin: 0 0 6px;
+  font-family: var(--mh-font-display, 'EB Garamond', Georgia, serif);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--mh-text-primary);
+}
+
+.mh-summary-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--mh-text-muted);
+}
+
+.mh-summary-combat {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.mh-summary-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.mh-summary-stat__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--mh-text-muted);
+}
+
+.mh-summary-stat__val {
+  font-family: var(--mh-font-display, 'EB Garamond', Georgia, serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--mh-text-primary);
+}
+
+.mh-summary-stat__val--gold {
+  color: var(--mh-gold);
+}
+
+.mh-summary-abilities {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--mh-border);
+}
+
+.mh-summary-ab-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border: 1px solid var(--mh-border);
+  border-radius: 6px;
+  background-color: var(--mh-bg-recessed);
+}
+
+.mh-summary-ab-box__key {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--mh-text-muted);
+}
+
+.mh-summary-ab-box__val {
+  font-family: var(--mh-font-display, 'EB Garamond', Georgia, serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--mh-text-primary);
+}
+
+.mh-summary-3col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 22px;
+}
+
+.mh-summary-col__title {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--mh-gold);
+}
+
+.mh-summary-col p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mh-text-muted);
+}
+
+.mh-summary-check {
+  color: var(--mh-sage, #829b8a) !important;
+  font-weight: 500;
+}

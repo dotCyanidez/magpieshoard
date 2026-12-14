@@ -160,6 +160,32 @@ export interface BackgroundDto {
   choices: RulesChoiceGroupDto[];
 }
 
+export type ItemCategory = 'weapon' | 'armor' | 'shield' | 'gear';
+
+export type ArmorType = 'light' | 'medium' | 'heavy';
+
+export interface ItemDto {
+  id: string;
+  name: string;
+  category: ItemCategory;
+  weightLb: number;
+  costGp: number;
+  summary: string;
+  armorClassBase?: number;
+  armorType?: ArmorType;
+  acBonus?: number;
+  damageDice?: string;
+  damageType?: string;
+  mastery?: string;
+  source: RuleSource;
+}
+
+export interface InventoryEntry {
+  item: ItemDto;
+  quantity: number;
+  equipped: boolean;
+}
+
 export interface ApiErrorResponse {
   error: string;
   message?: string;

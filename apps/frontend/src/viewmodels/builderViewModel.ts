@@ -6,6 +6,7 @@ import {
   canIncrementBaseScore,
   createDefaultAbilityScores,
   deriveAllAbilityScores,
+  deriveCharacterSummary,
   parseBackgroundAbilityBonuses,
   POINT_BUY_MIN_SCORE,
   validatePointBuy,
@@ -15,6 +16,9 @@ import {
   type BackgroundDto,
   type ClassDto,
   type DerivedAbilityScore,
+  type DerivedCharacterSummary,
+  type InventoryEntry,
+  type ItemDto,
   type SpeciesDto,
   type SpellDto,
   type StoryDto,
@@ -25,9 +29,56 @@ import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
 type Listener = () => void;
 
 export type AbilityGenerationMode = 'standard' | 'point-buy' | 'manual';
+export type EquipmentOption = 'A' | 'B';
 
 const MANUAL_MIN_SCORE = 3;
 const MANUAL_MAX_SCORE = 18;
+
+const CLASS_STARTER_KITS: Readonly<Record<string, Array<{ itemId: string; quantity: number }>>> = {
+  paladin: [
+    { itemId: 'chain-mail', quantity: 1 },
+    { itemId: 'shield', quantity: 1 },
+    { itemId: 'longsword', quantity: 1 },
+    { itemId: 'javelin', quantity: 5 },
+    { itemId: 'holy-symbol', quantity: 1 },
+    { itemId: 'priests-pack', quantity: 1 },
+  ],
+  fighter: [
+    { itemId: 'chain-mail', quantity: 1 },
+    { itemId: 'shield', quantity: 1 },
+    { itemId: 'longsword', quantity: 1 },
+    { itemId: 'explorers-pack', quantity: 1 },
+  ],
+  ranger: [
+    { itemId: 'studded-leather', quantity: 1 },
+    { itemId: 'shortbow', quantity: 1 },
+    { itemId: 'dagger', quantity: 2 },
+    { itemId: 'explorers-pack', quantity: 1 },
+  ],
+  rogue: [
+    { itemId: 'leather-armor', quantity: 1 },
+    { itemId: 'rapier', quantity: 1 },
+    { itemId: 'dagger', quantity: 2 },
+    { itemId: 'thieves-tools', quantity: 1 },
+  ],
+  cleric: [
+    { itemId: 'scale-mail', quantity: 1 },
+    { itemId: 'shield', quantity: 1 },
+    { itemId: 'holy-symbol', quantity: 1 },
+    { itemId: 'priests-pack', quantity: 1 },
+  ],
+  barbarian: [
+    { itemId: 'greataxe', quantity: 1 },
+    { itemId: 'javelin', quantity: 4 },
+    { itemId: 'explorers-pack', quantity: 1 },
+  ],
+};
+
+const DEFAULT_STARTER_KIT: Array<{ itemId: string; quantity: number }> = [
+  { itemId: 'quarterstaff', quantity: 1 },
+  { itemId: 'dagger', quantity: 1 },
+  { itemId: 'explorers-pack', quantity: 1 },
+];
 
 const STANDARD_ARRAY_SCORES: Readonly<Record<AbilityKey, number>> = {
   STR: 15,
@@ -70,6 +121,13 @@ export interface BuilderSnapshot {
   pointsSpent: number;
   pointsRemaining: number;
   canContinueFromAbilities: boolean;
+  itemList: ItemDto[];
+  classEquipmentOption: EquipmentOption;
+  backgroundEquipmentOption: EquipmentOption;
+  customInventoryItemIds: string[];
+  inventory: InventoryEntry[];
+  goldPieces: number;
+  characterSummary: DerivedCharacterSummary;
   isLoading: boolean;
   error: string | null;
 }
@@ -109,6 +167,11 @@ export class BuilderViewModel {
 
   public abilityMode: AbilityGenerationMode = 'point-buy';
   public abilityScores: Record<AbilityKey, AbilityScoreInput> = createDefaultAbilityScores();
+
+  public itemList: ItemDto[] = [];
+  public classEquipmentOption: EquipmentOption = 'A';
+  public backgroundEquipmentOption: EquipmentOption = 'A';
+  public customInventoryItemIds: string[] = [];
 
   public isLoading = false;
   public error: string | null = null;
@@ -172,6 +235,85 @@ export class BuilderViewModel {
     return validatePointBuy(ABILITY_KEYS.map((key) => this.abilityScores[key])).valid;
   }
 
+  public get inventory(): InventoryEntry[] {
+    const byId = new Map(this.itemList.map((item) => [item.id, item]));
+    const entries = new Map<string, InventoryEntry>();
+
+    const addEntry = (itemId: string, quantity: number) => {
+      const item = byId.get(itemId);
+      if (!item) return;
+      const existing = entries.get(itemId);
+      if (existing) {
+        existing.quantity += quantity;
+      } else {
+        entries.set(itemId, {
+          item,
+          quantity,
+          equipped:
+            item.category === 'armor' || item.category === 'shield' || item.category === 'weapon',
+        });
+      }
+    };
+
+    if (this.classEquipmentOption === 'A') {
+      const kit = CLASS_STARTER_KITS[this.selectedClassId ?? 'paladin'] ?? DEFAULT_STARTER_KIT;
+      for (const piece of kit) {
+        addEntry(piece.itemId, piece.quantity);
+      }
+    }
+
+    if (this.backgroundEquipmentOption === 'A') {
+      if (this.selectedBackgroundId === 'criminal') {
+        addEntry('thieves-tools', 1);
+      } else {
+        addEntry('healers-kit', 1);
+      }
+    }
+
+    for (const customId of this.customInventoryItemIds) {
+      addEntry(customId, 1);
+    }
+
+    return Array.from(entries.values());
+  }
+
+  public get goldPieces(): number {
+    const classGold = this.classEquipmentOption === 'A' ? 9 : 150;
+    const bgGold = this.backgroundEquipmentOption === 'A' ? 14 : 50;
+    return classGold + bgGold;
+  }
+
+  public get characterSummary(): DerivedCharacterSummary {
+    const currentInventory = this.inventory;
+    const equippedArmor =
+      currentInventory.find((e) => e.equipped && e.item.category === 'armor')?.item ?? null;
+    const hasShield = currentInventory.some((e) => e.equipped && e.item.category === 'shield');
+
+    const skillProficiencies = [
+      ...(this.selectedBackground?.skillProficiencies ?? []),
+      ...Object.values(this.speciesChoices),
+      ...Object.values(this.classChoices),
+    ];
+
+    const hasToughFeat = Object.values(this.speciesChoices).some((v) =>
+      v.toLowerCase().includes('tough'),
+    );
+
+    return deriveCharacterSummary({
+      level: this.previewLevel,
+      hitDie: this.selectedClass?.hitDie ?? 10,
+      speedFt: this.selectedSpecies?.speedFt ?? 30,
+      abilities: this.abilityScores,
+      savingThrowProficiencies: this.selectedClass?.savingThrowProficiencies ?? [],
+      skillProficiencies,
+      equippedArmor,
+      hasShield,
+      unarmoredDefenseAbility: this.selectedClass?.unarmoredDefenseAbility ?? null,
+      hpBonusPerLevel: hasToughFeat ? 2 : 0,
+      inventory: currentInventory,
+    });
+  }
+
   public subscribe(listener: Listener): () => void {
     this.listeners.add(listener);
     return () => {
@@ -211,6 +353,13 @@ export class BuilderViewModel {
       pointsSpent: this.pointsSpent,
       pointsRemaining: this.pointsRemaining,
       canContinueFromAbilities: this.canContinueFromAbilities,
+      itemList: this.itemList,
+      classEquipmentOption: this.classEquipmentOption,
+      backgroundEquipmentOption: this.backgroundEquipmentOption,
+      customInventoryItemIds: [...this.customInventoryItemIds],
+      inventory: this.inventory,
+      goldPieces: this.goldPieces,
+      characterSummary: this.characterSummary,
       isLoading: this.isLoading,
       error: this.error,
     };
@@ -238,6 +387,40 @@ export class BuilderViewModel {
     await this.runLoad(async () => {
       this.backgroundList = await this.rulesModel.getBackgrounds();
     }, 'Failed to load backgrounds');
+  }
+
+  public async loadItems(): Promise<void> {
+    if (!this.rulesModel.getItems) return;
+    await this.runLoad(async () => {
+      this.itemList = (await this.rulesModel.getItems?.()) ?? [];
+    }, 'Failed to load equipment items');
+  }
+
+  public setClassEquipmentOption(option: EquipmentOption): void {
+    this.classEquipmentOption = option;
+    this.notify();
+  }
+
+  public setBackgroundEquipmentOption(option: EquipmentOption): void {
+    this.backgroundEquipmentOption = option;
+    this.notify();
+  }
+
+  public addCustomItem(itemId: string): void {
+    if (!itemId) return;
+    this.customInventoryItemIds = [...this.customInventoryItemIds, itemId];
+    this.notify();
+  }
+
+  public removeCustomItem(itemId: string): void {
+    const idx = this.customInventoryItemIds.indexOf(itemId);
+    if (idx >= 0) {
+      this.customInventoryItemIds = [
+        ...this.customInventoryItemIds.slice(0, idx),
+        ...this.customInventoryItemIds.slice(idx + 1),
+      ];
+      this.notify();
+    }
   }
 
   public selectSpecies(speciesId: string): void {

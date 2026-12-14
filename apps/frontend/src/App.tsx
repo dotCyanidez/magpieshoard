@@ -9,8 +9,10 @@ import { AbilitiesView } from './views/pages/builder/AbilitiesView';
 import { BackgroundView } from './views/pages/builder/BackgroundView';
 import { ClassDetailView } from './views/pages/builder/ClassDetailView';
 import { ClassGridView } from './views/pages/builder/ClassGridView';
+import { EquipmentView } from './views/pages/builder/EquipmentView';
 import { SpeciesDetailView } from './views/pages/builder/SpeciesDetailView';
 import { SpeciesGridView } from './views/pages/builder/SpeciesGridView';
+import { SummaryView } from './views/pages/builder/SummaryView';
 
 function PlaceholderRoute({ title }: { title: string }) {
   return (
@@ -133,6 +135,46 @@ export function App() {
               onDecrement={(ability) => builderVm.decrementAbility(ability)}
               onSetOtherModifier={(ability, val) => builderVm.setAbilityOtherModifier(ability, val)}
               onSetOverrideScore={(ability, val) => builderVm.setAbilityOverrideScore(ability, val)}
+            />
+          }
+        />
+        <Route
+          path="/builder/equipment"
+          element={
+            <EquipmentView
+              selectedClass={builderState.selectedClass}
+              selectedBackground={builderState.selectedBackground}
+              itemList={builderState.itemList}
+              inventory={builderState.inventory}
+              classEquipmentOption={builderState.classEquipmentOption}
+              backgroundEquipmentOption={builderState.backgroundEquipmentOption}
+              customInventoryItemIds={builderState.customInventoryItemIds}
+              goldPieces={builderState.goldPieces}
+              totalWeightLb={builderState.characterSummary.totalWeightLb}
+              carryCapacityLb={builderState.characterSummary.carryCapacityLb}
+              isLoading={builderState.isLoading}
+              onLoadItems={() => void builderVm.loadItems()}
+              onSelectClassOption={(opt) => builderVm.setClassEquipmentOption(opt)}
+              onSelectBackgroundOption={(opt) => builderVm.setBackgroundEquipmentOption(opt)}
+              onAddCustomItem={(id) => builderVm.addCustomItem(id)}
+              onRemoveCustomItem={(id) => builderVm.removeCustomItem(id)}
+            />
+          }
+        />
+        <Route
+          path="/builder/summary"
+          element={
+            <SummaryView
+              characterName={builderState.characterName}
+              selectedSpecies={builderState.selectedSpecies}
+              selectedClass={builderState.selectedClass}
+              selectedBackground={builderState.selectedBackground}
+              story={builderState.story}
+              spellList={builderState.spellList}
+              selectedSpellIds={builderState.selectedSpellIds}
+              inventory={builderState.inventory}
+              goldPieces={builderState.goldPieces}
+              summary={builderState.characterSummary}
             />
           }
         />
