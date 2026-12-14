@@ -63,63 +63,80 @@ export function InventoryTab({
   const formatRowWeight = (weightLb: number, quantity: number): number =>
     Math.round(weightLb * quantity * 100) / 100;
 
+  const formatItemStat = (item: EquipmentEntry): string => {
+    if (item.category === 'shield') return `+${item.acBase ?? 2} AC`;
+    if (item.category === 'armor' && item.acBase != null) return `AC ${item.acBase}`;
+    if (item.damage) return item.damage;
+    return `${formatRowWeight(item.weightLb, item.quantity)} lb`;
+  };
+
   return (
-    <div className="mh-tab-panel" role="tabpanel" aria-labelledby="rail-tab-2">
-      <div className="mh-inventory-header">
-        <h2 className="mh-sheet-block__title">Inventory &amp; Gear</h2>
-        <span className="mh-inventory-weight">Total Weight: {totalWeightLb} lb</span>
+    <div className="mh-tab-panel mh-tab-panel--v8" role="tabpanel" aria-labelledby="rail-tab-2">
+      <div className="mh-v8-tab-header">
+        <div>
+          <p className="mh-v8-eyebrow">INVENTORY &amp; EQUIPMENT</p>
+          <h2 className="mh-v8-page-title">Inventory</h2>
+        </div>
+
+        <div className="mh-coin-purse mh-coin-purse--v8" aria-label="Coin Purse">
+          <label className="mh-coin-field">
+            <input
+              type="number"
+              min={0}
+              aria-label="Gold Pieces (GP)"
+              value={gp}
+              disabled={disabled}
+              onChange={(e) => setGp(e.target.value)}
+              onBlur={commitCurrency}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitCurrency();
+              }}
+            />
+            <span>GP</span>
+          </label>
+          <span className="mh-coin-sep" aria-hidden="true">
+            ·
+          </span>
+          <label className="mh-coin-field">
+            <input
+              type="number"
+              min={0}
+              aria-label="Silver Pieces (SP)"
+              value={sp}
+              disabled={disabled}
+              onChange={(e) => setSp(e.target.value)}
+              onBlur={commitCurrency}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitCurrency();
+              }}
+            />
+            <span>SP</span>
+          </label>
+          <span className="mh-coin-sep" aria-hidden="true">
+            ·
+          </span>
+          <label className="mh-coin-field">
+            <input
+              type="number"
+              min={0}
+              aria-label="Copper Pieces (CP)"
+              value={cp}
+              disabled={disabled}
+              onChange={(e) => setCp(e.target.value)}
+              onBlur={commitCurrency}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitCurrency();
+              }}
+            />
+            <span>CP</span>
+          </label>
+        </div>
       </div>
 
-      <section className="mh-sheet-block" aria-label="Equipped Items">
-        <div className="mh-sheet-block__header">
-          <h3 className="mh-sheet-subhead">Equipped:</h3>
-          <div className="mh-coin-purse" aria-label="Coin Purse">
-            <label className="mh-coin-field">
-              <span>GP</span>
-              <input
-                type="number"
-                min={0}
-                aria-label="Gold Pieces (GP)"
-                value={gp}
-                disabled={disabled}
-                onChange={(e) => setGp(e.target.value)}
-                onBlur={commitCurrency}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitCurrency();
-                }}
-              />
-            </label>
-            <label className="mh-coin-field">
-              <span>SP</span>
-              <input
-                type="number"
-                min={0}
-                aria-label="Silver Pieces (SP)"
-                value={sp}
-                disabled={disabled}
-                onChange={(e) => setSp(e.target.value)}
-                onBlur={commitCurrency}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitCurrency();
-                }}
-              />
-            </label>
-            <label className="mh-coin-field">
-              <span>CP</span>
-              <input
-                type="number"
-                min={0}
-                aria-label="Copper Pieces (CP)"
-                value={cp}
-                disabled={disabled}
-                onChange={(e) => setCp(e.target.value)}
-                onBlur={commitCurrency}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitCurrency();
-                }}
-              />
-            </label>
-          </div>
+      <section className="mh-v8-section" aria-label="Equipped Items">
+        <div className="mh-v8-subrow">
+          <h3 className="mh-v8-subhead mh-v8-subhead--gold">Equipped:</h3>
+          <span className="mh-inventory-weight">Total Weight: {totalWeightLb} lb</span>
         </div>
 
         {equippedItems.length === 0 ? (
@@ -127,19 +144,28 @@ export function InventoryTab({
         ) : (
           <ul className="mh-gear-list">
             {equippedItems.map((item) => (
-              <li key={item.itemId} className="mh-gear-row">
+              <li key={item.itemId} className="mh-gear-row mh-gear-row--v8">
                 <label className="mh-gear-row__check">
                   <input
                     type="checkbox"
+                    className="mh-v8-checkbox"
                     checked={item.equipped}
                     disabled={disabled}
                     onChange={() => onToggleEquipped(item.itemId)}
                   />
-                  <span className="mh-gear-row__name">{item.name}</span>
+                  <span className="mh-gear-row__info">
+                    <span className="mh-gear-row__name">
+                      {item.name}
+                      {item.quantity > 1 ? ` (×${item.quantity})` : ''}
+                    </span>
+                    <span className="mh-gear-row__sub">
+                      {item.tooltip ??
+                        `${item.category} · ${formatRowWeight(item.weightLb, item.quantity)} lb`}
+                    </span>
+                  </span>
                 </label>
-                <span className="mh-gear-row__meta">
-                  {item.category} · Qty {item.quantity} ·{' '}
-                  {formatRowWeight(item.weightLb, item.quantity)} lb
+                <span className="mh-gear-row__stat mh-gear-row__stat--gold">
+                  {formatItemStat(item)}
                 </span>
               </li>
             ))}
@@ -147,12 +173,14 @@ export function InventoryTab({
         )}
       </section>
 
-      <section className="mh-sheet-block" aria-label="Backpack Items">
-        <div className="mh-sheet-block__header">
-          <h3 className="mh-sheet-subhead">Backpack:</h3>
+      <div className="mh-v8-divider" />
+
+      <section className="mh-v8-section" aria-label="Backpack Items">
+        <div className="mh-v8-subrow">
+          <h3 className="mh-v8-subhead">Backpack:</h3>
           <button
             type="button"
-            className="mh-btn mh-btn--ghost"
+            className="mh-sheet-topbtn"
             onClick={() => setManageMode((prev) => !prev)}
           >
             {manageMode ? 'Done managing' : 'Manage backpack'}
@@ -164,21 +192,28 @@ export function InventoryTab({
         ) : (
           <ul className="mh-gear-list">
             {backpackItems.map((item) => (
-              <li key={item.itemId} className="mh-gear-row">
+              <li key={item.itemId} className="mh-gear-row mh-gear-row--v8">
                 <label className="mh-gear-row__check">
                   <input
                     type="checkbox"
+                    className="mh-v8-checkbox"
                     checked={item.equipped}
                     disabled={disabled}
                     onChange={() => onToggleEquipped(item.itemId)}
                   />
-                  <span className="mh-gear-row__name">{item.name}</span>
+                  <span className="mh-gear-row__info">
+                    <span className="mh-gear-row__name">
+                      {item.name}
+                      {item.quantity > 1 ? ` (×${item.quantity})` : ''}
+                    </span>
+                    <span className="mh-gear-row__sub">
+                      {item.tooltip ??
+                        `${item.category} · ${formatRowWeight(item.weightLb, item.quantity)} lb`}
+                    </span>
+                  </span>
                 </label>
                 <div className="mh-gear-row__right">
-                  <span className="mh-gear-row__meta">
-                    {item.category} · Qty {item.quantity} ·{' '}
-                    {formatRowWeight(item.weightLb, item.quantity)} lb
-                  </span>
+                  <span className="mh-gear-row__stat">{formatItemStat(item)}</span>
                   {manageMode && onAdjustQuantity && (
                     <div className="mh-qty-controls">
                       <button
@@ -216,7 +251,7 @@ export function InventoryTab({
             {itemsCatalog.length > 0 && onAddItem && (
               <ul className="mh-gear-list mh-manage-catalog">
                 {itemsCatalog.map((catalogItem) => (
-                  <li key={catalogItem.id} className="mh-gear-row">
+                  <li key={catalogItem.id} className="mh-gear-row mh-gear-row--v8">
                     <div>
                       <span className="mh-gear-row__name">{catalogItem.name}</span>
                       <span className="mh-gear-row__meta">

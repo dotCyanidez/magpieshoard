@@ -5,6 +5,8 @@ export interface HpDeathSavesBarProps {
   currentHp: number;
   maxHp: number;
   tempHp: number;
+  hitDie?: number;
+  level?: number;
   deathSaves: DeathSavesDto;
   disabled?: boolean;
   onSetCurrentHp: (hp: number) => void;
@@ -22,6 +24,8 @@ export function HpDeathSavesBar({
   currentHp,
   maxHp,
   tempHp,
+  hitDie = 10,
+  level = 1,
   deathSaves,
   disabled = false,
   onSetCurrentHp,
@@ -115,21 +119,17 @@ export function HpDeathSavesBar({
 
   return (
     <section className="mh-sheet-hp" aria-label="Vitality">
-      <div className="mh-sheet-hp__header">
-        <span className="mh-sheet-hp__label">Hit Points</span>
-        {statusLabel && <span className="mh-sheet-hp__status">{statusLabel}</span>}
-      </div>
-
-      <div className="mh-sheet-hp__controls">
-        <button
-          type="button"
-          className="mh-sheet-hp__step"
-          aria-label="Decrease HP"
-          disabled={disabled || (currentHp <= 0 && tempHp <= 0)}
-          onClick={() => onAdjustHp(-1)}
-        >
-          −
-        </button>
+      {/* Main Figma V8 horizontal HP + Death Saves row */}
+      <div className="mh-sheet-hp__main">
+        <div className="mh-sheet-hp__meta">
+          <div className="mh-sheet-hp__title-row">
+            <span className="mh-sheet-hp__label">HIT POINTS</span>
+            {statusLabel && <span className="mh-sheet-hp__status">{statusLabel}</span>}
+          </div>
+          <span className="mh-sheet-hp__sub">
+            Hit Die {level}d{hitDie} · Temp HP {tempHp > 0 ? tempHp : '—'}
+          </span>
+        </div>
 
         <div className="mh-sheet-hp__fraction">
           <input
@@ -153,70 +153,7 @@ export function HpDeathSavesBar({
           </span>
         </div>
 
-        <button
-          type="button"
-          className="mh-sheet-hp__step"
-          aria-label="Increase HP"
-          disabled={disabled || currentHp >= maxHp}
-          onClick={() => onAdjustHp(1)}
-        >
-          +
-        </button>
-      </div>
-
-      <div className="mh-sheet-hp__bar-track" aria-hidden="true">
-        <div className="mh-sheet-hp__bar-fill" style={{ width: `${hpPct}%` }} />
-      </div>
-
-      <div className="mh-sheet-hp__quick" aria-label="Apply Damage or Healing">
-        <input
-          type="number"
-          min={1}
-          placeholder="Amount"
-          aria-label="HP Change Amount"
-          data-testid="hp-delta-input"
-          className="mh-sheet-hp__delta-input"
-          value={deltaDraft}
-          disabled={disabled}
-          onChange={(e) => setDeltaDraft(e.target.value)}
-        />
-        <button
-          type="button"
-          className="mh-btn mh-btn--danger mh-btn--compact"
-          data-testid="hp-damage-btn"
-          disabled={disabled || !hasValidDelta || (currentHp <= 0 && tempHp <= 0)}
-          onClick={handleDamage}
-        >
-          Damage
-        </button>
-        <button
-          type="button"
-          className="mh-btn mh-btn--ghost mh-btn--compact"
-          data-testid="hp-heal-btn"
-          disabled={disabled || !hasValidDelta || currentHp >= maxHp}
-          onClick={handleHeal}
-        >
-          Heal
-        </button>
-      </div>
-
-      <div className="mh-sheet-hp__footer">
-        <label className="mh-sheet-temp">
-          <span>Temp HP</span>
-          <input
-            type="number"
-            min={0}
-            aria-label="Temporary HP"
-            className="mh-sheet-temp__input"
-            value={tempDraft}
-            disabled={disabled}
-            onChange={(e) => setTempDraft(e.target.value)}
-            onBlur={commitTempHp}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') commitTempHp();
-            }}
-          />
-        </label>
+        <div className="mh-sheet-hp__divider" aria-hidden="true" />
 
         <div className="mh-death-saves" aria-label="Death Saves">
           <span className="mh-death-saves__label">Saves:</span>
@@ -260,6 +197,78 @@ export function HpDeathSavesBar({
             })}
           </div>
         </div>
+      </div>
+
+      {/* Compact inline quick-edit strip for tabletop Damage / Heal / Temp HP */}
+      <div className="mh-sheet-hp__quick" aria-label="Apply Damage or Healing">
+        <button
+          type="button"
+          className="mh-sheet-hp__step"
+          aria-label="Decrease HP"
+          disabled={disabled || (currentHp <= 0 && tempHp <= 0)}
+          onClick={() => onAdjustHp(-1)}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          className="mh-sheet-hp__step"
+          aria-label="Increase HP"
+          disabled={disabled || currentHp >= maxHp}
+          onClick={() => onAdjustHp(1)}
+        >
+          +
+        </button>
+        <input
+          type="number"
+          min={1}
+          placeholder="Amt"
+          aria-label="HP Change Amount"
+          data-testid="hp-delta-input"
+          className="mh-sheet-hp__delta-input"
+          value={deltaDraft}
+          disabled={disabled}
+          onChange={(e) => setDeltaDraft(e.target.value)}
+        />
+        <button
+          type="button"
+          className="mh-btn mh-btn--danger mh-btn--compact"
+          data-testid="hp-damage-btn"
+          disabled={disabled || !hasValidDelta || (currentHp <= 0 && tempHp <= 0)}
+          onClick={handleDamage}
+        >
+          Damage
+        </button>
+        <button
+          type="button"
+          className="mh-btn mh-btn--ghost mh-btn--compact"
+          data-testid="hp-heal-btn"
+          disabled={disabled || !hasValidDelta || currentHp >= maxHp}
+          onClick={handleHeal}
+        >
+          Heal
+        </button>
+        <label className="mh-sheet-temp">
+          <span>Temp</span>
+          <input
+            type="number"
+            min={0}
+            aria-label="Temporary HP"
+            className="mh-sheet-temp__input"
+            value={tempDraft}
+            disabled={disabled}
+            onChange={(e) => setTempDraft(e.target.value)}
+            onBlur={commitTempHp}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') commitTempHp();
+            }}
+          />
+        </label>
+      </div>
+
+      {/* Gold bottom HP progress bar (exact Figma V8 accent) */}
+      <div className="mh-sheet-hp__bar-track" aria-hidden="true">
+        <div className="mh-sheet-hp__bar-fill" style={{ width: `${hpPct}%` }} />
       </div>
     </section>
   );

@@ -9,8 +9,8 @@ export interface ExtraCreaturesTabProps {
 }
 
 /**
- * Tab 7 (09g-v2 — Extra): Your Creatures with inline-collapsible stat blocks
- * and interactive Mark as fav / Unmark toggle.
+ * Tab 7 (09g — Extra): Your Creatures with inline-collapsible stat blocks
+ * and Figma V8 gold-bordered favorite state.
  */
 export function ExtraCreaturesTab({
   creatures = [],
@@ -25,13 +25,15 @@ export function ExtraCreaturesTab({
   };
 
   return (
-    <div className="mh-tab-panel" role="tabpanel" aria-labelledby="rail-tab-7">
-      <section className="mh-sheet-block" aria-label="Your Creatures">
-        <div className="mh-sheet-block__header">
-          <h2 className="mh-sheet-block__title">Your Creatures</h2>
-          <span className="mh-sheet-block__hint">Companions, Familiars &amp; Mounts</span>
+    <div className="mh-tab-panel mh-tab-panel--v8" role="tabpanel" aria-labelledby="rail-tab-7">
+      <div className="mh-v8-tab-header">
+        <div>
+          <p className="mh-v8-eyebrow">COMPANIONS &amp; FORMS</p>
+          <h2 className="mh-v8-page-title">Your Creatures</h2>
         </div>
+      </div>
 
+      <section className="mh-v8-section" aria-label="Your Creatures">
         {creatures.length === 0 ? (
           <p className="mh-empty-note">
             No companions, familiars, or mounts are attached to this character yet.
@@ -45,7 +47,7 @@ export function ExtraCreaturesTab({
               return (
                 <div
                   key={creature.monsterId}
-                  className="mh-collapsible"
+                  className={isFav ? 'mh-creature-card mh-creature-card--fav' : 'mh-creature-card'}
                   data-expanded={isExpanded ? 'true' : 'false'}
                 >
                   <div className="mh-creature-row">
@@ -55,13 +57,18 @@ export function ExtraCreaturesTab({
                       aria-expanded={isExpanded}
                       onClick={() => toggleExpanded(creature.monsterId)}
                     >
-                      <span>
-                        <strong>{creature.name}</strong>{' '}
+                      <span className="mh-creature-row__info">
+                        <strong className="mh-creature-row__title">
+                          {creature.name} ({creature.role})
+                        </strong>
                         <span className="mh-creature-row__meta">
-                          · {creature.size} {creature.creatureType} · CR {creature.challengeRating}
+                          CR {creature.challengeRating} · {creature.size} {creature.creatureType} ·
+                          AC {creature.armorClass} · HP {creature.hitPoints} · {creature.speed}
                         </span>
                       </span>
-                      <span aria-hidden="true">{isExpanded ? '▴' : '▾'}</span>
+                      <span className="mh-creature-row__chev" aria-hidden="true">
+                        {isExpanded ? '▴' : '▾'}
+                      </span>
                     </button>
 
                     <button
@@ -107,6 +114,15 @@ export function ExtraCreaturesTab({
             })}
           </div>
         )}
+
+        <div className="mh-creature-tip">
+          <p className="mh-v8-eyebrow">TIP: FAVORITE CREATURES</p>
+          <p className="mh-creature-tip__body">
+            Click &ldquo;Mark as fav&rdquo; to toggle between &ldquo;Mark as fav&rdquo; and
+            &ldquo;Unmark&rdquo; and highlight your most-used forms, or click any creature row to
+            expand its full stat block.
+          </p>
+        </div>
       </section>
     </div>
   );

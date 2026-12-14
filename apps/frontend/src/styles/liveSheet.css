@@ -1245,3 +1245,1106 @@
   color: var(--mh-text-muted);
   flex: 1;
 }
+
+/* ============================================================================
+   Figma V8 Exact Visual Alignment — Live Character Sheet (09 through 09g)
+   ============================================================================ */
+.mh-sheet-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 28px 40px;
+}
+
+.mh-sheet-layout {
+  display: grid;
+  grid-template-columns: 446px 1fr 148px;
+  gap: 0;
+  align-items: start;
+}
+
+@media (max-width: 1120px) {
+  .mh-sheet-layout {
+    grid-template-columns: 360px 1fr 124px;
+  }
+}
+
+@media (max-width: 920px) {
+  .mh-sheet-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+/* Permanent Left Panel */
+.mh-sheet-left {
+  padding: 20px 28px 28px 4px;
+  border-right: 1px solid var(--mh-border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mh-sheet-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 2px;
+}
+
+.mh-sheet-back {
+  color: var(--mh-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.mh-sheet-back:hover {
+  color: var(--mh-gold);
+}
+
+.mh-sheet-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mh-sheet-topbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 5px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  color: var(--mh-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mh-sheet-topbtn:hover {
+  border-color: var(--mh-gold);
+  color: var(--mh-gold);
+}
+
+.mh-sheet-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.mh-sheet-portrait {
+  width: 152px;
+  height: 152px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mh-sheet-portrait__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.mh-sheet-portrait__initials {
+  font-family: var(--mh-font-display);
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--mh-gold);
+}
+
+.mh-sheet-identity__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 2px;
+  min-width: 0;
+}
+
+.mh-sheet-identity__player {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--mh-text-muted);
+}
+
+.mh-sheet-identity__name {
+  margin: 0;
+  font-family: var(--mh-font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--mh-text-primary);
+  white-space: normal;
+}
+
+.mh-sheet-identity__species {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--mh-text-muted);
+}
+
+.mh-sheet-identity__level {
+  margin: 2px 0;
+}
+
+.mh-sheet-level-inline {
+  padding: 2px 6px 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--mh-gold);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mh-sheet-level-inline option {
+  background-color: var(--mh-bg-card);
+  color: var(--mh-text-primary);
+}
+
+.mh-sheet-identity__classline {
+  margin: 4px 0 0;
+  font-family: var(--mh-font-display);
+  font-size: 18px;
+  color: var(--mh-text-primary);
+}
+
+.mh-sheet-section-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--mh-border);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--mh-gold);
+}
+
+/* Figma V8 HP & Death Saves Bar */
+.mh-sheet-hp {
+  position: relative;
+  padding: 12px 14px 10px;
+  background-color: var(--mh-bg-card);
+  border: 1px solid var(--mh-border-strong);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.mh-sheet-hp__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mh-sheet-hp__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mh-sheet-hp__title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mh-sheet-hp__label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--mh-text-muted);
+  white-space: nowrap;
+}
+
+.mh-sheet-hp__sub {
+  font-size: 10px;
+  color: var(--mh-text-muted);
+  white-space: nowrap;
+}
+
+.mh-sheet-hp__fraction {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.mh-sheet-hp__input {
+  width: 36px;
+  padding: 0 2px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mh-text-primary);
+  font-family: var(--mh-font-display);
+  font-size: 22px;
+  font-weight: 700;
+  text-align: right;
+  line-height: 1;
+}
+
+.mh-sheet-hp__input:hover,
+.mh-sheet-hp__input:focus {
+  border-color: var(--mh-gold);
+  background-color: var(--mh-bg-recessed);
+  outline: none;
+}
+
+.mh-sheet-hp__slash,
+.mh-sheet-hp__max {
+  font-family: var(--mh-font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--mh-text-primary);
+  line-height: 1;
+}
+
+.mh-sheet-hp__divider {
+  width: 1px;
+  height: 28px;
+  background-color: var(--mh-border);
+  flex-shrink: 0;
+}
+
+.mh-death-saves {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.mh-death-saves__label {
+  font-size: 11px;
+  color: var(--mh-text-muted);
+  margin-right: 2px;
+}
+
+.mh-death-saves__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.mh-death-pip {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mh-text-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mh-death-pip--success-active {
+  color: var(--mh-gold);
+}
+
+.mh-death-pip--failure-active {
+  color: #d96b6b;
+}
+
+.mh-sheet-hp__quick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(46, 54, 65, 0.55);
+}
+
+.mh-sheet-hp__step {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mh-sheet-hp__step:hover:not(:disabled) {
+  border-color: var(--mh-gold);
+  color: var(--mh-gold);
+}
+
+.mh-sheet-hp__delta-input {
+  width: 54px;
+  min-width: 54px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 11.5px;
+}
+
+.mh-sheet-temp {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--mh-text-muted);
+}
+
+.mh-sheet-temp__input {
+  width: 38px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.mh-sheet-hp__bar-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background-color: var(--mh-bg-recessed);
+  border-radius: 0;
+  margin: 0;
+}
+
+.mh-sheet-hp__bar-fill {
+  height: 100%;
+  background-color: var(--mh-gold);
+  transition: width 0.2s ease;
+}
+
+/* 4-Column Combat Vitals Strip */
+.mh-combat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.mh-combat-stat {
+  min-height: 82px;
+  padding: 10px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.mh-combat-stat--gold {
+  border-color: var(--mh-gold);
+  background-color: rgba(214, 171, 97, 0.06);
+}
+
+.mh-combat-stat__shield {
+  color: var(--mh-gold);
+  margin-bottom: -2px;
+}
+
+.mh-combat-stat__label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--mh-text-muted);
+  text-transform: uppercase;
+}
+
+.mh-combat-stat__value {
+  font-family: var(--mh-font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--mh-text-primary);
+  white-space: nowrap;
+}
+
+.mh-combat-stat__value--gold {
+  color: var(--mh-gold);
+}
+
+/* 3x2 Compact Ability Score Cards (Figma V8 top gold accent + overlapping score pill) */
+.mh-compact-abilities-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 12px;
+  padding-bottom: 12px;
+}
+
+.mh-compact-ability {
+  position: relative;
+  padding: 10px 8px 20px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.mh-compact-ability--gold {
+  border-top: 2px solid var(--mh-gold);
+}
+
+.mh-compact-ability__head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mh-compact-ability__name {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--mh-text-muted);
+}
+
+.mh-compact-ability__key {
+  font-size: 8px;
+  font-weight: 600;
+  color: var(--mh-text-muted);
+  opacity: 0.6;
+}
+
+.mh-compact-ability__mod {
+  font-family: var(--mh-font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--mh-text-primary);
+}
+
+.mh-compact-ability__mod--gold {
+  color: var(--mh-gold);
+}
+
+.mh-compact-ability__score {
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 44px;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: #14181e;
+  color: var(--mh-text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mh-compact-ability__score--gold {
+  border-color: var(--mh-gold);
+}
+
+/* Center Panel & V8 Typography */
+.mh-sheet-center {
+  padding: 20px 28px 28px 32px;
+  min-width: 0;
+}
+
+.mh-tab-panel--v8 {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mh-v8-eyebrow {
+  margin: 0 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--mh-gold);
+  text-transform: uppercase;
+}
+
+.mh-v8-page-title {
+  margin: 0;
+  font-family: var(--mh-font-display);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--mh-text-primary);
+}
+
+.mh-v8-heading {
+  margin: 0 0 12px;
+  font-family: var(--mh-font-display);
+  font-size: 21px;
+  font-weight: 500;
+  color: var(--mh-text-primary);
+}
+
+.mh-v8-subhead {
+  margin: 0 0 4px;
+  font-family: var(--mh-font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--mh-text-primary);
+}
+
+.mh-v8-subhead--gold {
+  color: var(--mh-gold);
+}
+
+.mh-v8-subnote {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  color: var(--mh-gold);
+}
+
+.mh-v8-muted-heading {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--mh-text-muted);
+}
+
+.mh-v8-tab-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mh-v8-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.mh-v8-divider {
+  height: 1px;
+  background-color: var(--mh-border);
+  margin: 2px 0;
+}
+
+.mh-v8-section {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Tab 1: Saving Throws Pills + Passive Senses + Immunities + Skills Table */
+.mh-saves-list--pills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+}
+
+.mh-saves-list--pills .mh-save-toggle {
+  width: 100%;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  color: var(--mh-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.mh-saves-list--pills .mh-save-toggle--active {
+  border-color: var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+}
+
+.mh-saves-list--pills .mh-save-toggle__dot {
+  color: var(--mh-text-muted);
+  font-size: 13px;
+}
+
+.mh-saves-list--pills .mh-save-toggle--active .mh-save-toggle__dot {
+  color: var(--mh-gold);
+}
+
+.mh-saves-list--pills .mh-save-toggle__name {
+  flex: 1;
+  text-align: left;
+  font-weight: 500;
+}
+
+.mh-saves-list--pills .mh-save-toggle__bonus {
+  font-family: var(--mh-font-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mh-saves-list--pills .mh-save-toggle--active .mh-save-toggle__bonus {
+  color: var(--mh-gold);
+}
+
+.mh-senses-immunities-grid {
+  display: grid;
+  grid-template-columns: 206px 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.mh-senses-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mh-sense-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  font-size: 13px;
+}
+
+.mh-sense-row__label {
+  color: var(--mh-text-primary);
+}
+
+.mh-sense-row__value {
+  font-family: var(--mh-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--mh-text-primary);
+}
+
+.mh-immunities-card {
+  flex: 1;
+  padding: 14px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+}
+
+.mh-immunities-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--mh-text-muted);
+}
+
+.mh-skills-scroll--v8 {
+  max-height: 278px;
+  overflow-y: auto;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  scrollbar-color: var(--mh-gold) transparent;
+}
+
+.mh-skills-table--v8 {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.mh-skills-table--v8 th {
+  position: sticky;
+  top: 0;
+  background-color: #181c22;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mh-text-muted);
+  text-align: left;
+  border-bottom: 1px solid var(--mh-border);
+}
+
+.mh-skills-table--v8 td {
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(46, 54, 65, 0.45);
+}
+
+.mh-skill-row--proficient .mh-skill-name {
+  font-weight: 700;
+  color: var(--mh-text-primary);
+}
+
+.mh-skill-bonus--gold {
+  color: var(--mh-gold) !important;
+  font-weight: 700;
+}
+
+/* Tab 2: Inventory V8 */
+.mh-coin-purse--v8 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+}
+
+.mh-coin-purse--v8 .mh-coin-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mh-gold);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mh-coin-purse--v8 .mh-coin-field input {
+  width: 36px;
+  padding: 2px 3px;
+  border: 0;
+  background: transparent;
+  color: var(--mh-gold);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.mh-coin-sep {
+  color: rgba(214, 171, 97, 0.55);
+}
+
+.mh-gear-row--v8 {
+  padding: 12px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mh-gear-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mh-gear-row__sub {
+  font-size: 11.5px;
+  color: var(--mh-text-muted);
+}
+
+.mh-gear-row__stat {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mh-text-muted);
+  white-space: nowrap;
+}
+
+.mh-gear-row__stat--gold {
+  color: var(--mh-gold);
+}
+
+.mh-v8-checkbox {
+  accent-color: var(--mh-gold);
+  width: 16px;
+  height: 16px;
+}
+
+/* Tab 4: Actions V8 */
+.mh-action-row--v8 {
+  padding: 14px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mh-action-hit {
+  color: var(--mh-gold);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mh-action-dmg {
+  color: var(--mh-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Tab 5: Feats & Proficiencies V8 */
+.mh-filter-pill {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  color: var(--mh-text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mh-filter-pill:hover {
+  border-color: var(--mh-gold);
+  color: var(--mh-text-primary);
+}
+
+.mh-filter-pill--active {
+  border-color: var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-gold);
+  font-weight: 600;
+}
+
+.mh-prof-card--v8 {
+  padding: 14px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+}
+
+.mh-prof-card--v8 .mh-prof-card__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--mh-gold);
+}
+
+/* Tab 6: Background Bio V8 */
+.mh-bio-grid--v8 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 16px;
+}
+
+.mh-bio-v8-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mh-bio-v8-cell__label {
+  font-size: 11.5px;
+  color: var(--mh-text-muted);
+}
+
+.mh-bio-v8-cell__box {
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 13.5px;
+}
+
+.mh-bio-alignment-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: end;
+  margin-top: 14px;
+}
+
+.mh-bio-alignment-note {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  color: var(--mh-text-muted);
+}
+
+.mh-story-box-v8 {
+  padding: 18px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  min-height: 220px;
+}
+
+/* Tab 7: Extra Creatures V8 */
+.mh-creature-card {
+  border-radius: 8px;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  overflow: hidden;
+}
+
+.mh-creature-card--fav {
+  border-color: var(--mh-gold);
+}
+
+.mh-creature-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.mh-creature-row__trigger {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mh-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mh-creature-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mh-creature-row__title {
+  font-size: 14px;
+  color: var(--mh-text-primary);
+}
+
+.mh-creature-row__meta {
+  font-size: 11.5px;
+  color: var(--mh-text-muted);
+}
+
+.mh-creature-tip {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-recessed);
+}
+
+.mh-creature-tip__body {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mh-text-muted);
+}
+
+/* Far-Right 7-Tab Full-Label Octagonal Rail (Figma V8 double-bordered SVG medallions) */
+.mh-oct-rail {
+  position: relative;
+  padding: 20px 0 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.mh-oct-rail::before {
+  content: '';
+  position: absolute;
+  top: 40px;
+  bottom: 40px;
+  left: 50%;
+  width: 1px;
+  background-color: var(--mh-border-strong);
+  transform: translateX(-50%);
+  z-index: 0;
+}
+
+.mh-oct-rail__btn {
+  position: relative;
+  z-index: 1;
+  width: 144px;
+  height: 68px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  clip-path: none;
+  color: var(--mh-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mh-oct-rail__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mh-oct-rail__outer {
+  fill: var(--mh-bg-card);
+  stroke: var(--mh-border-strong);
+  transition:
+    fill 0.15s ease,
+    stroke 0.15s ease;
+}
+
+.mh-oct-rail__inner {
+  stroke: var(--mh-gold);
+}
+
+.mh-oct-rail__btn:hover .mh-oct-rail__outer {
+  stroke: var(--mh-gold);
+}
+
+.mh-oct-rail__btn--active .mh-oct-rail__outer {
+  fill: #28241a;
+  stroke: var(--mh-gold);
+}
+
+.mh-oct-rail__text {
+  position: relative;
+  z-index: 1;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--mh-text-primary);
+}
+
+.mh-oct-rail__btn--active .mh-oct-rail__text {
+  color: var(--mh-gold);
+  font-weight: 700;
+}

@@ -26,6 +26,22 @@ export interface LiveSheetPageProps {
   onOpenSignIn: () => void;
 }
 
+const PORTRAIT_BY_SPECIES: Readonly<Record<string, string>> = {
+  human: '/assets/species-human.png',
+  elf: '/assets/species-elf.png',
+  orc: '/assets/species-orc.png',
+  dwarf: '/assets/species-dwarf.png',
+  tiefling: '/assets/species-tiefling.png',
+  dragonborn: '/assets/species-dragonborn.png',
+};
+
+const PORTRAIT_BY_CLASS: Readonly<Record<string, string>> = {
+  paladin: '/assets/class-fighter.png',
+  fighter: '/assets/class-fighter.png',
+  wizard: '/assets/class-wizard.png',
+  ranger: '/assets/class-ranger.png',
+};
+
 function formatSigned(value: number): string {
   return value >= 0 ? `+${value}` : `${value}`;
 }
@@ -108,6 +124,10 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
     activeRailTab,
   } = state;
   const { derived, liveState } = character;
+  const portraitSrc =
+    PORTRAIT_BY_SPECIES[character.speciesId] ?? PORTRAIT_BY_CLASS[character.classId] ?? null;
+  const playerLabel = user?.displayName ?? user?.email ?? 'Adventurer';
+  const hitDie = classRules?.hitDie ?? 10;
 
   return (
     <main className="mh-sheet-shell">
@@ -131,39 +151,71 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
       )}
 
       <div className="mh-sheet-layout">
-        {/* Permanent Left Panel */}
+        {/* Permanent Left Panel (Figma V8 09 — Live Character Sheet) */}
         <aside className="mh-sheet-left" aria-label="Character Overview">
+          <div className="mh-sheet-topbar">
+            <Link to="/characters" className="mh-sheet-back">
+              ‹ Back
+            </Link>
+            <div className="mh-sheet-topbar__actions">
+              <button
+                type="button"
+                className="mh-sheet-topbtn"
+                disabled={state.isSaving}
+                onClick={() => vm.openRestModal()}
+              >
+                Rest
+              </button>
+              <Link
+                to={`/builder/species?edit=${encodeURIComponent(character.id)}`}
+                className="mh-sheet-topbtn"
+              >
+                Edit
+              </Link>
+            </div>
+          </div>
+
           <div className="mh-sheet-identity">
-            <div className="mh-sheet-portrait" aria-hidden="true">
-              {character.name.slice(0, 2).toUpperCase()}
+            <div className="mh-sheet-portrait">
+              {portraitSrc ? (
+                <img src={portraitSrc} alt="" className="mh-sheet-portrait__img" />
+              ) : (
+                <span className="mh-sheet-portrait__initials" aria-hidden="true">
+                  {character.name.slice(0, 2).toUpperCase()}
+                </span>
+              )}
             </div>
             <div className="mh-sheet-identity__text">
+              <p className="mh-sheet-identity__player">Player Name: {playerLabel}</p>
               <h1 className="mh-sheet-identity__name">{character.name}</h1>
-              <p className="mh-sheet-identity__meta">
-                {species?.name ?? character.speciesId} · {classRules?.name ?? character.classId}
+              <p className="mh-sheet-identity__species">
+                Species: {species?.name ?? character.speciesId}
               </p>
-              <div className="mh-sheet-identity__actions">
+              <div className="mh-sheet-identity__level">
                 <LevelSelector
                   level={character.level}
                   disabled={state.isSaving}
+                  className="mh-sheet-level-inline"
                   onChange={(lv) => void vm.setLevel(lv)}
                 />
-                <button
-                  type="button"
-                  className="mh-btn mh-btn--gold-outline"
-                  disabled={state.isSaving}
-                  onClick={() => vm.openRestModal()}
-                >
-                  Rest
-                </button>
               </div>
+              <p className="mh-sheet-identity__classline">
+                {classRules?.name ?? character.classId} ·{' '}
+                {background?.name ?? character.backgroundId}
+              </p>
             </div>
+          </div>
+
+          <div className="mh-sheet-section-eyebrow">
+            <span>COMBAT VITALS</span>
           </div>
 
           <HpDeathSavesBar
             currentHp={liveState.currentHp}
             maxHp={derived.maxHp}
             tempHp={liveState.tempHp}
+            hitDie={hitDie}
+            level={character.level}
             deathSaves={liveState.deathSaves}
             disabled={state.isSaving}
             onSetCurrentHp={(hp) => void vm.setCurrentHp(hp)}
@@ -176,25 +228,45 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
           />
 
           <section className="mh-combat-strip" aria-label="Combat Summary">
-            <div className="mh-combat-stat" data-testid="combat-stat-ac">
-              <span className="mh-combat-stat__label">AC</span>
-              <span className="mh-combat-stat__value">{derived.armorClass}</span>
+            <div className="mh-combat-stat mh-combat-stat--gold" data-testid="combat-stat-ac">
+              <svg
+                className="mh-combat-stat__shield"
+                viewBox="0 0 16 18"
+                width="14"
+                height="16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 1L14 3.5V8.5C14 12.5 11.4 15.6 8 17C4.6 15.6 2 12.5 2 8.5V3.5L8 1Z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                />
+              </svg>
+              <span className="mh-combat-stat__value mh-combat-stat__value--gold">
+                {derived.armorClass}
+              </span>
+              <span className="mh-combat-stat__label">ARMOR CLASS</span>
             </div>
             <div className="mh-combat-stat" data-testid="combat-stat-init">
-              <span className="mh-combat-stat__label">Init</span>
+              <span className="mh-combat-stat__label">INITIATIVE</span>
               <span className="mh-combat-stat__value">{formatSigned(derived.initiative)}</span>
             </div>
             <div className="mh-combat-stat" data-testid="combat-stat-speed">
-              <span className="mh-combat-stat__label">Speed</span>
-              <span className="mh-combat-stat__value">{derived.speedFt} ft</span>
+              <span className="mh-combat-stat__label">SPEED</span>
+              <span className="mh-combat-stat__value">{derived.speedFt} ft.</span>
             </div>
-            <div className="mh-combat-stat" data-testid="combat-stat-prof">
-              <span className="mh-combat-stat__label">Prof</span>
-              <span className="mh-combat-stat__value">
+            <div className="mh-combat-stat mh-combat-stat--gold" data-testid="combat-stat-prof">
+              <span className="mh-combat-stat__label">PROFICIENCY</span>
+              <span className="mh-combat-stat__value mh-combat-stat__value--gold">
                 {formatSigned(derived.proficiencyBonus)}
               </span>
             </div>
           </section>
+
+          <div className="mh-sheet-section-eyebrow">
+            <span>ABILITY SCORES</span>
+          </div>
 
           <section className="mh-compact-abilities-grid" aria-label="Ability Scores">
             {ABILITY_KEYS.map((key) => (
@@ -213,6 +285,8 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
           {activeRailTab === 1 && (
             <AbilitiesSavesTab
               derived={derived}
+              species={species}
+              background={background}
               disabled={state.isSaving}
               onToggleSavingThrow={(ability) => void vm.toggleSavingThrowProficiency(ability)}
             />
@@ -301,7 +375,7 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
         characterName={character.name}
         level={character.level}
         expendedHitDice={liveState.expendedHitDice}
-        hitDie={classRules?.hitDie ?? 10}
+        hitDie={hitDie}
         currentHp={liveState.currentHp}
         maxHp={derived.maxHp}
         isSaving={state.isSaving}
