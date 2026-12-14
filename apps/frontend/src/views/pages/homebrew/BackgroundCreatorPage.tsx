@@ -192,11 +192,7 @@ export function BackgroundCreatorPage({
             </div>
 
             <div className="mh-hb-field">
-              <label
-                id="bg-abilities-label"
-                htmlFor="bg-abilities"
-                className="mh-hb-field__label"
-              >
+              <label id="bg-abilities-label" htmlFor="bg-abilities" className="mh-hb-field__label">
                 Allowed Ability Score Bonuses (Pick 3)
                 <span className="mh-required-star" aria-hidden="true">
                   *
@@ -235,11 +231,7 @@ export function BackgroundCreatorPage({
             </div>
 
             <div className="mh-hb-field">
-              <label
-                id="bg-skills-label"
-                htmlFor="bg-skills"
-                className="mh-hb-field__label"
-              >
+              <label id="bg-skills-label" htmlFor="bg-skills" className="mh-hb-field__label">
                 Skill Proficiencies (Pick 2)
                 <span className="mh-required-star" aria-hidden="true">
                   *
@@ -278,11 +270,7 @@ export function BackgroundCreatorPage({
             </div>
 
             <div className="mh-hb-field">
-              <label
-                id="bg-tool-label"
-                htmlFor="bg-tool"
-                className="mh-hb-field__label"
-              >
+              <label id="bg-tool-label" htmlFor="bg-tool" className="mh-hb-field__label">
                 Tool / Gaming Set Proficiency
               </label>
               <HoardDropdown

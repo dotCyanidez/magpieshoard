@@ -59,7 +59,8 @@ test.describe('Homebrew Species Creator Flow — HB-02 → HB-02t → HB-02b', (
       page.getByRole('heading', { level: 1, name: /^Create Homebrew Species$/i }),
     ).toBeVisible();
     await expect(
-      page.getByRole('button', { name: /Continue to Overview\s*→/i })
+      page
+        .getByRole('button', { name: /Continue to Overview\s*→/i })
         .or(page.getByRole('link', { name: /Continue to Overview\s*→/i }))
         .first(),
     ).toBeVisible();
@@ -72,14 +73,19 @@ test.describe('Homebrew Species Creator Flow — HB-02 → HB-02t → HB-02b', (
     await expect(page.getByLabel(/Walking Speed \(ft\)/i)).toBeVisible();
     await expect(page.getByLabel(/Creature Type/i)).toBeVisible();
     await expect(page.getByText(/Has Subspecies \/ Lineages\?/i)).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Yes$/i }).or(page.getByLabel(/^Yes$/i)).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: /^No$/i }).or(page.getByLabel(/^No$/i)).first()).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /^Yes$/i }).or(page.getByLabel(/^Yes$/i)).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /^No$/i }).or(page.getByLabel(/^No$/i)).first(),
+    ).toBeVisible();
     await expect(page.getByLabel(/Lore & Appearance/i)).toBeVisible();
 
     // Right card: SPECIES TRAITS & MECHANICS
     await expect(page.getByText(/SPECIES TRAITS & MECHANICS/i)).toBeVisible();
     await expect(
-      page.getByRole('button', { name: /\+\s*Add Trait/i })
+      page
+        .getByRole('button', { name: /\+\s*Add Trait/i })
         .or(page.getByRole('link', { name: /\+\s*Add Trait/i }))
         .first(),
     ).toBeVisible();
@@ -141,7 +147,9 @@ test.describe('Homebrew Species Creator Flow — HB-02 → HB-02t → HB-02b', (
       .getByLabel(/Short Description \(Grid Card\)/i)
       .fill('Radiant wanderers born from fallen comets.');
     await page.getByLabel(/Walking Speed \(ft\)/i).fill('35');
-    await page.getByLabel(/Lore & Appearance/i).fill('Crystalline veins shimmer beneath their skin.');
+    await page
+      .getByLabel(/Lore & Appearance/i)
+      .fill('Crystalline veins shimmer beneath their skin.');
 
     // Navigate to HB-02t via "+ Add Trait"
     const addTraitButton = page
@@ -153,7 +161,8 @@ test.describe('Homebrew Species Creator Flow — HB-02 → HB-02t → HB-02b', (
 
     // Step 2: HB-02t — Verify trait editor UI and all 6 modular attachment rows
     await expect(
-      page.getByRole('link', { name: /←\s*Back to Species/i })
+      page
+        .getByRole('link', { name: /←\s*Back to Species/i })
         .or(page.getByRole('button', { name: /←\s*Back to Species/i }))
         .first(),
     ).toBeVisible();
@@ -194,9 +203,7 @@ test.describe('Homebrew Species Creator Flow — HB-02 → HB-02t → HB-02b', (
       await modalInputs.nth(1).fill('Resistance to radiant damage');
     }
 
-    const modalSubmit = modal
-      .getByRole('button', { name: /Add|Save|Attach/i })
-      .last();
+    const modalSubmit = modal.getByRole('button', { name: /Add|Save|Attach/i }).last();
     await modalSubmit.click();
 
     await expect(modal).toBeHidden();
@@ -217,7 +224,8 @@ test.describe('Homebrew Species Creator Flow — HB-02 → HB-02t → HB-02b', (
 
     // Verify HB-02b Overview content
     await expect(
-      page.getByRole('link', { name: /←\s*Edit Species/i })
+      page
+        .getByRole('link', { name: /←\s*Edit Species/i })
         .or(page.getByRole('button', { name: /←\s*Edit Species/i }))
         .first(),
     ).toBeVisible();

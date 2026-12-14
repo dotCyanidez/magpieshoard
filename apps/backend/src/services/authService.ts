@@ -42,6 +42,14 @@ export class AuthService implements IAuthService {
     oauthClient: IOAuthProviderClient,
     jwtSecret = process.env.JWT_SECRET ?? 'dev-local-jwt-secret',
   ) {
+    if (
+      process.env.NODE_ENV === 'production' &&
+      (!jwtSecret || jwtSecret.length < 32 || jwtSecret.startsWith('dev-local-jwt-secret'))
+    ) {
+      throw new Error(
+        'JWT_SECRET must be set to a strong secret (>= 32 chars) when NODE_ENV=production.',
+      );
+    }
     this.userRepo = userRepo;
     this.oauthClient = oauthClient;
     this.jwtSecret = jwtSecret;
@@ -101,8 +109,11 @@ export class AuthService implements IAuthService {
 
   public verifyToken(token: string): string {
     try {
-      const payload = jwt.verify(token, this.jwtSecret) as { sub?: string };
-      if (!payload.sub) {
+      const payload = jwt.verify(token, this.jwtSecret, { algorithms: ['HS256'] }) as {
+        sub?: string;
+        typ?: string;
+      };
+      if (!payload.sub || (payload.typ !== undefined && payload.typ !== 'session')) {
         throw new HttpError(401, 'Invalid session token');
       }
       return payload.sub;
@@ -131,7 +142,10 @@ export class AuthService implements IAuthService {
       provider: 'google',
     };
 
-    const signedStateCookie = jwt.sign(pending, this.jwtSecret, { expiresIn: '10m' });
+    const signedStateCookie = jwt.sign({ ...pending, typ: 'oauth_state' }, this.jwtSecret, {
+      algorithm: 'HS256',
+      expiresIn: '10m',
+    });
     const redirectUrl = this.oauthClient.buildAuthorizationUrl({
       provider: 'google',
       state,
@@ -155,11 +169,17 @@ export class AuthService implements IAuthService {
       throw new HttpError(400, 'Missing OAuth callback parameters or state cookie');
     }
 
-    let pending: OAuthPendingState;
+    let pending: OAuthPendingState & { typ?: string };
     try {
-      pending = jwt.verify(signedStateCookie, this.jwtSecret) as OAuthPendingState;
+      pending = jwt.verify(signedStateCookie, this.jwtSecret, {
+        algorithms: ['HS256'],
+      }) as OAuthPendingState & { typ?: string };
     } catch {
       throw new HttpError(400, 'Invalid or expired OAuth state');
+    }
+
+    if (pending.typ !== undefined && pending.typ !== 'oauth_state') {
+      throw new HttpError(400, 'Invalid OAuth state token');
     }
 
     if (pending.provider !== 'google' || pending.state !== state) {
@@ -189,6 +209,13 @@ export class AuthService implements IAuthService {
     }
 
     if (!userRecord) {
+      const emailCollision = await this.userRepo.findByEmail(profile.email);
+      if (emailCollision) {
+        throw new HttpError(
+          409,
+          'An account with this email already exists. Verify your OAuth email or sign in with password.',
+        );
+      }
       userRecord = await this.userRepo.create({
         email: profile.email,
         displayName: profile.displayName,
@@ -211,15 +238,24 @@ export class AuthService implements IAuthService {
 
   private validateReturnTo(returnTo?: string): string {
     if (!returnTo) return '/characters';
-    // Prevent open redirects: must be a relative path starting with single '/'
-    if (!returnTo.startsWith('/') || returnTo.startsWith('//') || returnTo.includes('://')) {
+    // Prevent open redirects: must be a relative path starting with single '/' and no backslashes
+    if (
+      !returnTo.startsWith('/') ||
+      returnTo.startsWith('//') ||
+      returnTo.includes('://') ||
+      returnTo.includes('\\') ||
+      /[\r\n]/.test(returnTo)
+    ) {
       throw new HttpError(400, 'Invalid returnTo path');
     }
     return returnTo;
   }
 
   private signSessionToken(userId: string): string {
-    return jwt.sign({ sub: userId }, this.jwtSecret, { expiresIn: '7d' });
+    return jwt.sign({ sub: userId, typ: 'session' }, this.jwtSecret, {
+      algorithm: 'HS256',
+      expiresIn: '7d',
+    });
   }
 
   private async toUserDto(record: UserRecord): Promise<UserDto> {

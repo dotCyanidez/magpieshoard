@@ -3,12 +3,7 @@ import { useEffect, useState } from 'react';
 import { HomebrewModel, type IWriteHomebrewModel } from '../models/homebrewModel.js';
 
 export type TraitAttachmentCategory =
-  | 'prerequisites'
-  | 'options'
-  | 'modifiers'
-  | 'spells'
-  | 'actions'
-  | 'creatures';
+  'prerequisites' | 'options' | 'modifiers' | 'spells' | 'actions' | 'creatures';
 
 export interface ActionLevelOverrideDraft {
   level: number | null;
@@ -338,9 +333,7 @@ export class SpeciesCreatorViewModel {
       ...(levelRequired !== undefined ? { levelRequired } : {}),
       ...(actions && actions.length > 0 ? { actions: actions.map(cloneOptionAction) } : {}),
       ...(modifierConfig ? { modifierConfig: { ...modifierConfig } } : {}),
-      ...(spellConfig
-        ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } }
-        : {}),
+      ...(spellConfig ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } } : {}),
       ...(creatureConfig ? { creatureConfig: { ...creatureConfig } } : {}),
     };
 
@@ -405,10 +398,7 @@ export class SpeciesCreatorViewModel {
     this.notify();
   }
 
-  public removeAttachmentFromDraft(
-    category: TraitAttachmentCategory,
-    attachmentId: string,
-  ): void {
+  public removeAttachmentFromDraft(category: TraitAttachmentCategory, attachmentId: string): void {
     if (!this.traitDraft) {
       return;
     }

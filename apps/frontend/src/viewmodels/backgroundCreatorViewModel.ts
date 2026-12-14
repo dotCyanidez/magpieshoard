@@ -45,17 +45,38 @@ export interface BackgroundCreatorSnapshot {
 }
 
 export const SRD_ORIGIN_FEATS: ReadonlyArray<{ name: string; summary: string }> = [
-  { name: 'Alert', summary: 'Add Proficiency Bonus to Initiative and swap Initiative with an ally' },
+  {
+    name: 'Alert',
+    summary: 'Add Proficiency Bonus to Initiative and swap Initiative with an ally',
+  },
   { name: 'Crafter', summary: 'Gain 3 Artisan’s Tools, 20% discount, and fast crafting' },
   { name: 'Healer', summary: 'Use a Healer’s Kit to restore Hit Points and reroll 1s on healing' },
-  { name: 'Lucky', summary: 'Gain Luck Points equal to Proficiency Bonus for Advantage or Disadvantage' },
-  { name: 'Magic Initiate (Cleric)', summary: 'Learn 2 Cleric cantrips and one 1st-level Cleric spell' },
-  { name: 'Magic Initiate (Druid)', summary: 'Learn 2 Druid cantrips and one 1st-level Druid spell' },
-  { name: 'Magic Initiate (Wizard)', summary: 'Learn 2 Wizard cantrips and one 1st-level Wizard spell' },
+  {
+    name: 'Lucky',
+    summary: 'Gain Luck Points equal to Proficiency Bonus for Advantage or Disadvantage',
+  },
+  {
+    name: 'Magic Initiate (Cleric)',
+    summary: 'Learn 2 Cleric cantrips and one 1st-level Cleric spell',
+  },
+  {
+    name: 'Magic Initiate (Druid)',
+    summary: 'Learn 2 Druid cantrips and one 1st-level Druid spell',
+  },
+  {
+    name: 'Magic Initiate (Wizard)',
+    summary: 'Learn 2 Wizard cantrips and one 1st-level Wizard spell',
+  },
   { name: 'Musician', summary: 'Gain 3 Musical Instruments and grant Heroic Inspiration on rests' },
-  { name: 'Savage Attacker', summary: 'Roll weapon damage twice once per turn and use either total' },
+  {
+    name: 'Savage Attacker',
+    summary: 'Roll weapon damage twice once per turn and use either total',
+  },
   { name: 'Skilled', summary: 'Grants proficiency in any 3 Skills or Tools of your choice' },
-  { name: 'Tavern Brawler', summary: 'Enhanced unarmed strikes, improvised weapons, and push on hit' },
+  {
+    name: 'Tavern Brawler',
+    summary: 'Enhanced unarmed strikes, improvised weapons, and push on hit',
+  },
   { name: 'Tough', summary: 'Maximum Hit Points increase by 2 × character level' },
 ];
 
@@ -390,9 +411,7 @@ export class BackgroundCreatorViewModel {
       detail: detail.trim(),
       ...(actions && actions.length > 0 ? { actions: actions.map(cloneOptionAction) } : {}),
       ...(modifierConfig ? { modifierConfig: { ...modifierConfig } } : {}),
-      ...(spellConfig
-        ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } }
-        : {}),
+      ...(spellConfig ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } } : {}),
     };
 
     const current = this.featureDraft!;
@@ -433,9 +452,7 @@ export class BackgroundCreatorViewModel {
       detail: detail.trim(),
       ...(actions && actions.length > 0 ? { actions: actions.map(cloneOptionAction) } : {}),
       ...(modifierConfig ? { modifierConfig: { ...modifierConfig } } : {}),
-      ...(spellConfig
-        ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } }
-        : {}),
+      ...(spellConfig ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } } : {}),
     };
 
     const current = this.featureDraft;

@@ -191,7 +191,11 @@ export function CreatureAttachmentModal({
                   autoComplete="off"
                 />
                 {showSuggestions && matches.length > 0 ? (
-                  <ul className="mh-dropdown__menu" role="listbox" aria-label="Creature suggestions">
+                  <ul
+                    className="mh-dropdown__menu"
+                    role="listbox"
+                    aria-label="Creature suggestions"
+                  >
                     {matches.map((creature) => (
                       <li key={creature} role="none">
                         <button

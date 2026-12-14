@@ -1,10 +1,7 @@
 import type { HomebrewEntryDto, HomebrewType } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type {
-  HomebrewTypeCounts,
-  HomebrewTypeFilter,
-} from '../../../viewmodels/homebrewViewModel';
+import type { HomebrewTypeCounts, HomebrewTypeFilter } from '../../../viewmodels/homebrewViewModel';
 
 export interface MyHomebrewPageProps {
   items: HomebrewEntryDto[];
@@ -285,9 +282,7 @@ export function MyHomebrewPage({
         </p>
       )}
 
-      <p className="mh-homebrew__counter">
-        YOUR CREATIONS &nbsp;/&nbsp; {visibleCount}
-      </p>
+      <p className="mh-homebrew__counter">YOUR CREATIONS &nbsp;/&nbsp; {visibleCount}</p>
 
       {!hasSavedItems ? (
         <>
@@ -394,10 +389,7 @@ export function MyHomebrewPage({
           aria-labelledby="vault-delete-title"
           onClick={() => setPendingDelete(null)}
         >
-          <div
-            className="mh-modal mh-vault-confirm"
-            onClick={(event) => event.stopPropagation()}
-          >
+          <div className="mh-modal mh-vault-confirm" onClick={(event) => event.stopPropagation()}>
             <div className="mh-modal__header">
               <h2 id="vault-delete-title" className="mh-modal__title">
                 Delete homebrew creation?

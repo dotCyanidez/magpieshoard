@@ -18,9 +18,7 @@ export interface HoardDropdownProps {
 function normalizeOptions(
   options: readonly (string | HoardDropdownOption)[],
 ): HoardDropdownOption[] {
-  return options.map((opt) =>
-    typeof opt === 'string' ? { value: opt, label: opt } : opt,
-  );
+  return options.map((opt) => (typeof opt === 'string' ? { value: opt, label: opt } : opt));
 }
 
 export function HoardDropdown({

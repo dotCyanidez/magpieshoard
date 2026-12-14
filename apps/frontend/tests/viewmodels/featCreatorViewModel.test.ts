@@ -12,20 +12,18 @@ const FEAT_ATTACHMENT_CATEGORIES = [
   'creatures',
 ] as const;
 
-function createMockWriteModel(
-  overrides: Partial<IWriteHomebrewModel> = {},
-): IWriteHomebrewModel {
+function createMockWriteModel(overrides: Partial<IWriteHomebrewModel> = {}): IWriteHomebrewModel {
   return {
-    create: vi.fn().mockImplementation(
-      async (input: CreateHomebrewRequest): Promise<HomebrewEntryDto> => ({
+    create: vi
+      .fn()
+      .mockImplementation(async (input: CreateHomebrewRequest): Promise<HomebrewEntryDto> => ({
         ...input,
         id: 'hb-feat-1',
         ownerUserId: 'user-1',
         source: 'homebrew',
         createdAt: '2026-12-14T00:00:00.000Z',
         updatedAt: '2026-12-14T00:00:00.000Z',
-      }),
-    ),
+      })),
     ...overrides,
   };
 }

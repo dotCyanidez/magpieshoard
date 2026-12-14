@@ -145,9 +145,8 @@ export function ConfigureActionModal({
 }: ConfigureActionModalProps) {
   const [step, setStep] = useState<'configure' | 'overridePrompt' | 'overrideForm'>('configure');
   const [editingAction, setEditingAction] = useState<OptionActionDraft>(createEmptyOptionAction);
-  const [overrideDraft, setOverrideDraft] = useState<ActionLevelOverrideDraft>(
-    createEmptyLevelOverride,
-  );
+  const [overrideDraft, setOverrideDraft] =
+    useState<ActionLevelOverrideDraft>(createEmptyLevelOverride);
 
   useEffect(() => {
     if (!isOpen) {
@@ -200,11 +199,7 @@ export function ConfigureActionModal({
 
   if (step === 'overridePrompt') {
     return (
-      <div
-        className="mh-modal-backdrop"
-        role="presentation"
-        onClick={onCloseBackdrop ?? onBack}
-      >
+      <div className="mh-modal-backdrop" role="presentation" onClick={onCloseBackdrop ?? onBack}>
         <div
           className="mh-modal mh-hb-option-modal mh-hb-prompt-modal"
           role="dialog"
@@ -243,11 +238,7 @@ export function ConfigureActionModal({
 
   if (step === 'overrideForm') {
     return (
-      <div
-        className="mh-modal-backdrop"
-        role="presentation"
-        onClick={onCloseBackdrop ?? onBack}
-      >
+      <div className="mh-modal-backdrop" role="presentation" onClick={onCloseBackdrop ?? onBack}>
         <div
           className="mh-modal mh-hb-option-modal mh-hb-override-modal"
           role="dialog"
@@ -333,9 +324,7 @@ export function ConfigureActionModal({
                   type="text"
                   className="mh-input"
                   value={overrideDraft.range}
-                  onChange={(e) =>
-                    setOverrideDraft((prev) => ({ ...prev, range: e.target.value }))
-                  }
+                  onChange={(e) => setOverrideDraft((prev) => ({ ...prev, range: e.target.value }))}
                   placeholder="60 ft"
                 />
               </label>
@@ -364,9 +353,7 @@ export function ConfigureActionModal({
                   value={overrideDraft.activationType}
                   options={ACTIVATION_TYPES}
                   placeholder="Choose option"
-                  onChange={(val) =>
-                    setOverrideDraft((prev) => ({ ...prev, activationType: val }))
-                  }
+                  onChange={(val) => setOverrideDraft((prev) => ({ ...prev, activationType: val }))}
                 />
               </div>
 
@@ -404,11 +391,7 @@ export function ConfigureActionModal({
   }
 
   return (
-    <div
-      className="mh-modal-backdrop"
-      role="presentation"
-      onClick={onCloseBackdrop ?? onBack}
-    >
+    <div className="mh-modal-backdrop" role="presentation" onClick={onCloseBackdrop ?? onBack}>
       <div
         className="mh-modal mh-hb-option-modal mh-hb-option-modal--action"
         role="dialog"

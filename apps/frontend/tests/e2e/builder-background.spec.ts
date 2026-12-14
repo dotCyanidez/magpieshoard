@@ -132,13 +132,14 @@ test.describe('MH-103 — Step III: Background, Character Name & Your Story (128
     await assertNoLevelSelector(page);
     await assertNoDigitalDiceControls(page);
 
-    // Select Soldier background
-    const soldierOption = page
-      .getByRole('button', { name: /Soldier/i })
-      .or(page.getByRole('link', { name: /Soldier/i }))
-      .first();
-    await expect(soldierOption).toBeVisible();
-    await soldierOption.click();
+    // Select Soldier background via V8 "Select Origin" dropdown (with gold hover tooltip)
+    const originDropdown = page.getByRole('combobox', { name: /Select Origin/i });
+    await expect(originDropdown).toBeVisible();
+    await originDropdown.click();
+    const soldierOpt = page.getByRole('option', { name: /^Soldier$/i });
+    await soldierOpt.hover();
+    await expect(page.getByRole('tooltip')).toContainText(/Savage Attacker/i);
+    await soldierOpt.click();
 
     // Expand a seamless collapsible Background feature (aria-expanded="true")
     const featureToggle = page
@@ -220,13 +221,18 @@ test.describe('MH-103 — Step III: Background, Character Name & Your Story (128
     // Select required background choices -> Continue to Abilities becomes enabled
     const abilityChoice = page.getByRole('combobox', { name: /Ability Score Increase/i });
     await expect(abilityChoice).toBeVisible();
-    await abilityChoice.selectOption('str-2-con-1');
+    await abilityChoice.click();
+    const strConOpt = page.getByRole('option', { name: /\+2 STR, \+1 CON/i });
+    await strConOpt.hover();
+    await expect(page.getByRole('tooltip')).toBeVisible();
+    await strConOpt.click();
 
     const equipmentChoice = page.getByRole('combobox', {
       name: /Starting Equipment Package/i,
     });
     await expect(equipmentChoice).toBeVisible();
-    await equipmentChoice.selectOption('soldier-kit');
+    await equipmentChoice.click();
+    await page.getByRole('option', { name: /Spear, Shortbow/i }).click();
 
     await expect(continueBtn).toBeEnabled();
 

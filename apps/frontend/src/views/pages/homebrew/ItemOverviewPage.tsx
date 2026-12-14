@@ -80,9 +80,7 @@ export function ItemOverviewPage({
         )}
 
         <section className="mh-hb-overview" aria-label="Homebrew Item Overview">
-          <p className="mh-hb-card__eyebrow">
-            HOMEBREW MAGIC ITEM &nbsp;·&nbsp; READY TO SAVE
-          </p>
+          <p className="mh-hb-card__eyebrow">HOMEBREW MAGIC ITEM &nbsp;·&nbsp; READY TO SAVE</p>
           <h2 className="mh-hb-overview__name">{draft.name.trim() || 'Untitled Item'}</h2>
           <p className="mh-class-overview__summary">{metaParts.join('  ·  ')}</p>
 

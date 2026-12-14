@@ -53,119 +53,304 @@ export const SRD_SUBCLASS_TEMPLATES: readonly SubclassTemplateOption[] = [
     name: 'Path of the Berserker',
     baseClass: 'Barbarian',
     features: [
-      { level: 3, name: 'Frenzy', description: 'Deal extra Rage damage on your first Reckless Attack hit each turn.' },
-      { level: 6, name: 'Mindless Rage', description: 'Immunity to Charmed and Frightened while raging.' },
-      { level: 10, name: 'Retaliation', description: 'Use a Reaction to make a melee strike against an adjacent attacker.' },
-      { level: 14, name: 'Intimidating Presence', description: 'Frighten nearby enemies as a Bonus Action.' },
+      {
+        level: 3,
+        name: 'Frenzy',
+        description: 'Deal extra Rage damage on your first Reckless Attack hit each turn.',
+      },
+      {
+        level: 6,
+        name: 'Mindless Rage',
+        description: 'Immunity to Charmed and Frightened while raging.',
+      },
+      {
+        level: 10,
+        name: 'Retaliation',
+        description: 'Use a Reaction to make a melee strike against an adjacent attacker.',
+      },
+      {
+        level: 14,
+        name: 'Intimidating Presence',
+        description: 'Frighten nearby enemies as a Bonus Action.',
+      },
     ],
   },
   {
     name: 'College of Lore',
     baseClass: 'Bard',
     features: [
-      { level: 3, name: 'Bonus Proficiencies & Cutting Words', description: 'Gain three skills and subtract Bardic Inspiration from enemy rolls.' },
-      { level: 6, name: 'Magical Discoveries', description: 'Learn two spells from the Cleric, Druid, or Wizard spell lists.' },
-      { level: 14, name: 'Peerless Skill', description: 'Add Bardic Inspiration to your own failed ability checks or attacks.' },
+      {
+        level: 3,
+        name: 'Bonus Proficiencies & Cutting Words',
+        description: 'Gain three skills and subtract Bardic Inspiration from enemy rolls.',
+      },
+      {
+        level: 6,
+        name: 'Magical Discoveries',
+        description: 'Learn two spells from the Cleric, Druid, or Wizard spell lists.',
+      },
+      {
+        level: 14,
+        name: 'Peerless Skill',
+        description: 'Add Bardic Inspiration to your own failed ability checks or attacks.',
+      },
     ],
   },
   {
     name: 'Life Domain',
     baseClass: 'Cleric',
     features: [
-      { level: 3, name: 'Disciple of Life & Preserve Life', description: 'Boost healing spells and restore ally HP with Channel Divinity.' },
-      { level: 6, name: 'Blessed Healer', description: 'Regain HP whenever you cast a healing spell on another creature.' },
-      { level: 17, name: 'Supreme Healing', description: 'Use the maximum possible value for healing spell dice.' },
+      {
+        level: 3,
+        name: 'Disciple of Life & Preserve Life',
+        description: 'Boost healing spells and restore ally HP with Channel Divinity.',
+      },
+      {
+        level: 6,
+        name: 'Blessed Healer',
+        description: 'Regain HP whenever you cast a healing spell on another creature.',
+      },
+      {
+        level: 17,
+        name: 'Supreme Healing',
+        description: 'Use the maximum possible value for healing spell dice.',
+      },
     ],
   },
   {
     name: 'Circle of the Land',
     baseClass: 'Druid',
     features: [
-      { level: 3, name: 'Circle Spells & Land’s Aid', description: 'Prepare terrain spells and channel Wild Shape into a healing burst.' },
-      { level: 6, name: 'Natural Recovery', description: 'Cast one Circle spell free and recover expended spell slots on a Short Rest.' },
-      { level: 10, name: 'Nature’s Ward', description: 'Immunity to Poisoned and resistance tied to your chosen terrain.' },
-      { level: 14, name: 'Nature’s Sanctuary', description: 'Summon protective spectral vines and trees granting cover and resistance.' },
+      {
+        level: 3,
+        name: 'Circle Spells & Land’s Aid',
+        description: 'Prepare terrain spells and channel Wild Shape into a healing burst.',
+      },
+      {
+        level: 6,
+        name: 'Natural Recovery',
+        description: 'Cast one Circle spell free and recover expended spell slots on a Short Rest.',
+      },
+      {
+        level: 10,
+        name: 'Nature’s Ward',
+        description: 'Immunity to Poisoned and resistance tied to your chosen terrain.',
+      },
+      {
+        level: 14,
+        name: 'Nature’s Sanctuary',
+        description: 'Summon protective spectral vines and trees granting cover and resistance.',
+      },
     ],
   },
   {
     name: 'Champion',
     baseClass: 'Fighter',
     features: [
-      { level: 3, name: 'Improved Critical & Remarkable Athlete', description: 'Score critical hits on 19–20 and gain Advantage on Initiative and Athletics.' },
-      { level: 7, name: 'Additional Fighting Style', description: 'Gain a second Fighting Style feat.' },
-      { level: 10, name: 'Heroic Warrior', description: 'Gain Heroic Inspiration at the start of combat turns.' },
+      {
+        level: 3,
+        name: 'Improved Critical & Remarkable Athlete',
+        description: 'Score critical hits on 19–20 and gain Advantage on Initiative and Athletics.',
+      },
+      {
+        level: 7,
+        name: 'Additional Fighting Style',
+        description: 'Gain a second Fighting Style feat.',
+      },
+      {
+        level: 10,
+        name: 'Heroic Warrior',
+        description: 'Gain Heroic Inspiration at the start of combat turns.',
+      },
       { level: 15, name: 'Superior Critical', description: 'Score critical hits on 18–20.' },
-      { level: 18, name: 'Survivor', description: 'Advantage on Death Saves and regain HP at the start of your turn when Bloodied.' },
+      {
+        level: 18,
+        name: 'Survivor',
+        description:
+          'Advantage on Death Saves and regain HP at the start of your turn when Bloodied.',
+      },
     ],
   },
   {
     name: 'Warrior of the Open Hand',
     baseClass: 'Monk',
     features: [
-      { level: 3, name: 'Open Hand Technique', description: 'Addle, Push, or Topple foes hit by Flurry of Blows.' },
-      { level: 6, name: 'Wholeness of Body', description: 'Heal yourself as a Bonus Action using your Martial Arts die.' },
-      { level: 11, name: 'Fleet Step', description: 'Use Step of the Wind whenever you take another Bonus Action.' },
-      { level: 17, name: 'Quivering Palm', description: 'Infuse lethal vibrations into an unarmed strike.' },
+      {
+        level: 3,
+        name: 'Open Hand Technique',
+        description: 'Addle, Push, or Topple foes hit by Flurry of Blows.',
+      },
+      {
+        level: 6,
+        name: 'Wholeness of Body',
+        description: 'Heal yourself as a Bonus Action using your Martial Arts die.',
+      },
+      {
+        level: 11,
+        name: 'Fleet Step',
+        description: 'Use Step of the Wind whenever you take another Bonus Action.',
+      },
+      {
+        level: 17,
+        name: 'Quivering Palm',
+        description: 'Infuse lethal vibrations into an unarmed strike.',
+      },
     ],
   },
   {
     name: 'Oath of Devotion',
     baseClass: 'Paladin',
     features: [
-      { level: 3, name: 'Oath Spells & Sacred Weapon', description: 'Always-prepared Oath spells and imbue your weapon with radiant light.' },
-      { level: 7, name: 'Aura of Devotion', description: 'You and nearby allies cannot be Charmed.' },
-      { level: 15, name: 'Smite of Protection', description: 'Divine Smite wraps nearby allies in half cover.' },
-      { level: 20, name: 'Holy Nimbus', description: 'Emit bright sunlight that damages enemies and grants Advantage on saves.' },
+      {
+        level: 3,
+        name: 'Oath Spells & Sacred Weapon',
+        description: 'Always-prepared Oath spells and imbue your weapon with radiant light.',
+      },
+      {
+        level: 7,
+        name: 'Aura of Devotion',
+        description: 'You and nearby allies cannot be Charmed.',
+      },
+      {
+        level: 15,
+        name: 'Smite of Protection',
+        description: 'Divine Smite wraps nearby allies in half cover.',
+      },
+      {
+        level: 20,
+        name: 'Holy Nimbus',
+        description: 'Emit bright sunlight that damages enemies and grants Advantage on saves.',
+      },
     ],
   },
   {
     name: 'Hunter',
     baseClass: 'Ranger',
     features: [
-      { level: 3, name: "Hunter's Lore & Hunter's Prey", description: 'Learn target immunities and choose Colossus Slayer or Horde Breaker.' },
-      { level: 7, name: 'Defensive Tactics', description: 'Choose Escape the Horde or Multiattack Defense.' },
-      { level: 11, name: "Superior Hunter's Prey", description: "Deal extra Hunter's Mark damage to a second creature nearby." },
-      { level: 15, name: "Superior Hunter's Defense", description: 'Use a Reaction to gain resistance to a triggering damage type.' },
+      {
+        level: 3,
+        name: "Hunter's Lore & Hunter's Prey",
+        description: 'Learn target immunities and choose Colossus Slayer or Horde Breaker.',
+      },
+      {
+        level: 7,
+        name: 'Defensive Tactics',
+        description: 'Choose Escape the Horde or Multiattack Defense.',
+      },
+      {
+        level: 11,
+        name: "Superior Hunter's Prey",
+        description: "Deal extra Hunter's Mark damage to a second creature nearby.",
+      },
+      {
+        level: 15,
+        name: "Superior Hunter's Defense",
+        description: 'Use a Reaction to gain resistance to a triggering damage type.',
+      },
     ],
   },
   {
     name: 'Thief',
     baseClass: 'Rogue',
     features: [
-      { level: 3, name: 'Fast Hands & Second-Story Work', description: 'Use Sleight of Hand or Magic items as a Bonus Action and gain a Climb Speed.' },
-      { level: 9, name: 'Supreme Sneak', description: 'Cunning Strike option to remain Hidden after attacking.' },
-      { level: 13, name: 'Use Magic Device', description: 'Attune to up to four magic items and use scrolls reliably.' },
-      { level: 17, name: "Thief's Reflexes", description: 'Take two turns during the first round of combat.' },
+      {
+        level: 3,
+        name: 'Fast Hands & Second-Story Work',
+        description: 'Use Sleight of Hand or Magic items as a Bonus Action and gain a Climb Speed.',
+      },
+      {
+        level: 9,
+        name: 'Supreme Sneak',
+        description: 'Cunning Strike option to remain Hidden after attacking.',
+      },
+      {
+        level: 13,
+        name: 'Use Magic Device',
+        description: 'Attune to up to four magic items and use scrolls reliably.',
+      },
+      {
+        level: 17,
+        name: "Thief's Reflexes",
+        description: 'Take two turns during the first round of combat.',
+      },
     ],
   },
   {
     name: 'Draconic Sorcery',
     baseClass: 'Sorcerer',
     features: [
-      { level: 3, name: 'Draconic Resilience & Draconic Spells', description: 'Bonus HP, unarmored AC 10 + DEX + CHA, and always-prepared spells.' },
-      { level: 6, name: 'Elemental Affinity', description: 'Gain elemental resistance and add CHA modifier to matching spell damage.' },
-      { level: 14, name: 'Dragon Wings', description: 'Manifest draconic wings for a 60 ft Fly Speed.' },
-      { level: 18, name: 'Dragon Companion', description: 'Cast Summon Dragon without material components or concentration.' },
+      {
+        level: 3,
+        name: 'Draconic Resilience & Draconic Spells',
+        description: 'Bonus HP, unarmored AC 10 + DEX + CHA, and always-prepared spells.',
+      },
+      {
+        level: 6,
+        name: 'Elemental Affinity',
+        description: 'Gain elemental resistance and add CHA modifier to matching spell damage.',
+      },
+      {
+        level: 14,
+        name: 'Dragon Wings',
+        description: 'Manifest draconic wings for a 60 ft Fly Speed.',
+      },
+      {
+        level: 18,
+        name: 'Dragon Companion',
+        description: 'Cast Summon Dragon without material components or concentration.',
+      },
     ],
   },
   {
     name: 'Fiend Patron',
     baseClass: 'Warlock',
     features: [
-      { level: 3, name: "Dark One's Blessing & Fiend Spells", description: 'Gain Temporary HP when foes fall nearby plus always-prepared Fiend spells.' },
-      { level: 6, name: "Dark One's Own Luck", description: 'Add 1d10 to an ability check or saving throw.' },
-      { level: 10, name: 'Fiendish Resilience', description: 'Choose a damage type to resist after each rest.' },
-      { level: 14, name: 'Hurl Through Hell', description: 'Banish a struck foe through the Lower Planes for heavy psychic damage.' },
+      {
+        level: 3,
+        name: "Dark One's Blessing & Fiend Spells",
+        description: 'Gain Temporary HP when foes fall nearby plus always-prepared Fiend spells.',
+      },
+      {
+        level: 6,
+        name: "Dark One's Own Luck",
+        description: 'Add 1d10 to an ability check or saving throw.',
+      },
+      {
+        level: 10,
+        name: 'Fiendish Resilience',
+        description: 'Choose a damage type to resist after each rest.',
+      },
+      {
+        level: 14,
+        name: 'Hurl Through Hell',
+        description: 'Banish a struck foe through the Lower Planes for heavy psychic damage.',
+      },
     ],
   },
   {
     name: 'Evoker',
     baseClass: 'Wizard',
     features: [
-      { level: 3, name: 'Evocation Savant & Potent Cantrip', description: 'Copy Evocation spells faster and deal half damage on saved cantrips.' },
-      { level: 6, name: 'Sculpt Spells', description: 'Protect chosen allies from your area-of-effect Evocation spells.' },
-      { level: 10, name: 'Empowered Evocation', description: 'Add your Intelligence modifier to one damage roll of Evocation spells.' },
-      { level: 14, name: 'Overchannel', description: 'Deal maximum damage with a 1st–5th level Wizard spell.' },
+      {
+        level: 3,
+        name: 'Evocation Savant & Potent Cantrip',
+        description: 'Copy Evocation spells faster and deal half damage on saved cantrips.',
+      },
+      {
+        level: 6,
+        name: 'Sculpt Spells',
+        description: 'Protect chosen allies from your area-of-effect Evocation spells.',
+      },
+      {
+        level: 10,
+        name: 'Empowered Evocation',
+        description: 'Add your Intelligence modifier to one damage roll of Evocation spells.',
+      },
+      {
+        level: 14,
+        name: 'Overchannel',
+        description: 'Deal maximum damage with a 1st–5th level Wizard spell.',
+      },
     ],
   },
 ];
@@ -489,9 +674,7 @@ export class SubclassCreatorViewModel {
         : {}),
       ...(actions && actions.length > 0 ? { actions: actions.map(cloneOptionAction) } : {}),
       ...(modifierConfig ? { modifierConfig: { ...modifierConfig } } : {}),
-      ...(spellConfig
-        ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } }
-        : {}),
+      ...(spellConfig ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } } : {}),
       ...(creatureConfig ? { creatureConfig: { ...creatureConfig } } : {}),
     };
 
@@ -538,9 +721,7 @@ export class SubclassCreatorViewModel {
         : {}),
       ...(actions && actions.length > 0 ? { actions: actions.map(cloneOptionAction) } : {}),
       ...(modifierConfig ? { modifierConfig: { ...modifierConfig } } : {}),
-      ...(spellConfig
-        ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } }
-        : {}),
+      ...(spellConfig ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } } : {}),
       ...(creatureConfig ? { creatureConfig: { ...creatureConfig } } : {}),
     };
 

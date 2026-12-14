@@ -207,9 +207,7 @@ export function AddClassFeaturePage({
                 labelId="feature-level-label"
                 value={String(level)}
                 options={FEATURE_LEVEL_OPTIONS}
-                onChange={(value) =>
-                  onUpdateFeatureDraft({ level: value ? Number(value) : 1 })
-                }
+                onChange={(value) => onUpdateFeatureDraft({ level: value ? Number(value) : 1 })}
               />
             </div>
 
@@ -305,9 +303,7 @@ export function AddClassFeaturePage({
                                 <button
                                   type="button"
                                   className="mh-hb-inline-edit"
-                                  onClick={() =>
-                                    onOpenEditAttachmentModal(row.category, item.id)
-                                  }
+                                  onClick={() => onOpenEditAttachmentModal(row.category, item.id)}
                                 >
                                   Edit
                                 </button>
@@ -402,13 +398,9 @@ export function AddClassFeaturePage({
               [action],
             );
           } else {
-            onAddAttachment(
-              'actions',
-              action.name,
-              detail,
-              action.levelRequired ?? undefined,
-              [action],
-            );
+            onAddAttachment('actions', action.name, detail, action.levelRequired ?? undefined, [
+              action,
+            ]);
           }
           setExpandedCategories((prev) => ({ ...prev, actions: true }));
         }}
@@ -463,4 +455,3 @@ export function AddClassFeaturePage({
     </div>
   );
 }
-

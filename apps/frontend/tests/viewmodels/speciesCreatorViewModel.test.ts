@@ -12,20 +12,18 @@ const ATTACHMENT_CATEGORIES = [
   'creatures',
 ] as const;
 
-function createMockWriteModel(
-  overrides: Partial<IWriteHomebrewModel> = {},
-): IWriteHomebrewModel {
+function createMockWriteModel(overrides: Partial<IWriteHomebrewModel> = {}): IWriteHomebrewModel {
   return {
-    create: vi.fn().mockImplementation(
-      async (input: CreateHomebrewRequest): Promise<HomebrewEntryDto> => ({
+    create: vi
+      .fn()
+      .mockImplementation(async (input: CreateHomebrewRequest): Promise<HomebrewEntryDto> => ({
         ...input,
         id: 'hb-species-1',
         ownerUserId: 'user-1',
         source: 'homebrew',
         createdAt: '2026-12-14T00:00:00.000Z',
         updatedAt: '2026-12-14T00:00:00.000Z',
-      }),
-    ),
+      })),
     ...overrides,
   };
 }
@@ -222,7 +220,12 @@ describe('SpeciesCreatorViewModel — HB-02 / HB-02t / HB-02b', () => {
     const vm = new SpeciesCreatorViewModel(createMockWriteModel());
 
     // Fallback to name when lore and shortDescription are empty
-    vm.updateIdentity({ name: 'Aetherborn', size: 'Medium', speedFt: 30, creatureType: 'Humanoid' });
+    vm.updateIdentity({
+      name: 'Aetherborn',
+      size: 'Medium',
+      speedFt: 30,
+      creatureType: 'Humanoid',
+    });
     const reqFromName = vm.buildCreateRequest();
     expect(reqFromName).toEqual({
       type: 'species',
@@ -245,7 +248,10 @@ describe('SpeciesCreatorViewModel — HB-02 / HB-02t / HB-02b', () => {
     // Uses lore when present and includes traits in payload
     vm.updateIdentity({ lore: 'Forged in the Astral Sea during the Sundering.' });
     vm.startNewTrait();
-    vm.updateTraitDraft({ name: 'Astral Step', description: 'Teleport 15 feet as a bonus action.' });
+    vm.updateTraitDraft({
+      name: 'Astral Step',
+      description: 'Teleport 15 feet as a bonus action.',
+    });
     vm.saveTraitDraft();
 
     const fullReq = vm.buildCreateRequest();

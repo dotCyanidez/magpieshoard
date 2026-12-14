@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { AuthModalMode, AuthSnapshot } from '../../viewmodels/authViewModel.js';
 
 export interface AuthModalProps {
@@ -21,6 +21,12 @@ export function AuthModal({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+
+  useEffect(() => {
+    if (!state.isModalOpen) {
+      setPassword('');
+    }
+  }, [state.isModalOpen]);
 
   if (!state.isModalOpen) {
     return null;

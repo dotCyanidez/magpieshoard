@@ -203,9 +203,7 @@ export function SpeciesCreatorPage({
                     type="text"
                     inputMode="numeric"
                     className="mh-input"
-                    value={
-                      draft.climbingSpeedFt != null ? String(draft.climbingSpeedFt) : ''
-                    }
+                    value={draft.climbingSpeedFt != null ? String(draft.climbingSpeedFt) : ''}
                     placeholder="e.g. 30"
                     onChange={(event) => {
                       const digits = event.target.value.replace(/[^0-9]/g, '');
@@ -223,9 +221,7 @@ export function SpeciesCreatorPage({
                     type="text"
                     inputMode="numeric"
                     className="mh-input"
-                    value={
-                      draft.swimmingSpeedFt != null ? String(draft.swimmingSpeedFt) : ''
-                    }
+                    value={draft.swimmingSpeedFt != null ? String(draft.swimmingSpeedFt) : ''}
                     placeholder="e.g. 30"
                     onChange={(event) => {
                       const digits = event.target.value.replace(/[^0-9]/g, '');

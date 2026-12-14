@@ -103,7 +103,9 @@ test.describe('HB-01 — Choose Homebrew Type', () => {
     for (const card of BLUEPRINT_CARDS) {
       await expect(page.getByText(card.number, { exact: true }).first()).toBeVisible();
       await expect(page.getByText(card.badge, { exact: true }).first()).toBeVisible();
-      await expect(page.getByRole('heading', { name: card.title, exact: true }).first()).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: card.title, exact: true }).first(),
+      ).toBeVisible();
 
       const cta = page.getByText(card.ctaLabel, { exact: true }).first();
       await expect(cta).toBeVisible();

@@ -337,13 +337,9 @@ export function FeatCreatorPage({
               [action],
             );
           } else {
-            onAddAttachment(
-              'actions',
-              action.name,
-              detail,
-              action.levelRequired ?? undefined,
-              [action],
-            );
+            onAddAttachment('actions', action.name, detail, action.levelRequired ?? undefined, [
+              action,
+            ]);
           }
         }}
       />

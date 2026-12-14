@@ -160,7 +160,10 @@ test.describe('Homebrew Full Class Creator Flow — HB-03 → HB-03f → HB-03b'
     const levelDropdown = page.getByRole('button', { name: /Level Available/i });
     if ((await levelDropdown.count()) > 0) {
       await levelDropdown.first().click();
-      await page.getByRole('option', { name: /^(Level\s*)?1$/i }).first().click();
+      await page
+        .getByRole('option', { name: /^(Level\s*)?1$/i })
+        .first()
+        .click();
     } else {
       await page.getByLabel(/Level Available/i).fill('1');
     }

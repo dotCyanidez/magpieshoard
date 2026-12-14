@@ -256,9 +256,7 @@ export function AddBackgroundFeaturePage({
                                 <button
                                   type="button"
                                   className="mh-hb-inline-edit"
-                                  onClick={() =>
-                                    onOpenEditAttachmentModal(row.category, item.id)
-                                  }
+                                  onClick={() => onOpenEditAttachmentModal(row.category, item.id)}
                                 >
                                   Edit
                                 </button>

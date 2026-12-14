@@ -192,9 +192,7 @@ export class FeatCreatorViewModel {
         : {}),
       ...(actions && actions.length > 0 ? { actions: actions.map(cloneOptionAction) } : {}),
       ...(modifierConfig ? { modifierConfig: { ...modifierConfig } } : {}),
-      ...(spellConfig
-        ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } }
-        : {}),
+      ...(spellConfig ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } } : {}),
       ...(creatureConfig ? { creatureConfig: { ...creatureConfig } } : {}),
     };
 
@@ -236,9 +234,7 @@ export class FeatCreatorViewModel {
         : {}),
       ...(actions && actions.length > 0 ? { actions: actions.map(cloneOptionAction) } : {}),
       ...(modifierConfig ? { modifierConfig: { ...modifierConfig } } : {}),
-      ...(spellConfig
-        ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } }
-        : {}),
+      ...(spellConfig ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } } : {}),
       ...(creatureConfig ? { creatureConfig: { ...creatureConfig } } : {}),
     };
 

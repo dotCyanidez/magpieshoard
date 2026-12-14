@@ -320,11 +320,7 @@ export function SubclassCreatorPage({
                 <p className="mh-hb-card__eyebrow">{rightHeading}</p>
                 <p className="mh-hb-card__subtitle">{rightSubtitle}</p>
               </div>
-              <button
-                type="button"
-                className="mh-hb-add-btn"
-                onClick={() => handleAddFeature()}
-              >
+              <button type="button" className="mh-hb-add-btn" onClick={() => handleAddFeature()}>
                 + Add Feature
               </button>
             </div>

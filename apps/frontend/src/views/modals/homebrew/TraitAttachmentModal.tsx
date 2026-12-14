@@ -57,7 +57,8 @@ const CATEGORY_COPY: Record<TraitAttachmentCategory, CategoryCopy> = {
     labelPrompt: 'Action Name',
     labelPlaceholder: 'e.g. Winged Glide (Reaction)',
     detailPrompt: 'Action Description',
-    detailPlaceholder: 'Describe action economy, recharge, and tabletop effect (no digital dice)...',
+    detailPlaceholder:
+      'Describe action economy, recharge, and tabletop effect (no digital dice)...',
     showLevel: true,
   },
   creatures: {
@@ -128,10 +129,7 @@ export function TraitAttachmentModal({
     }
 
     const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        levelDropdownRef.current &&
-        !levelDropdownRef.current.contains(event.target as Node)
-      ) {
+      if (levelDropdownRef.current && !levelDropdownRef.current.contains(event.target as Node)) {
         setIsLevelMenuOpen(false);
       }
     };

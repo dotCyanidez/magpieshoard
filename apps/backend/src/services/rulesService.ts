@@ -1,11 +1,25 @@
-import type { BackgroundDto, ClassDto, SpeciesDto, SpellDto } from '@magpies-hoard/domain';
-import type { IRulesRepository, SpellFilter } from '../repositories/rulesRepository.js';
+import type {
+  BackgroundDto,
+  CharacterCreatureDto,
+  ClassDto,
+  FeatDto,
+  ItemCategory,
+  ItemDto,
+  RulesReferenceDto,
+  SpeciesDto,
+  SpellDto,
+} from '@magpies-hoard/domain';
+import type { IRulesRepository, ItemFilter, SpellFilter } from '../repositories/rulesRepository.js';
 
 export interface IRulesService {
   listSpecies(): Promise<SpeciesDto[]>;
   listClasses(): Promise<ClassDto[]>;
   listSpells(filter?: SpellFilter): Promise<SpellDto[]>;
   listBackgrounds(): Promise<BackgroundDto[]>;
+  listItems(categoryOrFilter?: ItemCategory | ItemFilter): Promise<ItemDto[]>;
+  listMonsters(): Promise<CharacterCreatureDto[]>;
+  listFeats(): Promise<FeatDto[]>;
+  getRulesReference(): Promise<RulesReferenceDto>;
 }
 
 export class RulesService implements IRulesService {
@@ -29,5 +43,21 @@ export class RulesService implements IRulesService {
 
   public async listBackgrounds(): Promise<BackgroundDto[]> {
     return this.rulesRepo.findBackgrounds();
+  }
+
+  public async listItems(categoryOrFilter?: ItemCategory | ItemFilter): Promise<ItemDto[]> {
+    return this.rulesRepo.findItems(categoryOrFilter);
+  }
+
+  public async listMonsters(): Promise<CharacterCreatureDto[]> {
+    return this.rulesRepo.findMonsters();
+  }
+
+  public async listFeats(): Promise<FeatDto[]> {
+    return this.rulesRepo.findFeats();
+  }
+
+  public async getRulesReference(): Promise<RulesReferenceDto> {
+    return this.rulesRepo.findRulesReference();
   }
 }

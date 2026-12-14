@@ -1,19 +1,36 @@
+import crypto from 'node:crypto';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import { AuthController } from './controllers/authController.js';
+import { CharacterController } from './controllers/characterController.js';
 import { HealthController } from './controllers/healthController.js';
 import { HomebrewController } from './controllers/homebrewController.js';
 import { RulesController } from './controllers/rulesController.js';
+import {
+  DEMO_USER_DISPLAY_NAME,
+  DEMO_USER_EMAIL,
+  DEMO_USER_ID,
+  DEMO_USER_PASSWORD,
+} from './db/seed/demoCharacter.js';
 import { createAuthMiddleware } from './middleware/authMiddleware.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import {
+  InMemoryCharacterRepository,
+  type ICharacterRepository,
+} from './repositories/characterRepository.js';
 import {
   InMemoryHomebrewRepository,
   type IHomebrewRepository,
 } from './repositories/homebrewRepository.js';
 import { JsonRulesRepository, type IRulesRepository } from './repositories/rulesRepository.js';
-import { InMemoryUserRepository, type IUserRepository } from './repositories/userRepository.js';
+import {
+  InMemoryUserRepository,
+  type IUserRepository,
+  type UserRecord,
+} from './repositories/userRepository.js';
 import { AuthService } from './services/authService.js';
+import { CharacterService } from './services/characterService.js';
 import { HealthService } from './services/healthService.js';
 import { HomebrewService } from './services/homebrewService.js';
 import {
@@ -29,14 +46,35 @@ export interface AppDependencies {
   oauthClient?: IOAuthProviderClient;
   rulesRepo?: IRulesRepository;
   homebrewRepo?: IHomebrewRepository;
+  characterRepo?: ICharacterRepository;
+}
+
+export function createDemoUserRecord(): UserRecord {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derivedKey = crypto.scryptSync(DEMO_USER_PASSWORD, salt, 64).toString('hex');
+  return {
+    id: DEMO_USER_ID,
+    email: DEMO_USER_EMAIL,
+    displayName: DEMO_USER_DISPLAY_NAME,
+    passwordHash: `${salt}:${derivedKey}`,
+    createdAt: new Date('2026-12-12T08:00:00.000Z'),
+  };
+}
+
+export function shouldSeedDemoData(): boolean {
+  return process.env.NODE_ENV !== 'production' || process.env.ENABLE_DEMO_SEED === 'true';
 }
 
 export function createApp(deps: AppDependencies = {}): Express {
   const app = express();
 
+  const allowedOrigin = (process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173').replace(
+    /\/+$/,
+    '',
+  );
   app.use(
     cors({
-      origin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173',
+      origin: allowedOrigin,
       credentials: true,
     }),
   );
@@ -50,8 +88,15 @@ export function createApp(deps: AppDependencies = {}): Express {
   const healthController = new HealthController(healthService);
   app.use('/api', healthController.router);
 
-  const userRepo = deps.userRepo ?? new InMemoryUserRepository();
-  const useMockOAuth = process.env.OAUTH_MOCK_ENABLED === 'true' || !process.env.GOOGLE_CLIENT_ID;
+  const seedDemo = shouldSeedDemoData();
+  const userRepo =
+    deps.userRepo ?? new InMemoryUserRepository(seedDemo ? [createDemoUserRecord()] : []);
+  const isProd = process.env.NODE_ENV === 'production';
+  if (isProd && process.env.OAUTH_MOCK_ENABLED === 'true') {
+    throw new Error('OAUTH_MOCK_ENABLED=true is forbidden when NODE_ENV=production.');
+  }
+  const useMockOAuth =
+    !isProd && (process.env.OAUTH_MOCK_ENABLED === 'true' || !process.env.GOOGLE_CLIENT_ID);
   const oauthClient =
     deps.oauthClient ??
     (useMockOAuth
@@ -76,6 +121,12 @@ export function createApp(deps: AppDependencies = {}): Express {
   const homebrewService = new HomebrewService(homebrewRepo);
   const homebrewController = new HomebrewController(homebrewService, requireAuth);
   app.use('/api/homebrew', homebrewController.router);
+
+  const characterRepo =
+    deps.characterRepo ?? new InMemoryCharacterRepository(seedDemo ? undefined : []);
+  const characterService = new CharacterService(characterRepo, rulesRepo);
+  const characterController = new CharacterController(characterService, requireAuth);
+  app.use('/api/characters', characterController.router);
 
   app.use(errorHandler);
   return app;

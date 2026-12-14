@@ -78,14 +78,42 @@ const SRD_CLASS_PRESET_TEMPLATES: Record<string, PresetClassTemplate> = {
     subclassLevel: 3,
     spellcasting: 'None',
     features: [
-      { level: 1, name: 'Rage', description: 'Enter a primal battle fury for bonus melee damage and resistances.' },
-      { level: 1, name: 'Unarmored Defense', description: 'AC equals 10 + DEX modifier + CON modifier while unarmored.' },
-      { level: 2, name: 'Danger Sense & Reckless Attack', description: 'Advantage on DEX saves and reckless melee strikes.' },
-      { level: 5, name: 'Extra Attack & Fast Movement', description: 'Attack twice per Attack action and gain +10 ft speed.' },
+      {
+        level: 1,
+        name: 'Rage',
+        description: 'Enter a primal battle fury for bonus melee damage and resistances.',
+      },
+      {
+        level: 1,
+        name: 'Unarmored Defense',
+        description: 'AC equals 10 + DEX modifier + CON modifier while unarmored.',
+      },
+      {
+        level: 2,
+        name: 'Danger Sense & Reckless Attack',
+        description: 'Advantage on DEX saves and reckless melee strikes.',
+      },
+      {
+        level: 5,
+        name: 'Extra Attack & Fast Movement',
+        description: 'Attack twice per Attack action and gain +10 ft speed.',
+      },
       { level: 7, name: 'Feral Instinct', description: 'Advantage on Initiative rolls.' },
-      { level: 9, name: 'Brutal Strike', description: 'Forgo Advantage on a Reckless Attack to deal bonus damage and effects.' },
-      { level: 11, name: 'Relentless Rage', description: 'Resist dropping to 0 HP with a Constitution saving throw.' },
-      { level: 15, name: 'Persistent Rage', description: 'Regain Rage uses on Initiative and maintain Rage effortlessly.' },
+      {
+        level: 9,
+        name: 'Brutal Strike',
+        description: 'Forgo Advantage on a Reckless Attack to deal bonus damage and effects.',
+      },
+      {
+        level: 11,
+        name: 'Relentless Rage',
+        description: 'Resist dropping to 0 HP with a Constitution saving throw.',
+      },
+      {
+        level: 15,
+        name: 'Persistent Rage',
+        description: 'Regain Rage uses on Initiative and maintain Rage effortlessly.',
+      },
       { level: 20, name: 'Primal Champion', description: 'STR and CON increase by +4 (max 25).' },
     ],
   },
@@ -94,13 +122,41 @@ const SRD_CLASS_PRESET_TEMPLATES: Record<string, PresetClassTemplate> = {
     subclassLevel: 3,
     spellcasting: 'Full Caster',
     features: [
-      { level: 1, name: 'Bardic Inspiration & Spellcasting', description: 'Inspire allies with a scaling die and cast Bard spells.' },
-      { level: 2, name: 'Expertise & Jack of All Trades', description: 'Double proficiency in two skills and add half PB to non-proficient checks.' },
-      { level: 5, name: 'Font of Inspiration', description: 'Regain Bardic Inspiration on a Short or Long Rest.' },
-      { level: 7, name: 'Countercharm', description: 'Use a Reaction to help allies reroll saves against Charmed or Frightened.' },
-      { level: 10, name: 'Magical Secrets', description: 'Prepare spells from the Cleric, Druid, and Wizard lists.' },
-      { level: 18, name: 'Superior Inspiration', description: 'Regain Bardic Inspiration when rolling Initiative with fewer than two uses.' },
-      { level: 20, name: 'Words of Creation', description: 'Always have Power Word Heal and Power Word Kill prepared.' },
+      {
+        level: 1,
+        name: 'Bardic Inspiration & Spellcasting',
+        description: 'Inspire allies with a scaling die and cast Bard spells.',
+      },
+      {
+        level: 2,
+        name: 'Expertise & Jack of All Trades',
+        description: 'Double proficiency in two skills and add half PB to non-proficient checks.',
+      },
+      {
+        level: 5,
+        name: 'Font of Inspiration',
+        description: 'Regain Bardic Inspiration on a Short or Long Rest.',
+      },
+      {
+        level: 7,
+        name: 'Countercharm',
+        description: 'Use a Reaction to help allies reroll saves against Charmed or Frightened.',
+      },
+      {
+        level: 10,
+        name: 'Magical Secrets',
+        description: 'Prepare spells from the Cleric, Druid, and Wizard lists.',
+      },
+      {
+        level: 18,
+        name: 'Superior Inspiration',
+        description: 'Regain Bardic Inspiration when rolling Initiative with fewer than two uses.',
+      },
+      {
+        level: 20,
+        name: 'Words of Creation',
+        description: 'Always have Power Word Heal and Power Word Kill prepared.',
+      },
     ],
   },
   Cleric: {
@@ -108,12 +164,36 @@ const SRD_CLASS_PRESET_TEMPLATES: Record<string, PresetClassTemplate> = {
     subclassLevel: 3,
     spellcasting: 'Full Caster',
     features: [
-      { level: 1, name: 'Spellcasting & Divine Order', description: 'Prepare Cleric spells and choose Protector or Thaumaturge.' },
-      { level: 2, name: 'Channel Divinity', description: 'Channel divine energy for Divine Spark and Turn Undead.' },
-      { level: 5, name: 'Sear Undead', description: 'Deal radiant damage to undead turned by Turn Undead.' },
-      { level: 7, name: 'Blessed Strikes', description: 'Choose Divine Strike or Potent Spellcasting.' },
-      { level: 10, name: 'Divine Intervention', description: 'Cast any Cleric spell of level 5 or lower as an Action without a slot.' },
-      { level: 20, name: 'Greater Divine Intervention', description: 'Call upon Wish through Divine Intervention.' },
+      {
+        level: 1,
+        name: 'Spellcasting & Divine Order',
+        description: 'Prepare Cleric spells and choose Protector or Thaumaturge.',
+      },
+      {
+        level: 2,
+        name: 'Channel Divinity',
+        description: 'Channel divine energy for Divine Spark and Turn Undead.',
+      },
+      {
+        level: 5,
+        name: 'Sear Undead',
+        description: 'Deal radiant damage to undead turned by Turn Undead.',
+      },
+      {
+        level: 7,
+        name: 'Blessed Strikes',
+        description: 'Choose Divine Strike or Potent Spellcasting.',
+      },
+      {
+        level: 10,
+        name: 'Divine Intervention',
+        description: 'Cast any Cleric spell of level 5 or lower as an Action without a slot.',
+      },
+      {
+        level: 20,
+        name: 'Greater Divine Intervention',
+        description: 'Call upon Wish through Divine Intervention.',
+      },
     ],
   },
   Druid: {
@@ -121,10 +201,26 @@ const SRD_CLASS_PRESET_TEMPLATES: Record<string, PresetClassTemplate> = {
     subclassLevel: 3,
     spellcasting: 'Full Caster',
     features: [
-      { level: 1, name: 'Druidic, Primal Order & Spellcasting', description: 'Prepare Druid spells and choose Magician or Warden.' },
-      { level: 2, name: 'Wild Shape & Wild Companion', description: 'Transform into beasts or summon a fey familiar.' },
-      { level: 5, name: 'Wild Resurgence', description: 'Convert spell slots and Wild Shape uses.' },
-      { level: 7, name: 'Elemental Fury', description: 'Choose Potent Spellcasting or Primal Strike.' },
+      {
+        level: 1,
+        name: 'Druidic, Primal Order & Spellcasting',
+        description: 'Prepare Druid spells and choose Magician or Warden.',
+      },
+      {
+        level: 2,
+        name: 'Wild Shape & Wild Companion',
+        description: 'Transform into beasts or summon a fey familiar.',
+      },
+      {
+        level: 5,
+        name: 'Wild Resurgence',
+        description: 'Convert spell slots and Wild Shape uses.',
+      },
+      {
+        level: 7,
+        name: 'Elemental Fury',
+        description: 'Choose Potent Spellcasting or Primal Strike.',
+      },
       { level: 18, name: 'Beast Spells', description: 'Cast spells while in Wild Shape.' },
       { level: 20, name: 'Archdruid', description: 'Evergreen Wild Shape and Nature Magician.' },
     ],
@@ -134,13 +230,41 @@ const SRD_CLASS_PRESET_TEMPLATES: Record<string, PresetClassTemplate> = {
     subclassLevel: 3,
     spellcasting: 'None',
     features: [
-      { level: 1, name: 'Fighting Style, Second Wind & Weapon Mastery', description: 'Recover HP as a Bonus Action and master weapon properties.' },
-      { level: 2, name: 'Action Surge & Tactical Mind', description: 'Take an extra Action once per rest and bolster failed ability checks.' },
-      { level: 5, name: 'Extra Attack & Tactical Shift', description: 'Attack twice per Attack action and reposition with Second Wind.' },
-      { level: 9, name: 'Indomitable & Tactical Master', description: 'Reroll failed saving throws with a bonus equal to Fighter level.' },
-      { level: 11, name: 'Two Extra Attacks', description: 'Attack three times whenever you take the Attack action.' },
-      { level: 13, name: 'Studied Attacks', description: 'Gain Advantage on your next attack after missing a target.' },
-      { level: 20, name: 'Three Extra Attacks', description: 'Attack four times whenever you take the Attack action.' },
+      {
+        level: 1,
+        name: 'Fighting Style, Second Wind & Weapon Mastery',
+        description: 'Recover HP as a Bonus Action and master weapon properties.',
+      },
+      {
+        level: 2,
+        name: 'Action Surge & Tactical Mind',
+        description: 'Take an extra Action once per rest and bolster failed ability checks.',
+      },
+      {
+        level: 5,
+        name: 'Extra Attack & Tactical Shift',
+        description: 'Attack twice per Attack action and reposition with Second Wind.',
+      },
+      {
+        level: 9,
+        name: 'Indomitable & Tactical Master',
+        description: 'Reroll failed saving throws with a bonus equal to Fighter level.',
+      },
+      {
+        level: 11,
+        name: 'Two Extra Attacks',
+        description: 'Attack three times whenever you take the Attack action.',
+      },
+      {
+        level: 13,
+        name: 'Studied Attacks',
+        description: 'Gain Advantage on your next attack after missing a target.',
+      },
+      {
+        level: 20,
+        name: 'Three Extra Attacks',
+        description: 'Attack four times whenever you take the Attack action.',
+      },
     ],
   },
   Monk: {
@@ -148,13 +272,38 @@ const SRD_CLASS_PRESET_TEMPLATES: Record<string, PresetClassTemplate> = {
     subclassLevel: 3,
     spellcasting: 'None',
     features: [
-      { level: 1, name: 'Martial Arts & Unarmored Defense', description: 'Use Dexterity and scaling Martial Arts dice for unarmed strikes.' },
-      { level: 2, name: "Monk's Focus & Unarmored Movement", description: 'Spend Focus Points on Flurry of Blows, Patient Defense, and Step of the Wind.' },
-      { level: 3, name: 'Deflect Attacks', description: 'Use a Reaction to reduce and redirect incoming weapon damage.' },
+      {
+        level: 1,
+        name: 'Martial Arts & Unarmored Defense',
+        description: 'Use Dexterity and scaling Martial Arts dice for unarmed strikes.',
+      },
+      {
+        level: 2,
+        name: "Monk's Focus & Unarmored Movement",
+        description:
+          'Spend Focus Points on Flurry of Blows, Patient Defense, and Step of the Wind.',
+      },
+      {
+        level: 3,
+        name: 'Deflect Attacks',
+        description: 'Use a Reaction to reduce and redirect incoming weapon damage.',
+      },
       { level: 4, name: 'Slow Fall', description: 'Reduce falling damage by 5 × Monk level.' },
-      { level: 5, name: 'Extra Attack & Stunning Strike', description: 'Attack twice and spend Focus to stun foes.' },
-      { level: 7, name: 'Evasion', description: 'Take no damage on successful DEX saves and half on failures.' },
-      { level: 14, name: 'Disciplined Survivor', description: 'Gain proficiency in all saving throws.' },
+      {
+        level: 5,
+        name: 'Extra Attack & Stunning Strike',
+        description: 'Attack twice and spend Focus to stun foes.',
+      },
+      {
+        level: 7,
+        name: 'Evasion',
+        description: 'Take no damage on successful DEX saves and half on failures.',
+      },
+      {
+        level: 14,
+        name: 'Disciplined Survivor',
+        description: 'Gain proficiency in all saving throws.',
+      },
       { level: 20, name: 'Body and Mind', description: 'DEX and WIS increase by +4 (max 25).' },
     ],
   },
@@ -163,13 +312,41 @@ const SRD_CLASS_PRESET_TEMPLATES: Record<string, PresetClassTemplate> = {
     subclassLevel: 3,
     spellcasting: 'Half Caster',
     features: [
-      { level: 1, name: 'Lay on Hands, Spellcasting & Weapon Mastery', description: 'Heal with a restorative pool and prepare Paladin spells.' },
-      { level: 2, name: "Fighting Style & Paladin's Smite", description: 'Always have Divine Smite prepared with one free casting per Long Rest.' },
-      { level: 3, name: 'Channel Divinity', description: 'Harness divine power for Divine Sense and subclass options.' },
-      { level: 5, name: 'Extra Attack & Faithful Steed', description: 'Attack twice and always have Find Steed prepared.' },
-      { level: 6, name: 'Aura of Protection', description: 'Add CHA modifier to saving throws for you and nearby allies.' },
-      { level: 10, name: 'Aura of Courage', description: 'You and nearby allies cannot be Frightened.' },
-      { level: 11, name: 'Radiant Strikes', description: 'Melee weapon strikes deal an extra 1d8 Radiant damage.' },
+      {
+        level: 1,
+        name: 'Lay on Hands, Spellcasting & Weapon Mastery',
+        description: 'Heal with a restorative pool and prepare Paladin spells.',
+      },
+      {
+        level: 2,
+        name: "Fighting Style & Paladin's Smite",
+        description: 'Always have Divine Smite prepared with one free casting per Long Rest.',
+      },
+      {
+        level: 3,
+        name: 'Channel Divinity',
+        description: 'Harness divine power for Divine Sense and subclass options.',
+      },
+      {
+        level: 5,
+        name: 'Extra Attack & Faithful Steed',
+        description: 'Attack twice and always have Find Steed prepared.',
+      },
+      {
+        level: 6,
+        name: 'Aura of Protection',
+        description: 'Add CHA modifier to saving throws for you and nearby allies.',
+      },
+      {
+        level: 10,
+        name: 'Aura of Courage',
+        description: 'You and nearby allies cannot be Frightened.',
+      },
+      {
+        level: 11,
+        name: 'Radiant Strikes',
+        description: 'Melee weapon strikes deal an extra 1d8 Radiant damage.',
+      },
       { level: 18, name: 'Aura Expansion', description: 'Aura of Protection expands to 30 feet.' },
     ],
   },
@@ -178,11 +355,31 @@ const SRD_CLASS_PRESET_TEMPLATES: Record<string, PresetClassTemplate> = {
     subclassLevel: 3,
     spellcasting: 'Half Caster',
     features: [
-      { level: 1, name: 'Spellcasting, Favored Enemy & Weapon Mastery', description: "Always have Hunter's Mark prepared with free castings." },
-      { level: 2, name: 'Deft Explorer & Fighting Style', description: 'Gain Expertise in one skill and two bonus languages.' },
-      { level: 5, name: 'Extra Attack', description: 'Attack twice whenever you take the Attack action.' },
-      { level: 6, name: 'Roving', description: 'Gain +10 ft speed along with Climb and Swim speeds.' },
-      { level: 10, name: 'Tireless', description: 'Gain Temporary HP and reduce Exhaustion on a Short Rest.' },
+      {
+        level: 1,
+        name: 'Spellcasting, Favored Enemy & Weapon Mastery',
+        description: "Always have Hunter's Mark prepared with free castings.",
+      },
+      {
+        level: 2,
+        name: 'Deft Explorer & Fighting Style',
+        description: 'Gain Expertise in one skill and two bonus languages.',
+      },
+      {
+        level: 5,
+        name: 'Extra Attack',
+        description: 'Attack twice whenever you take the Attack action.',
+      },
+      {
+        level: 6,
+        name: 'Roving',
+        description: 'Gain +10 ft speed along with Climb and Swim speeds.',
+      },
+      {
+        level: 10,
+        name: 'Tireless',
+        description: 'Gain Temporary HP and reduce Exhaustion on a Short Rest.',
+      },
       { level: 14, name: "Nature's Veil", description: 'Become Invisible as a Bonus Action.' },
       { level: 20, name: 'Foe Slayer', description: "Hunter's Mark damage die increases to 1d10." },
     ],
@@ -192,13 +389,41 @@ const SRD_CLASS_PRESET_TEMPLATES: Record<string, PresetClassTemplate> = {
     subclassLevel: 3,
     spellcasting: 'None',
     features: [
-      { level: 1, name: 'Expertise, Sneak Attack & Weapon Mastery', description: 'Deal scaling precision damage and double proficiency in two skills.' },
-      { level: 2, name: 'Cunning Action', description: 'Dash, Disengage, or Hide as a Bonus Action.' },
-      { level: 5, name: 'Cunning Strike & Uncanny Dodge', description: 'Trade Sneak Attack dice for tactical effects and halve attack damage.' },
-      { level: 7, name: 'Evasion & Reliable Talent', description: 'Treat rolls of 9 or lower on proficient checks as 10.' },
-      { level: 11, name: 'Improved Cunning Strike', description: 'Apply up to two Cunning Strike effects per hit.' },
-      { level: 14, name: 'Devious Strikes', description: 'Unlock Daze, Knock Out, and Obscure Cunning Strike options.' },
-      { level: 20, name: 'Stroke of Luck', description: 'Turn a failed d20 Test into a natural 20 once per rest.' },
+      {
+        level: 1,
+        name: 'Expertise, Sneak Attack & Weapon Mastery',
+        description: 'Deal scaling precision damage and double proficiency in two skills.',
+      },
+      {
+        level: 2,
+        name: 'Cunning Action',
+        description: 'Dash, Disengage, or Hide as a Bonus Action.',
+      },
+      {
+        level: 5,
+        name: 'Cunning Strike & Uncanny Dodge',
+        description: 'Trade Sneak Attack dice for tactical effects and halve attack damage.',
+      },
+      {
+        level: 7,
+        name: 'Evasion & Reliable Talent',
+        description: 'Treat rolls of 9 or lower on proficient checks as 10.',
+      },
+      {
+        level: 11,
+        name: 'Improved Cunning Strike',
+        description: 'Apply up to two Cunning Strike effects per hit.',
+      },
+      {
+        level: 14,
+        name: 'Devious Strikes',
+        description: 'Unlock Daze, Knock Out, and Obscure Cunning Strike options.',
+      },
+      {
+        level: 20,
+        name: 'Stroke of Luck',
+        description: 'Turn a failed d20 Test into a natural 20 once per rest.',
+      },
     ],
   },
   Sorcerer: {
@@ -206,11 +431,31 @@ const SRD_CLASS_PRESET_TEMPLATES: Record<string, PresetClassTemplate> = {
     subclassLevel: 3,
     spellcasting: 'Full Caster',
     features: [
-      { level: 1, name: 'Spellcasting & Innate Sorcery', description: 'Unleash innate magic for +1 spell DC and Advantage on spell attacks.' },
-      { level: 2, name: 'Font of Magic & Metamagic', description: 'Spend Sorcery Points to reshape spells and create spell slots.' },
-      { level: 5, name: 'Sorcerous Restoration', description: 'Regain spent Sorcery Points on a Short Rest.' },
-      { level: 7, name: 'Sorcery Incarnate', description: 'Use two Metamagic options per spell while Innate Sorcery is active.' },
-      { level: 20, name: 'Arcane Apotheosis', description: 'Use one Metamagic option per turn for free during Innate Sorcery.' },
+      {
+        level: 1,
+        name: 'Spellcasting & Innate Sorcery',
+        description: 'Unleash innate magic for +1 spell DC and Advantage on spell attacks.',
+      },
+      {
+        level: 2,
+        name: 'Font of Magic & Metamagic',
+        description: 'Spend Sorcery Points to reshape spells and create spell slots.',
+      },
+      {
+        level: 5,
+        name: 'Sorcerous Restoration',
+        description: 'Regain spent Sorcery Points on a Short Rest.',
+      },
+      {
+        level: 7,
+        name: 'Sorcery Incarnate',
+        description: 'Use two Metamagic options per spell while Innate Sorcery is active.',
+      },
+      {
+        level: 20,
+        name: 'Arcane Apotheosis',
+        description: 'Use one Metamagic option per turn for free during Innate Sorcery.',
+      },
     ],
   },
   Warlock: {
@@ -218,14 +463,46 @@ const SRD_CLASS_PRESET_TEMPLATES: Record<string, PresetClassTemplate> = {
     subclassLevel: 3,
     spellcasting: 'Pact Magic',
     features: [
-      { level: 1, name: 'Eldritch Invocations & Pact Magic', description: 'Cast spells at maximum slot level, recharging on a Short Rest.' },
-      { level: 2, name: 'Magical Cunning', description: 'Perform a 1-minute rite to regain half your Pact Magic slots.' },
-      { level: 9, name: 'Contact Patron', description: 'Always have Contact Other Plane prepared to commune with your patron.' },
-      { level: 11, name: 'Mystic Arcanum (Level 6)', description: 'Cast a chosen 6th-level Warlock spell once per Long Rest.' },
-      { level: 13, name: 'Mystic Arcanum (Level 7)', description: 'Cast a chosen 7th-level Warlock spell once per Long Rest.' },
-      { level: 15, name: 'Mystic Arcanum (Level 8)', description: 'Cast a chosen 8th-level Warlock spell once per Long Rest.' },
-      { level: 17, name: 'Mystic Arcanum (Level 9)', description: 'Cast a chosen 9th-level Warlock spell once per Long Rest.' },
-      { level: 20, name: 'Eldritch Master', description: 'Regain all Pact Magic slots with Magical Cunning.' },
+      {
+        level: 1,
+        name: 'Eldritch Invocations & Pact Magic',
+        description: 'Cast spells at maximum slot level, recharging on a Short Rest.',
+      },
+      {
+        level: 2,
+        name: 'Magical Cunning',
+        description: 'Perform a 1-minute rite to regain half your Pact Magic slots.',
+      },
+      {
+        level: 9,
+        name: 'Contact Patron',
+        description: 'Always have Contact Other Plane prepared to commune with your patron.',
+      },
+      {
+        level: 11,
+        name: 'Mystic Arcanum (Level 6)',
+        description: 'Cast a chosen 6th-level Warlock spell once per Long Rest.',
+      },
+      {
+        level: 13,
+        name: 'Mystic Arcanum (Level 7)',
+        description: 'Cast a chosen 7th-level Warlock spell once per Long Rest.',
+      },
+      {
+        level: 15,
+        name: 'Mystic Arcanum (Level 8)',
+        description: 'Cast a chosen 8th-level Warlock spell once per Long Rest.',
+      },
+      {
+        level: 17,
+        name: 'Mystic Arcanum (Level 9)',
+        description: 'Cast a chosen 9th-level Warlock spell once per Long Rest.',
+      },
+      {
+        level: 20,
+        name: 'Eldritch Master',
+        description: 'Regain all Pact Magic slots with Magical Cunning.',
+      },
     ],
   },
   Wizard: {
@@ -233,18 +510,32 @@ const SRD_CLASS_PRESET_TEMPLATES: Record<string, PresetClassTemplate> = {
     subclassLevel: 3,
     spellcasting: 'Full Caster',
     features: [
-      { level: 1, name: 'Spellcasting, Ritual Adept & Arcane Recovery', description: 'Prepare spells from your spellbook and recover slots on a Short Rest.' },
+      {
+        level: 1,
+        name: 'Spellcasting, Ritual Adept & Arcane Recovery',
+        description: 'Prepare spells from your spellbook and recover slots on a Short Rest.',
+      },
       { level: 2, name: 'Scholar', description: 'Gain Expertise in one academic skill.' },
-      { level: 5, name: 'Memorize Spell', description: 'Swap one prepared spell from your spellbook on a Short Rest.' },
-      { level: 18, name: 'Spell Mastery', description: 'Cast a chosen 1st-level and 2nd-level spell at will.' },
-      { level: 20, name: 'Signature Spells', description: 'Always have two 3rd-level spells prepared with free castings.' },
+      {
+        level: 5,
+        name: 'Memorize Spell',
+        description: 'Swap one prepared spell from your spellbook on a Short Rest.',
+      },
+      {
+        level: 18,
+        name: 'Spell Mastery',
+        description: 'Cast a chosen 1st-level and 2nd-level spell at will.',
+      },
+      {
+        level: 20,
+        name: 'Signature Spells',
+        description: 'Always have two 3rd-level spells prepared with free castings.',
+      },
     ],
   },
 };
 
-export type ClassIdentityUpdate = Partial<
-  Omit<ClassCreatorDraft, 'features' | 'levelScaling'>
->;
+export type ClassIdentityUpdate = Partial<Omit<ClassCreatorDraft, 'features' | 'levelScaling'>>;
 
 export interface ClassProgressionRow {
   level: number;
@@ -688,9 +979,7 @@ export class ClassCreatorViewModel {
         : {}),
       ...(actions && actions.length > 0 ? { actions: actions.map(cloneOptionAction) } : {}),
       ...(modifierConfig ? { modifierConfig: { ...modifierConfig } } : {}),
-      ...(spellConfig
-        ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } }
-        : {}),
+      ...(spellConfig ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } } : {}),
       ...(creatureConfig ? { creatureConfig: { ...creatureConfig } } : {}),
     };
 
@@ -737,9 +1026,7 @@ export class ClassCreatorViewModel {
         : {}),
       ...(actions && actions.length > 0 ? { actions: actions.map(cloneOptionAction) } : {}),
       ...(modifierConfig ? { modifierConfig: { ...modifierConfig } } : {}),
-      ...(spellConfig
-        ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } }
-        : {}),
+      ...(spellConfig ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } } : {}),
       ...(creatureConfig ? { creatureConfig: { ...creatureConfig } } : {}),
     };
 
@@ -990,4 +1277,3 @@ export function useClassCreatorViewModel(): {
 
   return { vm: sharedClassCreatorViewModel, state };
 }
-

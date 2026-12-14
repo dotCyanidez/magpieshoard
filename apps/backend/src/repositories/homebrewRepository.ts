@@ -33,10 +33,7 @@ export class InMemoryHomebrewRepository implements IHomebrewRepository {
     return results;
   }
 
-  public async findByIdForOwner(
-    id: string,
-    ownerUserId: string,
-  ): Promise<HomebrewEntryDto | null> {
+  public async findByIdForOwner(id: string, ownerUserId: string): Promise<HomebrewEntryDto | null> {
     const entry = this.entries.get(id);
     if (!entry || entry.ownerUserId !== ownerUserId) {
       return null;
@@ -56,13 +53,9 @@ export class InMemoryHomebrewRepository implements IHomebrewRepository {
       source: 'homebrew',
       type: input.type,
       name: input.name,
-      ...(input.shortDescription !== undefined
-        ? { shortDescription: input.shortDescription }
-        : {}),
+      ...(input.shortDescription !== undefined ? { shortDescription: input.shortDescription } : {}),
       description: input.description,
-      ...(input.templateSourceId !== undefined
-        ? { templateSourceId: input.templateSourceId }
-        : {}),
+      ...(input.templateSourceId !== undefined ? { templateSourceId: input.templateSourceId } : {}),
       payload: { ...input.payload },
       createdAt: now,
       updatedAt: now,
@@ -88,13 +81,9 @@ export class InMemoryHomebrewRepository implements IHomebrewRepository {
       source: 'homebrew',
       type: input.type,
       name: input.name,
-      ...(input.shortDescription !== undefined
-        ? { shortDescription: input.shortDescription }
-        : {}),
+      ...(input.shortDescription !== undefined ? { shortDescription: input.shortDescription } : {}),
       description: input.description,
-      ...(input.templateSourceId !== undefined
-        ? { templateSourceId: input.templateSourceId }
-        : {}),
+      ...(input.templateSourceId !== undefined ? { templateSourceId: input.templateSourceId } : {}),
       payload: { ...input.payload },
       createdAt: existing.createdAt,
       updatedAt: new Date().toISOString(),
@@ -133,10 +122,7 @@ export class PgHomebrewRepository implements IHomebrewRepository {
     return batches.flat();
   }
 
-  public async findByIdForOwner(
-    id: string,
-    ownerUserId: string,
-  ): Promise<HomebrewEntryDto | null> {
+  public async findByIdForOwner(id: string, ownerUserId: string): Promise<HomebrewEntryDto | null> {
     const all = await this.listByOwner(ownerUserId);
     return all.find((entry) => entry.id === id) ?? null;
   }
@@ -208,8 +194,7 @@ export class PgHomebrewRepository implements IHomebrewRepository {
         await this.db.insert(feats).values({
           index,
           name: input.name,
-          category:
-            typeof input.payload.category === 'string' ? input.payload.category : 'general',
+          category: typeof input.payload.category === 'string' ? input.payload.category : 'general',
           repeatable: Boolean(input.payload.repeatable),
           description: input.description,
           source: 'homebrew',
@@ -224,13 +209,9 @@ export class PgHomebrewRepository implements IHomebrewRepository {
       source: 'homebrew',
       type: input.type,
       name: input.name,
-      ...(input.shortDescription !== undefined
-        ? { shortDescription: input.shortDescription }
-        : {}),
+      ...(input.shortDescription !== undefined ? { shortDescription: input.shortDescription } : {}),
       description: input.description,
-      ...(input.templateSourceId !== undefined
-        ? { templateSourceId: input.templateSourceId }
-        : {}),
+      ...(input.templateSourceId !== undefined ? { templateSourceId: input.templateSourceId } : {}),
       payload: { ...input.payload },
       createdAt: now,
       updatedAt: now,
@@ -316,13 +297,9 @@ export class PgHomebrewRepository implements IHomebrewRepository {
       ...existing,
       type: input.type,
       name: input.name,
-      ...(input.shortDescription !== undefined
-        ? { shortDescription: input.shortDescription }
-        : {}),
+      ...(input.shortDescription !== undefined ? { shortDescription: input.shortDescription } : {}),
       description: input.description,
-      ...(input.templateSourceId !== undefined
-        ? { templateSourceId: input.templateSourceId }
-        : {}),
+      ...(input.templateSourceId !== undefined ? { templateSourceId: input.templateSourceId } : {}),
       payload: { ...input.payload },
       updatedAt: now,
     };

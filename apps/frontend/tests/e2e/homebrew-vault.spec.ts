@@ -132,15 +132,11 @@ test.describe('HB-00b — My Homebrew (Saved Vault)', () => {
     await expect(page.getByRole('button', { name: /Feats\s*1/i }).first()).toBeVisible();
 
     // Search input and section counter
-    await expect(
-      page.getByPlaceholder('Find homebrew by name, tag, or class...'),
-    ).toBeVisible();
+    await expect(page.getByPlaceholder('Find homebrew by name, tag, or class...')).toBeVisible();
     await expect(page.getByText(/YOUR CREATIONS\s*\/\s*5/i)).toBeVisible();
 
     // Empty vault card must NOT be shown when entries exist
-    await expect(
-      page.getByRole('heading', { name: /What will you forge next\?/i }),
-    ).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: /What will you forge next\?/i })).toHaveCount(0);
 
     // All 5 saved homebrew cards: type badges, Active in Builder, titles, descriptions, and actions
     const expectedBadges = ['SPECIES', 'FULL CLASS', 'SUBCLASS', 'MAGIC ITEM', 'FEAT'];
@@ -167,9 +163,7 @@ test.describe('HB-00b — My Homebrew (Saved Vault)', () => {
         .or(page.getByRole('button', { name: /^Edit$/i }))
         .count(),
     ).toBeGreaterThanOrEqual(5);
-    expect(
-      await page.getByRole('button', { name: /^Delete$/i }).count(),
-    ).toBeGreaterThanOrEqual(5);
+    expect(await page.getByRole('button', { name: /^Delete$/i }).count()).toBeGreaterThanOrEqual(5);
   });
 
   test('filters visible cards and updates counter when clicking a category filter pill', async ({
@@ -179,7 +173,10 @@ test.describe('HB-00b — My Homebrew (Saved Vault)', () => {
 
     await expect(page.getByText(/YOUR CREATIONS\s*\/\s*5/i)).toBeVisible();
 
-    await page.getByRole('button', { name: /Species\s*1/i }).first().click();
+    await page
+      .getByRole('button', { name: /Species\s*1/i })
+      .first()
+      .click();
 
     await expect(page.getByText(/YOUR CREATIONS\s*\/\s*1/i)).toBeVisible();
     await expect(page.getByText('Vesperian', { exact: true }).first()).toBeVisible();
@@ -189,7 +186,10 @@ test.describe('HB-00b — My Homebrew (Saved Vault)', () => {
     await expect(page.getByText("Magpie's Keen Eye", { exact: true })).toHaveCount(0);
 
     // Switching back to All restores all 5 cards
-    await page.getByRole('button', { name: /All\s*5/i }).first().click();
+    await page
+      .getByRole('button', { name: /All\s*5/i })
+      .first()
+      .click();
     await expect(page.getByText(/YOUR CREATIONS\s*\/\s*5/i)).toBeVisible();
     await expect(page.getByText('Chronomancer', { exact: true }).first()).toBeVisible();
   });
@@ -210,16 +210,12 @@ test.describe('HB-00b — My Homebrew (Saved Vault)', () => {
     await searchInput.fill('nonexistent-astral-relic-999');
 
     await expect(page.getByText(/YOUR CREATIONS\s*\/\s*0/i)).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: /What will you forge next\?/i }),
-    ).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: /What will you forge next\?/i })).toHaveCount(0);
     await expect(
       page.getByText(/no.*match|nothing matches|no creations match|no homebrew match/i).first(),
     ).toBeVisible();
 
-    const clearControl = page
-      .getByRole('button', { name: /clear|reset/i })
-      .first();
+    const clearControl = page.getByRole('button', { name: /clear|reset/i }).first();
     if (await clearControl.isVisible()) {
       await clearControl.click();
     } else {

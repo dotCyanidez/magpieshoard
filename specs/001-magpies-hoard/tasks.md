@@ -107,19 +107,15 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 
 ### Vertical Slice MH-104: Step IV — Point Buy Abilities & Derived Breakdown
 
-- [ ] T022 [P] [US1] [TEST-SUBAGENT RED] Write Vitest domain unit tests for Point Buy (`8..15`, 27-point budget, `Override Score` precedence, modifier formula), ViewModel stepper tests, and Playwright E2E/visual test (`★ Key Stat` badges, beginner keywords, `Bonus ⓘ` hover) in `packages/domain/tests/abilities.test.ts`, `apps/frontend/tests/viewmodels/builderAbilities.test.ts`, and `apps/frontend/tests/e2e/builder-abilities.spec.ts`
-
-- [ ] T023 [US1] Implement pure domain Point Buy and ability modifier calculators in `packages/domain/src/rules/pointBuy.ts` and `packages/domain/src/rules/abilities.ts`
-
-- [ ] T024 [US1] Implement `builderViewModel` ability stepper commands and thin views (`AbilitiesView.tsx`, `AbilityStepper.tsx` with 6-row breakdown and `Bonus ⓘ` hover) in `apps/frontend/src/viewmodels/builderViewModel.ts`, `apps/frontend/src/views/pages/builder/AbilitiesView.tsx`, and `apps/frontend/src/views/components/AbilityStepper.tsx`
+- [x] T022 [P] [US1] [TEST-SUBAGENT RED] Write Vitest domain unit tests for Point Buy (`8..15`, 27-point budget, `Override Score` precedence, modifier formula), ViewModel stepper tests, and Playwright E2E/visual test (`★ Key Stat` badges, beginner keywords, `Bonus ⓘ` hover) in `packages/domain/tests/abilities.test.ts`, `apps/frontend/tests/viewmodels/builderAbilities.test.ts`, and `apps/frontend/tests/e2e/builder-abilities.spec.ts`
+- [x] T023 [US1] Implement pure domain Point Buy and ability modifier calculators in `packages/domain/src/rules/pointBuy.ts` and `packages/domain/src/rules/abilities.ts`
+- [x] T024 [US1] Implement `builderViewModel` ability stepper commands and thin views (`AbilitiesView.tsx`, `AbilityStepper.tsx` with 6-row breakdown and `Bonus ⓘ` hover) in `apps/frontend/src/viewmodels/builderViewModel.ts`, `apps/frontend/src/views/pages/builder/AbilitiesView.tsx`, and `apps/frontend/src/views/components/AbilityStepper.tsx`
 
 ### Vertical Slice MH-105: Step V & VI — Equipment & Summary Review
 
-- [ ] T025 [P] [US1] [TEST-SUBAGENT RED] Write Vitest domain tests for HP/AC/saves/skills/passive senses, API integration tests for `GET /api/rules/items`, and Playwright E2E full Steps I–VI walkthrough (asserting zero dice rollers) in `packages/domain/tests/combatAndSkills.test.ts`, `apps/backend/tests/integration/rules.items.test.ts`, and `apps/frontend/tests/e2e/builder-full-flow.spec.ts`
-
-- [ ] T026 [US1] Implement pure domain combat, skills, and derived character sheet calculator in `packages/domain/src/rules/combat.ts`, `packages/domain/src/rules/skills.ts`, and `packages/domain/src/rules/deriveCharacter.ts`
-
-- [ ] T027 [US1] Implement `rules_items` seed (`srd-2024`), `GET /api/rules/items`, `EquipmentView.tsx`, and `SummaryView.tsx` (`Finish & Open Sheet →`) in `apps/backend/src/db/seed/items.json`, `apps/backend/src/controllers/rulesController.ts`, and `apps/frontend/src/views/pages/builder/`
+- [x] T025 [P] [US1] [TEST-SUBAGENT RED] Write Vitest domain tests for HP/AC/saves/skills/passive senses, API integration tests for `GET /api/rules/items`, and Playwright E2E full Steps I–VI walkthrough (asserting zero dice rollers) in `packages/domain/tests/combatAndSkills.test.ts`, `apps/backend/tests/integration/rules.items.test.ts`, and `apps/frontend/tests/e2e/builder-full-flow.spec.ts`
+- [x] T026 [US1] Implement pure domain combat, skills, and derived character sheet calculator in `packages/domain/src/rules/combat.ts`, `packages/domain/src/rules/skills.ts`, and `packages/domain/src/rules/deriveCharacter.ts`
+- [x] T027 [US1] Implement `rules_items` seed (`srd-2024`), `GET /api/rules/items`, `EquipmentView.tsx`, and `SummaryView.tsx` (`Finish & Open Sheet →`) in `apps/backend/src/db/seed/items.json`, `apps/backend/src/controllers/rulesController.ts`, and `apps/frontend/src/views/pages/builder/`
 
 **Checkpoint**: User Story 1 (MVP) is independently functional, visually verified against V8, and passes all Red-Green TDD QA gates.
 
@@ -141,11 +137,9 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
 
 ### Vertical Slice MH-202: Save Builder Draft & Auth Gate Preservation
 
-- [ ] T031 [P] [US2] [TEST-SUBAGENT RED] Write Vitest + Supertest tests for `POST /api/characters` (valid creation `201`, Point Buy >27 rejection `400`, unauthenticated `401`), `draftStorageModel` unit tests, and Playwright E2E test for anonymous build → auth prompt → saved character in `apps/backend/tests/integration/characters.create.test.ts`, `apps/frontend/tests/viewmodels/draftPreservation.test.ts`, and `apps/frontend/tests/e2e/builder-auth-save.spec.ts`
-
-- [ ] T032 [US2] Implement `CharacterRepository.create`, `CharacterService.create` (validating rules via `packages/domain` and initializing `live_state`), and `POST /api/characters` in `apps/backend/src/repositories/characterRepository.ts`, `apps/backend/src/services/characterService.ts`, and `apps/backend/src/controllers/characterController.ts`
-
-- [ ] T033 [US2] Implement `draftStorageModel.ts`, `characterModel.create`, and `builderViewModel.finishAndOpenSheet` (triggering `AuthModal` when logged out and auto-saving preserved draft upon login) in `apps/frontend/src/models/draftStorageModel.ts`, `apps/frontend/src/models/characterModel.ts`, and `apps/frontend/src/viewmodels/builderViewModel.ts`
+- [x] T031 [P] [US2] [TEST-SUBAGENT RED] Write Vitest + Supertest tests for `POST /api/characters` (valid creation `201`, Point Buy >27 rejection `400`, unauthenticated `401`), `draftStorageModel` unit tests, and Playwright E2E test for anonymous build → auth prompt → saved character in `apps/backend/tests/integration/characters.create.test.ts`, `apps/frontend/tests/viewmodels/draftPreservation.test.ts`, and `apps/frontend/tests/e2e/builder-auth-save.spec.ts`
+- [x] T032 [US2] Implement `CharacterRepository.create`, `CharacterService.create` (validating rules via `packages/domain` and initializing `live_state`), and `POST /api/characters` in `apps/backend/src/repositories/characterRepository.ts`, `apps/backend/src/services/characterService.ts`, and `apps/backend/src/controllers/characterController.ts`
+- [x] T033 [US2] Implement `draftStorageModel.ts`, `characterModel.create`, and `builderViewModel.finishAndOpenSheet` (triggering `AuthModal` when logged out and auto-saving preserved draft upon login) in `apps/frontend/src/models/draftStorageModel.ts`, `apps/frontend/src/models/characterModel.ts`, and `apps/frontend/src/viewmodels/builderViewModel.ts`
 
 ### Vertical Slice MH-203: My Characters Roster & Strict Ownership Isolation
 

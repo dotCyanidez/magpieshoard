@@ -85,9 +85,7 @@ export function BackgroundOverviewPage({
         )}
 
         <section className="mh-hb-overview" aria-label="Homebrew Background Overview">
-          <p className="mh-hb-card__eyebrow">
-            HOMEBREW BACKGROUND &nbsp;·&nbsp; 2024 ORIGIN READY
-          </p>
+          <p className="mh-hb-card__eyebrow">HOMEBREW BACKGROUND &nbsp;·&nbsp; 2024 ORIGIN READY</p>
           <h2 className="mh-hb-overview__name">{draft.name.trim() || 'Untitled Background'}</h2>
           <p className="mh-class-overview__summary">
             {draft.lore.trim() || 'Ready for Step III of the Character Creator.'}

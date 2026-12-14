@@ -231,9 +231,9 @@ describe('MH-601 — Private Homebrew Forge CRUD (/api/homebrew)', () => {
         .set('Authorization', `Bearer ${userA.token}`);
       expect(listA.status).toBe(200);
       expect(listA.body).toHaveLength(2);
-      expect(listA.body.every((entry: { ownerUserId: string }) => entry.ownerUserId === userA.id)).toBe(
-        true,
-      );
+      expect(
+        listA.body.every((entry: { ownerUserId: string }) => entry.ownerUserId === userA.id),
+      ).toBe(true);
       expect(listA.body.map((e: { id: string }) => e.id)).toEqual(
         expect.arrayContaining([aSpecies.body.id, aItem.body.id]),
       );

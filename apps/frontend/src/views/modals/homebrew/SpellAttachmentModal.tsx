@@ -45,7 +45,14 @@ const SPELL_LEVEL_RESTRICTIONS = [
 ] as const;
 
 const RITUAL_OPTIONS = ['No', 'Yes'] as const;
-const ACTIVATION_TYPES = ['Action', 'Bonus Action', 'Reaction', '1 Minute', '10 Minutes', 'Special'] as const;
+const ACTIVATION_TYPES = [
+  'Action',
+  'Bonus Action',
+  'Reaction',
+  '1 Minute',
+  '10 Minutes',
+  'Special',
+] as const;
 const RESET_TYPES = ['Short Rest', 'Long Rest', 'Dawn', 'At Will'] as const;
 
 function createEmptySpellConfig(): SpellConfigDraft {
@@ -188,9 +195,7 @@ export function SpellAttachmentModal({
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const finalSpells =
-      config.spells.length === 0 && spellQuery.trim()
-        ? [spellQuery.trim()]
-        : [...config.spells];
+      config.spells.length === 0 && spellQuery.trim() ? [spellQuery.trim()] : [...config.spells];
     const finalConfig: SpellConfigDraft = { ...config, spells: finalSpells };
     const { label, detail } = buildSpellSummary(finalConfig);
 
@@ -397,9 +402,7 @@ export function SpellAttachmentModal({
                       ? 'mh-hb-toggle-btn mh-hb-toggle-btn--active'
                       : 'mh-hb-toggle-btn'
                   }
-                  onClick={() =>
-                    setConfig((prev) => ({ ...prev, countsTowardsSpellsKnown: true }))
-                  }
+                  onClick={() => setConfig((prev) => ({ ...prev, countsTowardsSpellsKnown: true }))}
                 >
                   Yes
                 </button>

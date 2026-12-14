@@ -34,13 +34,7 @@ const SUBCLASS_LEVEL_OPTIONS = [
   { value: '3', label: 'Level 3' },
 ];
 
-const SPELLCASTING_OPTIONS = [
-  'None',
-  'Full Caster',
-  'Half Caster',
-  'Third Caster',
-  'Pact Magic',
-];
+const SPELLCASTING_OPTIONS = ['None', 'Full Caster', 'Half Caster', 'Third Caster', 'Pact Magic'];
 
 const KEY_STATS_OPTIONS = [
   'Strength',
@@ -51,13 +45,7 @@ const KEY_STATS_OPTIONS = [
   'Charisma',
 ];
 
-const ARMOUR_OPTIONS = [
-  'None',
-  'Light Armour',
-  'Medium Armour',
-  'Heavy Armour',
-  'Shields',
-];
+const ARMOUR_OPTIONS = ['None', 'Light Armour', 'Medium Armour', 'Heavy Armour', 'Shields'];
 
 const WEAPON_OPTIONS = [
   'None',
@@ -474,11 +462,7 @@ export function ClassCreatorPage({
                 </p>
               </div>
               <div className="mh-class-prog__head-actions">
-                <button
-                  type="button"
-                  className="mh-hb-back-btn"
-                  onClick={onOpenLevelScalingModal}
-                >
+                <button type="button" className="mh-hb-back-btn" onClick={onOpenLevelScalingModal}>
                   Level Scaling
                 </button>
                 <button type="button" className="mh-hb-add-btn" onClick={handleAddFeature}>
@@ -669,4 +653,3 @@ export function ClassCreatorPage({
     </div>
   );
 }
-

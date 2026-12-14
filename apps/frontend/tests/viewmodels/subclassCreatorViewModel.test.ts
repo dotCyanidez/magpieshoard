@@ -12,20 +12,18 @@ const ATTACHMENT_CATEGORIES = [
   'creatures',
 ] as const;
 
-function createMockWriteModel(
-  overrides: Partial<IWriteHomebrewModel> = {},
-): IWriteHomebrewModel {
+function createMockWriteModel(overrides: Partial<IWriteHomebrewModel> = {}): IWriteHomebrewModel {
   return {
-    create: vi.fn().mockImplementation(
-      async (input: CreateHomebrewRequest): Promise<HomebrewEntryDto> => ({
+    create: vi
+      .fn()
+      .mockImplementation(async (input: CreateHomebrewRequest): Promise<HomebrewEntryDto> => ({
         ...input,
         id: 'hb-subclass-1',
         ownerUserId: 'user-1',
         source: 'homebrew',
         createdAt: '2026-12-14T00:00:00.000Z',
         updatedAt: '2026-12-14T00:00:00.000Z',
-      }),
-    ),
+      })),
     ...overrides,
   };
 }
@@ -136,7 +134,9 @@ describe('SubclassCreatorViewModel — HB-04 / HB-04f / HB-04b', () => {
     vm.updateFeatureDraft({ name: 'Sacred Hoard Smite' });
     expect(vm.saveFeatureDraft()).toBe(true);
     expect(
-      vm.getSnapshot().draft.features.some((f) => f.id === firstCopiedId && f.name === 'Sacred Hoard Smite'),
+      vm
+        .getSnapshot()
+        .draft.features.some((f) => f.id === firstCopiedId && f.name === 'Sacred Hoard Smite'),
     ).toBe(true);
 
     // Add a custom feature alongside the preset-copied features
@@ -268,7 +268,12 @@ describe('SubclassCreatorViewModel — HB-04 / HB-04f / HB-04b', () => {
     expect(vm.getSnapshot().activeAttachmentModal).toBe('prerequisites');
     expect(vm.getSnapshot().editingAttachment?.id).toBe(prereqId);
 
-    vm.updateAttachmentInDraft('prerequisites', prereqId, 'Paladin Level 7+', 'Requires Paladin level 7');
+    vm.updateAttachmentInDraft(
+      'prerequisites',
+      prereqId,
+      'Paladin Level 7+',
+      'Requires Paladin level 7',
+    );
     expect(vm.getSnapshot().activeAttachmentModal).toBeNull();
     expect(vm.getSnapshot().editingAttachment).toBeNull();
     expect(vm.getSnapshot().featureDraft!.attachments.prerequisites[0]).toMatchObject({

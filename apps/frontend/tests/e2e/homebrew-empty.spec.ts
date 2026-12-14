@@ -32,9 +32,7 @@ test.describe('HB-00 — My Homebrew (Empty State)', () => {
     await expect(page.getByText('YOUR HOMEBREW FORGE')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: /^My homebrew$/i })).toBeVisible();
     await expect(
-      page.getByText(
-        'Every custom lineage, class, relic, and feat. Keep your creations close.',
-      ),
+      page.getByText('Every custom lineage, class, relic, and feat. Keep your creations close.'),
     ).toBeVisible();
 
     const headerCreateCta = page
@@ -44,9 +42,7 @@ test.describe('HB-00 — My Homebrew (Empty State)', () => {
     await expect(headerCreateCta).toBeVisible();
 
     // Toolbar: active filter button and interactive search input
-    const allCreationsFilter = page
-      .getByRole('button', { name: /All creations.*0/i })
-      .first();
+    const allCreationsFilter = page.getByRole('button', { name: /All creations.*0/i }).first();
     await expect(allCreationsFilter).toBeVisible();
 
     const searchInput = page.getByPlaceholder('Find homebrew by name or type');

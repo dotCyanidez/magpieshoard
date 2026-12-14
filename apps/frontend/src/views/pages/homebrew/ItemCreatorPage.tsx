@@ -176,11 +176,7 @@ export function ItemCreatorPage({
               </div>
 
               <div className="mh-hb-field mh-hb-field--nested">
-                <label
-                  id="item-base-label"
-                  htmlFor="item-base"
-                  className="mh-hb-field__label"
-                >
+                <label id="item-base-label" htmlFor="item-base" className="mh-hb-field__label">
                   Base Item (SRD 5.2)
                 </label>
                 <HoardDropdown
@@ -252,11 +248,7 @@ export function ItemCreatorPage({
 
             <div className="mh-hb-row-3">
               <div className="mh-hb-field">
-                <label
-                  id="item-rarity-label"
-                  htmlFor="item-rarity"
-                  className="mh-hb-field__label"
-                >
+                <label id="item-rarity-label" htmlFor="item-rarity" className="mh-hb-field__label">
                   Rarity
                   <span className="mh-required-star" aria-hidden="true">
                     *
@@ -468,9 +460,7 @@ export function ItemCreatorPage({
                     type="text"
                     className="mh-input"
                     value={draft.recoveryFormula}
-                    onChange={(event) =>
-                      onUpdateIdentity({ recoveryFormula: event.target.value })
-                    }
+                    onChange={(event) => onUpdateIdentity({ recoveryFormula: event.target.value })}
                     placeholder="1d4 + 1"
                   />
                 </div>
@@ -482,9 +472,7 @@ export function ItemCreatorPage({
                 const items = draft.attachments[row.category];
                 const isExpanded = Boolean(expandedCategories[row.category]);
                 const summaryLine =
-                  items.length > 0
-                    ? items.map((item) => item.label).join('  ·  ')
-                    : row.emptyHint;
+                  items.length > 0 ? items.map((item) => item.label).join('  ·  ') : row.emptyHint;
 
                 return (
                   <div key={row.category} className="mh-hb-attach-row">
@@ -549,9 +537,7 @@ export function ItemCreatorPage({
                                 <button
                                   type="button"
                                   className="mh-hb-inline-edit"
-                                  onClick={() =>
-                                    onOpenEditAttachmentModal(row.category, item.id)
-                                  }
+                                  onClick={() => onOpenEditAttachmentModal(row.category, item.id)}
                                 >
                                   Edit
                                 </button>
@@ -632,13 +618,9 @@ export function ItemCreatorPage({
               [action],
             );
           } else {
-            onAddAttachment(
-              'actions',
-              action.name,
-              detail,
-              action.levelRequired ?? undefined,
-              [action],
-            );
+            onAddAttachment('actions', action.name, detail, action.levelRequired ?? undefined, [
+              action,
+            ]);
           }
           setExpandedCategories((prev) => ({ ...prev, actions: true }));
         }}

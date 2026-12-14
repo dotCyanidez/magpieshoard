@@ -27,11 +27,7 @@ interface EditableScalingRow extends ClassScalingRow {
   localId: string;
 }
 
-export function LevelScalingModal({
-  initialScaling,
-  onClose,
-  onSave,
-}: LevelScalingModalProps) {
+export function LevelScalingModal({ initialScaling, onClose, onSave }: LevelScalingModalProps) {
   const [scalingType, setScalingType] = useState(initialScaling.scalingType ?? '');
   const [columnName, setColumnName] = useState(initialScaling.columnName || 'Scaling Die');
   const [snippetPlaceholder, setSnippetPlaceholder] = useState(
@@ -99,10 +95,7 @@ export function LevelScalingModal({
       aria-labelledby="level-scaling-modal-title"
       onClick={onClose}
     >
-      <div
-        className="mh-modal mh-scaling-modal"
-        onClick={(event) => event.stopPropagation()}
-      >
+      <div className="mh-modal mh-scaling-modal" onClick={(event) => event.stopPropagation()}>
         <div className="mh-modal__header">
           <div>
             <p className="mh-hb-card__eyebrow">HOMEBREW FORGE</p>
@@ -110,12 +103,7 @@ export function LevelScalingModal({
               Level Scaling
             </h2>
           </div>
-          <button
-            type="button"
-            className="mh-modal__close"
-            aria-label="Close"
-            onClick={onClose}
-          >
+          <button type="button" className="mh-modal__close" aria-label="Close" onClick={onClose}>
             ×
           </button>
         </div>
@@ -218,11 +206,7 @@ export function LevelScalingModal({
               aria-label="New scaling value"
               onChange={(event) => setNewValue(event.target.value)}
             />
-            <button
-              type="button"
-              className="mh-hb-add-btn"
-              onClick={handleAddRow}
-            >
+            <button type="button" className="mh-hb-add-btn" onClick={handleAddRow}>
               + Add Row
             </button>
           </div>
@@ -240,4 +224,3 @@ export function LevelScalingModal({
     </div>
   );
 }
-

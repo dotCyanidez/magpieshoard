@@ -162,9 +162,7 @@ test.describe('Homebrew Magic Item Creator Flow — HB-05 → HB-05b', () => {
     await expect(page).toHaveURL(/\/homebrew\/new\/item\/overview$/);
 
     // Verify HB-05b Overview & summary cards
-    await expect(
-      page.getByRole('heading', { level: 1, name: /^Item Overview$/i }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Item Overview$/i })).toBeVisible();
     await expect(page.getByText('Sunforged Longsword').first()).toBeVisible();
     await expect(page.getByText(/LIMITED USE\s*\/\s*CHARGES/i).first()).toBeVisible();
     await expect(page.getByText(/MODIFIERS/i).first()).toBeVisible();

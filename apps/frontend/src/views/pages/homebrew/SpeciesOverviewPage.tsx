@@ -108,8 +108,8 @@ export function SpeciesOverviewPage({
               <p className="mh-hb-overview-tile__body">
                 Size: {draft.size} &nbsp;·&nbsp; Speed: {draft.speedFt} ft
                 {draft.climbingSpeedFt ? ` · Climb: ${draft.climbingSpeedFt} ft` : ''}
-                {draft.swimmingSpeedFt ? ` · Swim: ${draft.swimmingSpeedFt} ft` : ''}
-                {' '}· Creature Type: {draft.creatureType}
+                {draft.swimmingSpeedFt ? ` · Swim: ${draft.swimmingSpeedFt} ft` : ''} · Creature
+                Type: {draft.creatureType}
               </p>
             </div>
 

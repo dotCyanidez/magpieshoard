@@ -75,11 +75,7 @@ export interface IHomebrewService {
   list(ownerUserId: string, type?: HomebrewType): Promise<HomebrewEntryDto[]>;
   getById(id: string, ownerUserId: string): Promise<HomebrewEntryDto>;
   create(ownerUserId: string, input: CreateHomebrewRequest): Promise<HomebrewEntryDto>;
-  update(
-    id: string,
-    ownerUserId: string,
-    input: CreateHomebrewRequest,
-  ): Promise<HomebrewEntryDto>;
+  update(id: string, ownerUserId: string, input: CreateHomebrewRequest): Promise<HomebrewEntryDto>;
   delete(id: string, ownerUserId: string): Promise<void>;
 }
 

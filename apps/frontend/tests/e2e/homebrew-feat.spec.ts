@@ -73,7 +73,9 @@ test.describe('Homebrew Feat Creator Flow — 10 → 10b', () => {
       .locator('section, div')
       .filter({ has: page.getByText(/FEAT BASICS/i) })
       .last();
-    await expect(featBasicsSection.locator('.mh-required-star, [aria-hidden="true"]').filter({ hasText: '*' })).toHaveCount(2);
+    await expect(
+      featBasicsSection.locator('.mh-required-star, [aria-hidden="true"]').filter({ hasText: '*' }),
+    ).toHaveCount(2);
 
     // Right card: MECHANICS & ATTACHMENTS with all 6 rows
     await expect(page.getByText(/MECHANICS\s*&\s*ATTACHMENTS/i)).toBeVisible();
@@ -190,9 +192,7 @@ test.describe('Homebrew Feat Creator Flow — 10 → 10b', () => {
     await expect(page).toHaveURL(/\/homebrew\/new\/feat\/overview$/);
 
     // Verify 10b Overview header, eyebrow, feat identity, actions, and all 6 summary cards
-    await expect(
-      page.getByRole('heading', { level: 1, name: /^Feat Overview$/i }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Feat Overview$/i })).toBeVisible();
     await expect(page.getByText(/HOMEBREW FEAT\s*·\s*READY TO SAVE/i)).toBeVisible();
     await expect(page.getByText('Sentinel of the Hoard').first()).toBeVisible();
     await expect(page.getByText(featDescription).first()).toBeVisible();
@@ -203,9 +203,7 @@ test.describe('Homebrew Feat Creator Flow — 10 → 10b', () => {
         .or(page.getByRole('button', { name: /←\s*Edit Feat/i }))
         .first(),
     ).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: /Save Feat to Hoard\s*→/i }),
-    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /Save Feat to Hoard\s*→/i })).toBeVisible();
 
     await expect(page.getByText(/PREREQUISITES/i).first()).toBeVisible();
     await expect(page.getByText(/OPTIONS/i).first()).toBeVisible();

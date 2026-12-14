@@ -109,13 +109,7 @@ export const ITEM_RARITY_OPTIONS = [
   'Artifact',
 ] as const;
 
-export const CHARGE_RESET_OPTIONS = [
-  'Dawn',
-  'Dusk',
-  'Short Rest',
-  'Long Rest',
-  'Never',
-] as const;
+export const CHARGE_RESET_OPTIONS = ['Dawn', 'Dusk', 'Short Rest', 'Long Rest', 'Never'] as const;
 
 type Listener = () => void;
 
@@ -288,9 +282,7 @@ export class ItemCreatorViewModel {
         : {}),
       ...(actions && actions.length > 0 ? { actions: actions.map(cloneOptionAction) } : {}),
       ...(modifierConfig ? { modifierConfig: { ...modifierConfig } } : {}),
-      ...(spellConfig
-        ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } }
-        : {}),
+      ...(spellConfig ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } } : {}),
     };
 
     this.draft = {
@@ -330,9 +322,7 @@ export class ItemCreatorViewModel {
         : {}),
       ...(actions && actions.length > 0 ? { actions: actions.map(cloneOptionAction) } : {}),
       ...(modifierConfig ? { modifierConfig: { ...modifierConfig } } : {}),
-      ...(spellConfig
-        ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } }
-        : {}),
+      ...(spellConfig ? { spellConfig: { ...spellConfig, spells: [...spellConfig.spells] } } : {}),
     };
 
     this.draft = {
