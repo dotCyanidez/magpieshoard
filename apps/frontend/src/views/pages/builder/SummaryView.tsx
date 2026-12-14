@@ -14,6 +14,7 @@ import { BuilderStepBar } from '../../components/BuilderStepBar';
 
 export interface SummaryViewProps {
   characterName: string;
+  editingCharacterId?: string | null;
   onSetCharacterName?: (name: string) => void;
   selectedSpecies: SpeciesDto | null;
   selectedClass: ClassDto | null;
@@ -31,6 +32,7 @@ export interface SummaryViewProps {
 
 export function SummaryView({
   characterName,
+  editingCharacterId = null,
   onSetCharacterName,
   selectedSpecies,
   selectedClass,
@@ -78,6 +80,7 @@ export function SummaryView({
         activeStep="summary"
         characterName={characterName}
         onCharacterNameChange={onSetCharacterName}
+        editingCharacterId={editingCharacterId}
       />
 
       <main className="mh-builder__container mh-summary-page">

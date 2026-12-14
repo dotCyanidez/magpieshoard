@@ -75,6 +75,7 @@ export function ChoiceDropdown({
           aria-label={label}
           className={[
             'mh-dropdown__trigger',
+            selected ? 'mh-dropdown__trigger--selected' : '',
             isOpen ? 'mh-dropdown__trigger--open' : '',
             highlightMissing && !value ? 'mh-missing-highlight' : '',
           ]

@@ -124,4 +124,72 @@ describe('MH-202 — POST /api/characters (Save Builder Draft & Validation)', ()
       });
     expect(shortAbilitiesRes.status).toBe(400);
   });
+
+  it('persists species/class/background choices, spells, and equipment from builder create payload and returns them on GET', async () => {
+    const { token } = await registerAndGetAuth();
+
+    const createRes = await request(app)
+      .post('/api/characters')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        ...VALID_CHARACTER_PAYLOAD,
+        classIndex: 'fighter',
+        choices: {
+          speciesChoices: {
+            'human-skill': ['perception'],
+            'human-origin-feat': ['tough'],
+          },
+          classChoices: {
+            'fighter-fighting-style': ['dueling'],
+          },
+          backgroundChoices: {
+            'soldier-ability-bonus': ['str-2-con-1'],
+          },
+          subclassId: null,
+        },
+        spells: {
+          knownSpellIds: ['bless'],
+          preparedSpellIds: ['bless'],
+        },
+        equipment: [
+          {
+            itemId: 'longsword',
+            name: 'Longsword',
+            quantity: 1,
+            equipped: true,
+            category: 'weapon',
+            weightLb: 3,
+          },
+        ],
+      });
+
+    expect(createRes.status).toBe(201);
+    const createdId = createRes.body.id as string;
+
+    const getRes = await request(app)
+      .get(`/api/characters/${createdId}`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(getRes.status).toBe(200);
+    expect(getRes.body.choices).toEqual({
+      speciesChoices: {
+        'human-skill': ['perception'],
+        'human-origin-feat': ['tough'],
+      },
+      classChoices: {
+        'fighter-fighting-style': ['dueling'],
+      },
+      backgroundChoices: {
+        'soldier-ability-bonus': ['str-2-con-1'],
+      },
+      subclassId: null,
+    });
+    expect(getRes.body.spells).toEqual({
+      knownSpellIds: ['bless'],
+      preparedSpellIds: ['bless'],
+    });
+    expect(getRes.body.equipment).toEqual(
+      expect.arrayContaining([expect.objectContaining({ itemId: 'longsword', quantity: 1 })]),
+    );
+  });
 });

@@ -468,6 +468,9 @@ export interface CreateCharacterDto {
   abilityMode?: AbilityGenerationMode;
   bio: CharacterBioInput;
   abilityScores: AbilityScoreInput[];
+  choices?: CharacterChoicesDto;
+  spells?: CharacterSpellsDto;
+  equipment?: EquipmentEntry[];
 }
 
 export interface CharacterDto {

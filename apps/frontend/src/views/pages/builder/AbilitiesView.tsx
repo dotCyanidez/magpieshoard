@@ -22,6 +22,7 @@ export interface AbilitiesViewProps {
   selectedClass: ClassDto | null;
   selectedBackground: BackgroundDto | null;
   characterName?: string;
+  editingCharacterId?: string | null;
   onSetCharacterName?: (name: string) => void;
   onSetAbilityMode: (mode: AbilityGenerationMode) => void;
   onIncrement: (ability: AbilityKey) => void;
@@ -38,6 +39,7 @@ export function AbilitiesView({
   selectedClass,
   selectedBackground,
   characterName = '',
+  editingCharacterId = null,
   onSetCharacterName,
   onSetAbilityMode,
   onIncrement,
@@ -63,6 +65,7 @@ export function AbilitiesView({
         activeStep="abilities"
         characterName={characterName}
         onCharacterNameChange={onSetCharacterName}
+        editingCharacterId={editingCharacterId}
       />
 
       <main className="mh-builder__container mh-abilities-page">

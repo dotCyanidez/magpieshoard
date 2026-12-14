@@ -60,10 +60,10 @@ function adaptBuilderPayloadToRequest(dto: CreateCharacterDto): CreateCharacterR
     level: dto.level,
     backgroundId: dto.backgroundIndex,
     choices: {
-      speciesChoices: {},
-      classChoices: {},
-      backgroundChoices: {},
-      subclassId: dto.subclassIndex ?? null,
+      speciesChoices: dto.choices?.speciesChoices ?? {},
+      classChoices: dto.choices?.classChoices ?? {},
+      backgroundChoices: dto.choices?.backgroundChoices ?? {},
+      subclassId: dto.choices?.subclassId ?? dto.subclassIndex ?? null,
     },
     abilityScores: abilityMap,
     story: {
@@ -77,10 +77,10 @@ function adaptBuilderPayloadToRequest(dto: CreateCharacterDto): CreateCharacterR
       gender: dto.bio.gender ?? '',
       backstory: dto.bio.backstory ?? '',
     },
-    equipment: [],
+    equipment: dto.equipment ?? [],
     spells: {
-      knownSpellIds: [],
-      preparedSpellIds: [],
+      knownSpellIds: dto.spells?.knownSpellIds ?? [],
+      preparedSpellIds: dto.spells?.preparedSpellIds ?? [],
     },
   };
 }

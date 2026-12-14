@@ -8,6 +8,7 @@ export interface EquipmentViewProps {
   selectedClass: ClassDto | null;
   selectedBackground: BackgroundDto | null;
   characterName?: string;
+  editingCharacterId?: string | null;
   onSetCharacterName?: (name: string) => void;
   itemList: ItemDto[];
   inventory: InventoryEntry[];
@@ -29,6 +30,7 @@ export function EquipmentView({
   selectedClass,
   selectedBackground,
   characterName = '',
+  editingCharacterId = null,
   onSetCharacterName,
   itemList,
   inventory,
@@ -101,6 +103,7 @@ export function EquipmentView({
         activeStep="equipment"
         characterName={characterName}
         onCharacterNameChange={onSetCharacterName}
+        editingCharacterId={editingCharacterId}
       />
 
       <main className="mh-builder__container mh-equipment-page">

@@ -1416,6 +1416,11 @@ button {
   transition: border-color 0.15s ease;
 }
 
+.mh-dropdown__trigger--selected {
+  border-color: var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+}
+
 .mh-dropdown__trigger:hover,
 .mh-dropdown__trigger--open {
   border-color: var(--mh-gold);

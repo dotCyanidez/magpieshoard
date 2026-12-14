@@ -18,6 +18,7 @@ export interface BuilderStepBarProps {
   onCharacterNameChange?: (name: string) => void;
   highlightName?: boolean;
   hideNameInput?: boolean;
+  editingCharacterId?: string | null;
 }
 
 /**
@@ -30,7 +31,14 @@ export function BuilderStepBar({
   onCharacterNameChange,
   highlightName = false,
   hideNameInput = false,
+  editingCharacterId = null,
 }: BuilderStepBarProps) {
+  const resolveStepPath = (step: { key: BuilderStepKey; path: string }): string => {
+    if (step.key === 'species' && editingCharacterId) {
+      return `${step.path}?edit=${encodeURIComponent(editingCharacterId)}`;
+    }
+    return step.path;
+  };
   const activeIndex = STEPS.findIndex((s) => s.key === activeStep);
   const prevStep = activeIndex > 0 ? STEPS[activeIndex - 1] : null;
   const nextStep = activeIndex < STEPS.length - 1 ? STEPS[activeIndex + 1] : null;
@@ -79,7 +87,11 @@ export function BuilderStepBar({
 
         <nav className="mh-stepbar__row" aria-label="Character creation steps">
           {prevStep ? (
-            <Link to={prevStep.path} className="mh-stepbar__arrow" aria-label="Previous step">
+            <Link
+              to={resolveStepPath(prevStep)}
+              className="mh-stepbar__arrow"
+              aria-label="Previous step"
+            >
               ←
             </Link>
           ) : (
@@ -94,7 +106,7 @@ export function BuilderStepBar({
               return (
                 <Link
                   key={step.key}
-                  to={step.path}
+                  to={resolveStepPath(step)}
                   className={
                     isActive ? 'mh-stepbar__item mh-stepbar__item--active' : 'mh-stepbar__item'
                   }
@@ -107,7 +119,11 @@ export function BuilderStepBar({
           </div>
 
           {nextStep ? (
-            <Link to={nextStep.path} className="mh-stepbar__arrow" aria-label="Next step">
+            <Link
+              to={resolveStepPath(nextStep)}
+              className="mh-stepbar__arrow"
+              aria-label="Next step"
+            >
               →
             </Link>
           ) : (

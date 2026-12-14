@@ -19,6 +19,7 @@ export interface SpeciesDetailViewProps {
   selectedSpecies: SpeciesDto | null;
   speciesChoices: Record<string, string>;
   characterName: string;
+  editingCharacterId?: string | null;
   canContinue: boolean;
   isLoading: boolean;
   onSelectSpecies: (speciesId: string) => void;
@@ -31,6 +32,7 @@ export function SpeciesDetailView({
   selectedSpecies,
   speciesChoices,
   characterName,
+  editingCharacterId = null,
   canContinue,
   isLoading,
   onSelectSpecies,
@@ -65,6 +67,7 @@ export function SpeciesDetailView({
         activeStep="species"
         characterName={characterName}
         onCharacterNameChange={onSetCharacterName}
+        editingCharacterId={editingCharacterId}
       />
 
       <main className="mh-builder__container">
@@ -83,7 +86,14 @@ export function SpeciesDetailView({
                 <p className="mh-chapter-eyebrow">CHAPTER I &nbsp;—&nbsp; SELECTED SPECIES</p>
                 <h1 className="mh-builder__title">{activeSpecies.name}</h1>
               </div>
-              <Link to="/builder/species" className="mh-change-btn">
+              <Link
+                to={
+                  editingCharacterId
+                    ? `/builder/species?edit=${encodeURIComponent(editingCharacterId)}`
+                    : '/builder/species'
+                }
+                className="mh-change-btn"
+              >
                 ← Change Species
               </Link>
             </header>

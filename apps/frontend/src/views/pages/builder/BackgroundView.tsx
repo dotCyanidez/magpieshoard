@@ -25,6 +25,7 @@ export interface BackgroundViewProps {
   selectedBackground: BackgroundDto | null;
   backgroundChoices: Record<string, string>;
   characterName: string;
+  editingCharacterId?: string | null;
   story: StoryDto;
   canContinue: boolean;
   isLoading: boolean;
@@ -43,6 +44,7 @@ export function BackgroundView({
   selectedBackground,
   backgroundChoices,
   characterName,
+  editingCharacterId = null,
   story,
   canContinue,
   isLoading,
@@ -96,7 +98,11 @@ export function BackgroundView({
 
   return (
     <div className="mh-builder">
-      <BuilderStepBar activeStep="background" hideNameInput />
+      <BuilderStepBar
+        activeStep="background"
+        hideNameInput
+        editingCharacterId={editingCharacterId}
+      />
 
       <main className="mh-builder__container">
         <header className="mh-builder__header">
