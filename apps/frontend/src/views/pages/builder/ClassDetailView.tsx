@@ -218,21 +218,18 @@ export function ClassDetailView({
                           <div className="mh-spell-launcher__head">
                             <p className="mh-field__label mh-field__label--gold">
                               Starting Spells ({activeClass.spellcastingAbility})
+                              {selectedSpells.length > 0
+                                ? ` · ${selectedSpells.length} chosen`
+                                : ''}
                             </p>
-                            <span className="mh-spell-launcher__unlock">
-                              {maxSlotLevel > 0 ? `Up to Lv ${maxSlotLevel}` : 'Cantrips'}
-                            </span>
+                            <button
+                              type="button"
+                              className="mh-spell-launcher__link"
+                              onClick={() => setIsSpellModalOpen(true)}
+                            >
+                              {selectedSpells.length > 0 ? 'Edit Spells →' : 'Choose Spells →'}
+                            </button>
                           </div>
-
-                          <button
-                            type="button"
-                            className="mh-btn-secondary mh-spell-launcher__btn"
-                            onClick={() => setIsSpellModalOpen(true)}
-                          >
-                            {selectedSpells.length > 0
-                              ? `Edit Spells (${selectedSpells.length}) →`
-                              : 'Choose Spells →'}
-                          </button>
 
                           {selectedSpells.length > 0 ? (
                             <ul
@@ -241,30 +238,28 @@ export function ClassDetailView({
                             >
                               {selectedSpells.map((spell) => (
                                 <li key={spell.id} className="mh-spell-launcher__item">
-                                  <div className="mh-spell-launcher__item-info">
-                                    <span className="mh-spell-launcher__item-name">
-                                      {spell.name}
-                                    </span>
+                                  <span className="mh-spell-launcher__item-name">{spell.name}</span>
+                                  <span className="mh-spell-launcher__item-right">
                                     <span className="mh-spell-launcher__item-meta">
                                       {spell.level === 0 ? 'Cantrip' : `Lv ${spell.level}`} ·{' '}
-                                      {spell.school} · {spell.castingTime}
+                                      {spell.castingTime}
                                     </span>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    className="mh-spell-launcher__remove"
-                                    aria-label={`Remove ${spell.name}`}
-                                    onClick={() => onToggleSpell(spell.id)}
-                                  >
-                                    ✕
-                                  </button>
+                                    <button
+                                      type="button"
+                                      className="mh-spell-launcher__remove"
+                                      aria-label={`Remove ${spell.name}`}
+                                      onClick={() => onToggleSpell(spell.id)}
+                                    >
+                                      ✕
+                                    </button>
+                                  </span>
                                 </li>
                               ))}
                             </ul>
                           ) : (
                             <p className="mh-spell-launcher__empty">
-                              No spells chosen yet — pick cantrips &amp; leveled spells for Level{' '}
-                              {previewLevel}.
+                              No spells chosen yet · Unlocks up to{' '}
+                              {maxSlotLevel > 0 ? `Lv ${maxSlotLevel}` : 'Cantrips'}.
                             </p>
                           )}
 
