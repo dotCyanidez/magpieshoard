@@ -77,7 +77,7 @@ export function BackgroundView({
       if (!backgroundChoices[group.id]) missingItems.push(group.label);
     }
   }
-  if (isNameMissing) missingItems.push('Adventurer Name (top left)');
+  if (isNameMissing) missingItems.push('Character Name');
 
   const handleBlockedContinue = () => {
     setShowMissing(true);
@@ -96,19 +96,38 @@ export function BackgroundView({
 
   return (
     <div className="mh-builder">
-      <BuilderStepBar
-        activeStep="background"
-        characterName={characterName}
-        onCharacterNameChange={onSetCharacterName}
-        highlightName={showMissing && isNameMissing}
-      />
+      <BuilderStepBar activeStep="background" hideNameInput />
 
       <main className="mh-builder__container">
         <header className="mh-builder__header">
           <p className="mh-chapter-eyebrow">CHAPTER III &nbsp;—&nbsp; ORIGIN &amp; BIOGRAPHY</p>
-          <h1 className="mh-builder__title">
-            {selectedBackground ? selectedBackground.name : 'Choose a Background'}
-          </h1>
+          <div className="mh-bg-title-row">
+            <h1 className="mh-builder__title">
+              {selectedBackground ? selectedBackground.name : 'Choose a Background'}
+            </h1>
+            <div
+              className={
+                showMissing && isNameMissing
+                  ? 'mh-bg-name-field mh-missing-highlight'
+                  : 'mh-bg-name-field'
+              }
+              data-tour="adventurer-name"
+            >
+              <label htmlFor="mh-adventurer-name" className="mh-bg-name-field__label">
+                ADVENTURER
+              </label>
+              <input
+                id="mh-adventurer-name"
+                type="text"
+                aria-label="Character Name"
+                className="mh-bg-name-field__input"
+                maxLength={80}
+                value={characterName}
+                placeholder="Enter character name..."
+                onChange={(e) => onSetCharacterName(e.target.value)}
+              />
+            </div>
+          </div>
         </header>
 
         {isLoading && backgroundList.length === 0 && (

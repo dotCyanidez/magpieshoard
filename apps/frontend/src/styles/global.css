@@ -2615,3 +2615,48 @@ button {
   background-color: rgba(230, 169, 90, 0.08);
   border: 1px solid #e6a95a;
 }
+
+/* Step III — Inline Character Name right after the big Origin title */
+.mh-bg-title-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+}
+
+.mh-bg-name-field {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 6px 14px;
+  border: 1px solid var(--mh-border-strong);
+  border-radius: 6px;
+  background-color: var(--mh-bg-recessed);
+  transition: border-color 140ms ease;
+}
+
+.mh-bg-name-field:focus-within {
+  border-color: var(--mh-gold);
+}
+
+.mh-bg-name-field__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--mh-gold);
+}
+
+.mh-bg-name-field__input {
+  width: 240px;
+  border: 0;
+  background: transparent;
+  color: var(--mh-text-primary);
+  font-family: var(--mh-font-display, 'EB Garamond', Georgia, serif);
+  font-size: 20px;
+  outline: none;
+}
+
+.mh-bg-name-field__input::placeholder {
+  color: var(--mh-text-muted);
+  opacity: 0.75;
+}

@@ -17,6 +17,7 @@ export interface BuilderStepBarProps {
   characterName?: string;
   onCharacterNameChange?: (name: string) => void;
   highlightName?: boolean;
+  hideNameInput?: boolean;
 }
 
 /**
@@ -28,6 +29,7 @@ export function BuilderStepBar({
   characterName = '',
   onCharacterNameChange,
   highlightName = false,
+  hideNameInput = false,
 }: BuilderStepBarProps) {
   const activeIndex = STEPS.findIndex((s) => s.key === activeStep);
   const prevStep = activeIndex > 0 ? STEPS[activeIndex - 1] : null;
@@ -38,28 +40,32 @@ export function BuilderStepBar({
     <div className="mh-stepbar">
       <div className="mh-stepbar__wrap">
         <div className="mh-stepbar__top-row">
-          <div
-            className={
-              highlightName
-                ? 'mh-stepbar__adventurer mh-missing-highlight'
-                : 'mh-stepbar__adventurer'
-            }
-            data-tour="adventurer-name"
-          >
-            <label htmlFor="mh-adventurer-name" className="mh-stepbar__adv-label">
-              ADVENTURER
-            </label>
-            <input
-              id="mh-adventurer-name"
-              type="text"
-              aria-label="Character Name"
-              className="mh-stepbar__adv-input"
-              maxLength={80}
-              value={characterName}
-              placeholder="Enter character name..."
-              onChange={(e) => onCharacterNameChange?.(e.target.value)}
-            />
-          </div>
+          {!hideNameInput ? (
+            <div
+              className={
+                highlightName
+                  ? 'mh-stepbar__adventurer mh-missing-highlight'
+                  : 'mh-stepbar__adventurer'
+              }
+              data-tour="adventurer-name"
+            >
+              <label htmlFor="mh-adventurer-name" className="mh-stepbar__adv-label">
+                ADVENTURER
+              </label>
+              <input
+                id="mh-adventurer-name"
+                type="text"
+                aria-label="Character Name"
+                className="mh-stepbar__adv-input"
+                maxLength={80}
+                value={characterName}
+                placeholder="Enter character name..."
+                onChange={(e) => onCharacterNameChange?.(e.target.value)}
+              />
+            </div>
+          ) : (
+            <div />
+          )}
 
           <button
             type="button"
