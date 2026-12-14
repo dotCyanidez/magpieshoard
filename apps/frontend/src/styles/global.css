@@ -2844,3 +2844,291 @@ button {
     padding: 1.5rem 1rem 3rem;
   }
 }
+
+/* ============================================================================
+   Builder Step II — Spell Picker Launcher & Popup Modal
+   ============================================================================ */
+.mh-spell-launcher {
+  margin-top: 1.25rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.mh-spell-launcher__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mh-spell-launcher__head .mh-field__label {
+  margin: 0;
+}
+
+.mh-spell-launcher__unlock {
+  padding: 0.1875rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 171, 97, 0.45);
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-gold);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.mh-spell-launcher__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.mh-spell-launcher__badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  border: 1px solid rgba(214, 171, 97, 0.45);
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-gold);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.mh-spell-launcher__badge--more {
+  border-color: var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  color: var(--mh-text-muted);
+}
+
+.mh-spell-launcher__empty {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--mh-text-muted);
+}
+
+.mh-spell-launcher__btn {
+  width: 100%;
+  justify-content: center;
+  height: 2.375rem;
+  font-size: 0.8125rem;
+}
+
+.mh-spell-modal-backdrop {
+  z-index: 65;
+}
+
+.mh-spell-modal {
+  width: 100%;
+  max-width: 54rem;
+  max-height: 85vh;
+  background-color: var(--mh-bg-card);
+  border: 1px solid var(--mh-gold);
+  border-radius: 0.625rem;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(214, 171, 97, 0.18);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mh-spell-modal__header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--mh-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mh-spell-modal__eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--mh-gold);
+  text-transform: uppercase;
+}
+
+.mh-spell-modal__title {
+  margin: 0;
+  font-family: var(--mh-font-display);
+  font-size: 1.625rem;
+  font-weight: 500;
+  color: var(--mh-text-primary);
+}
+
+.mh-spell-modal__header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mh-spell-modal__pill {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-gold);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mh-spell-modal__body {
+  padding: 1.25rem 1.5rem 1.5rem;
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 1.25rem;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.mh-spell-modal__browser {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+}
+
+.mh-spell-modal__search {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 0.875rem;
+  box-sizing: border-box;
+}
+
+.mh-spell-modal__search:focus {
+  border-color: var(--mh-gold);
+  outline: none;
+}
+
+.mh-spell-modal__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid var(--mh-border);
+}
+
+.mh-spell-modal__tab {
+  padding: 0.3125rem 0.6875rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mh-spell-modal__tab:hover,
+.mh-spell-modal__tab--active {
+  border-color: var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-gold);
+}
+
+.mh-spell-modal__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+  max-height: 22rem;
+  padding-right: 0.25rem;
+}
+
+.mh-spell-modal__group-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mh-text-muted);
+}
+
+.mh-spell-modal__empty {
+  margin: 1rem 0;
+  font-size: 0.8125rem;
+  color: var(--mh-text-muted);
+}
+
+.mh-spell-modal__sidebar {
+  padding: 1rem 1.125rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-recessed);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mh-spell-modal__tip-eyebrow {
+  margin: 0 0 0.375rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--mh-gold);
+  text-transform: uppercase;
+}
+
+.mh-spell-modal__tip-name {
+  margin: 0 0 0.25rem;
+  font-family: var(--mh-font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--mh-text-primary);
+}
+
+.mh-spell-modal__tip-meta {
+  margin: 0 0 0.625rem;
+  font-size: 0.75rem;
+  color: var(--mh-text-muted);
+}
+
+.mh-spell-modal__tip-desc {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--mh-text-primary);
+}
+
+.mh-spell-modal__counts {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--mh-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.mh-spell-modal__count-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  color: var(--mh-text-muted);
+}
+
+.mh-spell-modal__count-row strong {
+  color: var(--mh-gold);
+}
+
+.mh-spell-modal__done {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 760px) {
+  .mh-spell-modal__body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+}
