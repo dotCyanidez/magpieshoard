@@ -24,6 +24,11 @@ import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
 
 type Listener = () => void;
 
+export type AbilityGenerationMode = 'standard' | 'point-buy' | 'manual';
+
+const MANUAL_MIN_SCORE = 3;
+const MANUAL_MAX_SCORE = 18;
+
 const STANDARD_ARRAY_SCORES: Readonly<Record<AbilityKey, number>> = {
   STR: 15,
   DEX: 14,
@@ -59,6 +64,7 @@ export interface BuilderSnapshot {
   characterName: string;
   story: StoryDto;
   canContinueFromBackground: boolean;
+  abilityMode: AbilityGenerationMode;
   abilityScores: Record<AbilityKey, AbilityScoreInput>;
   derivedAbilities: Record<AbilityKey, DerivedAbilityScore>;
   pointsSpent: number;
@@ -101,6 +107,7 @@ export class BuilderViewModel {
   public characterName = '';
   public story: StoryDto = { ...DEFAULT_STORY };
 
+  public abilityMode: AbilityGenerationMode = 'point-buy';
   public abilityScores: Record<AbilityKey, AbilityScoreInput> = createDefaultAbilityScores();
 
   public isLoading = false;
@@ -146,14 +153,22 @@ export class BuilderViewModel {
   }
 
   public get pointsSpent(): number {
+    if (this.abilityMode === 'manual') return 0;
     return calculatePointBuySpent(ABILITY_KEYS.map((key) => this.abilityScores[key]));
   }
 
   public get pointsRemaining(): number {
+    if (this.abilityMode === 'manual') return 0;
     return calculatePointBuyRemaining(ABILITY_KEYS.map((key) => this.abilityScores[key]));
   }
 
   public get canContinueFromAbilities(): boolean {
+    if (this.abilityMode === 'manual') {
+      return ABILITY_KEYS.every((key) => {
+        const score = this.abilityScores[key].baseScore;
+        return Number.isInteger(score) && score >= MANUAL_MIN_SCORE && score <= MANUAL_MAX_SCORE;
+      });
+    }
     return validatePointBuy(ABILITY_KEYS.map((key) => this.abilityScores[key])).valid;
   }
 
@@ -190,6 +205,7 @@ export class BuilderViewModel {
       characterName: this.characterName,
       story: { ...this.story },
       canContinueFromBackground: this.canContinueFromBackground,
+      abilityMode: this.abilityMode,
       abilityScores: abilityScoresCopy,
       derivedAbilities: this.derivedAbilities,
       pointsSpent: this.pointsSpent,
@@ -278,9 +294,26 @@ export class BuilderViewModel {
     this.notify();
   }
 
+  public setAbilityMode(mode: AbilityGenerationMode): void {
+    this.abilityMode = mode;
+    if (mode === 'standard') {
+      this.applyStandardArray();
+      return;
+    }
+    if (mode === 'point-buy') {
+      this.resetAbilities();
+      return;
+    }
+    this.notify();
+  }
+
   public incrementAbility(ability: AbilityKey): void {
     const current = this.abilityScores[ability];
-    if (!canIncrementBaseScore(current.baseScore, this.pointsRemaining)) {
+    const allowed =
+      this.abilityMode === 'manual'
+        ? current.baseScore < MANUAL_MAX_SCORE
+        : canIncrementBaseScore(current.baseScore, this.pointsRemaining);
+    if (!allowed) {
       return;
     }
     this.abilityScores = {
@@ -292,7 +325,11 @@ export class BuilderViewModel {
 
   public decrementAbility(ability: AbilityKey): void {
     const current = this.abilityScores[ability];
-    if (!canDecrementBaseScore(current.baseScore)) {
+    const allowed =
+      this.abilityMode === 'manual'
+        ? current.baseScore > MANUAL_MIN_SCORE
+        : canDecrementBaseScore(current.baseScore);
+    if (!allowed) {
       return;
     }
     this.abilityScores = {

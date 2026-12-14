@@ -122,17 +122,17 @@ export function App() {
           path="/builder/abilities"
           element={
             <AbilitiesView
+              abilityMode={builderState.abilityMode}
               derivedAbilities={builderState.derivedAbilities}
               pointsRemaining={builderState.pointsRemaining}
               canContinue={builderState.canContinueFromAbilities}
               selectedClass={builderState.selectedClass}
               selectedBackground={builderState.selectedBackground}
+              onSetAbilityMode={(mode) => builderVm.setAbilityMode(mode)}
               onIncrement={(ability) => builderVm.incrementAbility(ability)}
               onDecrement={(ability) => builderVm.decrementAbility(ability)}
               onSetOtherModifier={(ability, val) => builderVm.setAbilityOtherModifier(ability, val)}
               onSetOverrideScore={(ability, val) => builderVm.setAbilityOverrideScore(ability, val)}
-              onApplyStandardArray={() => builderVm.applyStandardArray()}
-              onResetAbilities={() => builderVm.resetAbilities()}
             />
           }
         />

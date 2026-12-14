@@ -200,4 +200,18 @@ describe('BuilderViewModel — Step IV: Point Buy Abilities & Derived Breakdown'
     expect(vm.derivedAbilities.STR.totalScore).toBe(10);
     expect(vm.derivedAbilities.CON.totalScore).toBe(9);
   });
+
+  it('allows stepping base scores freely between 3 and 18 without 27-point cap in manual mode', () => {
+    const vm = new BuilderViewModel(createMockRulesModel());
+    vm.setAbilityMode('manual');
+
+    for (let i = 0; i < 12; i++) vm.incrementAbility('STR');
+    for (let i = 0; i < 12; i++) vm.incrementAbility('CON');
+    for (let i = 0; i < 10; i++) vm.decrementAbility('INT');
+
+    expect(vm.abilityScores.STR.baseScore).toBe(18);
+    expect(vm.abilityScores.CON.baseScore).toBe(18);
+    expect(vm.abilityScores.INT.baseScore).toBe(3);
+    expect(vm.canContinueFromAbilities).toBe(true);
+  });
 });

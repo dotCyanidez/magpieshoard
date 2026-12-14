@@ -10,53 +10,43 @@ import {
 } from '@magpies-hoard/domain';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { AbilityGenerationMode } from '../../../viewmodels/builderViewModel';
 import { AbilityStepper } from '../../components/AbilityStepper';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 
-type AbilityMode = 'standard' | 'point-buy' | 'manual';
-
 export interface AbilitiesViewProps {
+  abilityMode: AbilityGenerationMode;
   derivedAbilities: Record<AbilityKey, DerivedAbilityScore>;
   pointsRemaining: number;
   canContinue: boolean;
   selectedClass: ClassDto | null;
   selectedBackground: BackgroundDto | null;
+  onSetAbilityMode: (mode: AbilityGenerationMode) => void;
   onIncrement: (ability: AbilityKey) => void;
   onDecrement: (ability: AbilityKey) => void;
   onSetOtherModifier: (ability: AbilityKey, value: number) => void;
   onSetOverrideScore: (ability: AbilityKey, value: number | null) => void;
-  onApplyStandardArray: () => void;
-  onResetAbilities: () => void;
 }
 
 export function AbilitiesView({
+  abilityMode,
   derivedAbilities,
   pointsRemaining,
   canContinue,
   selectedClass,
   selectedBackground,
+  onSetAbilityMode,
   onIncrement,
   onDecrement,
   onSetOtherModifier,
   onSetOverrideScore,
-  onApplyStandardArray,
-  onResetAbilities,
 }: AbilitiesViewProps) {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<AbilityMode>('point-buy');
   const [showCalcHelp, setShowCalcHelp] = useState(false);
 
   const keyStats = new Set<AbilityKey>(selectedClass?.keyStats ?? []);
   const bonusSourceLabel = selectedBackground?.name ?? null;
-
-  const handleSelectMode = (nextMode: AbilityMode) => {
-    setMode(nextMode);
-    if (nextMode === 'standard') {
-      onApplyStandardArray();
-    } else if (nextMode === 'point-buy') {
-      onResetAbilities();
-    }
-  };
+  const isManual = abilityMode === 'manual';
 
   return (
     <div className="mh-builder">
@@ -83,37 +73,39 @@ export function AbilitiesView({
             <button
               type="button"
               role="tab"
-              aria-selected={mode === 'standard'}
+              aria-selected={abilityMode === 'standard'}
               className={
-                mode === 'standard'
+                abilityMode === 'standard'
                   ? 'mh-abilities-tab mh-abilities-tab--active'
                   : 'mh-abilities-tab'
               }
-              onClick={() => handleSelectMode('standard')}
+              onClick={() => onSetAbilityMode('standard')}
             >
               Standard Array
             </button>
             <button
               type="button"
               role="tab"
-              aria-selected={mode === 'point-buy'}
+              aria-selected={abilityMode === 'point-buy'}
               className={
-                mode === 'point-buy'
+                abilityMode === 'point-buy'
                   ? 'mh-abilities-tab mh-abilities-tab--active'
                   : 'mh-abilities-tab'
               }
-              onClick={() => handleSelectMode('point-buy')}
+              onClick={() => onSetAbilityMode('point-buy')}
             >
               Point Buy ({POINT_BUY_BUDGET})
             </button>
             <button
               type="button"
               role="tab"
-              aria-selected={mode === 'manual'}
+              aria-selected={abilityMode === 'manual'}
               className={
-                mode === 'manual' ? 'mh-abilities-tab mh-abilities-tab--active' : 'mh-abilities-tab'
+                abilityMode === 'manual'
+                  ? 'mh-abilities-tab mh-abilities-tab--active'
+                  : 'mh-abilities-tab'
               }
-              onClick={() => handleSelectMode('manual')}
+              onClick={() => onSetAbilityMode('manual')}
             >
               Manual / Physical
             </button>
@@ -121,7 +113,9 @@ export function AbilitiesView({
 
           <div className="mh-abilities-meta">
             <span className="mh-abilities-budget">
-              Points Remaining: {pointsRemaining} / {POINT_BUY_BUDGET}
+              {isManual
+                ? 'Physical Dice Mode (Base 3–18)'
+                : `Points Remaining: ${pointsRemaining} / ${POINT_BUY_BUDGET}`}
             </span>
             <span className="mh-abilities-sep" aria-hidden="true">
               |
@@ -144,9 +138,9 @@ export function AbilitiesView({
               14 = 7 · 15 = 9 (27 points total).
             </p>
             <p>
-              <strong>Modifier Formula:</strong> <code>floor((Total Score − 10) / 2)</code>. Setting{' '}
-              <strong>Override Score</strong> replaces Base + Bonus + Other Modifier (great for
-              scores rolled with physical dice at your table).
+              <strong>Modifier Formula:</strong> <code>floor((Total Score − 10) / 2)</code>. Switch
+              to <strong>Manual / Physical</strong> to step base scores freely (3–18) for physical
+              dice results, or use <strong>Override Score</strong> to set any final total (1–30).
             </p>
           </div>
         )}
@@ -159,8 +153,14 @@ export function AbilitiesView({
                 key={key}
                 derived={derived}
                 isKeyStat={keyStats.has(key)}
-                canIncrement={canIncrementBaseScore(derived.baseScore, pointsRemaining)}
-                canDecrement={canDecrementBaseScore(derived.baseScore)}
+                canIncrement={
+                  isManual
+                    ? derived.baseScore < 18
+                    : canIncrementBaseScore(derived.baseScore, pointsRemaining)
+                }
+                canDecrement={
+                  isManual ? derived.baseScore > 3 : canDecrementBaseScore(derived.baseScore)
+                }
                 bonusSourceLabel={bonusSourceLabel}
                 onIncrement={() => onIncrement(key)}
                 onDecrement={() => onDecrement(key)}
