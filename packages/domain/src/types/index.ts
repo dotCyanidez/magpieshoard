@@ -149,6 +149,8 @@ export interface ClassDto {
   hitDie: 6 | 8 | 10 | 12;
   keyStats: readonly AbilityKey[];
   savingThrowProficiencies: readonly AbilityKey[];
+  weaponProficiencies?: string[];
+  armorTraining?: string[];
   spellcastingAbility: 'INT' | 'WIS' | 'CHA' | null;
   spellSlotRecovery: 'long_rest' | 'short_rest' | 'none';
   spellcastingProgression?: SpellcastingProgression;
@@ -246,6 +248,8 @@ export interface ItemPropertiesDto {
   tooltip?: string;
 }
 
+export type WeaponCategory = 'simple' | 'martial';
+
 export interface ItemDto {
   id: string;
   name: string;
@@ -261,6 +265,9 @@ export interface ItemDto {
   damageDice?: string;
   damageType?: string;
   mastery?: string;
+  weaponCategory?: WeaponCategory;
+  weaponProperties?: string[];
+  rangeDisplay?: string;
 }
 
 export interface InventoryEntry {
@@ -295,6 +302,23 @@ export interface BackgroundDto {
   abilityBonusOptions: readonly AbilityKey[];
   skillProficiencies: string[];
   choices: RulesChoiceGroupDto[];
+}
+
+export interface CreateHomebrewRequest {
+  type: HomebrewType;
+  name: string;
+  shortDescription?: string;
+  description: string;
+  templateSourceId?: string | null;
+  payload: Record<string, unknown>;
+}
+
+export interface HomebrewEntryDto extends CreateHomebrewRequest {
+  id: string;
+  ownerUserId: string;
+  source: 'homebrew';
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface EquipmentEntry {
@@ -520,6 +544,82 @@ export interface ClassifiedActionFeaturesDto {
   actions: RulesFeatureDto[];
   bonusActions: RulesFeatureDto[];
 }
+
+export type GlossaryCategory = 'property' | 'damage' | 'skill' | 'condition' | 'rule' | 'mastery';
+
+export interface GlossaryStatDto {
+  label: string;
+  value: string;
+}
+
+export interface GlossaryCollapsibleDto {
+  title: string;
+  summary: string;
+  content: string;
+}
+
+export interface GlossaryEntryDto {
+  id: string;
+  name: string;
+  category: GlossaryCategory;
+  subtitle: string;
+  stats: GlossaryStatDto[];
+  summary: string;
+  description: string;
+  collapsibles?: GlossaryCollapsibleDto[];
+  relatedTerms?: string[];
+  source: RuleSource;
+}
+
+export type RulesLens = 'live' | 'builder' | 'campaign' | 'archive';
+
+export type CodexCategory =
+  'Properties' | 'Damage' | 'Spells' | 'Features' | 'Rules' | 'Classes' | 'Species' | 'Backgrounds';
+
+export type ProficiencyGroup = 'Weapons' | 'Armor' | 'Skills' | 'Saving Throws' | 'Languages';
+
+export interface ProficiencyChipDto {
+  id: string;
+  label: string;
+  group: ProficiencyGroup;
+  targetEntryId: string;
+}
+
+export interface CodexWeaponPropertyLinkDto {
+  label: string;
+  entryId: string | null;
+}
+
+export interface CodexWeaponRowDto {
+  id: string;
+  name: string;
+  damageType: string;
+  damageTypeEntryId: string | null;
+  properties: CodexWeaponPropertyLinkDto[];
+}
+
+export interface CodexArticleDto {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: CodexCategory | 'Proficiency';
+  tag: string;
+  stats: GlossaryStatDto[];
+  description: string;
+  weaponRows?: CodexWeaponRowDto[];
+  collapsibles: GlossaryCollapsibleDto[];
+  relatedTerms?: string[];
+}
+
+export interface ArchiveCategoryCardDto {
+  id: string;
+  num: string;
+  title: string;
+  description: string;
+  targetCategory: CodexCategory | 'All';
+  firstEntryId: string | null;
+}
+
 export interface ApiErrorResponse {
   error: string;
   message?: string;

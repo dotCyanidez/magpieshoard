@@ -1,6 +1,9 @@
 import type {
   BackgroundDto,
   ClassDto,
+  FeatDto,
+  GlossaryCategory,
+  GlossaryEntryDto,
   ItemCategory,
   ItemDto,
   SpeciesDto,
@@ -14,6 +17,8 @@ export interface IRulesModel {
   getSpells(classId?: string, level?: number): Promise<SpellDto[]>;
   getBackgrounds(): Promise<BackgroundDto[]>;
   getItems?(category?: ItemCategory): Promise<ItemDto[]>;
+  getFeats?(): Promise<FeatDto[]>;
+  getGlossary?(category?: GlossaryCategory): Promise<GlossaryEntryDto[]>;
 }
 
 export class RulesModel implements IRulesModel {
@@ -46,5 +51,14 @@ export class RulesModel implements IRulesModel {
   public async getItems(category?: ItemCategory): Promise<ItemDto[]> {
     const query = category ? `?category=${encodeURIComponent(category)}` : '';
     return this.apiClient.get<ItemDto[]>(`/api/rules/items${query}`);
+  }
+
+  public async getFeats(): Promise<FeatDto[]> {
+    return this.apiClient.get<FeatDto[]>('/api/rules/feats');
+  }
+
+  public async getGlossary(category?: GlossaryCategory): Promise<GlossaryEntryDto[]> {
+    const query = category ? `?category=${encodeURIComponent(category)}` : '';
+    return this.apiClient.get<GlossaryEntryDto[]>(`/api/rules/glossary${query}`);
   }
 }

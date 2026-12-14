@@ -1,4 +1,4 @@
-import type { ItemCategory } from '@magpies-hoard/domain';
+import type { GlossaryCategory, ItemCategory } from '@magpies-hoard/domain';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { HttpError } from '../middleware/errorHandler.js';
 import type { IRulesService } from '../services/rulesService.js';
@@ -10,6 +10,15 @@ const VALID_ITEM_CATEGORIES = new Set<ItemCategory>([
   'gear',
   'pack',
   'tool',
+]);
+
+const VALID_GLOSSARY_CATEGORIES = new Set<GlossaryCategory>([
+  'property',
+  'damage',
+  'skill',
+  'condition',
+  'rule',
+  'mastery',
 ]);
 
 export class RulesController {
@@ -25,6 +34,7 @@ export class RulesController {
     this.router.get('/backgrounds', this.listBackgrounds);
     this.router.get('/items', this.listItems);
     this.router.get('/feats', this.listFeats);
+    this.router.get('/glossary', this.listGlossary);
     this.router.get('/reference', this.getReference);
   }
 
@@ -104,6 +114,26 @@ export class RulesController {
   ): Promise<void> => {
     try {
       res.status(200).json(await this.rulesService.listFeats());
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  private readonly listGlossary = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const rawCategory = typeof req.query.category === 'string' ? req.query.category : undefined;
+      if (
+        rawCategory !== undefined &&
+        !VALID_GLOSSARY_CATEGORIES.has(rawCategory as GlossaryCategory)
+      ) {
+        throw new HttpError(400, `Invalid glossary category: ${rawCategory}`);
+      }
+      const category = rawCategory as GlossaryCategory | undefined;
+      res.status(200).json(await this.rulesService.listGlossary({ category }));
     } catch (err) {
       next(err);
     }

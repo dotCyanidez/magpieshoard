@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Golden d20 Emblem">
+<path id="Vector" d="M32 4L58 19V45L32 60L6 45V19L32 4Z" stroke-width="2" stroke="#D6AB61"/>
+<path id="Vector_2" d="M32 12L50 42H14L32 12Z" stroke-width="1.5" stroke="#D6AB61"/>
+<path id="Vector_3" d="M32 4V12" stroke-width="1.5" stroke="#D6AB61"/>
+<path id="Vector_4" d="M58 19L50 42" stroke-width="1.5" stroke="#D6AB61"/>
+<path id="Vector_5" d="M6 19L14 42" stroke-width="1.5" stroke="#D6AB61"/>
+<path id="Vector_6" d="M32 60L50 42" stroke-width="1.5" stroke="#D6AB61"/>
+<path id="Vector_7" d="M32 60L14 42" stroke-width="1.5" stroke="#D6AB61"/>
+<path id="Vector_8" d="M6 19L32 12" stroke-width="1.5" stroke="#D6AB61"/>
+<path id="Vector_9" d="M58 19L32 12" stroke-width="1.5" stroke="#D6AB61"/>
+</g>
+</svg>

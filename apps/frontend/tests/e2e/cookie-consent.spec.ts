@@ -202,7 +202,9 @@ test.describe('Spec 003 â€” Cookie Consent Popup & Login Persistence Gate (1280Ã
 
     // Navigating to /rules MUST NOT reopen the modal
     await page.goto('/rules');
-    await expect(page.getByRole('heading', { level: 1, name: 'Rules', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Rules Archive', exact: true }),
+    ).toBeVisible();
     await expect(page.getByTestId('cookie-consent-modal')).toHaveCount(0);
   });
 
@@ -243,11 +245,15 @@ test.describe('Spec 003 â€” Cookie Consent Popup & Login Persistence Gate (1280Ã
 
     // Does not reappear on route change or reload in the same session
     await page.goto('/rules');
-    await expect(page.getByRole('heading', { level: 1, name: 'Rules', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Rules Archive', exact: true }),
+    ).toBeVisible();
     await expect(page.getByTestId('cookie-consent-modal')).toHaveCount(0);
 
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: 'Rules', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Rules Archive', exact: true }),
+    ).toBeVisible();
     await expect(page.getByTestId('cookie-consent-modal')).toHaveCount(0);
     expect(await context.cookies()).toEqual([]);
 

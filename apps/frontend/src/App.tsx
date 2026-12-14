@@ -1,15 +1,22 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthViewModel } from './viewmodels/authViewModel';
+import { useBackgroundCreatorViewModel } from './viewmodels/backgroundCreatorViewModel';
 import { useBuilderViewModel } from './viewmodels/builderViewModel';
 import { useCharacterSheetViewModel } from './viewmodels/characterSheetViewModel';
 import {
   COOKIE_CONSENT_LOCAL_KEY,
   useCookieConsentViewModel,
 } from './viewmodels/cookieConsentViewModel';
+import { useClassCreatorViewModel } from './viewmodels/classCreatorViewModel';
+import { useFeatCreatorViewModel } from './viewmodels/featCreatorViewModel';
 import { useGuidedTourViewModel } from './viewmodels/guidedTourViewModel';
+import { useHomebrewViewModel } from './viewmodels/homebrewViewModel';
+import { useItemCreatorViewModel } from './viewmodels/itemCreatorViewModel';
 import { useRosterViewModel } from './viewmodels/rosterViewModel';
 import { useRulesViewModel } from './viewmodels/rulesViewModel';
+import { useSpeciesCreatorViewModel } from './viewmodels/speciesCreatorViewModel';
+import { useSubclassCreatorViewModel } from './viewmodels/subclassCreatorViewModel';
 import { Footer } from './views/components/Footer';
 import { GlobalNav } from './views/components/GlobalNav';
 import { GuidedTourOverlay } from './views/components/GuidedTourOverlay';
@@ -18,7 +25,6 @@ import { CookieConsentModal } from './views/modals/CookieConsentModal';
 import { ResumeDraftModal } from './views/modals/ResumeDraftModal';
 import { HomePage } from './views/pages/HomePage';
 import { MyCharactersPage } from './views/pages/MyCharactersPage';
-import { RulesPage } from './views/pages/RulesPage';
 import { AbilitiesView } from './views/pages/builder/AbilitiesView';
 import { BackgroundView } from './views/pages/builder/BackgroundView';
 import { ClassDetailView } from './views/pages/builder/ClassDetailView';
@@ -27,6 +33,26 @@ import { EquipmentView } from './views/pages/builder/EquipmentView';
 import { SpeciesDetailView } from './views/pages/builder/SpeciesDetailView';
 import { SpeciesGridView } from './views/pages/builder/SpeciesGridView';
 import { SummaryView } from './views/pages/builder/SummaryView';
+import { AddBackgroundFeaturePage } from './views/pages/homebrew/AddBackgroundFeaturePage';
+import { AddClassFeaturePage } from './views/pages/homebrew/AddClassFeaturePage';
+import { AddSpeciesTraitPage } from './views/pages/homebrew/AddSpeciesTraitPage';
+import { AddSubclassFeaturePage } from './views/pages/homebrew/AddSubclassFeaturePage';
+import { BackgroundCreatorPage } from './views/pages/homebrew/BackgroundCreatorPage';
+import { BackgroundOverviewPage } from './views/pages/homebrew/BackgroundOverviewPage';
+import { ClassCreatorPage } from './views/pages/homebrew/ClassCreatorPage';
+import { ClassOverviewPage } from './views/pages/homebrew/ClassOverviewPage';
+import { FeatCreatorPage } from './views/pages/homebrew/FeatCreatorPage';
+import { FeatOverviewPage } from './views/pages/homebrew/FeatOverviewPage';
+import { HomebrewDetailPage } from './views/pages/homebrew/HomebrewDetailPage';
+import { HomebrewHubPage } from './views/pages/homebrew/HomebrewHubPage';
+import { ItemCreatorPage } from './views/pages/homebrew/ItemCreatorPage';
+import { ItemOverviewPage } from './views/pages/homebrew/ItemOverviewPage';
+import { MyHomebrewPage } from './views/pages/homebrew/MyHomebrewPage';
+import { SpeciesCreatorPage } from './views/pages/homebrew/SpeciesCreatorPage';
+import { SpeciesOverviewPage } from './views/pages/homebrew/SpeciesOverviewPage';
+import { SubclassCreatorPage } from './views/pages/homebrew/SubclassCreatorPage';
+import { SubclassOverviewPage } from './views/pages/homebrew/SubclassOverviewPage';
+import { RulesPage } from './views/pages/rules/RulesPage';
 import { LiveSheetPage } from './views/pages/sheet/LiveSheetPage';
 
 function PlaceholderRoute({ title }: { title: string }) {
@@ -46,6 +72,56 @@ function AppRoutes() {
   const { vm: cookieVm, state: cookieState } = useCookieConsentViewModel();
   const { vm: authVm, state: authState } = useAuthViewModel();
   const { vm: builderVm, state: builderState } = useBuilderViewModel();
+  const { vm: homebrewVm, state: homebrewState } = useHomebrewViewModel();
+  const { vm: speciesCreatorVm, state: speciesCreatorState } = useSpeciesCreatorViewModel();
+  const { vm: classCreatorVm, state: classCreatorState } = useClassCreatorViewModel();
+  const { vm: subclassCreatorVm, state: subclassCreatorState } = useSubclassCreatorViewModel();
+  const { vm: backgroundCreatorVm, state: backgroundCreatorState } =
+    useBackgroundCreatorViewModel();
+  const { vm: itemCreatorVm, state: itemCreatorState } = useItemCreatorViewModel();
+  const { vm: featCreatorVm, state: featCreatorState } = useFeatCreatorViewModel();
+  const handleLoadHomebrew = useCallback(() => {
+    void homebrewVm.loadHomebrew();
+  }, [homebrewVm]);
+  const handleStartNewSpeciesTrait = useCallback(() => {
+    speciesCreatorVm.startNewTrait();
+  }, [speciesCreatorVm]);
+  const handleStartEditSpeciesTrait = useCallback(
+    (traitId: string) => {
+      speciesCreatorVm.startEditTrait(traitId);
+    },
+    [speciesCreatorVm],
+  );
+  const handleStartNewClassFeature = useCallback(() => {
+    classCreatorVm.startNewFeature();
+  }, [classCreatorVm]);
+  const handleStartEditClassFeature = useCallback(
+    (featureId: string) => {
+      classCreatorVm.startEditFeature(featureId);
+    },
+    [classCreatorVm],
+  );
+  const handleStartNewSubclassFeature = useCallback(
+    (defaultLevel?: number) => {
+      subclassCreatorVm.startNewFeature(defaultLevel);
+    },
+    [subclassCreatorVm],
+  );
+  const handleStartEditSubclassFeature = useCallback(
+    (featureId: string) => {
+      subclassCreatorVm.startEditFeature(featureId);
+    },
+    [subclassCreatorVm],
+  );
+  const handleStartNewBackgroundFeature = useCallback(() => {
+    backgroundCreatorVm.startNewFeature();
+  }, [backgroundCreatorVm]);
+  const handleStartEditBackgroundFeature = useCallback(
+    (featureId: string) => {
+      backgroundCreatorVm.startEditFeature(featureId);
+    },
+    [backgroundCreatorVm],
+  );
   const { vm: rosterVm, state: rosterState } = useRosterViewModel();
   const { vm: rulesVm, state: rulesState } = useRulesViewModel();
   const { vm: sheetVm, state: sheetState } = useCharacterSheetViewModel();
@@ -96,8 +172,29 @@ function AppRoutes() {
       rosterVm.reset();
       sheetVm.reset();
       builderVm.clearEditingCharacter();
+      homebrewVm.reset();
+      speciesCreatorVm.reset();
+      classCreatorVm.reset();
+      subclassCreatorVm.reset();
+      backgroundCreatorVm.reset();
+      itemCreatorVm.reset();
+      featCreatorVm.reset();
     });
-  }, [authVm, rosterVm, sheetVm, builderVm]);
+  }, [
+    authVm,
+    rosterVm,
+    sheetVm,
+    builderVm,
+    homebrewVm,
+    speciesCreatorVm,
+    classCreatorVm,
+    subclassCreatorVm,
+    backgroundCreatorVm,
+    itemCreatorVm,
+    featCreatorVm,
+  ]);
+
+  const handleGetHomebrewById = useCallback((id: string) => homebrewVm.getById(id), [homebrewVm]);
 
   const handleAcceptCookies = useCallback(() => {
     cookieVm.accept();
@@ -112,8 +209,28 @@ function AppRoutes() {
     sheetVm.reset();
     builderVm.clearEditingCharacter();
     builderVm.clearPendingAutoSave();
+    homebrewVm.reset();
+    speciesCreatorVm.reset();
+    classCreatorVm.reset();
+    subclassCreatorVm.reset();
+    backgroundCreatorVm.reset();
+    itemCreatorVm.reset();
+    featCreatorVm.reset();
     void authVm.revokeSessionForDeclinedCookies();
-  }, [cookieVm, authVm, rosterVm, sheetVm, builderVm]);
+  }, [
+    cookieVm,
+    authVm,
+    rosterVm,
+    sheetVm,
+    builderVm,
+    homebrewVm,
+    speciesCreatorVm,
+    classCreatorVm,
+    subclassCreatorVm,
+    backgroundCreatorVm,
+    itemCreatorVm,
+    featCreatorVm,
+  ]);
 
   const handleCloseCookieSettings = useCallback(() => {
     cookieVm.closeSettings();
@@ -134,11 +251,116 @@ function AppRoutes() {
         sheetVm.reset();
         builderVm.clearEditingCharacter();
         builderVm.clearPendingAutoSave();
+        homebrewVm.reset();
+        speciesCreatorVm.reset();
+        classCreatorVm.reset();
+        subclassCreatorVm.reset();
+        backgroundCreatorVm.reset();
+        itemCreatorVm.reset();
+        featCreatorVm.reset();
       }
     };
     window.addEventListener('storage', handleStorageChange);
     return () => window.removeEventListener('storage', handleStorageChange);
-  }, [cookieVm, authVm, rosterVm, sheetVm, builderVm]);
+  }, [
+    cookieVm,
+    authVm,
+    rosterVm,
+    sheetVm,
+    builderVm,
+    homebrewVm,
+    speciesCreatorVm,
+    classCreatorVm,
+    subclassCreatorVm,
+    backgroundCreatorVm,
+    itemCreatorVm,
+    featCreatorVm,
+  ]);
+
+  // Reload Homebrew Vault automatically once the user signs in (clears any logged-out notice)
+  useEffect(() => {
+    if (authState.user && location.pathname === '/homebrew') {
+      void homebrewVm.loadHomebrew();
+    }
+  }, [authState.user, location.pathname, homebrewVm]);
+
+  // Hydrate Homebrew creator ViewModels when opening ?edit=<id>, or clear edit mode at /homebrew/new
+  useEffect(() => {
+    if (location.pathname === '/homebrew/new') {
+      speciesCreatorVm.clearEditing();
+      classCreatorVm.clearEditing();
+      subclassCreatorVm.clearEditing();
+      backgroundCreatorVm.clearEditing();
+      itemCreatorVm.clearEditing();
+      featCreatorVm.clearEditing();
+      return;
+    }
+
+    const editId = new URLSearchParams(location.search).get('edit');
+    if (!editId) {
+      return;
+    }
+
+    const match = /^\/homebrew\/new\/(species|class|subclass|background|item|feat)$/.exec(
+      location.pathname,
+    );
+    if (!match) {
+      return;
+    }
+
+    const targetType = match[1];
+    let cancelled = false;
+    void homebrewVm.getById(editId).then((entry) => {
+      if (cancelled || !entry) {
+        return;
+      }
+      switch (targetType) {
+        case 'species':
+          speciesCreatorVm.loadForEdit(entry);
+          break;
+        case 'class':
+          classCreatorVm.loadForEdit(entry);
+          break;
+        case 'subclass':
+          subclassCreatorVm.loadForEdit(entry);
+          break;
+        case 'background':
+          backgroundCreatorVm.loadForEdit(entry);
+          break;
+        case 'item':
+          itemCreatorVm.loadForEdit(entry);
+          break;
+        case 'feat':
+          featCreatorVm.loadForEdit(entry);
+          break;
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    location.pathname,
+    location.search,
+    homebrewVm,
+    speciesCreatorVm,
+    classCreatorVm,
+    subclassCreatorVm,
+    backgroundCreatorVm,
+    itemCreatorVm,
+    featCreatorVm,
+  ]);
+
+  const saveHomebrewWithAuthGuard = async <T,>(
+    saveFn: () => Promise<T | null>,
+    getError: () => string | null,
+  ): Promise<T | null> => {
+    const result = await saveFn();
+    if (!result && /not authenticated|unauthorized|401/i.test(getError() ?? '')) {
+      authVm.openModal('login');
+    }
+    return result;
+  };
 
   useEffect(() => {
     const handleOpenGuide = () => {
@@ -419,8 +641,730 @@ function AppRoutes() {
               />
             }
           />
+          <Route
+            path="/homebrew"
+            element={
+              <MyHomebrewPage
+                items={homebrewState.items}
+                filteredItems={homebrewState.filteredItems}
+                typeCounts={homebrewState.typeCounts}
+                activeTypeFilter={homebrewState.activeTypeFilter}
+                searchQuery={homebrewState.searchQuery}
+                isLoading={homebrewState.isLoading}
+                deletingId={homebrewState.deletingId}
+                error={homebrewState.error}
+                authRequired={homebrewState.authRequired}
+                onLoadHomebrew={handleLoadHomebrew}
+                onOpenSignIn={() => authVm.openModal('login')}
+                onTypeFilterChange={(filter) => homebrewVm.setTypeFilter(filter)}
+                onSearchChange={(query) => homebrewVm.setSearchQuery(query)}
+                onDeleteHomebrew={(id) => homebrewVm.deleteHomebrew(id)}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new"
+            element={
+              <HomebrewHubPage
+                blueprints={homebrewState.blueprints}
+                selectedCreationType={homebrewState.selectedCreationType}
+                onSelectType={(type) => homebrewVm.selectCreationType(type)}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/species"
+            element={
+              <SpeciesCreatorPage
+                draft={speciesCreatorState.draft}
+                canContinueToOverview={speciesCreatorState.canContinueToOverview}
+                onUpdateIdentity={(partial) => speciesCreatorVm.updateIdentity(partial)}
+                onStartNewTrait={handleStartNewSpeciesTrait}
+                onStartEditTrait={handleStartEditSpeciesTrait}
+                onRemoveTrait={(id) => speciesCreatorVm.removeTrait(id)}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/species/traits/new"
+            element={
+              <AddSpeciesTraitPage
+                traitDraft={speciesCreatorState.traitDraft}
+                activeAttachmentModal={speciesCreatorState.activeAttachmentModal}
+                editingAttachment={speciesCreatorState.editingAttachment}
+                onStartNewTrait={handleStartNewSpeciesTrait}
+                onStartEditTrait={handleStartEditSpeciesTrait}
+                onUpdateTraitDraft={(partial) => speciesCreatorVm.updateTraitDraft(partial)}
+                onOpenAttachmentModal={(cat) => speciesCreatorVm.openAttachmentModal(cat)}
+                onOpenEditAttachmentModal={(cat, id) =>
+                  speciesCreatorVm.openEditAttachmentModal(cat, id)
+                }
+                onCloseAttachmentModal={() => speciesCreatorVm.closeAttachmentModal()}
+                onAddAttachment={(cat, label, detail, lv, actions, modCfg, spellCfg, creatureCfg) =>
+                  speciesCreatorVm.addAttachmentToDraft(
+                    cat,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onUpdateAttachment={(
+                  cat,
+                  id,
+                  label,
+                  detail,
+                  lv,
+                  actions,
+                  modCfg,
+                  spellCfg,
+                  creatureCfg,
+                ) =>
+                  speciesCreatorVm.updateAttachmentInDraft(
+                    cat,
+                    id,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onRemoveAttachment={(cat, id) =>
+                  speciesCreatorVm.removeAttachmentFromDraft(cat, id)
+                }
+                onSaveTrait={() => speciesCreatorVm.saveTraitDraft()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/species/traits/:traitId"
+            element={
+              <AddSpeciesTraitPage
+                traitDraft={speciesCreatorState.traitDraft}
+                activeAttachmentModal={speciesCreatorState.activeAttachmentModal}
+                editingAttachment={speciesCreatorState.editingAttachment}
+                onStartNewTrait={handleStartNewSpeciesTrait}
+                onStartEditTrait={handleStartEditSpeciesTrait}
+                onUpdateTraitDraft={(partial) => speciesCreatorVm.updateTraitDraft(partial)}
+                onOpenAttachmentModal={(cat) => speciesCreatorVm.openAttachmentModal(cat)}
+                onOpenEditAttachmentModal={(cat, id) =>
+                  speciesCreatorVm.openEditAttachmentModal(cat, id)
+                }
+                onCloseAttachmentModal={() => speciesCreatorVm.closeAttachmentModal()}
+                onAddAttachment={(cat, label, detail, lv, actions, modCfg, spellCfg, creatureCfg) =>
+                  speciesCreatorVm.addAttachmentToDraft(
+                    cat,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onUpdateAttachment={(
+                  cat,
+                  id,
+                  label,
+                  detail,
+                  lv,
+                  actions,
+                  modCfg,
+                  spellCfg,
+                  creatureCfg,
+                ) =>
+                  speciesCreatorVm.updateAttachmentInDraft(
+                    cat,
+                    id,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onRemoveAttachment={(cat, id) =>
+                  speciesCreatorVm.removeAttachmentFromDraft(cat, id)
+                }
+                onSaveTrait={() => speciesCreatorVm.saveTraitDraft()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/species/overview"
+            element={
+              <SpeciesOverviewPage
+                draft={speciesCreatorState.draft}
+                isSaving={speciesCreatorState.isSaving}
+                error={speciesCreatorState.error}
+                onSaveSpecies={() =>
+                  saveHomebrewWithAuthGuard(
+                    () => speciesCreatorVm.saveSpecies(),
+                    () => speciesCreatorVm.error,
+                  )
+                }
+                onResetDraft={() => speciesCreatorVm.reset()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/class"
+            element={
+              <ClassCreatorPage
+                draft={classCreatorState.draft}
+                canContinueToOverview={classCreatorState.canContinueToOverview}
+                isLevelScalingModalOpen={classCreatorState.isLevelScalingModalOpen}
+                onUpdateIdentity={(partial) => classCreatorVm.updateIdentity(partial)}
+                onStartNewFeature={handleStartNewClassFeature}
+                onStartEditFeature={handleStartEditClassFeature}
+                onRemoveFeature={(id) => classCreatorVm.removeFeature(id)}
+                onOpenLevelScalingModal={() => classCreatorVm.openLevelScalingModal()}
+                onCloseLevelScalingModal={() => classCreatorVm.closeLevelScalingModal()}
+                onSaveLevelScaling={(scaling) => classCreatorVm.saveLevelScaling(scaling)}
+                onSetUsePresetTemplate={(use) => classCreatorVm.setUsePresetTemplate(use)}
+                onApplyPresetTemplate={(name) => classCreatorVm.applyPresetTemplate(name)}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/class/features/new"
+            element={
+              <AddClassFeaturePage
+                featureDraft={classCreatorState.featureDraft}
+                activeAttachmentModal={classCreatorState.activeAttachmentModal}
+                editingAttachment={classCreatorState.editingAttachment}
+                onStartNewFeature={handleStartNewClassFeature}
+                onStartEditFeature={handleStartEditClassFeature}
+                onUpdateFeatureDraft={(partial) => classCreatorVm.updateFeatureDraft(partial)}
+                onOpenAttachmentModal={(cat) => classCreatorVm.openAttachmentModal(cat)}
+                onOpenEditAttachmentModal={(cat, id) =>
+                  classCreatorVm.openEditAttachmentModal(cat, id)
+                }
+                onCloseAttachmentModal={() => classCreatorVm.closeAttachmentModal()}
+                onAddAttachment={(cat, label, detail, lv, actions, modCfg, spellCfg, creatureCfg) =>
+                  classCreatorVm.addAttachmentToDraft(
+                    cat,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onUpdateAttachment={(
+                  cat,
+                  id,
+                  label,
+                  detail,
+                  lv,
+                  actions,
+                  modCfg,
+                  spellCfg,
+                  creatureCfg,
+                ) =>
+                  classCreatorVm.updateAttachmentInDraft(
+                    cat,
+                    id,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onRemoveAttachment={(cat, id) => classCreatorVm.removeAttachmentFromDraft(cat, id)}
+                onSaveFeature={() => classCreatorVm.saveFeatureDraft()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/class/features/:featureId"
+            element={
+              <AddClassFeaturePage
+                featureDraft={classCreatorState.featureDraft}
+                activeAttachmentModal={classCreatorState.activeAttachmentModal}
+                editingAttachment={classCreatorState.editingAttachment}
+                onStartNewFeature={handleStartNewClassFeature}
+                onStartEditFeature={handleStartEditClassFeature}
+                onUpdateFeatureDraft={(partial) => classCreatorVm.updateFeatureDraft(partial)}
+                onOpenAttachmentModal={(cat) => classCreatorVm.openAttachmentModal(cat)}
+                onOpenEditAttachmentModal={(cat, id) =>
+                  classCreatorVm.openEditAttachmentModal(cat, id)
+                }
+                onCloseAttachmentModal={() => classCreatorVm.closeAttachmentModal()}
+                onAddAttachment={(cat, label, detail, lv, actions, modCfg, spellCfg, creatureCfg) =>
+                  classCreatorVm.addAttachmentToDraft(
+                    cat,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onUpdateAttachment={(
+                  cat,
+                  id,
+                  label,
+                  detail,
+                  lv,
+                  actions,
+                  modCfg,
+                  spellCfg,
+                  creatureCfg,
+                ) =>
+                  classCreatorVm.updateAttachmentInDraft(
+                    cat,
+                    id,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onRemoveAttachment={(cat, id) => classCreatorVm.removeAttachmentFromDraft(cat, id)}
+                onSaveFeature={() => classCreatorVm.saveFeatureDraft()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/class/overview"
+            element={
+              <ClassOverviewPage
+                draft={classCreatorState.draft}
+                progressionTable={classCreatorVm.getProgressionTable()}
+                isSaving={classCreatorState.isSaving}
+                error={classCreatorState.error}
+                onSaveClass={() =>
+                  saveHomebrewWithAuthGuard(
+                    () => classCreatorVm.saveClass(),
+                    () => classCreatorVm.error,
+                  )
+                }
+                onResetDraft={() => classCreatorVm.reset()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/subclass"
+            element={
+              <SubclassCreatorPage
+                draft={subclassCreatorState.draft}
+                levelGaps={subclassCreatorState.levelGaps}
+                canContinueToOverview={subclassCreatorState.canContinueToOverview}
+                onUpdateIdentity={(partial) => subclassCreatorVm.updateIdentity(partial)}
+                onCopyFromTemplate={(name) => subclassCreatorVm.copyFromSubclassTemplate(name)}
+                onStartNewFeature={handleStartNewSubclassFeature}
+                onStartEditFeature={handleStartEditSubclassFeature}
+                onRemoveFeature={(id) => subclassCreatorVm.removeFeature(id)}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/subclass/features/new"
+            element={
+              <AddSubclassFeaturePage
+                featureDraft={subclassCreatorState.featureDraft}
+                activeAttachmentModal={subclassCreatorState.activeAttachmentModal}
+                editingAttachment={subclassCreatorState.editingAttachment}
+                onStartNewFeature={() => handleStartNewSubclassFeature()}
+                onStartEditFeature={handleStartEditSubclassFeature}
+                onUpdateFeatureDraft={(partial) => subclassCreatorVm.updateFeatureDraft(partial)}
+                onOpenAttachmentModal={(cat) => subclassCreatorVm.openAttachmentModal(cat)}
+                onOpenEditAttachmentModal={(cat, id) =>
+                  subclassCreatorVm.openEditAttachmentModal(cat, id)
+                }
+                onCloseAttachmentModal={() => subclassCreatorVm.closeAttachmentModal()}
+                onAddAttachment={(cat, label, detail, lv, actions, modCfg, spellCfg, creatureCfg) =>
+                  subclassCreatorVm.addAttachmentToDraft(
+                    cat,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onUpdateAttachment={(
+                  cat,
+                  id,
+                  label,
+                  detail,
+                  lv,
+                  actions,
+                  modCfg,
+                  spellCfg,
+                  creatureCfg,
+                ) =>
+                  subclassCreatorVm.updateAttachmentInDraft(
+                    cat,
+                    id,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onRemoveAttachment={(cat, id) =>
+                  subclassCreatorVm.removeAttachmentFromDraft(cat, id)
+                }
+                onSaveFeature={() => subclassCreatorVm.saveFeatureDraft()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/subclass/features/:featureId"
+            element={
+              <AddSubclassFeaturePage
+                featureDraft={subclassCreatorState.featureDraft}
+                activeAttachmentModal={subclassCreatorState.activeAttachmentModal}
+                editingAttachment={subclassCreatorState.editingAttachment}
+                onStartNewFeature={() => handleStartNewSubclassFeature()}
+                onStartEditFeature={handleStartEditSubclassFeature}
+                onUpdateFeatureDraft={(partial) => subclassCreatorVm.updateFeatureDraft(partial)}
+                onOpenAttachmentModal={(cat) => subclassCreatorVm.openAttachmentModal(cat)}
+                onOpenEditAttachmentModal={(cat, id) =>
+                  subclassCreatorVm.openEditAttachmentModal(cat, id)
+                }
+                onCloseAttachmentModal={() => subclassCreatorVm.closeAttachmentModal()}
+                onAddAttachment={(cat, label, detail, lv, actions, modCfg, spellCfg, creatureCfg) =>
+                  subclassCreatorVm.addAttachmentToDraft(
+                    cat,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onUpdateAttachment={(
+                  cat,
+                  id,
+                  label,
+                  detail,
+                  lv,
+                  actions,
+                  modCfg,
+                  spellCfg,
+                  creatureCfg,
+                ) =>
+                  subclassCreatorVm.updateAttachmentInDraft(
+                    cat,
+                    id,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onRemoveAttachment={(cat, id) =>
+                  subclassCreatorVm.removeAttachmentFromDraft(cat, id)
+                }
+                onSaveFeature={() => subclassCreatorVm.saveFeatureDraft()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/subclass/overview"
+            element={
+              <SubclassOverviewPage
+                draft={subclassCreatorState.draft}
+                levelGaps={subclassCreatorState.levelGaps}
+                isSaving={subclassCreatorState.isSaving}
+                error={subclassCreatorState.error}
+                onSaveSubclass={() =>
+                  saveHomebrewWithAuthGuard(
+                    () => subclassCreatorVm.saveSubclass(),
+                    () => subclassCreatorVm.error,
+                  )
+                }
+                onResetDraft={() => subclassCreatorVm.reset()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/background"
+            element={
+              <BackgroundCreatorPage
+                draft={backgroundCreatorState.draft}
+                canContinueToOverview={backgroundCreatorState.canContinueToOverview}
+                onUpdateIdentity={(partial) => backgroundCreatorVm.updateIdentity(partial)}
+                onAddAbilityBonus={(ability) => backgroundCreatorVm.addAbilityBonus(ability)}
+                onRemoveAbilityBonus={(ability) => backgroundCreatorVm.removeAbilityBonus(ability)}
+                onAddSkill={(skill) => backgroundCreatorVm.addSkill(skill)}
+                onRemoveSkill={(skill) => backgroundCreatorVm.removeSkill(skill)}
+                onStartNewFeature={handleStartNewBackgroundFeature}
+                onStartEditFeature={handleStartEditBackgroundFeature}
+                onRemoveFeature={(id) => backgroundCreatorVm.removeFeature(id)}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/background/features/new"
+            element={
+              <AddBackgroundFeaturePage
+                featureDraft={backgroundCreatorState.featureDraft}
+                activeAttachmentModal={backgroundCreatorState.activeAttachmentModal}
+                editingAttachment={backgroundCreatorState.editingAttachment}
+                onStartNewFeature={handleStartNewBackgroundFeature}
+                onStartEditFeature={handleStartEditBackgroundFeature}
+                onUpdateFeatureDraft={(partial) => backgroundCreatorVm.updateFeatureDraft(partial)}
+                onOpenAttachmentModal={(cat) => backgroundCreatorVm.openAttachmentModal(cat)}
+                onOpenEditAttachmentModal={(cat, id) =>
+                  backgroundCreatorVm.openEditAttachmentModal(cat, id)
+                }
+                onCloseAttachmentModal={() => backgroundCreatorVm.closeAttachmentModal()}
+                onAddAttachment={(cat, label, detail, actions, modCfg, spellCfg) =>
+                  backgroundCreatorVm.addAttachmentToDraft(
+                    cat,
+                    label,
+                    detail,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                  )
+                }
+                onUpdateAttachment={(cat, id, label, detail, actions, modCfg, spellCfg) =>
+                  backgroundCreatorVm.updateAttachmentInDraft(
+                    cat,
+                    id,
+                    label,
+                    detail,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                  )
+                }
+                onRemoveAttachment={(cat, id) =>
+                  backgroundCreatorVm.removeAttachmentFromDraft(cat, id)
+                }
+                onSaveFeature={() => backgroundCreatorVm.saveFeatureDraft()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/background/features/:featureId"
+            element={
+              <AddBackgroundFeaturePage
+                featureDraft={backgroundCreatorState.featureDraft}
+                activeAttachmentModal={backgroundCreatorState.activeAttachmentModal}
+                editingAttachment={backgroundCreatorState.editingAttachment}
+                onStartNewFeature={handleStartNewBackgroundFeature}
+                onStartEditFeature={handleStartEditBackgroundFeature}
+                onUpdateFeatureDraft={(partial) => backgroundCreatorVm.updateFeatureDraft(partial)}
+                onOpenAttachmentModal={(cat) => backgroundCreatorVm.openAttachmentModal(cat)}
+                onOpenEditAttachmentModal={(cat, id) =>
+                  backgroundCreatorVm.openEditAttachmentModal(cat, id)
+                }
+                onCloseAttachmentModal={() => backgroundCreatorVm.closeAttachmentModal()}
+                onAddAttachment={(cat, label, detail, actions, modCfg, spellCfg) =>
+                  backgroundCreatorVm.addAttachmentToDraft(
+                    cat,
+                    label,
+                    detail,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                  )
+                }
+                onUpdateAttachment={(cat, id, label, detail, actions, modCfg, spellCfg) =>
+                  backgroundCreatorVm.updateAttachmentInDraft(
+                    cat,
+                    id,
+                    label,
+                    detail,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                  )
+                }
+                onRemoveAttachment={(cat, id) =>
+                  backgroundCreatorVm.removeAttachmentFromDraft(cat, id)
+                }
+                onSaveFeature={() => backgroundCreatorVm.saveFeatureDraft()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/background/overview"
+            element={
+              <BackgroundOverviewPage
+                draft={backgroundCreatorState.draft}
+                isSaving={backgroundCreatorState.isSaving}
+                error={backgroundCreatorState.error}
+                onSaveBackground={() =>
+                  saveHomebrewWithAuthGuard(
+                    () => backgroundCreatorVm.saveBackground(),
+                    () => backgroundCreatorVm.error,
+                  )
+                }
+                onResetDraft={() => backgroundCreatorVm.reset()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/item"
+            element={
+              <ItemCreatorPage
+                draft={itemCreatorState.draft}
+                activeAttachmentModal={itemCreatorState.activeAttachmentModal}
+                editingAttachment={itemCreatorState.editingAttachment}
+                canContinueToOverview={itemCreatorState.canContinueToOverview}
+                onUpdateIdentity={(partial) => itemCreatorVm.updateIdentity(partial)}
+                onOpenAttachmentModal={(cat) => itemCreatorVm.openAttachmentModal(cat)}
+                onOpenEditAttachmentModal={(cat, id) =>
+                  itemCreatorVm.openEditAttachmentModal(cat, id)
+                }
+                onCloseAttachmentModal={() => itemCreatorVm.closeAttachmentModal()}
+                onAddAttachment={(cat, label, detail, lv, actions, modCfg, spellCfg) =>
+                  itemCreatorVm.addAttachment(cat, label, detail, lv, actions, modCfg, spellCfg)
+                }
+                onUpdateAttachment={(cat, id, label, detail, lv, actions, modCfg, spellCfg) =>
+                  itemCreatorVm.updateAttachment(
+                    cat,
+                    id,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                  )
+                }
+                onRemoveAttachment={(cat, id) => itemCreatorVm.removeAttachment(cat, id)}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/item/overview"
+            element={
+              <ItemOverviewPage
+                draft={itemCreatorState.draft}
+                isSaving={itemCreatorState.isSaving}
+                error={itemCreatorState.error}
+                onSaveItem={() =>
+                  saveHomebrewWithAuthGuard(
+                    () => itemCreatorVm.saveItem(),
+                    () => itemCreatorVm.error,
+                  )
+                }
+                onResetDraft={() => itemCreatorVm.reset()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/feat"
+            element={
+              <FeatCreatorPage
+                draft={featCreatorState.draft}
+                activeAttachmentModal={featCreatorState.activeAttachmentModal}
+                editingAttachment={featCreatorState.editingAttachment}
+                canContinueToOverview={featCreatorState.canContinueToOverview}
+                onUpdateIdentity={(partial) => featCreatorVm.updateIdentity(partial)}
+                onOpenAttachmentModal={(cat) => featCreatorVm.openAttachmentModal(cat)}
+                onOpenEditAttachmentModal={(cat, id) =>
+                  featCreatorVm.openEditAttachmentModal(cat, id)
+                }
+                onCloseAttachmentModal={() => featCreatorVm.closeAttachmentModal()}
+                onAddAttachment={(cat, label, detail, lv, actions, modCfg, spellCfg, creatureCfg) =>
+                  featCreatorVm.addAttachment(
+                    cat,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onUpdateAttachment={(
+                  cat,
+                  id,
+                  label,
+                  detail,
+                  lv,
+                  actions,
+                  modCfg,
+                  spellCfg,
+                  creatureCfg,
+                ) =>
+                  featCreatorVm.updateAttachment(
+                    cat,
+                    id,
+                    label,
+                    detail,
+                    lv,
+                    actions,
+                    modCfg,
+                    spellCfg,
+                    creatureCfg,
+                  )
+                }
+                onRemoveAttachment={(cat, id) => featCreatorVm.removeAttachment(cat, id)}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/feat/overview"
+            element={
+              <FeatOverviewPage
+                draft={featCreatorState.draft}
+                isSaving={featCreatorState.isSaving}
+                error={featCreatorState.error}
+                onSaveFeat={() =>
+                  saveHomebrewWithAuthGuard(
+                    () => featCreatorVm.saveFeat(),
+                    () => featCreatorVm.getSnapshot().error,
+                  )
+                }
+                onResetDraft={() => featCreatorVm.reset()}
+              />
+            }
+          />
+          <Route
+            path="/homebrew/new/:type"
+            element={<PlaceholderRoute title="Homebrew Creator" />}
+          />
+          <Route
+            path="/homebrew/:id"
+            element={
+              <HomebrewDetailPage
+                onGetById={handleGetHomebrewById}
+                onDelete={(id) => homebrewVm.deleteHomebrew(id)}
+              />
+            }
+          />
           <Route path="/homebrew/*" element={<PlaceholderRoute title="Homebrew Forge" />} />
-          <Route path="/rules" element={<RulesPage vm={rulesVm} state={rulesState} />} />
+          <Route path="/rules" element={<RulesPage rulesVm={rulesVm} rulesState={rulesState} />} />
         </Routes>
         <Footer onOpenCookieSettings={() => cookieVm.openSettings()} />
       </div>
