@@ -63,14 +63,16 @@ export class CharacterService implements ICharacterService {
   }
 
   public async listForUser(userId: string): Promise<CharacterSummaryDto[]> {
-    const [records, speciesList, classList] = await Promise.all([
+    const [records, speciesList, classList, backgroundList] = await Promise.all([
       this.characterRepo.findSummariesByUser(userId),
       this.rulesRepo.findSpecies(),
       this.rulesRepo.findClasses(),
+      this.rulesRepo.findBackgrounds(),
     ]);
 
     const speciesById = new Map(speciesList.map((s) => [s.id, s]));
     const classById = new Map(classList.map((c) => [c.id, c]));
+    const backgroundById = new Map(backgroundList.map((b) => [b.id, b]));
 
     return records.map((record) => ({
       id: record.id,
@@ -81,6 +83,8 @@ export class CharacterService implements ICharacterService {
       className: classById.get(record.classId)?.name ?? record.classId,
       level: record.level,
       backgroundId: record.backgroundId,
+      backgroundName: backgroundById.get(record.backgroundId)?.name ?? record.backgroundId,
+      createdAt: record.createdAt.toISOString(),
       updatedAt: record.updatedAt.toISOString(),
     }));
   }
@@ -126,7 +130,7 @@ export class CharacterService implements ICharacterService {
       expendedSpellSlots: {},
       expendedFeatures: {},
       savingThrowProficiencyOverrides: {},
-      currency: { gp: 0, sp: 0, cp: 0 },
+      currency: input.currency ? { ...input.currency } : { gp: 0, sp: 0, cp: 0 },
       creatureFavorites: Object.fromEntries(creatures.map((c) => [c.monsterId, c.isFavorite])),
     };
 
@@ -195,6 +199,14 @@ export class CharacterService implements ICharacterService {
         existing.liveState.expendedFeatures,
         unlockedFeatures,
       ),
+      ...(input.currency ? { currency: { ...input.currency } } : {}),
+      ...(normalizedCreatures !== undefined
+        ? {
+            creatureFavorites: Object.fromEntries(
+              normalizedCreatures.map((c) => [c.monsterId, c.isFavorite]),
+            ),
+          }
+        : {}),
     };
 
     const updated = await this.characterRepo.updateByIdAndUser(characterId, userId, {
@@ -261,10 +273,29 @@ export class CharacterService implements ICharacterService {
       savingThrowOverrides: mergedOverrides,
     });
 
-    const rawCurrentHp =
+    let rawCurrentHp =
       patch.liveState?.currentHp !== undefined
         ? patch.liveState.currentHp
         : existing.liveState.currentHp;
+    if (
+      patch.level !== undefined &&
+      patch.level > existing.level &&
+      patch.liveState?.currentHp === undefined &&
+      existing.liveState.currentHp > 0
+    ) {
+      const prevDerived = this.derivationEngine.derive({
+        level: existing.level,
+        abilityScores: existing.abilityScores,
+        species: rules.species,
+        classRules: rules.classRules,
+        background: rules.background,
+        choices: existing.choices,
+        equipment: existing.equipment,
+        savingThrowOverrides: existing.liveState.savingThrowProficiencyOverrides,
+      });
+      const maxHpGain = Math.max(0, derived.maxHp - prevDerived.maxHp);
+      rawCurrentHp = existing.liveState.currentHp + maxHpGain;
+    }
     const clampedHp = Math.max(0, Math.min(derived.maxHp, rawCurrentHp));
 
     const mergedDeathSaves = {
@@ -326,9 +357,9 @@ export class CharacterService implements ICharacterService {
     const updated = await this.characterRepo.updateLiveStateByIdAndUser(characterId, userId, {
       level: nextLevel,
       liveState: nextLiveState,
-      equipment: nextEquipment,
-      spells: nextSpells,
-      creatures: nextCreatures,
+      ...(patch.equipment !== undefined ? { equipment: nextEquipment } : {}),
+      ...(patch.spells !== undefined ? { spells: nextSpells } : {}),
+      ...(patch.liveState?.creatureFavorites !== undefined ? { creatures: nextCreatures } : {}),
     });
     if (!updated) {
       throw new HttpError(404, 'Character not found');
@@ -483,6 +514,9 @@ export class CharacterService implements ICharacterService {
   }
 
   private validatePointBuy(input: CreateCharacterRequest): void {
+    if (input.abilityMode === 'manual') {
+      return;
+    }
     let cost: number;
     try {
       cost = this.abilityCalc.calculatePointBuyCost(input.abilityScores);

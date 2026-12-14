@@ -6,6 +6,7 @@ import type {
   GlossaryEntryDto,
   ItemCategory,
   ItemDto,
+  RulesReferenceDto,
   SpeciesDto,
   SpellDto,
 } from '@magpies-hoard/domain';
@@ -25,6 +26,7 @@ export interface IRulesService {
   listMonsters(): Promise<CharacterCreatureDto[]>;
   listFeats(): Promise<FeatDto[]>;
   listGlossary(filter?: GlossaryFilter): Promise<GlossaryEntryDto[]>;
+  getRulesReference(): Promise<RulesReferenceDto>;
 }
 
 export class RulesService implements IRulesService {
@@ -64,5 +66,9 @@ export class RulesService implements IRulesService {
 
   public async listGlossary(filter?: GlossaryFilter): Promise<GlossaryEntryDto[]> {
     return this.rulesRepo.findGlossary(filter);
+  }
+
+  public async getRulesReference(): Promise<RulesReferenceDto> {
+    return this.rulesRepo.findRulesReference();
   }
 }

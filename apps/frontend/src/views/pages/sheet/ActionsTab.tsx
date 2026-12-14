@@ -67,27 +67,29 @@ export function ActionsTab({
       </div>
     );
   };
+
   return (
-    <div className="mh-tab-panel" role="tabpanel" aria-labelledby="rail-tab-4">
-      <section className="mh-sheet-block" aria-label="Actions">
-        <div className="mh-sheet-block__header">
-          <h2 className="mh-sheet-block__title">Actions:</h2>
-          <span className="mh-sheet-block__hint">1 Action per round · Physical dice reference</span>
-        </div>
+    <div className="mh-tab-panel mh-tab-panel--v8" role="tabpanel" aria-labelledby="rail-tab-4">
+      <div>
+        <p className="mh-v8-eyebrow">COMBAT ACTIONS (ROLL PHYSICAL DICE)</p>
+        <h2 className="mh-v8-page-title">Attacks &amp; Actions</h2>
+      </div>
+
+      <section className="mh-v8-section" aria-label="Actions">
+        <h3 className="mh-v8-subhead">Actions:</h3>
+        <p className="mh-v8-subnote">1 Action per round</p>
 
         {weaponActions.length > 0 && (
           <ul className="mh-action-list">
             {weaponActions.map((weapon) => (
-              <li key={weapon.itemId} className="mh-action-row">
+              <li key={weapon.itemId} className="mh-action-row mh-action-row--v8">
                 <div>
                   <strong className="mh-action-row__name">{weapon.name}</strong>
                   <p className="mh-action-row__desc">{weapon.tooltip}</p>
                 </div>
                 <div className="mh-action-row__numbers">
-                  <span className="mh-action-pill">Hit {formatSigned(weapon.attackBonus)}</span>
-                  <span className="mh-action-pill mh-action-pill--muted">
-                    {weapon.damageDisplay}
-                  </span>
+                  <span className="mh-action-hit">{formatSigned(weapon.attackBonus)} to hit</span>
+                  <span className="mh-action-dmg">{weapon.damageDisplay}</span>
                 </div>
               </li>
             ))}
@@ -97,7 +99,7 @@ export function ActionsTab({
         {actionFeatures.length > 0 && (
           <ul className="mh-action-list">
             {actionFeatures.map((feat) => (
-              <li key={feat.id} className="mh-action-row">
+              <li key={feat.id} className="mh-action-row mh-action-row--v8">
                 <div>
                   <strong className="mh-action-row__name">{feat.name}</strong>
                   <p className="mh-action-row__desc">{feat.summary}</p>
@@ -107,18 +109,11 @@ export function ActionsTab({
             ))}
           </ul>
         )}
-
-        <p className="mh-sheet-block__hint" style={{ marginTop: '10px' }}>
-          Standard Combat Actions: Attack, Dash, Disengage, Dodge, Help, Hide, Influence, Magic,
-          Ready, Search, Study, Utilize.
-        </p>
       </section>
 
-      <section className="mh-sheet-block" aria-label="Bonus Actions">
-        <div className="mh-sheet-block__header">
-          <h2 className="mh-sheet-block__title">Bonus Actions:</h2>
-          <span className="mh-sheet-block__hint">1 Bonus Action per round</span>
-        </div>
+      <section className="mh-v8-section" aria-label="Bonus Actions">
+        <h3 className="mh-v8-subhead">Bonus Actions:</h3>
+        <p className="mh-v8-subnote">1 Bonus Action per round</p>
 
         {bonusActionFeatures.length === 0 ? (
           <p className="mh-empty-note">
@@ -127,7 +122,7 @@ export function ActionsTab({
         ) : (
           <ul className="mh-action-list">
             {bonusActionFeatures.map((feat) => (
-              <li key={feat.id} className="mh-action-row">
+              <li key={feat.id} className="mh-action-row mh-action-row--v8">
                 <div>
                   <strong className="mh-action-row__name">{feat.name}</strong>
                   <p className="mh-action-row__desc">{feat.description}</p>
@@ -140,12 +135,21 @@ export function ActionsTab({
       </section>
 
       {background && (
-        <section className="mh-sheet-block" aria-label="Origin Feat">
-          <h3 className="mh-sheet-subhead">Origin Feat — {background.originFeatName}</h3>
-          <p className="mh-action-row__desc">
-            {background.features[0]?.description ?? background.originLore}
-          </p>
-        </section>
+        <>
+          <div className="mh-v8-divider" />
+          <section className="mh-v8-section" aria-label="Origin Feat">
+            <p className="mh-v8-muted-heading">Once per Turn (Origin Feat):</p>
+            <div className="mh-action-row mh-action-row--v8">
+              <div>
+                <strong className="mh-action-row__name">{background.originFeatName}</strong>
+                <p className="mh-action-row__desc">
+                  {background.features[0]?.description ?? background.originLore}
+                </p>
+              </div>
+              <span className="mh-action-hit">1 / Turn</span>
+            </div>
+          </section>
+        </>
       )}
     </div>
   );

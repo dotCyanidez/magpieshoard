@@ -103,7 +103,7 @@
     "category": "weapon",
     "source": "srd-2024",
     "weightLb": 2,
-    "costGp": 0,
+    "costGp": 10,
     "summary": "Finesse, Light. Mastery — Vex: gain Advantage on your next attack roll against that target.",
     "properties": {
       "damage": "1d6 piercing",
@@ -114,6 +114,7 @@
       "tooltip": "Finesse, Light. Mastery — Vex: gain Advantage on your next attack roll against that target."
     },
     "mastery": "Vex",
+    "damageDice": "1d6",
     "weaponCategory": "martial",
     "weaponProperties": ["Finesse", "Light"],
     "damageType": "Piercing"
@@ -170,7 +171,7 @@
     "category": "weapon",
     "source": "srd-2024",
     "weightLb": 2,
-    "costGp": 0,
+    "costGp": 50,
     "summary": "Ammunition (150/600), Heavy, Two-Handed.",
     "properties": {
       "damage": "1d8 piercing",
@@ -181,6 +182,7 @@
       "tooltip": "Ammunition (150/600), Heavy, Two-Handed."
     },
     "mastery": "Slow",
+    "damageDice": "1d8",
     "weaponCategory": "martial",
     "weaponProperties": ["Ammunition", "Heavy", "Two-Handed"],
     "rangeDisplay": "150/600 ft",

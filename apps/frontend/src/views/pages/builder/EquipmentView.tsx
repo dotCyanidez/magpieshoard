@@ -4,6 +4,23 @@ import { useNavigate } from 'react-router-dom';
 import type { EquipmentOption } from '../../../viewmodels/builderViewModel';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 
+const CLASS_OPTION_A_LABELS: Record<string, string> = {
+  paladin: "Chain Mail, Shield, Longsword, Javelins (5), Holy Symbol, Priest's Pack + 9 GP",
+  fighter: "Chain Mail, Longsword, Shield, Javelins (5), Explorer's Pack + 9 GP",
+  wizard: "Quarterstaff, Dagger, Explorer's Pack + 9 GP",
+  rogue: "Leather Armor, Shortsword, Daggers (2), Thieves' Tools + 9 GP",
+  ranger: "Studded Leather, Longbow, Shortsword, Explorer's Pack + 9 GP",
+  cleric: "Chain Mail, Shield, Quarterstaff, Priest's Pack + 9 GP",
+  barbarian: "Greataxe, Javelins (4), Explorer's Pack + 9 GP",
+};
+
+const BG_OPTION_A_LABELS: Record<string, string> = {
+  criminal: "Thieves' Tools, Crowbar, Traveler's Clothes + 14 GP",
+  soldier: "Healer's Kit, Gaming Set, Traveler's Clothes + 14 GP",
+  acolyte: "Holy Symbol, Calligrapher's Supplies, Parchment + 14 GP",
+  sage: "Quarterstaff, Calligrapher's Supplies, Book + 14 GP",
+};
+
 export interface EquipmentViewProps {
   selectedClass: ClassDto | null;
   selectedBackground: BackgroundDto | null;
@@ -143,8 +160,9 @@ export function EquipmentView({
                 onChange={() => onSelectClassOption('A')}
               />
               <span>
-                Option A — Chain Mail, Shield, Longsword, Javelins (5), Holy Symbol, Priest&apos;s
-                Pack + 9 GP
+                Option A —{' '}
+                {CLASS_OPTION_A_LABELS[selectedClass?.id ?? 'paladin'] ??
+                  "Chain Mail, Shield, Longsword, Javelins (5), Holy Symbol, Priest's Pack + 9 GP"}
               </span>
             </label>
 
@@ -187,7 +205,11 @@ export function EquipmentView({
                 checked={backgroundEquipmentOption === 'A'}
                 onChange={() => onSelectBackgroundOption('A')}
               />
-              <span>Option A — Healer&apos;s Kit, Gaming Set, Traveler&apos;s Clothes + 14 GP</span>
+              <span>
+                Option A —{' '}
+                {BG_OPTION_A_LABELS[selectedBackground?.id ?? 'soldier'] ??
+                  "Healer's Kit, Gaming Set, Traveler's Clothes + 14 GP"}
+              </span>
             </label>
 
             <label

@@ -35,6 +35,7 @@ export class RulesController {
     this.router.get('/items', this.listItems);
     this.router.get('/feats', this.listFeats);
     this.router.get('/glossary', this.listGlossary);
+    this.router.get('/reference', this.getReference);
   }
 
   private readonly listSpecies = async (
@@ -68,7 +69,8 @@ export class RulesController {
   ): Promise<void> => {
     try {
       const classId = typeof req.query.classId === 'string' ? req.query.classId : undefined;
-      const rawLevel = typeof req.query.level === 'string' ? Number(req.query.level) : undefined;
+      const rawLevelStr = typeof req.query.level === 'string' ? req.query.level.trim() : '';
+      const rawLevel = rawLevelStr.length > 0 ? Number(rawLevelStr) : undefined;
       const level = rawLevel !== undefined && !Number.isNaN(rawLevel) ? rawLevel : undefined;
       res.status(200).json(await this.rulesService.listSpells({ classId, level }));
     } catch (err) {
@@ -132,6 +134,18 @@ export class RulesController {
       }
       const category = rawCategory as GlossaryCategory | undefined;
       res.status(200).json(await this.rulesService.listGlossary({ category }));
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  private readonly getReference = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      res.status(200).json(await this.rulesService.getRulesReference());
     } catch (err) {
       next(err);
     }

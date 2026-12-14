@@ -94,7 +94,7 @@ export class GuidedTourViewModel {
     };
   }
 
-  public onRouteChange(pathname: string): void {
+  public onRouteChange(pathname: string, suppressWelcome = false): void {
     const routeKey = matchTourRouteKey(pathname);
     this.activeRouteKey = routeKey;
 
@@ -107,13 +107,18 @@ export class GuidedTourViewModel {
       return;
     }
 
-    if (routeKey === 'species-grid' && !this.persisted.hasSeenWelcome && !this.isActive) {
+    if (
+      routeKey === 'species-grid' &&
+      !suppressWelcome &&
+      !this.persisted.hasSeenWelcome &&
+      !this.isActive
+    ) {
       this.showWelcomePrompt = true;
       this.notify();
       return;
     }
 
-    if (this.showWelcomePrompt && routeKey !== 'species-grid') {
+    if (this.showWelcomePrompt && (routeKey !== 'species-grid' || suppressWelcome)) {
       this.showWelcomePrompt = false;
       this.notify();
     }
@@ -225,7 +230,10 @@ export class GuidedTourViewModel {
 
 const sharedTourViewModel = new GuidedTourViewModel();
 
-export function useGuidedTourViewModel(pathname: string): {
+export function useGuidedTourViewModel(
+  pathname: string,
+  suppressWelcome = false,
+): {
   vm: GuidedTourViewModel;
   state: GuidedTourSnapshot;
 } {
@@ -238,8 +246,8 @@ export function useGuidedTourViewModel(pathname: string): {
   }, []);
 
   useEffect(() => {
-    sharedTourViewModel.onRouteChange(pathname);
-  }, [pathname]);
+    sharedTourViewModel.onRouteChange(pathname, suppressWelcome);
+  }, [pathname, suppressWelcome]);
 
   return { vm: sharedTourViewModel, state };
 }

@@ -76,6 +76,7 @@ export interface StoredCharacterSummaryRecord {
   classId: string;
   level: number;
   backgroundId: string;
+  createdAt: Date;
   updatedAt: Date;
 }
 
@@ -150,6 +151,7 @@ export class InMemoryCharacterRepository implements ICharacterRepository {
           classId: record.classId,
           level: record.level,
           backgroundId: record.backgroundId,
+          createdAt: new Date(record.createdAt.getTime()),
           updatedAt: new Date(record.updatedAt.getTime()),
         });
       }
@@ -287,6 +289,7 @@ export class PgCharacterRepository implements ICharacterRepository {
         classId: characters.classIndex,
         level: characters.level,
         backgroundId: characters.backgroundIndex,
+        createdAt: characters.createdAt,
         updatedAt: characters.updatedAt,
       })
       .from(characters)
@@ -653,61 +656,63 @@ export class PgCharacterRepository implements ICharacterRepository {
     executor: DbExecutor,
     row: typeof characters.$inferSelect,
   ): Promise<StoredCharacterRecord> {
-    const [
-      bioRows,
-      scoreRows,
-      choiceRows,
-      liveRows,
-      slotRows,
-      featureRows,
-      saveRows,
-      equipmentRows,
-      spellRows,
-      creatureRows,
-    ] = await Promise.all([
-      executor.select().from(characterBio).where(eq(characterBio.characterId, row.id)).limit(1),
-      executor
-        .select()
-        .from(characterAbilityScores)
-        .where(eq(characterAbilityScores.characterId, row.id)),
-      executor.select().from(characterChoices).where(eq(characterChoices.characterId, row.id)),
-      executor
-        .select()
-        .from(characterLiveState)
-        .where(eq(characterLiveState.characterId, row.id))
-        .limit(1),
-      executor
-        .select()
-        .from(characterSpellSlots)
-        .where(eq(characterSpellSlots.characterId, row.id)),
-      executor
-        .select()
-        .from(characterExpendedFeatures)
-        .where(eq(characterExpendedFeatures.characterId, row.id)),
-      executor
-        .select()
-        .from(characterSaveOverrides)
-        .where(eq(characterSaveOverrides.characterId, row.id)),
-      executor.select().from(characterEquipment).where(eq(characterEquipment.characterId, row.id)),
-      executor.select().from(characterSpells).where(eq(characterSpells.characterId, row.id)),
-      executor
-        .select({
-          monsterIndex: characterCreatures.monsterIndex,
-          role: characterCreatures.role,
-          isFavorite: characterCreatures.isFavorite,
-          name: monsters.name,
-          size: monsters.size,
-          creatureType: monsters.creatureType,
-          armorClass: monsters.armorClass,
-          hitPoints: monsters.hitPoints,
-          speed: monsters.speed,
-          challengeRating: monsters.challengeRating,
-          summary: monsters.summary,
-        })
-        .from(characterCreatures)
-        .innerJoin(monsters, eq(characterCreatures.monsterIndex, monsters.index))
-        .where(eq(characterCreatures.characterId, row.id)),
-    ]);
+    // Run sequentially on the executor so a single Drizzle transaction client (tx)
+    // never executes concurrent queries (deprecated in pg@8, throws in pg@9).
+    const bioRows = await executor
+      .select()
+      .from(characterBio)
+      .where(eq(characterBio.characterId, row.id))
+      .limit(1);
+    const scoreRows = await executor
+      .select()
+      .from(characterAbilityScores)
+      .where(eq(characterAbilityScores.characterId, row.id));
+    const choiceRows = await executor
+      .select()
+      .from(characterChoices)
+      .where(eq(characterChoices.characterId, row.id));
+    const liveRows = await executor
+      .select()
+      .from(characterLiveState)
+      .where(eq(characterLiveState.characterId, row.id))
+      .limit(1);
+    const slotRows = await executor
+      .select()
+      .from(characterSpellSlots)
+      .where(eq(characterSpellSlots.characterId, row.id));
+    const featureRows = await executor
+      .select()
+      .from(characterExpendedFeatures)
+      .where(eq(characterExpendedFeatures.characterId, row.id));
+    const saveRows = await executor
+      .select()
+      .from(characterSaveOverrides)
+      .where(eq(characterSaveOverrides.characterId, row.id));
+    const equipmentRows = await executor
+      .select()
+      .from(characterEquipment)
+      .where(eq(characterEquipment.characterId, row.id));
+    const spellRows = await executor
+      .select()
+      .from(characterSpells)
+      .where(eq(characterSpells.characterId, row.id));
+    const creatureRows = await executor
+      .select({
+        monsterIndex: characterCreatures.monsterIndex,
+        role: characterCreatures.role,
+        isFavorite: characterCreatures.isFavorite,
+        name: monsters.name,
+        size: monsters.size,
+        creatureType: monsters.creatureType,
+        armorClass: monsters.armorClass,
+        hitPoints: monsters.hitPoints,
+        speed: monsters.speed,
+        challengeRating: monsters.challengeRating,
+        summary: monsters.summary,
+      })
+      .from(characterCreatures)
+      .innerJoin(monsters, eq(characterCreatures.monsterIndex, monsters.index))
+      .where(eq(characterCreatures.characterId, row.id));
 
     const monsterIds = creatureRows.map((cr) => cr.monsterIndex);
     const actionRows =

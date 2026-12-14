@@ -27,8 +27,16 @@ export const abilityScoreInputSchema = z.object({
   overrideScore: z.number().int().min(1).max(30).nullable().default(null),
 });
 
+export const manualAbilityScoreInputSchema = z.object({
+  ability: abilityKeySchema,
+  baseScore: z.number().int().min(3).max(18),
+  bonus: z.number().int().min(0).max(2).default(0),
+  otherModifier: z.number().int().min(-10).max(10).default(0),
+  overrideScore: z.number().int().min(1).max(30).nullable().default(null),
+});
+
 export const abilityScoreEntrySchema = z.object({
-  base: z.number().int().min(8).max(15),
+  base: z.number().int().min(3).max(18),
   bonus: z.number().int().min(0).max(2).default(0),
   otherModifier: z.number().int().min(-10).max(10).default(0),
   overrideScore: z.number().int().min(1).max(30).nullable().default(null),
@@ -177,35 +185,91 @@ export const restRequestSchema = z.object({
   hitDiceHealed: z.number().int().min(0).optional(),
 });
 
-export const createCharacterRequestSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-  speciesId: z.string().min(1).max(64),
-  classId: z.string().min(1).max(64),
-  level: z.number().int().min(1).max(20),
-  backgroundId: z.string().min(1).max(64),
-  choices: characterChoicesSchema,
-  abilityScores: abilityScoresMapSchema,
-  story: storySchema,
-  equipment: z.array(equipmentEntrySchema).default([]),
-  spells: characterSpellsSchema,
-  creatures: z.array(characterCreatureSchema).optional(),
-});
+export const createCharacterRequestSchema = z
+  .object({
+    name: z.string().trim().min(1).max(80),
+    speciesId: z.string().min(1).max(64),
+    classId: z.string().min(1).max(64),
+    level: z.number().int().min(1).max(20),
+    backgroundId: z.string().min(1).max(64),
+    abilityMode: z.enum(['standard', 'point-buy', 'manual']).optional(),
+    choices: characterChoicesSchema,
+    abilityScores: abilityScoresMapSchema,
+    story: storySchema,
+    equipment: z.array(equipmentEntrySchema).default([]),
+    spells: characterSpellsSchema,
+    currency: currencySchema.optional(),
+    creatures: z.array(characterCreatureSchema).optional(),
+  })
+  .superRefine((data, ctx) => {
+    const entries = Object.entries(data.abilityScores);
+    const totalBonus = entries.reduce((sum, [, entry]) => sum + entry.bonus, 0);
+    if (totalBonus > 3) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['abilityScores'],
+        message: `Background ability bonuses cannot exceed +3 total (received +${totalBonus}).`,
+      });
+    }
+    if (data.abilityMode !== 'manual') {
+      for (const [key, entry] of entries) {
+        if (entry.base < 8 || entry.base > 15) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['abilityScores', key, 'base'],
+            message: `${key} base score must be between 8 and 15 unless abilityMode is "manual".`,
+          });
+        }
+      }
+    }
+  });
 
-export const createCharacterSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-  level: z.number().int().min(1).max(20).default(1),
-  speciesIndex: z.string().min(1).max(64),
-  subspeciesIndex: z.string().max(64).nullable().default(null),
-  classIndex: z.string().min(1).max(64),
-  subclassIndex: z.string().max(64).nullable().default(null),
-  backgroundIndex: z.string().min(1).max(64),
-  abilityMode: z.enum(['standard', 'point-buy', 'manual']).default('point-buy'),
-  bio: characterBioSchema.prefault({}),
-  abilityScores: z.array(abilityScoreInputSchema).length(6),
-  choices: characterChoicesSchema.optional(),
-  spells: characterSpellsSchema.optional(),
-  equipment: z.array(equipmentEntrySchema).optional(),
-});
+export const createCharacterSchema = z
+  .object({
+    name: z.string().trim().min(1).max(80),
+    level: z.number().int().min(1).max(20).default(1),
+    speciesIndex: z.string().min(1).max(64),
+    subspeciesIndex: z.string().max(64).nullable().default(null),
+    classIndex: z.string().min(1).max(64),
+    subclassIndex: z.string().max(64).nullable().default(null),
+    backgroundIndex: z.string().min(1).max(64),
+    abilityMode: z.enum(['standard', 'point-buy', 'manual']).default('point-buy'),
+    bio: characterBioSchema.prefault({}),
+    abilityScores: z.array(manualAbilityScoreInputSchema).length(6),
+    choices: characterChoicesSchema.optional(),
+    spells: characterSpellsSchema.optional(),
+    equipment: z.array(equipmentEntrySchema).optional(),
+    currency: currencySchema.optional(),
+  })
+  .superRefine((data, ctx) => {
+    const seen = new Set<string>();
+    let totalBonus = 0;
+    data.abilityScores.forEach((entry, idx) => {
+      if (seen.has(entry.ability)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['abilityScores', idx, 'ability'],
+          message: `Duplicate ability key "${entry.ability}".`,
+        });
+      }
+      seen.add(entry.ability);
+      totalBonus += entry.bonus;
+      if (data.abilityMode !== 'manual' && (entry.baseScore < 8 || entry.baseScore > 15)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['abilityScores', idx, 'baseScore'],
+          message: `${entry.ability} baseScore must be between 8 and 15 in ${data.abilityMode} mode.`,
+        });
+      }
+    });
+    if (totalBonus > 3) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['abilityScores'],
+        message: `Background ability bonuses cannot exceed +3 total (received +${totalBonus}).`,
+      });
+    }
+  });
 
 export const registerUserSchema = z.object({
   displayName: z.string().trim().min(1).max(80).optional(),
@@ -220,7 +284,9 @@ export const loginUserSchema = z.object({
 
 export const createHomebrewSchema = z.object({
   type: homebrewTypeSchema,
-  name: z.string().trim().min(1).max(100),
-  summary: z.string().trim().max(500).optional(),
+  name: z.string().trim().min(1).max(80),
+  shortDescription: z.string().trim().max(240).optional(),
+  description: z.string().trim().min(1).max(5000),
+  templateSourceId: z.string().trim().max(64).nullable().optional(),
   payload: z.record(z.string(), z.unknown()),
 });

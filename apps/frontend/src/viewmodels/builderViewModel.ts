@@ -9,15 +9,18 @@ import {
   deriveCharacterSummary,
   parseBackgroundAbilityBonuses,
   POINT_BUY_MIN_SCORE,
+  SpellcastingCalculator,
   validatePointBuy,
   type AbilityGenerationMode,
   type AbilityKey,
   type AbilityScoreInput,
+  type AbilityScoresMap,
   type AlignmentCode,
   type BackgroundDto,
   type CharacterDto,
   type ClassDto,
   type CreateCharacterDto,
+  type CreateCharacterRequest,
   type DerivedAbilityScore,
   type DerivedCharacterSummary,
   type EquipmentEntry,
@@ -110,8 +113,16 @@ export type AppearanceFields = Pick<
   'hair' | 'skin' | 'eyes' | 'height' | 'age' | 'gender'
 >;
 
+export interface ResumeDraftSummary {
+  name: string;
+  metaLine: string;
+  savedAt: string;
+}
+
 export interface BuilderSnapshot {
   editingCharacterId: string | null;
+  showResumeDraftModal: boolean;
+  resumeDraftSummary: ResumeDraftSummary | null;
   speciesList: SpeciesDto[];
   selectedSpeciesId: string | null;
   selectedSpecies: SpeciesDto | null;
@@ -216,6 +227,10 @@ export class BuilderViewModel {
 
   public isSaving = false;
   public isLoading = false;
+  public showResumeDraftModal = false;
+  private hasPromptedResumeThisVisit = false;
+  private activeLoadCount = 0;
+  private readonly spellCalc = new SpellcastingCalculator();
   public error: string | null = null;
 
   public constructor(
@@ -266,12 +281,20 @@ export class BuilderViewModel {
 
   public get pointsSpent(): number {
     if (this.abilityMode === 'manual') return 0;
-    return calculatePointBuySpent(ABILITY_KEYS.map((key) => this.abilityScores[key]));
+    try {
+      return calculatePointBuySpent(ABILITY_KEYS.map((key) => this.abilityScores[key]));
+    } catch {
+      return 0;
+    }
   }
 
   public get pointsRemaining(): number {
     if (this.abilityMode === 'manual') return 0;
-    return calculatePointBuyRemaining(ABILITY_KEYS.map((key) => this.abilityScores[key]));
+    try {
+      return calculatePointBuyRemaining(ABILITY_KEYS.map((key) => this.abilityScores[key]));
+    } catch {
+      return 0;
+    }
   }
 
   public get canContinueFromAbilities(): boolean {
@@ -348,6 +371,8 @@ export class BuilderViewModel {
       v.toLowerCase().includes('tough'),
     );
 
+    const speciesHpBonus = this.selectedSpecies?.bonusHpPerLevel ?? 0;
+
     return deriveCharacterSummary({
       level: this.previewLevel,
       hitDie: this.selectedClass?.hitDie ?? 10,
@@ -358,7 +383,7 @@ export class BuilderViewModel {
       equippedArmor,
       hasShield,
       unarmoredDefenseAbility: this.selectedClass?.unarmoredDefenseAbility ?? null,
-      hpBonusPerLevel: hasToughFeat ? 2 : 0,
+      hpBonusPerLevel: (hasToughFeat ? 2 : 0) + speciesHpBonus,
       inventory: currentInventory,
     });
   }
@@ -377,6 +402,8 @@ export class BuilderViewModel {
     }
     return {
       editingCharacterId: this.editingCharacterId,
+      showResumeDraftModal: this.showResumeDraftModal,
+      resumeDraftSummary: this.showResumeDraftModal ? this.buildResumeDraftSummary() : null,
       speciesList: this.speciesList,
       selectedSpeciesId: this.selectedSpeciesId,
       selectedSpecies: this.selectedSpecies,
@@ -715,7 +742,21 @@ export class BuilderViewModel {
   }
 
   public setPreviewLevel(level: number): void {
-    this.previewLevel = Math.min(20, Math.max(1, Math.trunc(level)));
+    const clamped = Math.min(20, Math.max(1, Math.trunc(level)));
+    this.previewLevel = clamped;
+    // Prune any selected spells that exceed the maximum unlocked spell slot level
+    if (this.selectedClass?.spellcastingProgression && this.spellList.length > 0) {
+      const slots = this.spellCalc.getSpellSlotsForProgression(
+        this.selectedClass.spellcastingProgression,
+        clamped,
+      );
+      const maxSlotLevel = Math.max(0, ...Object.keys(slots).map(Number));
+      const spellById = new Map(this.spellList.map((s) => [s.id, s]));
+      this.selectedSpellIds = this.selectedSpellIds.filter((id) => {
+        const spell = spellById.get(id);
+        return !spell || spell.level === 0 || spell.level <= maxSlotLevel;
+      });
+    }
     this.commitUserChange();
   }
 
@@ -743,10 +784,17 @@ export class BuilderViewModel {
   public setBackgroundChoice(groupId: string, optionId: string): void {
     this.backgroundChoices = { ...this.backgroundChoices, [groupId]: optionId };
     this.syncBackgroundAbilityBonuses();
+    // Keep Step III background equipment choice synced with Step V
+    if (groupId.toLowerCase().includes('equipment')) {
+      this.backgroundEquipmentOption = optionId.toLowerCase().includes('gold') ? 'B' : 'A';
+    }
     this.commitUserChange();
   }
 
   public setAbilityMode(mode: AbilityGenerationMode): void {
+    if (this.abilityMode === mode) {
+      return;
+    }
     this.abilityMode = mode;
     if (mode === 'standard') {
       this.applyStandardArray();
@@ -943,19 +991,183 @@ export class BuilderViewModel {
         preparedSpellIds: selectedSpells,
       },
       equipment,
+      currency: { gp: this.goldPieces, sp: 0, cp: 0 },
     };
   }
 
+  public buildUpdateRequest(): CreateCharacterRequest {
+    const dto = this.buildCreatePayload();
+    const abilityMap = {} as AbilityScoresMap;
+    for (const key of ABILITY_KEYS) {
+      const score = this.abilityScores[key];
+      abilityMap[key] = {
+        base: score.baseScore,
+        bonus: score.bonus,
+        otherModifier: score.otherModifier,
+        overrideScore: score.overrideScore,
+      };
+    }
+
+    return {
+      name: dto.name,
+      speciesId: dto.speciesIndex,
+      classId: dto.classIndex,
+      level: dto.level,
+      backgroundId: dto.backgroundIndex,
+      abilityMode: this.abilityMode,
+      choices: dto.choices ?? {
+        speciesChoices: {},
+        classChoices: {},
+        backgroundChoices: {},
+        subclassId: null,
+      },
+      abilityScores: abilityMap,
+      story: {
+        useAlignment: this.story.useAlignment,
+        alignment: this.story.useAlignment ? this.story.alignment : null,
+        hair: this.story.hair.trim(),
+        skin: this.story.skin.trim(),
+        eyes: this.story.eyes.trim(),
+        height: this.story.height.trim(),
+        age: this.story.age.trim(),
+        gender: this.story.gender.trim(),
+        backstory: this.story.backstory.trim(),
+      },
+      equipment: dto.equipment ?? [],
+      spells: dto.spells ?? { knownSpellIds: [], preparedSpellIds: [] },
+      currency: dto.currency,
+    };
+  }
+
+  public resetDraft(): void {
+    this.draftStorage.clear();
+    this.editingCharacterId = null;
+    this.editDraftBackup = null;
+    this.selectedSpeciesId = null;
+    this.speciesChoices = {};
+    this.selectedClassId = null;
+    this.previewLevel = 1;
+    this.classChoices = {};
+    this.selectedSpellIds = [];
+    this.selectedBackgroundId = null;
+    this.backgroundChoices = {};
+    this.characterName = '';
+    this.story = { ...DEFAULT_STORY };
+    this.abilityMode = 'point-buy';
+    this.abilityScores = createDefaultAbilityScores();
+    this.classEquipmentOption = 'A';
+    this.backgroundEquipmentOption = 'A';
+    this.customInventoryItemIds = [];
+    this.showResumeDraftModal = false;
+    this.error = null;
+    this.notify();
+  }
+
+  public onBuilderRouteChange(pathname: string, isEditMode: boolean): void {
+    const inBuilder = pathname.startsWith('/builder');
+    if (!inBuilder) {
+      this.hasPromptedResumeThisVisit = false;
+      if (this.showResumeDraftModal) {
+        this.showResumeDraftModal = false;
+        this.notify();
+      }
+      return;
+    }
+
+    if (isEditMode) {
+      if (this.showResumeDraftModal) {
+        this.showResumeDraftModal = false;
+        this.notify();
+      }
+      return;
+    }
+
+    if (pathname === '/builder/species' && !this.hasPromptedResumeThisVisit) {
+      this.hasPromptedResumeThisVisit = true;
+      if (this.hasMeaningfulSavedDraft()) {
+        this.showResumeDraftModal = true;
+        this.notify();
+      }
+    }
+  }
+
+  public continueSavedDraft(): void {
+    this.hasPromptedResumeThisVisit = true;
+    if (!this.showResumeDraftModal) return;
+    this.showResumeDraftModal = false;
+    this.notify();
+  }
+
+  public startOverFresh(): void {
+    this.hasPromptedResumeThisVisit = true;
+    this.resetDraft();
+  }
+
+  private hasMeaningfulSavedDraft(): boolean {
+    const saved = this.draftStorage.load();
+    if (!saved) return false;
+    return Boolean(
+      this.selectedSpeciesId ||
+      this.selectedClassId ||
+      this.selectedBackgroundId ||
+      this.characterName.trim().length > 0,
+    );
+  }
+
+  private buildResumeDraftSummary(): ResumeDraftSummary {
+    const saved = this.draftStorage.load();
+    const titleCase = (id: string) =>
+      id
+        .split('-')
+        .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : ''))
+        .join(' ');
+    const speciesLabel =
+      this.selectedSpecies?.name ??
+      (this.selectedSpeciesId ? titleCase(this.selectedSpeciesId) : null);
+    const classLabel =
+      this.selectedClass?.name ?? (this.selectedClassId ? titleCase(this.selectedClassId) : null);
+    const bgLabel =
+      this.selectedBackground?.name ??
+      (this.selectedBackgroundId ? titleCase(this.selectedBackgroundId) : null);
+
+    const parts = [`Level ${this.previewLevel}`];
+    if (speciesLabel) parts.push(speciesLabel);
+    if (classLabel) parts.push(classLabel);
+    else if (speciesLabel) parts.push('No class yet');
+    if (bgLabel) parts.push(bgLabel);
+
+    return {
+      name: this.characterName.trim() || 'Unnamed Adventurer',
+      metaLine: parts.join(' · '),
+      savedAt: saved?.savedAt ?? new Date().toISOString(),
+    };
+  }
+
+  public clearPendingAutoSave(): void {
+    const draft = this.draftStorage.load();
+    if (!draft?.pendingAutoSave) return;
+    this.draftStorage.save({
+      ...draft,
+      pendingAutoSave: false,
+    });
+  }
+
   public async finishAndOpenSheet(isAuthenticated: boolean): Promise<FinishCharacterResult> {
+    if (this.isSaving) {
+      return { status: 'error', message: 'Save already in progress' };
+    }
+
     const payload = this.buildCreatePayload();
 
     if (!isAuthenticated) {
-      this.draftStorage.save({
-        payload,
-        pendingAutoSave: true,
-        savedAt: new Date().toISOString(),
-        builderState: this.buildPartialState(),
-      });
+      if (this.editingCharacterId === null) {
+        this.draftStorage.save({
+          payload,
+          pendingAutoSave: true,
+          savedAt: new Date().toISOString(),
+          builderState: this.buildPartialState(),
+        });
+      }
       return { status: 'requires_auth' };
     }
 
@@ -964,8 +1176,44 @@ export class BuilderViewModel {
     this.notify();
 
     try {
+      if (this.editingCharacterId !== null && typeof this.characterModel.update === 'function') {
+        const updated = await this.characterModel.update(
+          this.editingCharacterId,
+          this.buildUpdateRequest(),
+        );
+        this.clearEditingCharacter();
+        return {
+          status: 'saved',
+          character: {
+            id: updated.id,
+            userId: updated.userId,
+            name: updated.name,
+            level: updated.level,
+            speciesIndex: updated.speciesId,
+            subspeciesIndex: null,
+            classIndex: updated.classId,
+            subclassIndex: updated.choices.subclassId ?? null,
+            backgroundIndex: updated.backgroundId,
+            bio: payload.bio,
+            abilityScores: payload.abilityScores,
+            liveState: {
+              currentHp: updated.liveState.currentHp,
+              tempHp: updated.liveState.tempHp,
+              expendedHitDice: updated.liveState.expendedHitDice,
+              deathSaveSuccesses: updated.liveState.deathSaves.successes,
+              deathSaveFailures: updated.liveState.deathSaves.failures,
+              gp: updated.liveState.currency.gp,
+              sp: updated.liveState.currency.sp,
+              cp: updated.liveState.currency.cp,
+            },
+            createdAt: updated.createdAt,
+            updatedAt: updated.updatedAt,
+          },
+        };
+      }
+
       const character = await this.characterModel.create(payload);
-      this.draftStorage.clear();
+      this.resetDraft();
       return { status: 'saved', character };
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to save character';
@@ -979,7 +1227,7 @@ export class BuilderViewModel {
 
   public async completePendingAutoSave(): Promise<CharacterDto | null> {
     const draft = this.draftStorage.load();
-    if (!draft?.pendingAutoSave) {
+    if (!draft?.pendingAutoSave || this.isSaving) {
       return null;
     }
 
@@ -989,9 +1237,11 @@ export class BuilderViewModel {
 
     try {
       const character = await this.characterModel.create(draft.payload);
-      this.draftStorage.clear();
+      this.resetDraft();
       return character;
     } catch (err) {
+      // Clear pendingAutoSave so a failed auto-save doesn't hijack future logins
+      this.draftStorage.save({ ...draft, pendingAutoSave: false });
       this.error = err instanceof Error ? err.message : 'Failed to auto-save character draft';
       return null;
     } finally {
@@ -1078,6 +1328,7 @@ export class BuilderViewModel {
   }
 
   private async runLoad(task: () => Promise<void>, fallbackMsg: string): Promise<void> {
+    this.activeLoadCount += 1;
     this.isLoading = true;
     this.error = null;
     this.notify();
@@ -1086,7 +1337,8 @@ export class BuilderViewModel {
     } catch (err) {
       this.error = err instanceof Error ? err.message : fallbackMsg;
     } finally {
-      this.isLoading = false;
+      this.activeLoadCount = Math.max(0, this.activeLoadCount - 1);
+      this.isLoading = this.activeLoadCount > 0;
       this.notify();
     }
   }
