@@ -61,9 +61,13 @@ export function shouldSeedDemoData(): boolean {
 export function createApp(deps: AppDependencies = {}): Express {
   const app = express();
 
+  const allowedOrigin = (process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173').replace(
+    /\/+$/,
+    '',
+  );
   app.use(
     cors({
-      origin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173',
+      origin: allowedOrigin,
       credentials: true,
     }),
   );
@@ -80,7 +84,12 @@ export function createApp(deps: AppDependencies = {}): Express {
   const seedDemo = shouldSeedDemoData();
   const userRepo =
     deps.userRepo ?? new InMemoryUserRepository(seedDemo ? [createDemoUserRecord()] : []);
-  const useMockOAuth = process.env.OAUTH_MOCK_ENABLED === 'true' || !process.env.GOOGLE_CLIENT_ID;
+  const isProd = process.env.NODE_ENV === 'production';
+  if (isProd && process.env.OAUTH_MOCK_ENABLED === 'true') {
+    throw new Error('OAUTH_MOCK_ENABLED=true is forbidden when NODE_ENV=production.');
+  }
+  const useMockOAuth =
+    !isProd && (process.env.OAUTH_MOCK_ENABLED === 'true' || !process.env.GOOGLE_CLIENT_ID);
   const oauthClient =
     deps.oauthClient ??
     (useMockOAuth

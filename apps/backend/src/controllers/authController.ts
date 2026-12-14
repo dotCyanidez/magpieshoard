@@ -136,13 +136,24 @@ export class AuthController {
         signedStateCookie,
       );
 
-      res.clearCookie(OAUTH_STATE_COOKIE, { path: '/api/auth/oauth' });
+      res.clearCookie(OAUTH_STATE_COOKIE, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/api/auth/oauth',
+      });
       this.setSessionCookie(res, auth.token);
 
       const frontendOrigin = (process.env.FRONTEND_ORIGIN ?? '').replace(/\/$/, '');
       const target = frontendOrigin ? `${frontendOrigin}${returnTo}` : returnTo;
       res.redirect(302, target);
     } catch (err) {
+      res.clearCookie(OAUTH_STATE_COOKIE, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/api/auth/oauth',
+      });
       next(err);
     }
   };
