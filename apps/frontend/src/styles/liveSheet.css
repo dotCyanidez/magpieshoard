@@ -2179,6 +2179,38 @@
 .mh-sheet-gear-picker {
   width: 100%;
   max-width: none;
+  margin-top: 8px;
+}
+
+.mh-sheet-gear-picker .mh-gear-picker__trigger {
+  padding: 13px 16px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+
+.mh-sheet-gear-picker .mh-gear-picker__menu {
+  width: 100%;
+}
+
+.mh-sheet-gear-picker .mh-gear-picker__search {
+  padding: 13px 16px;
+  font-size: 14px;
+}
+
+.mh-sheet-gear-picker .mh-gear-picker__list {
+  max-height: 320px;
+}
+
+.mh-sheet-gear-picker .mh-gear-picker__opt {
+  padding: 11px 16px;
+}
+
+.mh-sheet-gear-picker .mh-gear-picker__opt-name {
+  font-size: 14px;
+}
+
+.mh-sheet-gear-picker .mh-gear-picker__opt-meta {
+  font-size: 12px;
 }
 
 .mh-gear-picker--down .mh-gear-picker__menu {
