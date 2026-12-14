@@ -5,6 +5,7 @@ import { useBuilderViewModel } from './viewmodels/builderViewModel';
 import { useCharacterSheetViewModel } from './viewmodels/characterSheetViewModel';
 import { useGuidedTourViewModel } from './viewmodels/guidedTourViewModel';
 import { useRosterViewModel } from './viewmodels/rosterViewModel';
+import { useRulesViewModel } from './viewmodels/rulesViewModel';
 import { Footer } from './views/components/Footer';
 import { GlobalNav } from './views/components/GlobalNav';
 import { GuidedTourOverlay } from './views/components/GuidedTourOverlay';
@@ -19,6 +20,7 @@ import { EquipmentView } from './views/pages/builder/EquipmentView';
 import { SpeciesDetailView } from './views/pages/builder/SpeciesDetailView';
 import { SpeciesGridView } from './views/pages/builder/SpeciesGridView';
 import { SummaryView } from './views/pages/builder/SummaryView';
+import { RulesPage } from './views/pages/rules/RulesPage';
 import { LiveSheetPage } from './views/pages/sheet/LiveSheetPage';
 
 function PlaceholderRoute({ title }: { title: string }) {
@@ -38,6 +40,7 @@ function AppRoutes() {
   const { vm: authVm, state: authState } = useAuthViewModel();
   const { vm: builderVm, state: builderState } = useBuilderViewModel();
   const { vm: rosterVm, state: rosterState } = useRosterViewModel();
+  const { vm: rulesVm, state: rulesState } = useRulesViewModel();
   const { vm: sheetVm, state: sheetState } = useCharacterSheetViewModel();
   const { vm: tourVm, state: tourState } = useGuidedTourViewModel(location.pathname);
   const autoSaveInFlightRef = useRef(false);
@@ -322,6 +325,21 @@ function AppRoutes() {
           }
         />
         <Route path="/homebrew/*" element={<PlaceholderRoute title="Homebrew Forge" />} />
+        <Route
+          path="/rules"
+          element={
+            <RulesPage
+              user={authState.user}
+              authLoading={authState.isLoading}
+              rulesVm={rulesVm}
+              rulesState={rulesState}
+              rosterVm={rosterVm}
+              rosterState={rosterState}
+              builderState={builderState}
+              onOpenSignIn={() => authVm.openModal('login')}
+            />
+          }
+        />
       </Routes>
       <Footer />
       <AuthModal

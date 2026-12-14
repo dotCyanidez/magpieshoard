@@ -1,0 +1,887 @@
+[
+  {
+    "id": "prop-thrown",
+    "name": "Thrown",
+    "category": "property",
+    "subtitle": "Weapon Property · Scaling & Weight",
+    "stats": [
+      { "label": "Scales With", "value": "Strength (or Finesse)" },
+      { "label": "Range", "value": "Normal / Long" },
+      { "label": "Long Range", "value": "Disadvantage" },
+      { "label": "Carry / Lift", "value": "STR × 15 / 30 lb" }
+    ],
+    "summary": "Throw a melee weapon to make a ranged attack using your melee ability modifier (Strength, or Dexterity if Finesse).",
+    "description": "A weapon with the Thrown property can be thrown to make a ranged attack using the same ability modifier as a melee attack with that weapon—normally Strength, or Dexterity if the weapon also has the Finesse property. You can draw a Thrown weapon as part of the attack made to throw it.",
+    "collapsibles": [
+      {
+        "title": "Weight & Carrying Capacity (STR Scaling)",
+        "summary": "Carry: STR × 15 lb · Push, Drag, or Lift: STR × 30 lb",
+        "content": "How much gear you can comfortably carry or heave scales directly with your Strength score (Strength × 15 lb carrying capacity; Strength × 30 lb to push, drag, or lift). Throwing an improvised object without the Thrown property has a 20/60 ft range and uses Strength."
+      },
+      {
+        "title": "Normal vs. Long Range",
+        "summary": "Beyond normal range imposes Disadvantage",
+        "content": "Throwing within the first listed range (for example 30 ft for a Javelin) is a normal attack roll. Throwing between normal and long range (30–120 ft) imposes Disadvantage on the attack roll."
+      }
+    ],
+    "relatedTerms": ["prop-finesse", "rule-advantage"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "prop-finesse",
+    "name": "Finesse",
+    "category": "property",
+    "subtitle": "Weapon Property · Ability Choice",
+    "stats": [
+      { "label": "Scales With", "value": "STR or DEX" },
+      { "label": "Applies To", "value": "Attack & Damage" }
+    ],
+    "summary": "Choose either your Strength or Dexterity modifier for both attack and damage rolls.",
+    "description": "When making an attack with a Finesse weapon, choose either your Strength or Dexterity modifier for both the attack roll and the damage roll. You must use the same modifier for both rolls.",
+    "collapsibles": [
+      {
+        "title": "Finesse + Thrown Weapons",
+        "summary": "Daggers can be thrown using DEX or STR",
+        "content": "If a weapon has both Finesse and Thrown (such as a Dagger), you may choose Dexterity instead of Strength even when throwing it."
+      }
+    ],
+    "relatedTerms": ["prop-thrown", "prop-light"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "prop-versatile",
+    "name": "Versatile",
+    "category": "property",
+    "subtitle": "Weapon Property · One or Two Hands",
+    "stats": [
+      { "label": "Scales With", "value": "Strength" },
+      { "label": "Grip", "value": "1 Hand or 2 Hands" }
+    ],
+    "summary": "Wield in one hand alongside a Shield, or in two hands for a heavier melee strike.",
+    "description": "A Versatile weapon can be used with one or two hands. Using one hand leaves the other free for a Shield or spellcasting focus; using two hands increases the weapon's impact on a melee attack.",
+    "collapsibles": [],
+    "relatedTerms": ["rule-armor-training"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "prop-light",
+    "name": "Light",
+    "category": "property",
+    "subtitle": "Weapon Property · Two-Weapon Fighting",
+    "stats": [
+      { "label": "Extra Attack", "value": "Bonus Action" },
+      { "label": "Requirement", "value": "Different Light weapon" }
+    ],
+    "summary": "When you attack with a Light weapon, you can make one extra attack as a Bonus Action with a different Light weapon.",
+    "description": "When you take the Attack action on your turn and attack with a Light weapon, you can make one extra attack as a Bonus Action later on the same turn with a different Light weapon. You do not add your ability modifier to the extra attack's damage unless that modifier is negative.",
+    "collapsibles": [
+      {
+        "title": "Nick Mastery Interaction",
+        "summary": "Moves the extra Light attack into the Attack action",
+        "content": "If you have the Nick Weapon Mastery, you can make the extra attack of the Light property as part of the Attack action instead of as a Bonus Action (once per turn)."
+      }
+    ],
+    "relatedTerms": ["mastery-nick", "prop-finesse"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "prop-heavy",
+    "name": "Heavy",
+    "category": "property",
+    "subtitle": "Weapon Property · Strength / Dexterity Requirement",
+    "stats": [
+      { "label": "Melee Req.", "value": "Strength 13+" },
+      { "label": "Ranged Req.", "value": "Dexterity 13+" }
+    ],
+    "summary": "Heavy melee weapons require STR 13+ (or DEX 13+ for ranged) to avoid Disadvantage.",
+    "description": "In SRD 5.2, you have Disadvantage on attack rolls with a Heavy weapon if it is a Melee weapon and your Strength score is less than 13, or if it is a Ranged weapon and your Dexterity score is less than 13.",
+    "collapsibles": [],
+    "relatedTerms": ["prop-two-handed", "rule-advantage"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "prop-two-handed",
+    "name": "Two-Handed",
+    "category": "property",
+    "subtitle": "Weapon Property · Grip",
+    "stats": [
+      { "label": "Attacking", "value": "Requires 2 Hands" },
+      { "label": "Carrying", "value": "Can hold in 1 Hand" }
+    ],
+    "summary": "Requires two hands when you attack with the weapon, but not merely to hold it.",
+    "description": "A Two-Handed weapon requires two hands when you make an attack with it. You can still hold the weapon in one hand while casting a spell or interacting with an object.",
+    "collapsibles": [],
+    "relatedTerms": ["prop-heavy"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "prop-ammunition",
+    "name": "Ammunition",
+    "category": "property",
+    "subtitle": "Weapon Property · Ranged Attacks",
+    "stats": [
+      { "label": "Scales With", "value": "Dexterity" },
+      { "label": "Loading", "value": "Part of the Attack" },
+      { "label": "Long Range", "value": "Disadvantage" }
+    ],
+    "summary": "Uses arrows or bolts drawn as part of the attack; ranged attacks scale with Dexterity.",
+    "description": "You can use a weapon with the Ammunition property to make a ranged attack only if you have ammunition to fire from it. Drawing the ammunition is part of the attack, and ranged attacks with bows and crossbows scale with your Dexterity modifier.",
+    "collapsibles": [
+      {
+        "title": "Recovering Ammunition",
+        "summary": "Recover half of expended ammunition after combat",
+        "content": "At the end of the battle, you can recover half your expended ammunition by taking a minute to search the battlefield."
+      }
+    ],
+    "relatedTerms": ["rule-cover", "rule-advantage"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "prop-reach",
+    "name": "Reach",
+    "category": "property",
+    "subtitle": "Weapon Property · Extended Melee",
+    "stats": [
+      { "label": "Bonus Reach", "value": "+5 feet (10 ft total)" },
+      { "label": "Applies To", "value": "Attacks & Opportunity" }
+    ],
+    "summary": "Adds 5 feet to your reach when attacking and when determining Opportunity Attacks.",
+    "description": "A Reach weapon adds 5 feet to your reach when you attack with it, as well as when determining your reach for Opportunity Attacks with it.",
+    "collapsibles": [],
+    "relatedTerms": ["rule-combat-actions"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "mastery-sap",
+    "name": "Sap",
+    "category": "mastery",
+    "subtitle": "Weapon Mastery · SRD 5.2",
+    "stats": [
+      { "label": "Trigger", "value": "On Weapon Hit" },
+      { "label": "Effect", "value": "Target Disadvantage" }
+    ],
+    "summary": "Hitting a creature gives it Disadvantage on its next attack roll before your next turn.",
+    "description": "If you hit a creature with a Sap weapon (such as a Longsword or Mace) and have mastery with it, that creature has Disadvantage on its next attack roll before the start of your next turn.",
+    "collapsibles": [],
+    "relatedTerms": ["rule-advantage"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "mastery-vex",
+    "name": "Vex",
+    "category": "mastery",
+    "subtitle": "Weapon Mastery · SRD 5.2",
+    "stats": [
+      { "label": "Trigger", "value": "Deal Weapon Damage" },
+      { "label": "Effect", "value": "Advantage on Next Attack" }
+    ],
+    "summary": "Dealing damage grants you Advantage on your next attack roll against that creature.",
+    "description": "If you hit a creature with a Vex weapon (such as a Rapier, Shortsword, or Shortbow) and deal damage, you have Advantage on your next attack roll against that creature before the end of your next turn.",
+    "collapsibles": [],
+    "relatedTerms": ["rule-advantage"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "mastery-slow",
+    "name": "Slow",
+    "category": "mastery",
+    "subtitle": "Weapon Mastery · SRD 5.2",
+    "stats": [
+      { "label": "Trigger", "value": "Deal Weapon Damage" },
+      { "label": "Effect", "value": "−10 ft Speed" }
+    ],
+    "summary": "Reduces the target's Speed by 10 feet until the start of your next turn.",
+    "description": "If you hit a creature with a Slow weapon (such as a Javelin or Longbow) and deal damage, you reduce its Speed by 10 feet until the start of your next turn. Multiple hits do not stack beyond a 10-foot reduction.",
+    "collapsibles": [],
+    "relatedTerms": ["prop-thrown"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "mastery-nick",
+    "name": "Nick",
+    "category": "mastery",
+    "subtitle": "Weapon Mastery · SRD 5.2",
+    "stats": [
+      { "label": "Trigger", "value": "Light Weapon Extra Attack" },
+      { "label": "Effect", "value": "No Bonus Action Needed" }
+    ],
+    "summary": "Make the extra Light weapon attack as part of the Attack action instead of a Bonus Action.",
+    "description": "When you make the extra attack of the Light property with a Nick weapon (such as a Dagger), you can make it as part of the Attack action instead of as a Bonus Action. You can make this extra attack only once per turn.",
+    "collapsibles": [],
+    "relatedTerms": ["prop-light"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "mastery-topple",
+    "name": "Topple",
+    "category": "mastery",
+    "subtitle": "Weapon Mastery · SRD 5.2",
+    "stats": [
+      { "label": "Trigger", "value": "On Weapon Hit" },
+      { "label": "Save", "value": "CON Save or Prone" }
+    ],
+    "summary": "Force the hit target to make a Constitution saving throw or fall Prone.",
+    "description": "If you hit a creature with a Topple weapon (such as a Quarterstaff), you can force it to make a Constitution saving throw (DC 8 + attack ability modifier + Proficiency Bonus). On a failed save, the creature has the Prone condition.",
+    "collapsibles": [],
+    "relatedTerms": ["cond-prone", "rule-saving-throws"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "mastery-cleave",
+    "name": "Cleave",
+    "category": "mastery",
+    "subtitle": "Weapon Mastery · SRD 5.2",
+    "stats": [
+      { "label": "Trigger", "value": "Melee Hit (1/Turn)" },
+      { "label": "Target", "value": "Second Foe within 5 ft" }
+    ],
+    "summary": "Make a follow-up melee attack against a second creature within 5 feet of the first.",
+    "description": "If you hit a creature with a Cleave weapon (such as a Greataxe), you can make a melee attack roll against a second creature within 5 feet of the first that is also within your reach. On a hit, the second creature takes the weapon's damage without adding your ability modifier (unless negative). Once per turn.",
+    "collapsibles": [],
+    "relatedTerms": ["prop-heavy"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-slashing",
+    "name": "Slashing",
+    "category": "damage",
+    "subtitle": "Damage Type · Physical Weapon Damage",
+    "stats": [
+      { "label": "Category", "value": "Physical" },
+      { "label": "Typical Sources", "value": "Swords, Axes, Claws" }
+    ],
+    "summary": "Cutting and cleaving wounds from blades, axes, and talons.",
+    "description": "Slashing damage represents slicing, cutting, and cleaving blows from swords, axes, and sharp claws. Damage types matter whenever a creature has Resistance (half damage), Immunity (zero damage), or Vulnerability (double damage).",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-piercing",
+    "name": "Piercing",
+    "category": "damage",
+    "subtitle": "Damage Type · Physical Weapon Damage",
+    "stats": [
+      { "label": "Category", "value": "Physical" },
+      { "label": "Typical Sources", "value": "Javelins, Daggers, Bows" }
+    ],
+    "summary": "Puncturing and impaling strikes from spears, daggers, rapiers, arrows, and bites.",
+    "description": "Piercing damage represents puncturing thrusts and shots from spears, javelins, daggers, rapiers, bows, and fangs. Always check whether a target has Resistance, Immunity, or Vulnerability to Piercing damage.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-bludgeoning",
+    "name": "Bludgeoning",
+    "category": "damage",
+    "subtitle": "Damage Type · Physical Weapon Damage",
+    "stats": [
+      { "label": "Category", "value": "Physical" },
+      { "label": "Typical Sources", "value": "Staves, Hammers, Falling" }
+    ],
+    "summary": "Blunt-force impact from staves, maces, hammers, unarmed strikes, and falls.",
+    "description": "Bludgeoning damage represents blunt-force trauma from quarterstaves, maces, hammers, fists, and falling. Some foes—such as Skeletons—are Vulnerable to Bludgeoning damage and take double damage.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-radiant",
+    "name": "Radiant",
+    "category": "damage",
+    "subtitle": "Damage Type · Divine Energy",
+    "stats": [
+      { "label": "Category", "value": "Energy" },
+      { "label": "Typical Sources", "value": "Paladin & Cleric Magic" }
+    ],
+    "summary": "Searing holy light channeled through divine oaths and sacred spells.",
+    "description": "Radiant damage sears flesh like sunlight and overwhelms the spirit with divine power. Undead and Fiends are frequently especially vulnerable to or hindered by Radiant effects.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-fire",
+    "name": "Fire",
+    "category": "damage",
+    "subtitle": "Damage Type · Elemental Energy",
+    "stats": [
+      { "label": "Category", "value": "Elemental" },
+      { "label": "Typical Sources", "value": "Flames & Evocation Spells" }
+    ],
+    "summary": "Scorching flames from spells, torches, breath weapons, and hazards.",
+    "description": "Fire damage burns targets with intense heat and open flame. Many fire spells can also ignite flammable objects that aren't being worn or carried.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-cold",
+    "name": "Cold",
+    "category": "damage",
+    "subtitle": "Damage Type · Elemental Energy",
+    "stats": [
+      { "label": "Category", "value": "Elemental" },
+      { "label": "Typical Sources", "value": "Frost & Winter Magic" }
+    ],
+    "summary": "Biting frost and freezing winds that chill or slow creatures.",
+    "description": "Cold damage represents bone-chilling frost and supernatural winter energy, often paired with effects that slow a target's movement.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-lightning",
+    "name": "Lightning",
+    "category": "damage",
+    "subtitle": "Damage Type · Elemental Energy",
+    "stats": [
+      { "label": "Category", "value": "Elemental" },
+      { "label": "Typical Sources", "value": "Storm & Arcane Magic" }
+    ],
+    "summary": "Crackling electrical arcs from storm magic and breath weapons.",
+    "description": "Lightning damage channels raw electrical energy through creatures and conductive hazards.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-force",
+    "name": "Force",
+    "category": "damage",
+    "subtitle": "Damage Type · Pure Magical Energy",
+    "stats": [
+      { "label": "Category", "value": "Pure Magic" },
+      { "label": "Typical Sources", "value": "Magic Missile, Eldritch Blast" }
+    ],
+    "summary": "Pure magical energy focused into a damaging form; very few creatures resist it.",
+    "description": "Force damage is pure magical energy shaped into strikes or darts. Very few monsters have Resistance or Immunity to Force damage.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-necrotic",
+    "name": "Necrotic",
+    "category": "damage",
+    "subtitle": "Damage Type · Withering Energy",
+    "stats": [
+      { "label": "Category", "value": "Energy" },
+      { "label": "Typical Sources", "value": "Necromancy & Undead" }
+    ],
+    "summary": "Life-draining energy that withers matter and vitality.",
+    "description": "Necrotic damage drains life force and withers flesh and soul alike. Undead creatures are frequently resistant or immune to Necrotic damage.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-acid",
+    "name": "Acid",
+    "category": "damage",
+    "subtitle": "Damage Type · Corrosive Energy",
+    "stats": [
+      { "label": "Category", "value": "Elemental" },
+      { "label": "Typical Sources", "value": "Acid Splash, Oozes" }
+    ],
+    "summary": "Corrosive spray or venom that dissolves flesh and material.",
+    "description": "Acid damage eats away at armor, stone, and living tissue through corrosive chemicals or conjured acid.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-poison",
+    "name": "Poison",
+    "category": "damage",
+    "subtitle": "Damage Type · Toxin",
+    "stats": [
+      { "label": "Category", "value": "Toxin" },
+      { "label": "Typical Sources", "value": "Venom, Toxic Clouds" }
+    ],
+    "summary": "Venomous stings, toxic gas, and poisoned blades.",
+    "description": "Poison damage stems from venom and hazardous toxins, often accompanied by a Constitution saving throw to resist the Poisoned condition.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-psychic",
+    "name": "Psychic",
+    "category": "damage",
+    "subtitle": "Damage Type · Mental Assault",
+    "stats": [
+      { "label": "Category", "value": "Mental" },
+      { "label": "Typical Sources", "value": "Vicious Mockery, Illusions" }
+    ],
+    "summary": "Mental shock and magical mockery that strike directly at the mind.",
+    "description": "Psychic damage tears directly at a creature's mind through telepathic force, haunting magic, or cutting arcane barbs.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "damage-thunder",
+    "name": "Thunder",
+    "category": "damage",
+    "subtitle": "Damage Type · Concussive Sound",
+    "stats": [
+      { "label": "Category", "value": "Sonic" },
+      { "label": "Typical Sources", "value": "Thunderwave, Shockwaves" }
+    ],
+    "summary": "Concussive bursts of deafening sound that can shove creatures back.",
+    "description": "Thunder damage is a concussive burst of sound waves that batters creatures and objects alike, often audible from hundreds of feet away.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "cond-grappled",
+    "name": "Grappled",
+    "category": "condition",
+    "subtitle": "Condition · SRD 5.2",
+    "stats": [
+      { "label": "Speed", "value": "0 ft" },
+      { "label": "Attacks", "value": "Disadv. vs others" },
+      { "label": "Escape", "value": "Action (STR / DEX)" }
+    ],
+    "summary": "Your Speed becomes 0, and you have Disadvantage on attacks against anyone except the grappler.",
+    "description": "While Grappled, your Speed is 0 and cannot increase. You have Disadvantage on attack rolls against any target other than the grappler, and the grappler can drag or carry you when it moves (each foot costs 1 extra foot unless you are Tiny or two sizes smaller).",
+    "collapsibles": [
+      {
+        "title": "Escaping a Grapple",
+        "summary": "Use an Action for Athletics or Acrobatics vs Escape DC",
+        "content": "Take an Action to make a Strength (Athletics) or Dexterity (Acrobatics) check against the grapple's Escape DC. The condition also ends if the grappler becomes Incapacitated."
+      }
+    ],
+    "relatedTerms": ["rule-advantage", "skill-athletics"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "cond-prone",
+    "name": "Prone",
+    "category": "condition",
+    "subtitle": "Condition · SRD 5.2",
+    "stats": [
+      { "label": "Stand Up", "value": "Half Movement" },
+      { "label": "Your Attacks", "value": "Disadvantage" },
+      { "label": "Melee vs You", "value": "Advantage (5 ft)" },
+      { "label": "Ranged vs You", "value": "Disadvantage" }
+    ],
+    "summary": "Lying flat on the ground: stand up using half your Speed; melee attackers within 5 ft gain Advantage.",
+    "description": "While Prone, your only movement option is to crawl (1 extra foot per foot moved) until you stand up by spending movement equal to half your Speed. You have Disadvantage on attack rolls; attacks against you have Advantage if the attacker is within 5 feet, and Disadvantage otherwise.",
+    "collapsibles": [],
+    "relatedTerms": ["rule-advantage", "mastery-topple"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "rule-concentration",
+    "name": "Concentration",
+    "category": "rule",
+    "subtitle": "Spellcasting Rule · SRD 5.2",
+    "stats": [
+      { "label": "Active Limit", "value": "1 Spell" },
+      { "label": "On Damage", "value": "CON Save" },
+      { "label": "Save DC", "value": "10 or ½ Damage" }
+    ],
+    "summary": "Sustaining a spell requires focus; taking damage triggers a Constitution save (DC 10 or half damage).",
+    "description": "Whenever you take damage while concentrating on a spell, make a Constitution saving throw. The DC equals 10 or half the damage you take (round down), whichever is higher, up to a maximum DC of 30.",
+    "collapsibles": [
+      {
+        "title": "What Ends Concentration Automatically",
+        "summary": "Another Concentration spell, Incapacitated, or Death",
+        "content": "You lose Concentration immediately if you cast another spell that requires Concentration, become Incapacitated, or die."
+      }
+    ],
+    "relatedTerms": ["rule-saving-throws"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "rule-advantage",
+    "name": "Advantage & Disadvantage",
+    "category": "rule",
+    "subtitle": "Core d20 Test · Physical Dice",
+    "stats": [
+      { "label": "Advantage", "value": "Roll 2d20 · Keep High" },
+      { "label": "Disadvantage", "value": "Roll 2d20 · Keep Low" },
+      { "label": "Stacking", "value": "Never Stacks" }
+    ],
+    "summary": "Roll two physical d20s at the table and use the higher (Advantage) or lower (Disadvantage) result.",
+    "description": "When a rule grants Advantage, roll two physical d20s and use the higher roll. When it imposes Disadvantage, use the lower roll. Multiple sources never stack, and if you have both Advantage and Disadvantage, they cancel out into a single normal d20 roll.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "rule-short-rest",
+    "name": "Short Rest",
+    "category": "rule",
+    "subtitle": "Resting · 1 Hour",
+    "stats": [
+      { "label": "Duration", "value": "1 Hour" },
+      { "label": "Healing", "value": "Spend Hit Dice" },
+      { "label": "Features", "value": "Short-Rest Reset" }
+    ],
+    "summary": "A 1-hour breather to spend Hit Point Dice for healing and recharge short-rest features.",
+    "description": "During a Short Rest (at least 1 hour of light activity), you can spend one or more Hit Point Dice, rolling each physical die and adding your Constitution modifier to regain Hit Points. Short-rest features and Warlock Pact Magic slots recharge.",
+    "collapsibles": [],
+    "relatedTerms": ["rule-long-rest"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "rule-long-rest",
+    "name": "Long Rest",
+    "category": "rule",
+    "subtitle": "Resting · 2024 Rules",
+    "stats": [
+      { "label": "Duration", "value": "8 Hours" },
+      { "label": "HP & Slots", "value": "Full Recovery" },
+      { "label": "Hit Dice", "value": "All Restored" }
+    ],
+    "summary": "An 8-hour rest restoring all Hit Points, all spell slots, and all expended Hit Point Dice.",
+    "description": "At the end of an 8-hour Long Rest, you regain all lost Hit Points, all expended spell slots, and all expended Hit Point Dice (updated in SRD 5.2). Your Exhaustion level, if any, decreases by 1.",
+    "collapsibles": [
+      {
+        "title": "Interrupting a Long Rest",
+        "summary": "Combat or 1 hour of strenuous activity pauses recovery",
+        "content": "If the rest is interrupted by combat or 1 hour of walking or casting spells, you must restart the rest—though if at least 1 hour passed, you still gain the benefit of a Short Rest."
+      }
+    ],
+    "relatedTerms": ["rule-short-rest"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "rule-cover",
+    "name": "Cover",
+    "category": "rule",
+    "subtitle": "Combat Positioning · SRD 5.2",
+    "stats": [
+      { "label": "Half Cover", "value": "+2 AC & DEX Saves" },
+      { "label": "Three-Quarters", "value": "+5 AC & DEX Saves" },
+      { "label": "Total Cover", "value": "Cannot Be Targeted" }
+    ],
+    "summary": "Obstacles shield you from attacks and Dexterity saving throws.",
+    "description": "Walls, trees, creatures, and low furniture can provide Cover. Half Cover grants +2 to AC and Dexterity saving throws; Three-Quarters Cover grants +5; Total Cover prevents you from being targeted directly by an attack or spell.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "rule-combat-actions",
+    "name": "Actions in Combat",
+    "category": "rule",
+    "subtitle": "Your Turn · SRD 5.2",
+    "stats": [
+      { "label": "Per Turn", "value": "1 Action + Move" },
+      { "label": "Bonus Action", "value": "Only When Granted" },
+      { "label": "Reaction", "value": "1 per Round" }
+    ],
+    "summary": "Core actions available to every character: Attack, Dash, Disengage, Dodge, Help, Hide, Influence, Magic, Ready, Search, Study, Utilize.",
+    "description": "On your turn you can move up to your Speed and take one Action. In SRD 5.2, standard actions include Attack, Dash, Disengage, Dodge, Help, Hide, Influence, Magic, Ready, Search, Study, and Utilize.",
+    "collapsibles": [
+      {
+        "title": "Defensive Actions (Dodge & Disengage)",
+        "summary": "Dodge imposes Disadvantage on attackers; Disengage avoids Opportunity Attacks",
+        "content": "Dodge gives attackers Disadvantage against you and grants you Advantage on Dexterity saves until your next turn. Disengage ensures your movement does not provoke Opportunity Attacks for the rest of the turn."
+      },
+      {
+        "title": "Teamwork Actions (Help & Ready)",
+        "summary": "Help grants an ally Advantage; Ready prepares a triggered action",
+        "content": "Help assists an ally with an ability check or distracts a foe within 5 feet to grant Advantage on the next attack. Ready lets you hold an action to fire as a Reaction when a specific trigger occurs."
+      }
+    ],
+    "relatedTerms": ["rule-advantage"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "rule-armor-training",
+    "name": "Armor & Shields",
+    "category": "rule",
+    "subtitle": "Armor Training · SRD 5.2",
+    "stats": [
+      { "label": "Light", "value": "Base + DEX" },
+      { "label": "Medium", "value": "Base + DEX (max 2)" },
+      { "label": "Heavy", "value": "Flat AC (No DEX)" },
+      { "label": "Shield", "value": "+2 AC" }
+    ],
+    "summary": "Training lets you wear armor and wield a shield without penalties to d20 Tests or spellcasting.",
+    "description": "Wearing armor you have training in lets you cast spells and make d20 Tests normally. Without training, you have Disadvantage on any d20 Test involving Strength or Dexterity and cannot cast spells.",
+    "collapsibles": [
+      {
+        "title": "Strength Requirements & Stealth",
+        "summary": "Heavy armor requires STR 13–15 and imposes Stealth Disadvantage",
+        "content": "If your Strength score is below a Heavy armor's minimum requirement, your Speed decreases by 10 feet. Heavy armor (and some Medium armor) also imposes Disadvantage on Dexterity (Stealth) checks."
+      }
+    ],
+    "source": "srd-2024"
+  },
+  {
+    "id": "rule-saving-throws",
+    "name": "Saving Throws",
+    "category": "rule",
+    "subtitle": "Core d20 Test · SRD 5.2",
+    "stats": [
+      { "label": "Formula", "value": "d20 + Ability + Prof." },
+      { "label": "Success", "value": "Meet or Beat DC" }
+    ],
+    "summary": "An instant physical or mental response to resist a spell, trap, poison, or hazard.",
+    "description": "A Saving Throw represents an instant attempt to avoid or resist a threat. Roll a physical d20, add the relevant ability modifier, and add your Proficiency Bonus if you are proficient in that save.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "rule-languages",
+    "name": "Languages",
+    "category": "rule",
+    "subtitle": "Communication · SRD 5.2",
+    "stats": [
+      { "label": "Default", "value": "Common + 2 Others" },
+      { "label": "Use", "value": "Speak, Read & Write" }
+    ],
+    "summary": "Languages you know allow you to converse, decipher inscriptions, and negotiate across the realm.",
+    "description": "Knowing a language lets you speak, read, and write it fluently. Your Species, Class, and Background determine your starting languages.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-acrobatics",
+    "name": "Acrobatics",
+    "category": "skill",
+    "subtitle": "Dexterity Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Dexterity" },
+      { "label": "Use", "value": "Balance · Tumble · Escape" }
+    ],
+    "summary": "Stay on your feet in tricky situations, perform acrobatic stunts, or slip free from a grapple.",
+    "description": "Covers keeping your balance on icy ledges, landing safely after a jump, or wriggling out when Grappled.",
+    "collapsibles": [],
+    "relatedTerms": ["cond-grappled"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-animal_handling",
+    "name": "Animal Handling",
+    "category": "skill",
+    "subtitle": "Wisdom Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Wisdom" },
+      { "label": "Action", "value": "Influence" }
+    ],
+    "summary": "Calm, train, or intuit the intentions of domesticated beasts and mounts.",
+    "description": "Used when calming a spooked mount, guiding an animal through danger, or reading a beast's mood.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-arcana",
+    "name": "Arcana",
+    "category": "skill",
+    "subtitle": "Intelligence Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Intelligence" },
+      { "label": "Action", "value": "Study" }
+    ],
+    "summary": "Recall lore about spells, magic items, eldritch symbols, and the planes of existence.",
+    "description": "Measures your knowledge of magical traditions, runes, planar inhabitants, and arcane effects (commonly paired with the Study action).",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-athletics",
+    "name": "Athletics",
+    "category": "skill",
+    "subtitle": "Strength Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Strength" },
+      { "label": "Use", "value": "Climb · Swim · Jump" }
+    ],
+    "summary": "Overcome physical obstacles—climbing sheer cliffs, swimming rough currents, or breaking a grapple.",
+    "description": "Covers demanding feats of physical power such as climbing slippery stone, leaping extra distance, swimming in storms, or breaking free when Grappled.",
+    "collapsibles": [],
+    "relatedTerms": ["cond-grappled", "rule-advantage"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-deception",
+    "name": "Deception",
+    "category": "skill",
+    "subtitle": "Charisma Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Charisma" },
+      { "label": "Action", "value": "Influence" }
+    ],
+    "summary": "Hide the truth convincingly through fast talk, disguise, or omission.",
+    "description": "Determines whether you can mislead others verbally or through body language—bluffing past guards, maintaining a disguise, or selling a false story.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-history",
+    "name": "History",
+    "category": "skill",
+    "subtitle": "Intelligence Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Intelligence" },
+      { "label": "Action", "value": "Study" }
+    ],
+    "summary": "Recall lore about historical events, ancient kingdoms, wars, and legendary figures.",
+    "description": "Measures your ability to recall historical events, noble lineages, ancient disputes, and lost civilizations.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-insight",
+    "name": "Insight",
+    "category": "skill",
+    "subtitle": "Wisdom Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Wisdom" },
+      { "label": "Action", "value": "Search" }
+    ],
+    "summary": "Determine the true intentions of a creature—spotting a lie or sensing hidden motives.",
+    "description": "Used to read body language, vocal cues, and nervous habits to tell whether someone is lying or concealing their real goal.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-intimidation",
+    "name": "Intimidation",
+    "category": "skill",
+    "subtitle": "Charisma Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Charisma" },
+      { "label": "Action", "value": "Influence" }
+    ],
+    "summary": "Influence someone through overt threats, commanding presence, or hostile demeanor.",
+    "description": "Used when trying to coerce a foe to stand down, extract information from a captive, or make rivals think twice.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-investigation",
+    "name": "Investigation",
+    "category": "skill",
+    "subtitle": "Intelligence Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Intelligence" },
+      { "label": "Action", "value": "Study / Search" }
+    ],
+    "summary": "Deduce hidden mechanisms, secret doors, illusions, and connections between clues.",
+    "description": "Look around for clues and make deductions—finding how a trap works, seeing through an illusion, or piecing together evidence.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-medicine",
+    "name": "Medicine",
+    "category": "skill",
+    "subtitle": "Wisdom Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Wisdom" },
+      { "label": "Stabilize", "value": "DC 10" }
+    ],
+    "summary": "Stabilize a dying companion (DC 10) or diagnose illnesses and causes of injury.",
+    "description": "Lets you stabilize a creature at 0 Hit Points with a DC 10 check, diagnose poison or disease, or assess wounds.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-nature",
+    "name": "Nature",
+    "category": "skill",
+    "subtitle": "Intelligence Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Intelligence" },
+      { "label": "Action", "value": "Study" }
+    ],
+    "summary": "Recall lore about terrain, plants, animals, weather, and natural cycles.",
+    "description": "Measures your knowledge of flora, fauna, weather patterns, and natural habitats.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-perception",
+    "name": "Perception",
+    "category": "skill",
+    "subtitle": "Wisdom Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Wisdom" },
+      { "label": "Action", "value": "Search" }
+    ],
+    "summary": "Spot, hear, or otherwise detect hidden creatures, ambushes, and subtle details.",
+    "description": "Measures your general awareness of your surroundings—spotting a hidden ambush, hearing footsteps behind a door, or noticing movement in shadows.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-performance",
+    "name": "Performance",
+    "category": "skill",
+    "subtitle": "Charisma Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Charisma" },
+      { "label": "Use", "value": "Music · Acting · Story" }
+    ],
+    "summary": "Delight or distract an audience with music, dance, acting, or storytelling.",
+    "description": "Determines how well you captivate a crowd through song, theatre, oratory, or other forms of entertainment.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-persuasion",
+    "name": "Persuasion",
+    "category": "skill",
+    "subtitle": "Charisma Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Charisma" },
+      { "label": "Action", "value": "Influence" }
+    ],
+    "summary": "Influence others through tact, social grace, diplomacy, or good faith.",
+    "description": "Used when negotiating peace, convincing an official to grant aid, or inspiring trust through honest diplomacy.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-religion",
+    "name": "Religion",
+    "category": "skill",
+    "subtitle": "Intelligence Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Intelligence" },
+      { "label": "Action", "value": "Study" }
+    ],
+    "summary": "Recall lore about deities, rites, prayers, sacred symbols, and religious orders.",
+    "description": "Measures your knowledge of gods, temples, holy symbols, undead origins, and secret cults.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-sleight_of_hand",
+    "name": "Sleight of Hand",
+    "category": "skill",
+    "subtitle": "Dexterity Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Dexterity" },
+      { "label": "Use", "value": "Legerdemain · Conceal" }
+    ],
+    "summary": "Perform manual trickery, palm small objects, or pick pockets unnoticed.",
+    "description": "Covers acts of manual dexterity such as concealing an object on your person, planting a note, or lifting a key without being noticed.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-stealth",
+    "name": "Stealth",
+    "category": "skill",
+    "subtitle": "Dexterity Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Dexterity" },
+      { "label": "Action", "value": "Hide (DC 15)" }
+    ],
+    "summary": "Conceal yourself from enemies, move silently, and avoid being detected.",
+    "description": "Used with the Hide action (typically DC 15 while Heavily Obscured or behind Three-Quarters/Total Cover) to remain unseen and unheard.",
+    "collapsibles": [],
+    "relatedTerms": ["rule-cover"],
+    "source": "srd-2024"
+  },
+  {
+    "id": "skill-survival",
+    "name": "Survival",
+    "category": "skill",
+    "subtitle": "Wisdom Skill · SRD 5.2",
+    "stats": [
+      { "label": "Scales With", "value": "Wisdom" },
+      { "label": "Use", "value": "Track · Navigate · Forage" }
+    ],
+    "summary": "Follow tracks, hunt wild game, navigate wilderness, and predict hazards.",
+    "description": "Covers tracking creatures through the wild, avoiding natural hazards, finding shelter, and reading signs of nearby beasts.",
+    "collapsibles": [],
+    "source": "srd-2024"
+  }
+]

@@ -30,7 +30,9 @@ export function GlobalNav({ user, onOpenSignIn, onSignOut }: GlobalNavProps) {
             Homebrew
           </NavLink>
           <span className="mh-nav__link mh-nav__link--muted">My Campaigns</span>
-          <span className="mh-nav__link mh-nav__link--muted">Rules</span>
+          <NavLink to="/rules" className={linkClass}>
+            Rules
+          </NavLink>
         </nav>
 
         <div className="mh-nav__auth">

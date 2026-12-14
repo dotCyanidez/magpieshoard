@@ -207,6 +207,38 @@ components:
         description: { type: string }
         source: { type: string, enum: [srd-2024, homebrew] }
 
+    GlossaryEntryDto:
+      type: object
+      required: [id, name, category, subtitle, stats, summary, description, source]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        category: { type: string, enum: [property, damage, skill, condition, rule, mastery] }
+        subtitle: { type: string }
+        stats:
+          type: array
+          items:
+            type: object
+            required: [label, value]
+            properties:
+              label: { type: string }
+              value: { type: string }
+        summary: { type: string }
+        description: { type: string }
+        collapsibles:
+          type: array
+          items:
+            type: object
+            required: [title, summary, content]
+            properties:
+              title: { type: string }
+              summary: { type: string }
+              content: { type: string }
+        relatedTerms:
+          type: array
+          items: { type: string }
+        source: { type: string, enum: [srd-2024, homebrew] }
+
     SpellDto:
       type: object
       required: [id, name, level, school, castingTime, range, duration, components, classIds, description, source]
@@ -772,6 +804,28 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/FeatDto' }
+
+  /api/rules/glossary:
+    get:
+      tags: [Rules]
+      summary: List SRD 5.2 (2024) rules glossary entries (properties, masteries, damage types, skills, conditions, core rules)
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [property, damage, skill, condition, rule, mastery]
+      responses:
+        '200':
+          description: Array of SRD 5.2 rules glossary entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/GlossaryEntryDto' }
+        '400':
+          description: Invalid glossary category
 
   /api/characters:
     get:
