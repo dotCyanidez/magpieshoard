@@ -261,6 +261,8 @@ CREATE TABLE IF NOT EXISTS characters (
   subclass_index VARCHAR(64) REFERENCES subclasses(index),
   background_index VARCHAR(64) NOT NULL REFERENCES backgrounds(index),
   alignment_index VARCHAR(32) REFERENCES alignments(index),
+  hp_mode VARCHAR(16) NOT NULL DEFAULT 'fixed',
+  hp_rolls JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -376,6 +378,8 @@ CREATE INDEX IF NOT EXISTS homebrew_entries_owner_type_idx
 
 ALTER TABLE equipment ALTER COLUMN weight TYPE DOUBLE PRECISION;
 ALTER TABLE character_equipment ALTER COLUMN weight_lb TYPE DOUBLE PRECISION;
+ALTER TABLE characters ADD COLUMN IF NOT EXISTS hp_mode VARCHAR(16) NOT NULL DEFAULT 'fixed';
+ALTER TABLE characters ADD COLUMN IF NOT EXISTS hp_rolls JSONB NOT NULL DEFAULT '{}'::jsonb;
 `;
 
 export async function ensureDatabaseSchema(pool: Pool): Promise<void> {

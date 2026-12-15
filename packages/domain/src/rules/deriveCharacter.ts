@@ -7,6 +7,8 @@ import type {
   ClassDto,
   DerivedCharacterStatsDto,
   EquipmentEntry,
+  HpCalculationMode,
+  HpRollsMap,
   ItemDto,
   SavingThrowOverridesDto,
   SpeciesDto,
@@ -47,6 +49,8 @@ export interface DeriveCharacterInput {
   background: BackgroundDto;
   choices: CharacterChoicesDto;
   equipment: readonly EquipmentEntry[];
+  hpMode?: HpCalculationMode;
+  hpRolls?: Readonly<HpRollsMap>;
   savingThrowOverrides?: SavingThrowOverridesDto;
   expertiseSkillIds?: readonly string[];
 }
@@ -202,6 +206,8 @@ export class CharacterDerivationEngine {
       input.level,
       abilities.CON.modifier,
       bonusHpPerLevel,
+      input.hpMode ?? 'fixed',
+      input.hpRolls,
     );
 
     const armorClass = this.combatCalc.calculateArmorClass(
@@ -260,6 +266,8 @@ export interface DeriveCharacterSummaryInput {
   hasShield?: boolean;
   unarmoredDefenseAbility?: 'CON' | 'WIS' | null;
   hpBonusPerLevel?: number;
+  hpMode?: HpCalculationMode;
+  hpRolls?: Readonly<HpRollsMap>;
   initiativeBonus?: number;
   inventory?: readonly WeightEntry[];
 }
@@ -289,6 +297,8 @@ export function deriveCharacterSummary(
     level: input.level,
     conModifier: abilities.CON.modifier,
     bonusPerLevel: input.hpBonusPerLevel ?? 0,
+    hpMode: input.hpMode ?? 'fixed',
+    hpRolls: input.hpRolls,
   });
   const armorClass = calculateArmorClass({
     dexModifier: abilities.DEX.modifier,

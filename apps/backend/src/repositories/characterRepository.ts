@@ -9,6 +9,8 @@ import type {
   CreateCharacterRequest,
   CreatureRole,
   EquipmentEntry,
+  HpCalculationMode,
+  HpRollsMap,
   ItemCategory,
   LiveStateDto,
   StoryDto,
@@ -41,6 +43,8 @@ export interface StoredCharacterRecord {
   classId: string;
   level: number;
   backgroundId: string;
+  hpMode: HpCalculationMode;
+  hpRolls: HpRollsMap;
   choices: CharacterChoicesDto;
   abilityScores: AbilityScoresMap;
   story: StoryDto;
@@ -116,6 +120,8 @@ export function createSeededRowanRecord(): StoredCharacterRecord {
     classId: DEMO_CHARACTER_ROWAN_SEED.classId,
     level: DEMO_CHARACTER_ROWAN_SEED.level,
     backgroundId: DEMO_CHARACTER_ROWAN_SEED.backgroundId,
+    hpMode: 'fixed',
+    hpRolls: {},
     choices: DEMO_CHARACTER_ROWAN_SEED.choices,
     abilityScores: DEMO_CHARACTER_ROWAN_SEED.abilityScores,
     story: DEMO_CHARACTER_ROWAN_SEED.story,
@@ -190,6 +196,8 @@ export class InMemoryCharacterRepository implements ICharacterRepository {
       classId: input.classId,
       level: input.level,
       backgroundId: input.backgroundId,
+      hpMode: input.hpMode ?? 'fixed',
+      hpRolls: structuredClone(input.hpRolls ?? {}),
       choices: structuredClone(input.choices),
       abilityScores: structuredClone(input.abilityScores),
       story: structuredClone(input.story),
@@ -221,6 +229,8 @@ export class InMemoryCharacterRepository implements ICharacterRepository {
       classId: input.classId,
       level: input.level,
       backgroundId: input.backgroundId,
+      hpMode: input.hpMode ?? 'fixed',
+      hpRolls: structuredClone(input.hpRolls ?? {}),
       choices: structuredClone(input.choices),
       abilityScores: structuredClone(input.abilityScores),
       story: structuredClone(input.story),
@@ -342,6 +352,8 @@ export class PgCharacterRepository implements ICharacterRepository {
           subclassIndex: input.choices.subclassId ?? null,
           backgroundIndex: input.backgroundId,
           alignmentIndex: input.story.useAlignment ? input.story.alignment : null,
+          hpMode: input.hpMode ?? 'fixed',
+          hpRolls: input.hpRolls ?? {},
         })
         .returning();
 
@@ -371,6 +383,8 @@ export class PgCharacterRepository implements ICharacterRepository {
           subclassIndex: input.choices.subclassId ?? null,
           backgroundIndex: input.backgroundId,
           alignmentIndex: input.story.useAlignment ? input.story.alignment : null,
+          hpMode: input.hpMode ?? 'fixed',
+          hpRolls: input.hpRolls ?? {},
           updatedAt: new Date(),
         })
         .where(and(eq(characters.id, id), eq(characters.userId, userId)))
@@ -814,6 +828,11 @@ export class PgCharacterRepository implements ICharacterRepository {
       classId: row.classIndex,
       level: row.level,
       backgroundId: row.backgroundIndex,
+      hpMode: row.hpMode === 'rolled' ? 'rolled' : 'fixed',
+      hpRolls:
+        row.hpRolls && typeof row.hpRolls === 'object'
+          ? { ...(row.hpRolls as Record<string, number>) }
+          : {},
       choices,
       abilityScores,
       story: {

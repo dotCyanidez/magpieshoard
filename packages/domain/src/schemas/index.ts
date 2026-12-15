@@ -185,6 +185,13 @@ export const restRequestSchema = z.object({
   hitDiceHealed: z.number().int().min(0).optional(),
 });
 
+export const hpCalculationModeSchema = z.enum(['fixed', 'rolled']);
+
+export const hpRollsMapSchema = z.record(
+  z.string().regex(/^(?:[2-9]|1[0-9]|20)$/, 'HP roll keys must be character levels 2 through 20'),
+  z.number().int().min(1).max(12),
+);
+
 export const createCharacterRequestSchema = z
   .object({
     name: z.string().trim().min(1).max(80),
@@ -193,6 +200,8 @@ export const createCharacterRequestSchema = z
     level: z.number().int().min(1).max(20),
     backgroundId: z.string().min(1).max(64),
     abilityMode: z.enum(['standard', 'point-buy', 'manual']).optional(),
+    hpMode: hpCalculationModeSchema.optional().default('fixed'),
+    hpRolls: hpRollsMapSchema.optional().default({}),
     choices: characterChoicesSchema,
     abilityScores: abilityScoresMapSchema,
     story: storySchema,
@@ -234,6 +243,8 @@ export const createCharacterSchema = z
     subclassIndex: z.string().max(64).nullable().default(null),
     backgroundIndex: z.string().min(1).max(64),
     abilityMode: z.enum(['standard', 'point-buy', 'manual']).default('point-buy'),
+    hpMode: hpCalculationModeSchema.optional().default('fixed'),
+    hpRolls: hpRollsMapSchema.optional().default({}),
     bio: characterBioSchema.prefault({}),
     abilityScores: z.array(manualAbilityScoreInputSchema).length(6),
     choices: characterChoicesSchema.optional(),

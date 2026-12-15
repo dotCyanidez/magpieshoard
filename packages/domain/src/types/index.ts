@@ -444,6 +444,9 @@ export interface DerivedCharacterStatsDto {
   spellSlotsMax: Record<string, number>;
 }
 
+export type HpCalculationMode = 'fixed' | 'rolled';
+export type HpRollsMap = Record<string, number>;
+
 export interface CreateCharacterRequest {
   name: string;
   speciesId: string;
@@ -451,6 +454,8 @@ export interface CreateCharacterRequest {
   level: number;
   backgroundId: string;
   abilityMode?: AbilityGenerationMode;
+  hpMode?: HpCalculationMode;
+  hpRolls?: HpRollsMap;
   choices: CharacterChoicesDto;
   abilityScores: AbilityScoresMap;
   story: StoryDto;
@@ -492,6 +497,8 @@ export interface CreateCharacterDto {
   subclassIndex: string | null;
   backgroundIndex: string;
   abilityMode?: AbilityGenerationMode;
+  hpMode?: HpCalculationMode;
+  hpRolls?: HpRollsMap;
   bio: CharacterBioInput;
   abilityScores: AbilityScoreInput[];
   choices?: CharacterChoicesDto;
@@ -511,6 +518,8 @@ export interface CharacterDto {
   subclassIndex: string | null;
   backgroundIndex: string;
   abilityMode?: AbilityGenerationMode;
+  hpMode?: HpCalculationMode;
+  hpRolls?: HpRollsMap;
   bio: CharacterBioInput;
   abilityScores: AbilityScoreInput[];
   liveState: CharacterLiveState;

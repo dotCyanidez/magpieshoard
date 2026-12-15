@@ -4,6 +4,8 @@ import type {
   DerivedCharacterStatsDto,
   DerivedWeaponActionDto,
   EquipmentEntry,
+  HpCalculationMode,
+  HpRollsMap,
   InventoryEntry,
   ItemDto,
   LiveStateDto,
@@ -36,16 +38,29 @@ export class CombatCalculator {
     level: number,
     conModifier: number,
     bonusHpPerLevel = 0,
+    hpMode: HpCalculationMode = 'fixed',
+    hpRolls?: Readonly<HpRollsMap>,
   ): number {
+    const clampedLevel = Math.max(1, Math.min(20, Math.trunc(level)));
     const level1Hp = Math.max(1, hitDie + conModifier + bonusHpPerLevel);
-    if (level <= 1) {
+    if (clampedLevel <= 1) {
       return level1Hp;
     }
-    const perSubsequentLevel = Math.max(
-      1,
-      Math.floor(hitDie / 2) + 1 + conModifier + bonusHpPerLevel,
-    );
-    return level1Hp + (level - 1) * perSubsequentLevel;
+    const fixedGain = Math.floor(hitDie / 2) + 1;
+    if (hpMode === 'rolled') {
+      let total = level1Hp;
+      for (let lv = 2; lv <= clampedLevel; lv += 1) {
+        const rawRoll = hpRolls?.[String(lv)];
+        const dieValue =
+          typeof rawRoll === 'number' && Number.isFinite(rawRoll)
+            ? Math.max(1, Math.min(hitDie, Math.trunc(rawRoll)))
+            : fixedGain;
+        total += Math.max(1, dieValue + conModifier + bonusHpPerLevel);
+      }
+      return total;
+    }
+    const perSubsequentLevel = Math.max(1, fixedGain + conModifier + bonusHpPerLevel);
+    return level1Hp + (clampedLevel - 1) * perSubsequentLevel;
   }
 
   public calculateArmorClass(
@@ -198,6 +213,8 @@ export interface MaxHpInput {
   level: number;
   conModifier: number;
   bonusPerLevel?: number;
+  hpMode?: HpCalculationMode;
+  hpRolls?: Readonly<HpRollsMap>;
 }
 
 export interface ArmorSpec {
@@ -228,15 +245,17 @@ export function calculateMaxHp({
   level,
   conModifier,
   bonusPerLevel = 0,
+  hpMode = 'fixed',
+  hpRolls,
 }: MaxHpInput): number {
-  const clampedLevel = Math.max(1, Math.min(20, Math.trunc(level)));
-  const levelOneHp = Math.max(1, hitDie + conModifier + bonusPerLevel);
-  if (clampedLevel === 1) {
-    return levelOneHp;
-  }
-  const avgGain = hitDie / 2 + 1;
-  const perLevelHp = Math.max(1, avgGain + conModifier + bonusPerLevel);
-  return levelOneHp + (clampedLevel - 1) * perLevelHp;
+  return new CombatCalculator().calculateMaxHp(
+    hitDie,
+    level,
+    conModifier,
+    bonusPerLevel,
+    hpMode,
+    hpRolls,
+  );
 }
 
 export function calculateArmorClass({

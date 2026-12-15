@@ -252,6 +252,8 @@ export const characters = pgTable('characters', {
     .notNull()
     .references(() => backgrounds.index),
   alignmentIndex: varchar('alignment_index', { length: 32 }).references(() => alignments.index),
+  hpMode: varchar('hp_mode', { length: 16 }).default('fixed').notNull(),
+  hpRolls: jsonb('hp_rolls').$type<Record<string, number>>().default({}).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });

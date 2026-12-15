@@ -3,6 +3,8 @@ import type {
   AbilityKey,
   AbilityScoreInput,
   CreateCharacterDto,
+  HpCalculationMode,
+  HpRollsMap,
   StoryDto,
 } from '@magpies-hoard/domain';
 
@@ -19,6 +21,8 @@ export interface BuilderPartialState {
   speciesChoices: Record<string, string>;
   selectedClassId: string | null;
   previewLevel: number;
+  hpMode?: HpCalculationMode;
+  hpRolls?: HpRollsMap;
   classChoices: Record<string, string>;
   selectedSpellIds: string[];
   selectedBackgroundId: string | null;
