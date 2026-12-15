@@ -25,10 +25,16 @@ export interface ClassGridViewProps {
   selectedClassId: string | null;
   characterName: string;
   editingCharacterId?: string | null;
+  isAuthenticated?: boolean;
+  includeHomebrew?: boolean;
+  homebrewCount?: number;
+  isLoadingHomebrew?: boolean;
+  homebrewError?: string | null;
   isLoading: boolean;
   error: string | null;
   onLoadClasses: () => void;
   onSelectClass: (classId: string) => void;
+  onToggleHomebrew?: (enabled: boolean) => void;
   onSetCharacterName: (name: string) => void;
 }
 
@@ -37,10 +43,16 @@ export function ClassGridView({
   selectedClassId,
   characterName,
   editingCharacterId = null,
+  isAuthenticated = false,
+  includeHomebrew = false,
+  homebrewCount = 0,
+  isLoadingHomebrew = false,
+  homebrewError = null,
   isLoading,
   error,
   onLoadClasses,
   onSelectClass,
+  onToggleHomebrew,
   onSetCharacterName,
 }: ClassGridViewProps) {
   useEffect(() => {
@@ -58,11 +70,62 @@ export function ClassGridView({
 
       <main className="mh-builder__container">
         <header className="mh-builder__header">
-          <p className="mh-chapter-eyebrow">CHAPTER II &nbsp;—&nbsp; CALLING</p>
-          <h1 className="mh-builder__title">Choose a Class</h1>
-          <p className="mh-builder__subtitle">
-            Select a class to view its traits, proficiencies, spells, and lore.
-          </p>
+          <div className="mh-builder__header-row">
+            <div>
+              <p className="mh-chapter-eyebrow">CHAPTER II &nbsp;—&nbsp; CALLING</p>
+              <h1 className="mh-builder__title">Choose a Class</h1>
+              <p className="mh-builder__subtitle">
+                Select a class to view its traits, proficiencies, spells, and lore.
+              </p>
+            </div>
+            {onToggleHomebrew && (
+              <div className="mh-hb-toggle-bar">
+                <label
+                  className={
+                    isAuthenticated ? 'mh-hb-toggle' : 'mh-hb-toggle mh-hb-toggle--disabled'
+                  }
+                  title={
+                    isAuthenticated
+                      ? 'Include your private Homebrew classes'
+                      : 'Sign in to include your private Homebrew'
+                  }
+                >
+                  <span className="mh-hb-toggle__label">Homebrew</span>
+                  <input
+                    type="checkbox"
+                    className="mh-hb-toggle__input"
+                    aria-label="Include my Homebrew Classes"
+                    checked={includeHomebrew}
+                    disabled={!isAuthenticated}
+                    onChange={(e) => onToggleHomebrew(e.target.checked)}
+                  />
+                  <span className="mh-hb-toggle__switch" aria-hidden="true" />
+                </label>
+                {!isAuthenticated && (
+                  <span className="mh-hb-toggle__hint">Sign in to use Homebrew</span>
+                )}
+                {isAuthenticated && isLoadingHomebrew && (
+                  <span className="mh-hb-toggle__hint">Loading...</span>
+                )}
+                {isAuthenticated &&
+                  includeHomebrew &&
+                  !isLoadingHomebrew &&
+                  homebrewCount === 0 && (
+                    <span className="mh-hb-toggle__hint">
+                      No homebrew classes yet —{' '}
+                      <Link to="/homebrew/new/class" className="mh-hb-toggle__link">
+                        create one
+                      </Link>
+                    </span>
+                  )}
+                {homebrewError && (
+                  <span className="mh-hb-toggle__error" role="alert">
+                    {homebrewError}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
         </header>
 
         {isLoading && <p className="mh-builder__status">Loading SRD 5.2 classes...</p>}
@@ -89,6 +152,9 @@ export function ClassGridView({
                 onClick={() => onSelectClass(cls.id)}
               >
                 <div className="mh-ribbon-card__frame">
+                  {cls.source === 'homebrew' && (
+                    <span className="mh-ribbon-card__hb-badge">Homebrew</span>
+                  )}
                   <div className="mh-ribbon-card__portrait">
                     {artUrl ? (
                       <img src={artUrl} alt="" className="mh-ribbon-card__img" />

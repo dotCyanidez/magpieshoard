@@ -167,11 +167,26 @@ function AppRoutes() {
     void builderVm.loadItems();
   }, [builderVm]);
 
+  const handleToggleHomebrewSpecies = useCallback(
+    (enabled: boolean) => {
+      void builderVm.setIncludeHomebrewSpecies(enabled);
+    },
+    [builderVm],
+  );
+
+  const handleToggleHomebrewClasses = useCallback(
+    (enabled: boolean) => {
+      void builderVm.setIncludeHomebrewClasses(enabled);
+    },
+    [builderVm],
+  );
+
   const handleSignOut = useCallback(() => {
     void authVm.logout().finally(() => {
       rosterVm.reset();
       sheetVm.reset();
       builderVm.clearEditingCharacter();
+      builderVm.clearHomebrewOptions();
       homebrewVm.reset();
       speciesCreatorVm.reset();
       classCreatorVm.reset();
@@ -209,6 +224,7 @@ function AppRoutes() {
     sheetVm.reset();
     builderVm.clearEditingCharacter();
     builderVm.clearPendingAutoSave();
+    builderVm.clearHomebrewOptions();
     homebrewVm.reset();
     speciesCreatorVm.reset();
     classCreatorVm.reset();
@@ -283,6 +299,16 @@ function AppRoutes() {
       void homebrewVm.loadHomebrew();
     }
   }, [authState.user, location.pathname, homebrewVm]);
+
+  // Refresh private homebrew species/classes when navigating back to builder steps with toggle enabled
+  useEffect(() => {
+    if (!authState.user) return;
+    if (location.pathname === '/builder/species' && builderVm.includeHomebrewSpecies) {
+      void builderVm.loadHomebrewSpecies();
+    } else if (location.pathname === '/builder/class' && builderVm.includeHomebrewClasses) {
+      void builderVm.loadHomebrewClasses();
+    }
+  }, [authState.user, location.pathname, builderVm]);
 
   // Hydrate Homebrew creator ViewModels when opening ?edit=<id>, or clear edit mode at /homebrew/new
   useEffect(() => {
@@ -448,13 +474,19 @@ function AppRoutes() {
             path="/builder/species"
             element={
               <SpeciesGridView
-                speciesList={builderState.speciesList}
+                speciesList={builderState.visibleSpeciesList}
                 selectedSpeciesId={builderState.selectedSpeciesId}
                 editingCharacterId={builderState.editingCharacterId}
                 characterName={builderState.characterName}
+                isAuthenticated={Boolean(authState.user)}
+                includeHomebrew={builderState.includeHomebrewSpecies}
+                homebrewCount={builderState.homebrewSpeciesCount}
+                isLoadingHomebrew={builderState.isLoadingHomebrew}
+                homebrewError={builderState.homebrewError}
                 isLoading={builderState.isLoading}
                 error={builderState.error}
                 onSelectSpecies={(id) => builderVm.selectSpecies(id)}
+                onToggleHomebrew={handleToggleHomebrewSpecies}
                 onSetCharacterName={(name) => builderVm.setCharacterName(name)}
                 onLoadCharacterForEdit={handleLoadCharacterForEdit}
                 onClearEditingCharacter={handleClearEditingCharacter}
@@ -465,7 +497,7 @@ function AppRoutes() {
             path="/builder/species/:speciesId"
             element={
               <SpeciesDetailView
-                speciesList={builderState.speciesList}
+                speciesList={builderState.visibleSpeciesList}
                 selectedSpecies={builderState.selectedSpecies}
                 speciesChoices={builderState.speciesChoices}
                 characterName={builderState.characterName}
@@ -482,14 +514,20 @@ function AppRoutes() {
             path="/builder/class"
             element={
               <ClassGridView
-                classList={builderState.classList}
+                classList={builderState.visibleClassList}
                 selectedClassId={builderState.selectedClassId}
                 characterName={builderState.characterName}
                 editingCharacterId={builderState.editingCharacterId}
+                isAuthenticated={Boolean(authState.user)}
+                includeHomebrew={builderState.includeHomebrewClasses}
+                homebrewCount={builderState.homebrewClassCount}
+                isLoadingHomebrew={builderState.isLoadingHomebrew}
+                homebrewError={builderState.homebrewError}
                 isLoading={builderState.isLoading}
                 error={builderState.error}
                 onLoadClasses={handleLoadClasses}
                 onSelectClass={(id) => builderVm.selectClass(id)}
+                onToggleHomebrew={handleToggleHomebrewClasses}
                 onSetCharacterName={(name) => builderVm.setCharacterName(name)}
               />
             }
@@ -498,7 +536,7 @@ function AppRoutes() {
             path="/builder/class/:classId"
             element={
               <ClassDetailView
-                classList={builderState.classList}
+                classList={builderState.visibleClassList}
                 selectedClass={builderState.selectedClass}
                 spellList={builderState.spellList}
                 maxSpellSlotLevel={builderState.maxSpellSlotLevel}
