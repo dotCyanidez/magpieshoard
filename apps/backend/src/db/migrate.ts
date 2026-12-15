@@ -1,7 +1,12 @@
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { ABILITY_KEYS } from '@magpies-hoard/domain';
-import { eq } from 'drizzle-orm';
+import {
+  ABILITY_KEYS,
+  mapHomebrewClassToClassDto,
+  mapHomebrewSpeciesToSpeciesDto,
+  type HomebrewType,
+} from '@magpies-hoard/domain';
+import { eq, inArray } from 'drizzle-orm';
 import type { Pool } from 'pg';
 import { JsonRulesRepository, type IRulesRepository } from '../repositories/rulesRepository.js';
 import { createDbClient, type AppDb } from './client.js';
@@ -22,6 +27,7 @@ import {
   equipment,
   feats,
   features,
+  homebrewEntries,
   monsterActions,
   monsters,
   species,
@@ -756,6 +762,62 @@ export async function seedDatabase(
   }
 }
 
+async function syncExistingHomebrewRules(db: AppDb): Promise<void> {
+  const rows = await db
+    .select()
+    .from(homebrewEntries)
+    .where(inArray(homebrewEntries.type, ['species', 'class']));
+
+  for (const row of rows) {
+    const entry = {
+      id: row.id,
+      ownerUserId: row.ownerUserId,
+      source: 'homebrew' as const,
+      type: row.type as HomebrewType,
+      name: row.name,
+      ...(row.shortDescription !== null ? { shortDescription: row.shortDescription } : {}),
+      description: row.description,
+      ...(row.templateSourceId !== null ? { templateSourceId: row.templateSourceId } : {}),
+      payload: row.payload ? { ...row.payload } : {},
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+    };
+
+    if (entry.type === 'species') {
+      const dto = mapHomebrewSpeciesToSpeciesDto(entry);
+      await db
+        .insert(species)
+        .values({
+          index: dto.id,
+          name: dto.name.slice(0, 80),
+          size: dto.size.slice(0, 32),
+          speed: dto.speedFt,
+          lore: dto.lore,
+          artworkKey: null,
+          source: 'homebrew',
+          ownerUserId: entry.ownerUserId,
+        })
+        .onConflictDoNothing();
+    } else if (entry.type === 'class') {
+      const dto = mapHomebrewClassToClassDto(entry);
+      await db
+        .insert(classes)
+        .values({
+          index: dto.id,
+          name: dto.name.slice(0, 80),
+          hitDie: dto.hitDie,
+          spellSlotRecovery: dto.spellSlotRecovery,
+          unarmoredDefenseAbility: dto.unarmoredDefenseAbility,
+          lore: dto.lore,
+          artworkKey: null,
+          source: 'homebrew',
+          ownerUserId: entry.ownerUserId,
+        })
+        .onConflictDoNothing();
+    }
+  }
+}
+
 export async function initializeDatabase(
   databaseUrl: string,
   options: { seedDemo?: boolean; rulesRepo?: IRulesRepository } = {},
@@ -763,6 +825,7 @@ export async function initializeDatabase(
   const { db, pool } = createDbClient(databaseUrl);
   await ensureDatabaseSchema(pool);
   await seedDatabase(db, options.rulesRepo ?? new JsonRulesRepository(), options.seedDemo ?? false);
+  await syncExistingHomebrewRules(db);
   return { db, pool };
 }
 

@@ -8,3 +8,4 @@ export * from './rules/spells.js';
 export * from './rules/rest.js';
 export * from './rules/deriveCharacter.js';
 export * from './rules/rulesCodex.js';
+export * from './rules/homebrewAdapter.js';

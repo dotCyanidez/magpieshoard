@@ -27,9 +27,15 @@ export interface SpeciesGridViewProps {
   selectedSpeciesId: string | null;
   editingCharacterId?: string | null;
   characterName?: string;
+  isAuthenticated?: boolean;
+  includeHomebrew?: boolean;
+  homebrewCount?: number;
+  isLoadingHomebrew?: boolean;
+  homebrewError?: string | null;
   isLoading: boolean;
   error: string | null;
   onSelectSpecies: (speciesId: string) => void;
+  onToggleHomebrew?: (enabled: boolean) => void;
   onSetCharacterName?: (name: string) => void;
   onLoadCharacterForEdit?: (characterId: string) => void;
   onClearEditingCharacter?: () => void;
@@ -40,9 +46,15 @@ export function SpeciesGridView({
   selectedSpeciesId,
   editingCharacterId = null,
   characterName = '',
+  isAuthenticated = false,
+  includeHomebrew = false,
+  homebrewCount = 0,
+  isLoadingHomebrew = false,
+  homebrewError = null,
   isLoading,
   error,
   onSelectSpecies,
+  onToggleHomebrew,
   onSetCharacterName,
   onLoadCharacterForEdit,
   onClearEditingCharacter,
@@ -81,11 +93,62 @@ export function SpeciesGridView({
 
       <main className="mh-builder__container">
         <header className="mh-builder__header">
-          <p className="mh-chapter-eyebrow">CHAPTER I &nbsp;—&nbsp; ANCESTRY</p>
-          <h1 className="mh-builder__title">Choose a Species</h1>
-          <p className="mh-builder__subtitle">
-            Select a species to inspect its traits, choices, and lore.
-          </p>
+          <div className="mh-builder__header-row">
+            <div>
+              <p className="mh-chapter-eyebrow">CHAPTER I &nbsp;—&nbsp; ANCESTRY</p>
+              <h1 className="mh-builder__title">Choose a Species</h1>
+              <p className="mh-builder__subtitle">
+                Select a species to inspect its traits, choices, and lore.
+              </p>
+            </div>
+            {onToggleHomebrew && (
+              <div className="mh-hb-toggle-bar">
+                <label
+                  className={
+                    isAuthenticated ? 'mh-hb-toggle' : 'mh-hb-toggle mh-hb-toggle--disabled'
+                  }
+                  title={
+                    isAuthenticated
+                      ? 'Include your private Homebrew species'
+                      : 'Sign in to include your private Homebrew'
+                  }
+                >
+                  <span className="mh-hb-toggle__label">Homebrew</span>
+                  <input
+                    type="checkbox"
+                    className="mh-hb-toggle__input"
+                    aria-label="Include my Homebrew Species"
+                    checked={includeHomebrew}
+                    disabled={!isAuthenticated}
+                    onChange={(e) => onToggleHomebrew(e.target.checked)}
+                  />
+                  <span className="mh-hb-toggle__switch" aria-hidden="true" />
+                </label>
+                {!isAuthenticated && (
+                  <span className="mh-hb-toggle__hint">Sign in to use Homebrew</span>
+                )}
+                {isAuthenticated && isLoadingHomebrew && (
+                  <span className="mh-hb-toggle__hint">Loading...</span>
+                )}
+                {isAuthenticated &&
+                  includeHomebrew &&
+                  !isLoadingHomebrew &&
+                  homebrewCount === 0 && (
+                    <span className="mh-hb-toggle__hint">
+                      No homebrew species yet —{' '}
+                      <Link to="/homebrew/new/species" className="mh-hb-toggle__link">
+                        create one
+                      </Link>
+                    </span>
+                  )}
+                {homebrewError && (
+                  <span className="mh-hb-toggle__error" role="alert">
+                    {homebrewError}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
           {editingCharacterId && (
             <p className="mh-builder__status" data-testid="editing-character-banner">
               Editing saved character{characterName ? `: ${characterName}` : ''}. Live tabletop
@@ -118,6 +181,9 @@ export function SpeciesGridView({
                 onClick={() => onSelectSpecies(species.id)}
               >
                 <div className="mh-ribbon-card__frame">
+                  {species.source === 'homebrew' && (
+                    <span className="mh-ribbon-card__hb-badge">Homebrew</span>
+                  )}
                   <div className="mh-ribbon-card__portrait">
                     {artUrl ? (
                       <img src={artUrl} alt="" className="mh-ribbon-card__img" />

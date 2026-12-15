@@ -124,7 +124,7 @@ export function createApp(deps: AppDependencies = {}): Express {
 
   const characterRepo =
     deps.characterRepo ?? new InMemoryCharacterRepository(seedDemo ? undefined : []);
-  const characterService = new CharacterService(characterRepo, rulesRepo);
+  const characterService = new CharacterService(characterRepo, rulesRepo, homebrewRepo);
   const characterController = new CharacterController(characterService, requireAuth);
   app.use('/api/characters', characterController.router);
 

@@ -1176,6 +1176,7 @@ button {
 }
 
 .mh-ribbon-card__frame {
+  position: relative;
   margin: 0 0.75rem;
   padding: 0.5rem 0.5rem 2.125rem;
   border-radius: 0.25rem;
@@ -1184,6 +1185,120 @@ button {
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease;
+}
+
+.mh-ribbon-card__hb-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--mh-gold);
+  background-color: rgba(24, 21, 16, 0.9);
+  color: var(--mh-gold);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mh-builder__header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.mh-hb-toggle-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+.mh-hb-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: var(--mh-text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.mh-hb-toggle:hover:not(.mh-hb-toggle--disabled) {
+  color: var(--mh-gold);
+}
+
+.mh-hb-toggle--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mh-hb-toggle__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.mh-hb-toggle__switch {
+  position: relative;
+  width: 2.125rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  background-color: var(--mh-border-strong);
+  transition: background-color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.mh-hb-toggle__switch::after {
+  content: '';
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background-color: var(--mh-text-primary);
+  transition: transform 0.15s ease;
+}
+
+.mh-hb-toggle__input:checked + .mh-hb-toggle__switch {
+  background-color: var(--mh-gold);
+}
+
+.mh-hb-toggle__input:checked + .mh-hb-toggle__switch::after {
+  transform: translateX(1rem);
+  background-color: var(--mh-bg-canvas);
+}
+
+.mh-hb-toggle__input:focus-visible + .mh-hb-toggle__switch {
+  outline: 2px solid var(--mh-gold);
+  outline-offset: 2px;
+}
+
+.mh-hb-toggle__hint {
+  font-size: 0.8125rem;
+  color: var(--mh-text-muted);
+}
+
+.mh-hb-toggle__link {
+  color: var(--mh-gold);
+  text-decoration: underline;
+}
+
+.mh-hb-toggle__error {
+  font-size: 0.8125rem;
+  color: #e2837a;
 }
 
 .mh-ribbon-card__portrait {

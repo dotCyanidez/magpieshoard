@@ -3,6 +3,8 @@ import {
   CharacterDerivationEngine,
   POINT_BUY_MAX_BUDGET,
   RestCalculator,
+  mapHomebrewClassToClassDto,
+  mapHomebrewSpeciesToSpeciesDto,
   type CharacterChoicesDto,
   type CharacterCreatureDto,
   type CharacterDetailDto,
@@ -21,6 +23,7 @@ import type {
   ICharacterRepository,
   StoredCharacterRecord,
 } from '../repositories/characterRepository.js';
+import type { IHomebrewRepository } from '../repositories/homebrewRepository.js';
 import type { IRulesRepository } from '../repositories/rulesRepository.js';
 
 export interface ICharacterService {
@@ -44,6 +47,7 @@ export interface ICharacterService {
 export class CharacterService implements ICharacterService {
   private readonly characterRepo: ICharacterRepository;
   private readonly rulesRepo: IRulesRepository;
+  private readonly homebrewRepo?: IHomebrewRepository;
   private readonly abilityCalc: AbilityCalculator;
   private readonly derivationEngine: CharacterDerivationEngine;
   private readonly restCalc: RestCalculator;
@@ -51,36 +55,46 @@ export class CharacterService implements ICharacterService {
   public constructor(
     characterRepo: ICharacterRepository,
     rulesRepo: IRulesRepository,
+    homebrewRepo?: IHomebrewRepository,
     abilityCalc = new AbilityCalculator(),
     derivationEngine = new CharacterDerivationEngine(),
     restCalc = new RestCalculator(),
   ) {
     this.characterRepo = characterRepo;
     this.rulesRepo = rulesRepo;
+    this.homebrewRepo = homebrewRepo;
     this.abilityCalc = abilityCalc;
     this.derivationEngine = derivationEngine;
     this.restCalc = restCalc;
   }
 
   public async listForUser(userId: string): Promise<CharacterSummaryDto[]> {
-    const [records, speciesList, classList, backgroundList] = await Promise.all([
+    const [records, speciesList, classList, backgroundList, homebrewEntries] = await Promise.all([
       this.characterRepo.findSummariesByUser(userId),
       this.rulesRepo.findSpecies(),
       this.rulesRepo.findClasses(),
       this.rulesRepo.findBackgrounds(),
+      this.homebrewRepo ? this.homebrewRepo.listByOwner(userId) : Promise.resolve([]),
     ]);
 
-    const speciesById = new Map(speciesList.map((s) => [s.id, s]));
-    const classById = new Map(classList.map((c) => [c.id, c]));
+    const speciesById = new Map(speciesList.map((s) => [s.id, s.name]));
+    const classById = new Map(classList.map((c) => [c.id, c.name]));
+    for (const entry of homebrewEntries) {
+      if (entry.type === 'species') {
+        speciesById.set(entry.id, entry.name);
+      } else if (entry.type === 'class') {
+        classById.set(entry.id, entry.name);
+      }
+    }
     const backgroundById = new Map(backgroundList.map((b) => [b.id, b]));
 
     return records.map((record) => ({
       id: record.id,
       name: record.name,
       speciesId: record.speciesId,
-      speciesName: speciesById.get(record.speciesId)?.name ?? record.speciesId,
+      speciesName: speciesById.get(record.speciesId) ?? record.speciesId,
       classId: record.classId,
-      className: classById.get(record.classId)?.name ?? record.classId,
+      className: classById.get(record.classId) ?? record.classId,
       level: record.level,
       backgroundId: record.backgroundId,
       backgroundName: backgroundById.get(record.backgroundId)?.name ?? record.backgroundId,
@@ -103,6 +117,7 @@ export class CharacterService implements ICharacterService {
   ): Promise<CharacterDetailDto> {
     this.validatePointBuy(input);
     const rules = await this.resolveRulesContext(
+      userId,
       input.speciesId,
       input.classId,
       input.backgroundId,
@@ -159,6 +174,7 @@ export class CharacterService implements ICharacterService {
 
     this.validatePointBuy(input);
     const rules = await this.resolveRulesContext(
+      userId,
       input.speciesId,
       input.classId,
       input.backgroundId,
@@ -258,6 +274,7 @@ export class CharacterService implements ICharacterService {
     };
 
     const rules = await this.resolveRulesContext(
+      userId,
       existing.speciesId,
       existing.classId,
       existing.backgroundId,
@@ -379,6 +396,7 @@ export class CharacterService implements ICharacterService {
     }
 
     const rules = await this.resolveRulesContext(
+      userId,
       existing.speciesId,
       existing.classId,
       existing.backgroundId,
@@ -531,21 +549,40 @@ export class CharacterService implements ICharacterService {
     }
   }
 
-  private async resolveRulesContext(speciesId: string, classId: string, backgroundId: string) {
+  private async resolveRulesContext(
+    userId: string,
+    speciesId: string,
+    classId: string,
+    backgroundId: string,
+  ) {
     const [speciesList, classList, backgroundList] = await Promise.all([
       this.rulesRepo.findSpecies(),
       this.rulesRepo.findClasses(),
       this.rulesRepo.findBackgrounds(),
     ]);
 
-    const species = speciesList.find((s) => s.id === speciesId);
+    let species = speciesList.find((s) => s.id === speciesId);
+    if (!species && this.homebrewRepo) {
+      const hbSpecies = await this.homebrewRepo.findByIdForOwner(speciesId, userId);
+      if (hbSpecies && hbSpecies.type === 'species') {
+        species = mapHomebrewSpeciesToSpeciesDto(hbSpecies);
+      }
+    }
     if (!species) {
       throw new HttpError(400, `Unknown species: ${speciesId}`);
     }
-    const classRules = classList.find((c) => c.id === classId);
+
+    let classRules = classList.find((c) => c.id === classId);
+    if (!classRules && this.homebrewRepo) {
+      const hbClass = await this.homebrewRepo.findByIdForOwner(classId, userId);
+      if (hbClass && hbClass.type === 'class') {
+        classRules = mapHomebrewClassToClassDto(hbClass);
+      }
+    }
     if (!classRules) {
       throw new HttpError(400, `Unknown class: ${classId}`);
     }
+
     const background = backgroundList.find((b) => b.id === backgroundId);
     if (!background) {
       throw new HttpError(400, `Unknown background: ${backgroundId}`);
@@ -657,6 +694,7 @@ export class CharacterService implements ICharacterService {
 
   private async toDetailDto(record: StoredCharacterRecord): Promise<CharacterDetailDto> {
     const rules = await this.resolveRulesContext(
+      record.userId,
       record.speciesId,
       record.classId,
       record.backgroundId,

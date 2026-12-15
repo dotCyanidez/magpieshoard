@@ -1,6 +1,8 @@
 import {
   CombatCalculator,
   deriveKnownLanguages,
+  mapHomebrewClassToClassDto,
+  mapHomebrewSpeciesToSpeciesDto,
   type AbilityKey,
   type BackgroundDto,
   type CharacterDetailDto,
@@ -17,6 +19,7 @@ import {
 import { useEffect, useState } from 'react';
 import { ApiClient } from '../models/apiClient.js';
 import { CharacterModel, type ICharacterModel } from '../models/characterModel.js';
+import { HomebrewModel, type IHomebrewModel } from '../models/homebrewModel.js';
 import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
 import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 
@@ -49,6 +52,7 @@ export interface CharacterSheetSnapshot {
 export class CharacterSheetViewModel {
   private readonly characterModel: ICharacterModel;
   private readonly rulesModel?: IRulesModel;
+  private readonly homebrewModel?: IHomebrewModel;
   private readonly combatCalc: CombatCalculator;
   private readonly listeners = new Set<Listener>();
   private loadRequestSeq = 0;
@@ -71,10 +75,12 @@ export class CharacterSheetViewModel {
     characterModel: ICharacterModel,
     rulesModel?: IRulesModel,
     combatCalc = new CombatCalculator(),
+    homebrewModel?: IHomebrewModel,
   ) {
     this.characterModel = characterModel;
     this.rulesModel = rulesModel;
     this.combatCalc = combatCalc;
+    this.homebrewModel = homebrewModel;
   }
 
   public subscribe(listener: Listener): () => void {
@@ -700,6 +706,25 @@ export class CharacterSheetViewModel {
     if (itemsRes.status === 'fulfilled') {
       this.itemsCatalog = itemsRes.value;
     }
+
+    if (this.homebrewModel?.getById && (!this.species || !this.classRules)) {
+      const getById = this.homebrewModel.getById.bind(this.homebrewModel);
+      const [hbSpeciesRes, hbClassRes] = await Promise.allSettled([
+        !this.species && detail.speciesId.startsWith('hb-species-')
+          ? getById(detail.speciesId)
+          : Promise.resolve(null),
+        !this.classRules && detail.classId.startsWith('hb-class-')
+          ? getById(detail.classId)
+          : Promise.resolve(null),
+      ]);
+      if (requestSeq !== this.loadRequestSeq) return;
+      if (hbSpeciesRes.status === 'fulfilled' && hbSpeciesRes.value?.type === 'species') {
+        this.species = mapHomebrewSpeciesToSpeciesDto(hbSpeciesRes.value);
+      }
+      if (hbClassRes.status === 'fulfilled' && hbClassRes.value?.type === 'class') {
+        this.classRules = mapHomebrewClassToClassDto(hbClassRes.value);
+      }
+    }
   }
 
   private notify(): void {
@@ -713,6 +738,8 @@ const sharedSheetApiClient = new ApiClient(undefined, sharedCookieConsentViewMod
 const sharedCharacterSheetViewModel = new CharacterSheetViewModel(
   new CharacterModel(sharedSheetApiClient),
   new RulesModel(sharedSheetApiClient),
+  new CombatCalculator(),
+  new HomebrewModel(sharedSheetApiClient),
 );
 
 export function useCharacterSheetViewModel(): {

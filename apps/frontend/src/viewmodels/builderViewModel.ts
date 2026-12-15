@@ -7,6 +7,8 @@ import {
   createDefaultAbilityScores,
   deriveAllAbilityScores,
   deriveCharacterSummary,
+  mapHomebrewClassToClassDto,
+  mapHomebrewSpeciesToSpeciesDto,
   parseBackgroundAbilityBonuses,
   POINT_BUY_MIN_SCORE,
   SpellcastingCalculator,
@@ -39,6 +41,7 @@ import {
   type BuilderPartialState,
   type IDraftStorageModel,
 } from '../models/draftStorageModel.js';
+import { HomebrewModel, type IHomebrewModel } from '../models/homebrewModel.js';
 import { RulesModel, type IRulesModel } from '../models/rulesModel.js';
 import { sharedCookieConsentViewModel } from './cookieConsentViewModel.js';
 
@@ -127,11 +130,19 @@ export interface BuilderSnapshot {
   showResumeDraftModal: boolean;
   resumeDraftSummary: ResumeDraftSummary | null;
   speciesList: SpeciesDto[];
+  visibleSpeciesList: SpeciesDto[];
+  includeHomebrewSpecies: boolean;
+  homebrewSpeciesCount: number;
   selectedSpeciesId: string | null;
   selectedSpecies: SpeciesDto | null;
   speciesChoices: Record<string, string>;
   canContinueFromSpecies: boolean;
   classList: ClassDto[];
+  visibleClassList: ClassDto[];
+  includeHomebrewClasses: boolean;
+  homebrewClassCount: number;
+  isLoadingHomebrew: boolean;
+  homebrewError: string | null;
   spellList: SpellDto[];
   maxSpellSlotLevel: number;
   eligibleSpells: SpellDto[];
@@ -201,6 +212,7 @@ export class BuilderViewModel {
   private readonly rulesModel: IRulesModel;
   private readonly draftStorage: IDraftStorageModel;
   private readonly characterModel: IBuilderCharacterModel;
+  private readonly homebrewModel?: IHomebrewModel;
   private readonly listeners = new Set<Listener>();
   private lastAttemptedEditId: string | null = null;
   private editDraftBackup: BuilderDraftFields | null = null;
@@ -210,10 +222,16 @@ export class BuilderViewModel {
 
   public editingCharacterId: string | null = null;
   public speciesList: SpeciesDto[] = [];
+  public homebrewSpeciesList: SpeciesDto[] = [];
+  public includeHomebrewSpecies = false;
   public selectedSpeciesId: string | null = null;
   public speciesChoices: Record<string, string> = {};
 
   public classList: ClassDto[] = [];
+  public homebrewClassList: ClassDto[] = [];
+  public includeHomebrewClasses = false;
+  public isLoadingHomebrew = false;
+  public homebrewError: string | null = null;
   public spellList: SpellDto[] = [];
   public selectedClassId: string | null = null;
   public previewLevel = 1;
@@ -246,15 +264,33 @@ export class BuilderViewModel {
     rulesModel: IRulesModel,
     characterModel: IBuilderCharacterModel = new CharacterModel(),
     draftStorage: IDraftStorageModel = new DraftStorageModel(),
+    homebrewModel?: IHomebrewModel,
   ) {
     this.rulesModel = rulesModel;
     this.characterModel = characterModel;
     this.draftStorage = draftStorage;
+    this.homebrewModel = homebrewModel;
     this.restorePartialDraft();
   }
 
+  public get visibleSpeciesList(): SpeciesDto[] {
+    return this.includeHomebrewSpecies
+      ? [...this.speciesList, ...this.homebrewSpeciesList]
+      : this.speciesList;
+  }
+
+  public get visibleClassList(): ClassDto[] {
+    return this.includeHomebrewClasses
+      ? [...this.classList, ...this.homebrewClassList]
+      : this.classList;
+  }
+
   public get selectedSpecies(): SpeciesDto | null {
-    return this.speciesList.find((s) => s.id === this.selectedSpeciesId) ?? null;
+    return (
+      this.speciesList.find((s) => s.id === this.selectedSpeciesId) ??
+      this.homebrewSpeciesList.find((s) => s.id === this.selectedSpeciesId) ??
+      null
+    );
   }
 
   public get canContinueFromSpecies(): boolean {
@@ -263,7 +299,11 @@ export class BuilderViewModel {
   }
 
   public get selectedClass(): ClassDto | null {
-    return this.classList.find((c) => c.id === this.selectedClassId) ?? null;
+    return (
+      this.classList.find((c) => c.id === this.selectedClassId) ??
+      this.homebrewClassList.find((c) => c.id === this.selectedClassId) ??
+      null
+    );
   }
 
   public get canContinueFromClass(): boolean {
@@ -452,11 +492,19 @@ export class BuilderViewModel {
       showResumeDraftModal: this.showResumeDraftModal,
       resumeDraftSummary: this.showResumeDraftModal ? this.buildResumeDraftSummary() : null,
       speciesList: this.speciesList,
+      visibleSpeciesList: this.visibleSpeciesList,
+      includeHomebrewSpecies: this.includeHomebrewSpecies,
+      homebrewSpeciesCount: this.homebrewSpeciesList.length,
       selectedSpeciesId: this.selectedSpeciesId,
       selectedSpecies: this.selectedSpecies,
       speciesChoices: { ...this.speciesChoices },
       canContinueFromSpecies: this.canContinueFromSpecies,
       classList: this.classList,
+      visibleClassList: this.visibleClassList,
+      includeHomebrewClasses: this.includeHomebrewClasses,
+      homebrewClassCount: this.homebrewClassList.length,
+      isLoadingHomebrew: this.isLoadingHomebrew,
+      homebrewError: this.homebrewError,
       spellList: this.spellList,
       maxSpellSlotLevel: this.maxSpellSlotLevel,
       eligibleSpells: this.eligibleSpells,
@@ -497,12 +545,18 @@ export class BuilderViewModel {
     await this.runLoad(async () => {
       this.speciesList = await this.rulesModel.getSpecies();
     }, 'Failed to load species');
+    if (this.includeHomebrewSpecies) {
+      await this.loadHomebrewSpecies();
+    }
   }
 
   public async loadClasses(): Promise<void> {
     await this.runLoad(async () => {
       this.classList = await this.rulesModel.getClasses();
     }, 'Failed to load classes');
+    if (this.includeHomebrewClasses) {
+      await this.loadHomebrewClasses();
+    }
   }
 
   public async loadSpells(classId?: string): Promise<void> {
@@ -606,9 +660,17 @@ export class BuilderViewModel {
           }),
         );
       }
+      if (detail.speciesId.startsWith('hb-species-')) {
+        this.includeHomebrewSpecies = true;
+        preloadTasks.push(this.loadHomebrewSpecies());
+      }
+      if (detail.classId.startsWith('hb-class-')) {
+        this.includeHomebrewClasses = true;
+        preloadTasks.push(this.loadHomebrewClasses());
+      }
       await Promise.all(preloadTasks);
 
-      const loadedClass = this.classList.find((c) => c.id === detail.classId);
+      const loadedClass = this.selectedClass;
       if (
         typeof this.rulesModel.getSpells === 'function' &&
         (loadedClass?.spellcastingAbility || this.selectedSpellIds.length > 0)
@@ -616,6 +678,69 @@ export class BuilderViewModel {
         this.spellList = await this.rulesModel.getSpells(detail.classId);
       }
     }, 'Failed to load character for editing');
+  }
+
+  public async setIncludeHomebrewSpecies(enabled: boolean): Promise<void> {
+    this.includeHomebrewSpecies = enabled;
+    this.homebrewError = null;
+    this.notify();
+    if (enabled) {
+      await this.loadHomebrewSpecies();
+    }
+  }
+
+  public async setIncludeHomebrewClasses(enabled: boolean): Promise<void> {
+    this.includeHomebrewClasses = enabled;
+    this.homebrewError = null;
+    this.notify();
+    if (enabled) {
+      await this.loadHomebrewClasses();
+    }
+  }
+
+  public async loadHomebrewSpecies(): Promise<void> {
+    if (!this.homebrewModel) return;
+    this.isLoadingHomebrew = true;
+    this.homebrewError = null;
+    this.notify();
+    try {
+      const entries = await this.homebrewModel.list('species');
+      this.homebrewSpeciesList = entries
+        .filter((entry) => entry.type === 'species')
+        .map(mapHomebrewSpeciesToSpeciesDto);
+    } catch (err) {
+      this.homebrewError = err instanceof Error ? err.message : 'Failed to load homebrew species';
+    } finally {
+      this.isLoadingHomebrew = false;
+      this.notify();
+    }
+  }
+
+  public async loadHomebrewClasses(): Promise<void> {
+    if (!this.homebrewModel) return;
+    this.isLoadingHomebrew = true;
+    this.homebrewError = null;
+    this.notify();
+    try {
+      const entries = await this.homebrewModel.list('class');
+      this.homebrewClassList = entries
+        .filter((entry) => entry.type === 'class')
+        .map(mapHomebrewClassToClassDto);
+    } catch (err) {
+      this.homebrewError = err instanceof Error ? err.message : 'Failed to load homebrew classes';
+    } finally {
+      this.isLoadingHomebrew = false;
+      this.notify();
+    }
+  }
+
+  public clearHomebrewOptions(): void {
+    this.includeHomebrewSpecies = false;
+    this.includeHomebrewClasses = false;
+    this.homebrewSpeciesList = [];
+    this.homebrewClassList = [];
+    this.homebrewError = null;
+    this.notify();
   }
 
   private inferAbilityMode(scores: Record<AbilityKey, AbilityScoreInput>): AbilityGenerationMode {
@@ -1423,6 +1548,8 @@ const sharedBuilderApiClient = new ApiClient(undefined, sharedCookieConsentViewM
 const sharedBuilderViewModel = new BuilderViewModel(
   new RulesModel(sharedBuilderApiClient),
   new CharacterModel(sharedBuilderApiClient),
+  new DraftStorageModel(),
+  new HomebrewModel(sharedBuilderApiClient),
 );
 
 export function useBuilderViewModel(): { vm: BuilderViewModel; state: BuilderSnapshot } {
