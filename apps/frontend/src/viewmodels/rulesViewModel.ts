@@ -1,5 +1,6 @@
 import {
   RulesCodexResolver,
+  type ArchiveSection,
   type CodexCategory,
   type ResolvedArchiveCodex,
   type RulesCatalogBundle,
@@ -18,6 +19,7 @@ export interface RulesSnapshot {
   isLoaded: boolean;
   error: string | null;
   archiveMode: ArchiveDisplayMode;
+  activeSection: ArchiveSection;
   categoryFilter: CodexCategory | 'All';
   searchQuery: string;
   selectedEntryId: string | null;
@@ -33,6 +35,7 @@ export class RulesViewModel {
   public isLoaded = false;
   public error: string | null = null;
   public archiveMode: ArchiveDisplayMode = 'hub';
+  public activeSection: ArchiveSection = 'Rules';
   public categoryFilter: CodexCategory | 'All' = 'All';
   public searchQuery = '';
   public selectedEntryId: string | null = null;
@@ -44,6 +47,8 @@ export class RulesViewModel {
     spells: [],
     items: [],
     glossary: [],
+    feats: [],
+    monsters: [],
   };
 
   public constructor(
@@ -67,6 +72,7 @@ export class RulesViewModel {
       isLoaded: this.isLoaded,
       error: this.error,
       archiveMode: this.archiveMode,
+      activeSection: this.activeSection,
       categoryFilter: this.categoryFilter,
       searchQuery: this.searchQuery,
       selectedEntryId: this.selectedEntryId,
@@ -81,28 +87,45 @@ export class RulesViewModel {
     this.notify();
 
     try {
-      const [species, classes, backgrounds, spells, items, glossary] = await Promise.all([
-        this.rulesModel.getSpecies(),
-        this.rulesModel.getClasses(),
-        this.rulesModel.getBackgrounds(),
-        this.rulesModel.getSpells(),
-        this.rulesModel.getItems ? this.rulesModel.getItems() : Promise.resolve([]),
-        this.rulesModel.getGlossary ? this.rulesModel.getGlossary() : Promise.resolve([]),
-      ]);
+      const [species, classes, backgrounds, spells, items, glossary, feats, monsters] =
+        await Promise.all([
+          this.rulesModel.getSpecies(),
+          this.rulesModel.getClasses(),
+          this.rulesModel.getBackgrounds(),
+          this.rulesModel.getSpells(),
+          this.rulesModel.getItems ? this.rulesModel.getItems() : Promise.resolve([]),
+          this.rulesModel.getGlossary ? this.rulesModel.getGlossary() : Promise.resolve([]),
+          this.rulesModel.getFeats ? this.rulesModel.getFeats() : Promise.resolve([]),
+          this.rulesModel.getMonsters ? this.rulesModel.getMonsters() : Promise.resolve([]),
+        ]);
 
-      this.catalog = { species, classes, backgrounds, spells, items, glossary };
+      this.catalog = { species, classes, backgrounds, spells, items, glossary, feats, monsters };
       this.isLoaded = true;
       this.error = null;
     } catch (err) {
-      this.error = err instanceof Error ? err.message : 'Failed to load rules catalog';
+      this.error = err instanceof Error ? err.message : 'Failed to load archive catalog';
     } finally {
       this.isLoading = false;
       this.notify();
     }
   }
 
+  public setActiveSection(section: ArchiveSection): void {
+    this.activeSection = section;
+    this.searchQuery = '';
+    this.selectedEntryId = null;
+    this.categoryFilter = section === 'Rules' ? 'Rules' : 'Weapons & Armour';
+    this.notify();
+  }
+
   public setCategoryFilter(category: CodexCategory | 'All'): void {
     this.categoryFilter = category;
+    this.selectedEntryId = null;
+    if (category === 'Rules') {
+      this.activeSection = 'Rules';
+    } else if (category !== 'All') {
+      this.activeSection = 'Official Content';
+    }
     this.notify();
   }
 
@@ -116,8 +139,13 @@ export class RulesViewModel {
     this.notify();
   }
 
-  public openArchiveCategory(category: CodexCategory | 'All', firstEntryId: string | null): void {
+  public openArchiveCategory(
+    category: CodexCategory | 'All',
+    firstEntryId: string | null,
+    section?: ArchiveSection,
+  ): void {
     this.archiveMode = 'reader';
+    this.activeSection = section ?? (category === 'Rules' ? 'Rules' : 'Official Content');
     this.categoryFilter = category;
     this.searchQuery = '';
     this.selectedEntryId = firstEntryId;
@@ -126,6 +154,7 @@ export class RulesViewModel {
 
   public openArchiveSearch(query: string): void {
     this.archiveMode = 'reader';
+    this.activeSection = 'Official Content';
     this.categoryFilter = 'All';
     this.searchQuery = query;
     this.selectedEntryId = null;

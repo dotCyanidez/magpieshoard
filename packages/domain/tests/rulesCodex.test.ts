@@ -251,10 +251,11 @@ function createTestCatalog(): RulesCatalogBundle {
 describe('RulesCodexResolver (Archive Hub)', () => {
   const resolver = new RulesCodexResolver();
 
-  it('resolves Archive Hub with 6 category cards and excludes property/mastery/damage entries', () => {
+  it('resolves Archive Hub with 2 top-level category cards (Rules & Official Content) and excludes property/mastery/damage entries', () => {
     const archive = resolver.resolveArchive(createTestCatalog());
 
-    expect(archive.categoryCards).toHaveLength(6);
+    expect(archive.categoryCards).toHaveLength(2);
+    expect(archive.categoryCards.map((c) => c.title)).toEqual(['Rules', 'Official Content']);
     expect(archive.allEntries.some((e) => e.id === 'cond-grappled')).toBe(true);
     expect(archive.allEntries.some((e) => e.id === 'rule-long-rest')).toBe(true);
     expect(archive.allEntries.some((e) => e.id === 'skill-athletics')).toBe(true);
@@ -266,6 +267,12 @@ describe('RulesCodexResolver (Archive Hub)', () => {
     expect(archive.allEntries.some((e) => e.id === 'prop-thrown')).toBe(false);
     expect(archive.allEntries.some((e) => e.id === 'mastery-sap')).toBe(false);
     expect(archive.allEntries.some((e) => e.id === 'damage-slashing')).toBe(false);
+
+    // Full Level 1-20 progression table generated on classes
+    const paladin = archive.allEntries.find((e) => e.id === 'class-paladin');
+    expect(paladin?.category).toBe('Classes & Subclasses');
+    expect(paladin?.levelTable?.rows).toHaveLength(20);
+    expect(paladin?.levelTable?.columns).toContain('1st');
   });
 
   it('detects related terms on concentration spells and omits them when none apply', () => {
@@ -312,7 +319,7 @@ describe('RulesCodexResolver (Archive Hub)', () => {
       glossary: [],
     });
 
-    expect(emptyArchive.categoryCards).toHaveLength(6);
-    expect(emptyArchive.categoryCards.find((c) => c.id === 'arch-spells')?.firstEntryId).toBeNull();
+    expect(emptyArchive.categoryCards).toHaveLength(2);
+    expect(emptyArchive.categoryCards.find((c) => c.id === 'arch-rules')?.firstEntryId).toBeNull();
   });
 });

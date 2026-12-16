@@ -31,7 +31,7 @@ export function GlobalNav({ user, onOpenSignIn, onSignOut }: GlobalNavProps) {
           </NavLink>
           <span className="mh-nav__link mh-nav__link--muted">My Campaigns</span>
           <NavLink to="/rules" className={linkClass}>
-            Rules
+            Archive
           </NavLink>
         </nav>
 

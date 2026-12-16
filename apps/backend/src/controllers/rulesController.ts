@@ -33,6 +33,7 @@ export class RulesController {
     this.router.get('/spells', this.listSpells);
     this.router.get('/backgrounds', this.listBackgrounds);
     this.router.get('/items', this.listItems);
+    this.router.get('/monsters', this.listMonsters);
     this.router.get('/feats', this.listFeats);
     this.router.get('/glossary', this.listGlossary);
     this.router.get('/reference', this.getReference);
@@ -102,6 +103,18 @@ export class RulesController {
       }
       const category = rawCategory as ItemCategory | undefined;
       res.status(200).json(await this.rulesService.listItems(category));
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  private readonly listMonsters = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      res.status(200).json(await this.rulesService.listMonsters());
     } catch (err) {
       next(err);
     }

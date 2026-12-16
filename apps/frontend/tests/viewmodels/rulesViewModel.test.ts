@@ -151,7 +151,8 @@ describe('RulesViewModel (Archive Hub)', () => {
     expect(snapshot.archiveMode).toBe('hub');
 
     const archive = vm.resolveArchiveCodex();
-    expect(archive.categoryCards).toHaveLength(6);
+    expect(archive.categoryCards).toHaveLength(2);
+    expect(archive.categoryCards.map((c) => c.title)).toEqual(['Rules', 'Official Content']);
     expect(archive.allEntries.some((e) => e.id === 'spell-shield-of-faith')).toBe(true);
     expect(archive.allEntries.some((e) => e.id === 'cond-grappled')).toBe(true);
     expect(archive.allEntries.some((e) => e.id === 'prop-thrown')).toBe(false);
