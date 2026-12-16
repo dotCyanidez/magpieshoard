@@ -1,0 +1,493 @@
+{
+  "source": "srd-2024",
+  "chapters": [
+    {
+      "id": "conditions",
+      "name": "Conditions"
+    },
+    {
+      "id": "actions",
+      "name": "Actions"
+    },
+    {
+      "id": "combat",
+      "name": "Combat"
+    },
+    {
+      "id": "resting",
+      "name": "Resting"
+    },
+    {
+      "id": "spellcasting",
+      "name": "Spellcasting"
+    },
+    {
+      "id": "basics",
+      "name": "The basics"
+    }
+  ],
+  "topics": [
+    {
+      "id": "advantage",
+      "chapterId": "basics",
+      "name": "Advantage",
+      "keyValue": "2d20",
+      "summary": "Roll two d20s. With Advantage keep the higher roll, with Disadvantage the lower. Have both? They cancel out — roll one.",
+      "details": [
+        "It applies to d20 Tests: ability checks, saving throws and attack rolls.",
+        "Several sources of Advantage don't stack — you still roll only two d20s.",
+        "If you have Advantage and Disadvantage at the same time, you have neither, however many sources there are."
+      ]
+    },
+    {
+      "id": "difficulty-class",
+      "chapterId": "basics",
+      "name": "Difficulty Class",
+      "keyValue": "DC",
+      "summary": "The number you need to reach on an ability check or saving throw: roll a d20, add your modifier and meet or beat the DC.",
+      "details": [
+        "The Game Master sets the DC for ability checks; spells and effects state the DC of their saving throws.",
+        "Add the modifier shown on your character sheet to your d20 roll. A total equal to or higher than the DC succeeds."
+      ],
+      "scale": [
+        {
+          "value": "5",
+          "label": "Very easy"
+        },
+        {
+          "value": "10",
+          "label": "Easy"
+        },
+        {
+          "value": "15",
+          "label": "Medium"
+        },
+        {
+          "value": "20",
+          "label": "Hard"
+        },
+        {
+          "value": "25",
+          "label": "Very hard"
+        },
+        {
+          "value": "30",
+          "label": "Nearly impossible"
+        }
+      ]
+    },
+    {
+      "id": "death-saves",
+      "chapterId": "combat",
+      "name": "Death saves",
+      "keyValue": "DC 10",
+      "summary": "At 0 HP, roll a d20 each turn. Three successes and you're Stable, three failures and you die. A 20 gives you 1 HP back; a 1 counts as two failures.",
+      "details": [
+        "Make the save at the start of each of your turns while you have 0 Hit Points. 10 or higher is a success.",
+        "Taking any damage while at 0 HP counts as one failure — a Critical Hit counts as two.",
+        "Successes and failures reset to zero when you regain any Hit Points or become Stable."
+      ]
+    },
+    {
+      "id": "concentration",
+      "chapterId": "spellcasting",
+      "name": "Concentration",
+      "keyValue": "CON",
+      "summary": "Take damage while concentrating on a spell? Make a Constitution save. The DC is 10 or half the damage, whichever is higher (max 30).",
+      "details": [
+        "You can concentrate on only one spell at a time — starting another Concentration spell ends the first.",
+        "Make a new save every time you take damage.",
+        "Concentration also ends if you have the Incapacitated condition or you die."
+      ]
+    },
+    {
+      "id": "cover",
+      "chapterId": "combat",
+      "name": "Cover",
+      "keyValue": "+2 / +5",
+      "summary": "Half cover gives +2 to AC and Dexterity saves. Three-quarters cover gives +5. Behind total cover you can't be targeted directly.",
+      "details": [
+        "Half cover: something blocks at least half of you, like a low wall, a large piece of furniture or another creature.",
+        "Three-quarters cover: about three-quarters of you is covered, like behind a portcullis or a thick tree trunk.",
+        "If you're behind several sources of cover, only the most protective one counts."
+      ]
+    },
+    {
+      "id": "resting",
+      "chapterId": "resting",
+      "name": "Resting",
+      "keyValue": "1 h / 8 h",
+      "summary": "Short Rest: 1 hour — spend Hit Dice and heal what you roll plus your CON modifier. Long Rest: 8 hours — regain all HP and all Hit Dice.",
+      "details": [
+        "Short Rest: spend Hit Dice one at a time. Roll each die and add your Constitution modifier to regain that many Hit Points.",
+        "Long Rest: at least 8 hours, mostly sleep. You regain all lost Hit Points and all spent Hit Dice, and your Exhaustion level drops by 1.",
+        "You can't benefit from more than one Long Rest in a 24-hour period.",
+        "Use the Rest button on your character sheet to apply what you recover."
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "blinded",
+      "name": "Blinded",
+      "summary": "You can't see.",
+      "effects": [
+        {
+          "label": "Can't see",
+          "text": "You automatically fail any ability check that requires sight."
+        },
+        {
+          "label": "Attacks",
+          "text": "Attack rolls against you have Advantage, and your attack rolls have Disadvantage."
+        }
+      ],
+      "howItEnds": "When the effect that blinded you ends."
+    },
+    {
+      "id": "charmed",
+      "name": "Charmed",
+      "summary": "Someone has magically won you over.",
+      "effects": [
+        {
+          "label": "Can't harm the charmer",
+          "text": "You can't attack the charmer or target them with damaging abilities or magical effects."
+        },
+        {
+          "label": "Social advantage",
+          "text": "The charmer has Advantage on any ability check to interact with you socially."
+        }
+      ],
+      "howItEnds": "When the effect that charmed you ends."
+    },
+    {
+      "id": "deafened",
+      "name": "Deafened",
+      "summary": "You can't hear.",
+      "effects": [
+        {
+          "label": "Can't hear",
+          "text": "You automatically fail any ability check that requires hearing."
+        }
+      ],
+      "howItEnds": "When the effect that deafened you ends."
+    },
+    {
+      "id": "exhaustion",
+      "name": "Exhaustion",
+      "summary": "You're worn out. Exhaustion stacks in levels — at level 6 you die.",
+      "effects": [
+        {
+          "label": "Levels",
+          "text": "Each time you gain Exhaustion, your level goes up by 1. You die if it reaches 6."
+        },
+        {
+          "label": "d20 Tests",
+          "text": "Subtract 2 × your Exhaustion level from every d20 Test you make."
+        },
+        {
+          "label": "Speed",
+          "text": "Your Speed is reduced by 5 feet × your Exhaustion level."
+        }
+      ],
+      "howItEnds": "Each Long Rest removes 1 level. The condition ends when your level reaches 0."
+    },
+    {
+      "id": "frightened",
+      "name": "Frightened",
+      "summary": "Something terrifies you.",
+      "effects": [
+        {
+          "label": "Checks and attacks",
+          "text": "You have Disadvantage on ability checks and attack rolls while the source of your fear is within line of sight."
+        },
+        {
+          "label": "Can't approach",
+          "text": "You can't willingly move closer to the source of your fear."
+        }
+      ],
+      "howItEnds": "When the effect that frightened you ends."
+    },
+    {
+      "id": "grappled",
+      "name": "Grappled",
+      "summary": "Someone has hold of you — usually after a grapple with an Unarmed Strike.",
+      "effects": [
+        {
+          "label": "Speed 0",
+          "text": "Your Speed is 0 and can't increase."
+        },
+        {
+          "label": "Attacks",
+          "text": "Disadvantage on attack rolls against anyone except the grappler."
+        },
+        {
+          "label": "Movable",
+          "text": "The grappler can drag or carry you, but each foot it moves costs 1 extra foot (unless you're Tiny or two or more sizes smaller than it)."
+        },
+        {
+          "label": "Escape",
+          "text": "Use your action for a Strength (Athletics) or Dexterity (Acrobatics) check against the escape DC: 8 + the grappler's Strength modifier + their Proficiency Bonus."
+        }
+      ],
+      "howItEnds": "You escape, the grappler is Incapacitated, or you end up farther away than the grapple's reach."
+    },
+    {
+      "id": "incapacitated",
+      "name": "Incapacitated",
+      "summary": "You can't act.",
+      "effects": [
+        {
+          "label": "Inactive",
+          "text": "You can't take any action, Bonus Action or Reaction."
+        },
+        {
+          "label": "No concentration",
+          "text": "Your Concentration is broken."
+        },
+        {
+          "label": "Speechless",
+          "text": "You can't speak."
+        },
+        {
+          "label": "Surprised",
+          "text": "If you're Incapacitated when you roll Initiative, you have Disadvantage on the roll."
+        }
+      ],
+      "howItEnds": "When the effect that incapacitated you ends."
+    },
+    {
+      "id": "invisible",
+      "name": "Invisible",
+      "summary": "Others can't see you.",
+      "effects": [
+        {
+          "label": "Surprise",
+          "text": "If you're Invisible when you roll Initiative, you have Advantage on the roll."
+        },
+        {
+          "label": "Concealed",
+          "text": "Effects that require their target to be seen don't affect you, unless their creator can somehow see you. What you wear and carry is concealed too."
+        },
+        {
+          "label": "Attacks",
+          "text": "Attack rolls against you have Disadvantage, and your attack rolls have Advantage — unless the other creature can somehow see you."
+        }
+      ],
+      "howItEnds": "When the effect ends. If you hid, also when you make a sound louder than a whisper, an enemy finds you, you make an attack roll, or you cast a spell with a Verbal component."
+    },
+    {
+      "id": "paralyzed",
+      "name": "Paralyzed",
+      "summary": "You're frozen in place.",
+      "effects": [
+        {
+          "label": "Incapacitated",
+          "text": "You have the Incapacitated condition."
+        },
+        {
+          "label": "Speed 0",
+          "text": "Your Speed is 0 and can't increase."
+        },
+        {
+          "label": "Saving throws",
+          "text": "You automatically fail Strength and Dexterity saving throws."
+        },
+        {
+          "label": "Attacks",
+          "text": "Attack rolls against you have Advantage."
+        },
+        {
+          "label": "Automatic Critical Hits",
+          "text": "Any attack roll that hits you is a Critical Hit if the attacker is within 5 feet of you."
+        }
+      ],
+      "howItEnds": "When the effect that paralyzed you ends."
+    },
+    {
+      "id": "petrified",
+      "name": "Petrified",
+      "summary": "You've been turned to stone (or another solid, inanimate substance).",
+      "effects": [
+        {
+          "label": "Turned to stone",
+          "text": "You and the nonmagical objects you wear and carry become an inanimate substance. Your weight increases tenfold and you stop aging."
+        },
+        {
+          "label": "Incapacitated",
+          "text": "You have the Incapacitated condition."
+        },
+        {
+          "label": "Speed 0",
+          "text": "Your Speed is 0 and can't increase."
+        },
+        {
+          "label": "Attacks and saves",
+          "text": "Attack rolls against you have Advantage, and you automatically fail Strength and Dexterity saving throws."
+        },
+        {
+          "label": "Tough as stone",
+          "text": "You have Resistance to all damage and Immunity to the Poisoned condition."
+        }
+      ],
+      "howItEnds": "When the effect that petrified you ends."
+    },
+    {
+      "id": "poisoned",
+      "name": "Poisoned",
+      "summary": "Poison is weakening you.",
+      "effects": [
+        {
+          "label": "Checks and attacks",
+          "text": "You have Disadvantage on attack rolls and ability checks."
+        }
+      ],
+      "howItEnds": "When the effect that poisoned you ends."
+    },
+    {
+      "id": "prone",
+      "name": "Prone",
+      "summary": "You're lying on the ground.",
+      "effects": [
+        {
+          "label": "Restricted movement",
+          "text": "You can only crawl, or spend half your Speed (round down) to stand up. If your Speed is 0, you can't stand up."
+        },
+        {
+          "label": "Attacks",
+          "text": "You have Disadvantage on attack rolls. Attacks against you have Advantage if the attacker is within 5 feet of you, otherwise Disadvantage."
+        }
+      ],
+      "howItEnds": "When you spend half your Speed to stand up."
+    },
+    {
+      "id": "restrained",
+      "name": "Restrained",
+      "summary": "You're held tight, for example by chains or vines.",
+      "effects": [
+        {
+          "label": "Speed 0",
+          "text": "Your Speed is 0 and can't increase."
+        },
+        {
+          "label": "Attacks",
+          "text": "Attack rolls against you have Advantage, and your attack rolls have Disadvantage."
+        },
+        {
+          "label": "Saving throws",
+          "text": "You have Disadvantage on Dexterity saving throws."
+        }
+      ],
+      "howItEnds": "When the effect that restrained you ends."
+    },
+    {
+      "id": "stunned",
+      "name": "Stunned",
+      "summary": "You're dazed and can barely react.",
+      "effects": [
+        {
+          "label": "Incapacitated",
+          "text": "You have the Incapacitated condition."
+        },
+        {
+          "label": "Saving throws",
+          "text": "You automatically fail Strength and Dexterity saving throws."
+        },
+        {
+          "label": "Attacks",
+          "text": "Attack rolls against you have Advantage."
+        }
+      ],
+      "howItEnds": "When the effect that stunned you ends."
+    },
+    {
+      "id": "unconscious",
+      "name": "Unconscious",
+      "summary": "You're knocked out and unaware of your surroundings.",
+      "effects": [
+        {
+          "label": "Inert",
+          "text": "You have the Incapacitated and Prone conditions, and you drop whatever you're holding."
+        },
+        {
+          "label": "Speed 0",
+          "text": "Your Speed is 0 and can't increase."
+        },
+        {
+          "label": "Attacks",
+          "text": "Attack rolls against you have Advantage."
+        },
+        {
+          "label": "Saving throws",
+          "text": "You automatically fail Strength and Dexterity saving throws."
+        },
+        {
+          "label": "Automatic Critical Hits",
+          "text": "Any attack roll that hits you is a Critical Hit if the attacker is within 5 feet of you."
+        }
+      ],
+      "howItEnds": "When the effect that caused it ends. If you dropped to 0 HP, regaining any Hit Points wakes you. You're still Prone afterwards."
+    }
+  ],
+  "actions": [
+    {
+      "id": "attack",
+      "name": "Attack",
+      "summary": "Attack with a weapon or an Unarmed Strike."
+    },
+    {
+      "id": "dash",
+      "name": "Dash",
+      "summary": "Gain extra movement equal to your Speed this turn."
+    },
+    {
+      "id": "disengage",
+      "name": "Disengage",
+      "summary": "Your movement doesn't provoke Opportunity Attacks this turn."
+    },
+    {
+      "id": "dodge",
+      "name": "Dodge",
+      "summary": "Attacks against you have Disadvantage; you get Advantage on DEX saves."
+    },
+    {
+      "id": "help",
+      "name": "Help",
+      "summary": "Give an ally Advantage on a check, or on an attack against a foe next to you."
+    },
+    {
+      "id": "hide",
+      "name": "Hide",
+      "summary": "Out of sight? Make a DC 15 DEX (Stealth) check to become Invisible."
+    },
+    {
+      "id": "influence",
+      "name": "Influence",
+      "summary": "Use a CHA or WIS check to change a creature's attitude."
+    },
+    {
+      "id": "magic",
+      "name": "Magic",
+      "summary": "Cast a spell, use a magic item, or use a magical feature."
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "summary": "Pick a trigger and an action; take it later as a Reaction."
+    },
+    {
+      "id": "search",
+      "name": "Search",
+      "summary": "A WIS check: Insight, Medicine, Perception or Survival."
+    },
+    {
+      "id": "study",
+      "name": "Study",
+      "summary": "An INT check: Arcana, History, Investigation, Nature or Religion."
+    },
+    {
+      "id": "utilize",
+      "name": "Utilize",
+      "summary": "Use a nonmagical object, like pulling a lever or opening a door."
+    }
+  ]
+}
