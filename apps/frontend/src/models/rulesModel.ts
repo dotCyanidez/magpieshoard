@@ -1,5 +1,6 @@
 import type {
   BackgroundDto,
+  CharacterCreatureDto,
   ClassDto,
   FeatDto,
   GlossaryCategory,
@@ -18,6 +19,7 @@ export interface IRulesModel {
   getBackgrounds(): Promise<BackgroundDto[]>;
   getItems?(category?: ItemCategory): Promise<ItemDto[]>;
   getFeats?(): Promise<FeatDto[]>;
+  getMonsters?(): Promise<CharacterCreatureDto[]>;
   getGlossary?(category?: GlossaryCategory): Promise<GlossaryEntryDto[]>;
 }
 
@@ -55,6 +57,10 @@ export class RulesModel implements IRulesModel {
 
   public async getFeats(): Promise<FeatDto[]> {
     return this.apiClient.get<FeatDto[]>('/api/rules/feats');
+  }
+
+  public async getMonsters(): Promise<CharacterCreatureDto[]> {
+    return this.apiClient.get<CharacterCreatureDto[]>('/api/rules/monsters');
   }
 
   public async getGlossary(category?: GlossaryCategory): Promise<GlossaryEntryDto[]> {

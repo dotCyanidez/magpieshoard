@@ -205,34 +205,45 @@ async function mockRulesCatalog(page: Page) {
       body: JSON.stringify(MOCK_GLOSSARY),
     }),
   );
+  await page.route('**/api/rules/feats*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    }),
+  );
+  await page.route('**/api/rules/monsters*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    }),
+  );
 }
 
 test.beforeEach(async ({ page }) => {
   await seedAcceptedCookieConsent(page);
 });
 
-test.describe('Rules Archive Hub (/rules)', () => {
+test.describe('Archive Hub (/rules)', () => {
   test.beforeEach(async ({ page }) => {
     await mockRulesCatalog(page);
   });
 
-  test('renders public Archive Hub directly from GlobalNav with 6 cards and zero digital dice rollers', async ({
+  test('renders public Archive Hub directly from GlobalNav with 2 top-level cards and zero digital dice rollers', async ({
     page,
   }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Rules', exact: true }).click();
+    await page.getByRole('link', { name: 'Archive', exact: true }).click();
     await expect(page).toHaveURL(/\/rules$/);
 
-    await expect(page.getByRole('heading', { name: 'Rules Archive' })).toBeVisible();
-    await expect(
-      page.getByRole('searchbox', { name: /Search SRD 5.2 rules archive/i }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Archive', exact: true })).toBeVisible();
+    await expect(page.getByRole('searchbox', { name: /Search SRD 5.2 archive/i })).toBeVisible();
 
     const cards = page.locator('.mh-rules-archive-card');
-    await expect(cards).toHaveCount(6);
-    await expect(page.getByTestId('archive-card-arch-glossary')).toBeVisible();
-    await expect(page.getByTestId('archive-card-arch-spells')).toBeVisible();
-    await expect(page.getByTestId('archive-card-arch-weapons')).toBeVisible();
+    await expect(cards).toHaveCount(2);
+    await expect(page.getByTestId('archive-card-arch-rules')).toBeVisible();
+    await expect(page.getByTestId('archive-card-arch-official')).toBeVisible();
 
     // No sub-navigation bar
     await expect(page.locator('.mh-rules-subnav')).toHaveCount(0);
@@ -252,24 +263,30 @@ test.describe('Rules Archive Hub (/rules)', () => {
   }) => {
     await page.goto('/rules');
 
-    await page.getByTestId('archive-card-arch-glossary').click();
+    await page.getByTestId('archive-card-arch-rules').click();
+    await page.getByTestId('codex-entry-cond-grappled').click();
     await expect(page.getByRole('heading', { name: 'Grappled' })).toBeVisible();
 
-    // Category tabs exclude Properties and Damage
+    // Top-level section tabs switch between Rules and Official Content
     await expect(page.getByRole('tab', { name: 'Rules', exact: true })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Spells', exact: true })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Properties', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('tab', { name: 'Damage', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Official Content', exact: true })).toBeVisible();
 
     // Expand seamless collapsible
     await page.getByRole('button', { name: /Escaping a Grapple/i }).click();
     await expect(page.getByText(/Strength \(Athletics\)/i)).toBeVisible();
 
-    // Return to Archive Hub and open Weapons & Armor
-    await page.getByRole('button', { name: /Back to Archive Hub/i }).click();
-    await expect(page.getByRole('heading', { name: 'Rules Archive' })).toBeVisible();
+    // Return to Archive Hub and open Official Content (Weapons & Armour)
+    await page.getByRole('button', { name: /Back to Archive/i }).click();
+    await expect(page.getByRole('heading', { name: 'Archive', exact: true })).toBeVisible();
 
-    await page.getByTestId('archive-card-arch-weapons').click();
+    await page.getByTestId('archive-card-arch-official').click();
+    await expect(page.getByRole('tab', { name: 'Weapons & Armour', exact: true })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Spells', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('tab', { name: 'Classes & Subclasses', exact: true }),
+    ).toBeVisible();
+
+    await page.getByTestId('codex-entry-prof-martial-weapons').click();
     await expect(page.getByRole('heading', { name: 'Martial Weapons' })).toBeVisible();
     const tableText = await page.locator('.mh-rules-weapons-table').textContent();
     expect(tableText).toContain('Longsword');
@@ -281,7 +298,7 @@ test.describe('Rules Archive Hub (/rules)', () => {
   test('supports searching directly from the Archive Hub hero search input', async ({ page }) => {
     await page.goto('/rules');
 
-    const heroSearch = page.getByRole('searchbox', { name: /Search SRD 5.2 rules archive/i });
+    const heroSearch = page.getByRole('searchbox', { name: /Search SRD 5.2 archive/i });
     await heroSearch.fill('Shield of Faith');
     await heroSearch.press('Enter');
 

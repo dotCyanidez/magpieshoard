@@ -236,6 +236,7 @@ export interface SpellDto {
   components: string;
   classIds: string[];
   description: string;
+  higherLevels?: string;
   source: RuleSource;
 }
 
@@ -582,8 +583,30 @@ export interface GlossaryEntryDto {
 
 export type RulesLens = 'live' | 'builder' | 'campaign' | 'archive';
 
+export type ArchiveSection = 'Rules' | 'Official Content';
+
+export type OfficialContentCategory =
+  | 'Weapons & Armour'
+  | 'Spells'
+  | 'Classes & Subclasses'
+  | 'Species'
+  | 'Feats & Backgrounds'
+  | 'Monsters'
+  | 'Items';
+
 export type CodexCategory =
-  'Properties' | 'Damage' | 'Spells' | 'Features' | 'Rules' | 'Classes' | 'Species' | 'Backgrounds';
+  | 'Rules'
+  | OfficialContentCategory
+  | 'Properties'
+  | 'Damage'
+  | 'Features'
+  | 'Classes'
+  | 'Backgrounds';
+
+export interface CodexLevelTableDto {
+  columns: string[];
+  rows: string[][];
+}
 
 export type ProficiencyGroup = 'Weapons' | 'Armor' | 'Skills' | 'Saving Throws' | 'Languages';
 
@@ -612,9 +635,15 @@ export interface CodexArticleDto {
   title: string;
   subtitle: string;
   category: CodexCategory | 'Proficiency';
+  archiveSection?: ArchiveSection;
+  sourceLabel?: string;
   tag: string;
   stats: GlossaryStatDto[];
   description: string;
+  higherLevels?: string;
+  levelTable?: CodexLevelTableDto;
+  parentClassId?: string;
+  isSubclass?: boolean;
   weaponRows?: CodexWeaponRowDto[];
   collapsibles: GlossaryCollapsibleDto[];
   relatedTerms?: string[];
@@ -625,6 +654,7 @@ export interface ArchiveCategoryCardDto {
   num: string;
   title: string;
   description: string;
+  targetSection?: ArchiveSection;
   targetCategory: CodexCategory | 'All';
   firstEntryId: string | null;
 }

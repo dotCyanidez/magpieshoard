@@ -1,4 +1,9 @@
-import type { CodexArticleDto, CodexCategory } from '@magpies-hoard/domain';
+import type {
+  ArchiveSection,
+  CodexArticleDto,
+  CodexCategory,
+  OfficialContentCategory,
+} from '@magpies-hoard/domain';
 import { useEffect, useMemo } from 'react';
 import type { RulesSnapshot, RulesViewModel } from '../../../viewmodels/rulesViewModel';
 import { RulesArchiveHub } from './RulesArchiveHub';
@@ -9,14 +14,37 @@ export interface RulesPageProps {
   rulesState: RulesSnapshot;
 }
 
+const OFFICIAL_CATEGORIES: readonly OfficialContentCategory[] = [
+  'Weapons & Armour',
+  'Spells',
+  'Classes & Subclasses',
+  'Species',
+  'Feats & Backgrounds',
+  'Monsters',
+  'Items',
+];
+
 function filterArchiveEntries(
   entries: readonly CodexArticleDto[],
+  section: ArchiveSection,
   category: CodexCategory | 'All',
   query: string,
 ): CodexArticleDto[] {
   const normalized = query.trim().toLowerCase();
-  return entries.filter((entry) => {
-    if (category !== 'All' && entry.category !== category) return false;
+  const filtered = entries.filter((entry) => {
+    if (category === 'All') {
+      if (normalized) {
+        return (
+          entry.title.toLowerCase().includes(normalized) ||
+          entry.subtitle.toLowerCase().includes(normalized) ||
+          entry.description.toLowerCase().includes(normalized)
+        );
+      }
+      return section === 'Rules'
+        ? entry.archiveSection === 'Rules'
+        : entry.archiveSection !== 'Rules';
+    }
+    if (entry.category !== category) return false;
     if (normalized) {
       return (
         entry.title.toLowerCase().includes(normalized) ||
@@ -26,6 +54,8 @@ function filterArchiveEntries(
     }
     return true;
   });
+
+  return filtered.sort((a, b) => a.title.localeCompare(b.title));
 }
 
 export function RulesPage({ rulesVm, rulesState }: RulesPageProps) {
@@ -41,18 +71,24 @@ export function RulesPage({ rulesVm, rulesState }: RulesPageProps) {
   const allEntries = useMemo(() => archiveData?.allEntries ?? [], [archiveData]);
 
   const availableCategories = useMemo<Array<CodexCategory | 'All'>>(() => {
-    const unique = new Set<CodexCategory>();
-    for (const entry of allEntries) {
-      if (entry.category !== 'Proficiency') {
-        unique.add(entry.category);
-      }
+    if (rulesState.activeSection === 'Rules' && rulesState.categoryFilter !== 'All') {
+      return [];
     }
-    return ['All', ...Array.from(unique)];
-  }, [allEntries]);
+    if (rulesState.categoryFilter === 'All') {
+      return ['All', 'Rules', ...OFFICIAL_CATEGORIES];
+    }
+    return [...OFFICIAL_CATEGORIES];
+  }, [rulesState.activeSection, rulesState.categoryFilter]);
 
   const filteredEntries = useMemo(
-    () => filterArchiveEntries(allEntries, rulesState.categoryFilter, rulesState.searchQuery),
-    [allEntries, rulesState.categoryFilter, rulesState.searchQuery],
+    () =>
+      filterArchiveEntries(
+        allEntries,
+        rulesState.activeSection,
+        rulesState.categoryFilter,
+        rulesState.searchQuery,
+      ),
+    [allEntries, rulesState.activeSection, rulesState.categoryFilter, rulesState.searchQuery],
   );
 
   const activeArticle = useMemo<CodexArticleDto | null>(() => {
@@ -63,13 +99,15 @@ export function RulesPage({ rulesVm, rulesState }: RulesPageProps) {
       const fromAll = allEntries.find((e) => e.id === targetId);
       if (fromAll) return fromAll;
     }
-    return filteredEntries[0] ?? allEntries[0] ?? null;
+    const firstNonSub = filteredEntries.find((e) => !e.isSubclass);
+    return firstNonSub ?? filteredEntries[0] ?? allEntries[0] ?? null;
   }, [rulesState.selectedEntryId, filteredEntries, allEntries]);
 
   const handleSelectEntry = (entryId: string) => {
+    const target = allEntries.find((e) => e.id === entryId);
     const inFiltered = filteredEntries.some((e) => e.id === entryId);
-    if (!inFiltered && rulesState.categoryFilter !== 'All') {
-      rulesVm.setCategoryFilter('All');
+    if (!inFiltered && target && target.category !== 'Proficiency') {
+      rulesVm.setCategoryFilter(target.category);
     }
     rulesVm.selectEntry(entryId);
   };
@@ -95,18 +133,50 @@ export function RulesPage({ rulesVm, rulesState }: RulesPageProps) {
         ) : rulesState.archiveMode === 'hub' ? (
           <RulesArchiveHub
             cards={archiveData?.categoryCards ?? []}
-            onSelectCard={(cat, firstId) => rulesVm.openArchiveCategory(cat, firstId)}
+            onSelectCard={(cat, firstId, section) =>
+              rulesVm.openArchiveCategory(cat, firstId, section)
+            }
             onSubmitSearch={(q) => rulesVm.openArchiveSearch(q)}
           />
         ) : (
           <div className="mh-rules-archive-codex">
-            <button
-              type="button"
-              className="mh-rules-back-link"
-              onClick={() => rulesVm.returnToArchiveHub()}
-            >
-              ← Back to Archive Hub
-            </button>
+            <div className="mh-archive-codex-bar">
+              <button
+                type="button"
+                className="mh-rules-back-link"
+                onClick={() => rulesVm.returnToArchiveHub()}
+              >
+                ← Back to Archive
+              </button>
+              <div className="mh-archive-section-tabs" role="tablist" aria-label="Archive sections">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={rulesState.activeSection === 'Rules'}
+                  className={
+                    rulesState.activeSection === 'Rules'
+                      ? 'mh-archive-section-tab mh-archive-section-tab--active'
+                      : 'mh-archive-section-tab'
+                  }
+                  onClick={() => rulesVm.setActiveSection('Rules')}
+                >
+                  Rules
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={rulesState.activeSection === 'Official Content'}
+                  className={
+                    rulesState.activeSection === 'Official Content'
+                      ? 'mh-archive-section-tab mh-archive-section-tab--active'
+                      : 'mh-archive-section-tab'
+                  }
+                  onClick={() => rulesVm.setActiveSection('Official Content')}
+                >
+                  Official Content
+                </button>
+              </div>
+            </div>
             <div className="mh-rules-codex-frame">
               <RulesSplitCodex
                 entries={filteredEntries}
