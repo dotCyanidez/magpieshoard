@@ -1,0 +1,66 @@
+/**
+ * Hoard Dark Gold Design System — Figma V8 Source of Truth (Si0A5J6cAEl21sHdXAPCYc, page 39:2)
+ * Never use gold for static expanded accordions; reserve gold for hover info,
+ * active focus, stat headers & big modifiers, and Key Stat badges.
+ */
+:root {
+  /* Core Surfaces */
+  --mh-bg-canvas: #12151a;
+  --mh-bg-card: #1b2026;
+  --mh-bg-recessed: #171b20;
+
+  /* Accents */
+  --mh-gold: #d6ab61;
+  --mh-gold-wash: #28241a;
+  --mh-gold-wash-subtle: #24221c;
+  --mh-sage: #829b8a;
+
+  /* Borders */
+  --mh-border: #34393d;
+  --mh-border-strong: #464d54;
+
+  /* Typography Colors */
+  --mh-text-primary: #f0e9db;
+  --mh-text-muted: #adb0ac;
+
+  /* Typography Families */
+  --mh-font-ui: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --mh-font-display: 'EB Garamond', Georgia, 'Times New Roman', serif;
+
+  /* Layout */
+  --mh-radius-sm: 0.375rem;
+  --mh-radius-md: 0.5rem;
+  --mh-radius-lg: 0.75rem;
+  --mh-nav-height: 4.25rem;
+  --mh-max-width: 80rem;
+}
+
+/* Base 16px root keeps <= 1499px (Laptop & 1280x840 Figma/Playwright) exact */
+html {
+  font-size: 16px;
+}
+
+/* Desktop, FHD, QHD & 3K/4K (1500px+): fluid proportional scale regardless of OS DPI scaling */
+@media (min-width: 1500px) {
+  html {
+    font-size: clamp(16.5px, 0.95vw, 23px);
+  }
+
+  :root {
+    --mh-max-width: min(88vw, 112rem);
+  }
+}
+
+/* Compact Laptops / Tablets (<= 1120px) */
+@media (max-width: 1120px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+/* Mobile (<= 640px) */
+@media (max-width: 640px) {
+  html {
+    font-size: 14px;
+  }
+}

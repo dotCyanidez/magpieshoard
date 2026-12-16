@@ -1,0 +1,3180 @@
+[
+  {
+    "id": "chain-mail",
+    "name": "Chain Mail",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 55,
+    "costGp": 75,
+    "summary": "AC 16 · Heavy Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 16,
+      "armorType": "heavy",
+      "maxDexBonus": 0,
+      "mastery": null,
+      "tooltip": "Heavy armor providing AC 16 (no Dexterity modifier; requires STR 13)."
+    },
+    "armorClassBase": 16,
+    "armorType": "heavy"
+  },
+  {
+    "id": "scale-mail",
+    "name": "Scale Mail",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 45,
+    "costGp": 50,
+    "summary": "AC 14 + DEX (max 2) · Medium Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 14,
+      "armorType": "medium",
+      "maxDexBonus": 2,
+      "mastery": null,
+      "tooltip": "Medium armor providing AC 14 + Dexterity modifier (max +2)."
+    },
+    "armorClassBase": 14,
+    "armorType": "medium"
+  },
+  {
+    "id": "leather-armor",
+    "name": "Leather Armor",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "costGp": 10,
+    "summary": "AC 11 + DEX · Light Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 11,
+      "armorType": "light",
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Light armor providing AC 11 + full Dexterity modifier."
+    },
+    "armorClassBase": 11,
+    "armorType": "light"
+  },
+  {
+    "id": "shield",
+    "name": "Shield",
+    "category": "shield",
+    "source": "srd-2024",
+    "weightLb": 6,
+    "costGp": 10,
+    "summary": "+2 AC",
+    "properties": {
+      "damage": null,
+      "acBase": 2,
+      "armorType": "shield",
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Grants +2 bonus to Armor Class while carried in one hand."
+    },
+    "armorClassBase": 2,
+    "armorType": "shield"
+  },
+  {
+    "id": "longsword",
+    "name": "Longsword",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 15,
+    "summary": "1d8 Slashing · Sap Mastery",
+    "properties": {
+      "damage": "1d8 slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Sap",
+      "tooltip": "Versatile (1d10 two-handed). Mastery — Sap: target has Disadvantage on its next attack roll."
+    },
+    "mastery": "Sap",
+    "damageDice": "1d8",
+    "damageType": "Slashing",
+    "weaponCategory": "martial",
+    "weaponProperties": ["Versatile"]
+  },
+  {
+    "id": "shortsword",
+    "name": "Shortsword",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 10,
+    "summary": "Finesse, Light. Mastery — Vex: gain Advantage on your next attack roll against that target.",
+    "properties": {
+      "damage": "1d6 piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Vex",
+      "tooltip": "Finesse, Light. Mastery — Vex: gain Advantage on your next attack roll against that target."
+    },
+    "mastery": "Vex",
+    "damageDice": "1d6",
+    "weaponCategory": "martial",
+    "weaponProperties": ["Finesse", "Light"],
+    "damageType": "Piercing"
+  },
+  {
+    "id": "javelin",
+    "name": "Javelin",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 0.5,
+    "summary": "1d6 Piercing · Slow Mastery",
+    "properties": {
+      "damage": "1d6 piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Slow",
+      "tooltip": "Thrown (range 30/120). Mastery — Slow: reduce target Speed by 10 feet until your next turn."
+    },
+    "mastery": "Slow",
+    "damageDice": "1d6",
+    "damageType": "Piercing",
+    "weaponCategory": "simple",
+    "weaponProperties": ["Thrown"],
+    "rangeDisplay": "30/120 ft"
+  },
+  {
+    "id": "dagger",
+    "name": "Dagger",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 2,
+    "summary": "1d4 Piercing · Nick Mastery",
+    "properties": {
+      "damage": "1d4 piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Nick",
+      "tooltip": "Finesse, Light, Thrown (20/60). Mastery — Nick: extra Light weapon attack as part of the Attack action."
+    },
+    "mastery": "Nick",
+    "damageDice": "1d4",
+    "damageType": "Piercing",
+    "weaponCategory": "simple",
+    "weaponProperties": ["Finesse", "Light", "Thrown"],
+    "rangeDisplay": "20/60 ft"
+  },
+  {
+    "id": "longbow",
+    "name": "Longbow",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 50,
+    "summary": "Ammunition (150/600), Heavy, Two-Handed.",
+    "properties": {
+      "damage": "1d8 piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Slow",
+      "tooltip": "Ammunition (150/600), Heavy, Two-Handed."
+    },
+    "mastery": "Slow",
+    "damageDice": "1d8",
+    "weaponCategory": "martial",
+    "weaponProperties": ["Ammunition", "Heavy", "Two-Handed"],
+    "rangeDisplay": "150/600 ft",
+    "damageType": "Piercing"
+  },
+  {
+    "id": "quarterstaff",
+    "name": "Quarterstaff",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 4,
+    "costGp": 0.2,
+    "summary": "1d6 Bludgeoning · Topple Mastery",
+    "properties": {
+      "damage": "1d6 bludgeoning",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Topple",
+      "tooltip": "Versatile (1d8 two-handed). Mastery — Topple: target makes a CON save or falls Prone."
+    },
+    "mastery": "Topple",
+    "damageDice": "1d6",
+    "damageType": "Bludgeoning",
+    "weaponCategory": "simple",
+    "weaponProperties": ["Versatile"]
+  },
+  {
+    "id": "explorers-pack",
+    "name": "Explorer's Pack",
+    "category": "pack",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "costGp": 10,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "tooltip": "Includes a backpack, bedroll, oil, rations, rope, tinderbox, torches, and waterskin."
+    }
+  },
+  {
+    "id": "priests-pack",
+    "name": "Priest's Pack",
+    "category": "pack",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "costGp": 33,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "tooltip": "Includes a backpack, blanket, holy water, lamp, rations, robe, and tinderbox."
+    }
+  },
+  {
+    "id": "holy-symbol",
+    "name": "Holy Symbol",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 5,
+    "summary": "Spellcasting Focus",
+    "properties": {
+      "tooltip": "Spellcasting focus for Clerics and Paladins."
+    }
+  },
+  {
+    "id": "backpack",
+    "name": "Backpack",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 0,
+    "summary": "Holds up to 30 pounds of adventuring gear.",
+    "properties": {
+      "tooltip": "Holds up to 30 pounds of adventuring gear."
+    }
+  },
+  {
+    "id": "torch",
+    "name": "Torch",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 0,
+    "summary": "Burns for 1 hour, shedding Bright Light in a 20-foot radius.",
+    "properties": {
+      "tooltip": "Burns for 1 hour, shedding Bright Light in a 20-foot radius."
+    }
+  },
+  {
+    "id": "studded-leather",
+    "name": "Studded Leather Armor",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 13,
+    "costGp": 45,
+    "summary": "AC 12 + DEX · Light Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 12,
+      "armorType": "light",
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "AC 12 + DEX · Light Armor"
+    },
+    "armorClassBase": 12,
+    "armorType": "light"
+  },
+  {
+    "id": "greataxe",
+    "name": "Greataxe",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 7,
+    "costGp": 30,
+    "summary": "1d12 Slashing · Cleave Mastery",
+    "properties": {
+      "damage": "1d12 Slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Cleave",
+      "tooltip": "1d12 Slashing · Cleave Mastery"
+    },
+    "mastery": "Cleave",
+    "damageDice": "1d12",
+    "damageType": "Slashing",
+    "weaponCategory": "martial",
+    "weaponProperties": ["Heavy", "Two-Handed"]
+  },
+  {
+    "id": "rapier",
+    "name": "Rapier",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 25,
+    "summary": "1d8 Piercing · Vex Mastery",
+    "properties": {
+      "damage": "1d8 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Vex",
+      "tooltip": "1d8 Piercing · Vex Mastery"
+    },
+    "mastery": "Vex",
+    "damageDice": "1d8",
+    "damageType": "Piercing",
+    "weaponCategory": "martial",
+    "weaponProperties": ["Finesse"]
+  },
+  {
+    "id": "shortbow",
+    "name": "Shortbow",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 25,
+    "summary": "1d6 Piercing · Vex Mastery",
+    "properties": {
+      "damage": "1d6 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Vex",
+      "tooltip": "1d6 Piercing · Vex Mastery"
+    },
+    "mastery": "Vex",
+    "damageDice": "1d6",
+    "damageType": "Piercing",
+    "weaponCategory": "simple",
+    "weaponProperties": ["Ammunition", "Two-Handed"],
+    "rangeDisplay": "80/320 ft"
+  },
+  {
+    "id": "healers-kit",
+    "name": "Healer's Kit",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 5,
+    "summary": "Adventuring Gear · 10 uses",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear · 10 uses"
+    }
+  },
+  {
+    "id": "rope-hempen",
+    "name": "Rope (50 ft)",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 1,
+    "summary": "Adventuring Gear · 50 feet",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear · 50 feet"
+    }
+  },
+  {
+    "id": "thieves-tools",
+    "name": "Thieves' Tools",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 25,
+    "summary": "Tool Kit · Locks & Traps",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool Kit · Locks & Traps"
+    }
+  },
+  {
+    "id": "acid",
+    "name": "Acid",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 25,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "When you take the Attack action, you can replace one of your attacks with throwing a vial of Acid. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d6 Acid damage."
+    }
+  },
+  {
+    "id": "alchemists-fire",
+    "name": "Alchemist's Fire",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 25,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "When you take the Attack action, you can replace one of your attacks with throwing a flask of Alchemist's Fire. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 1d4 Fire damage and start burning (see “Rules Glossary”)."
+    }
+  },
+  {
+    "id": "alchemists-supplies",
+    "name": "Alchemist's Supplies",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 8,
+    "costGp": 50,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "amulet",
+    "name": "Amulet",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus.\nThe table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield."
+    }
+  },
+  {
+    "id": "antitoxin",
+    "name": "Antitoxin",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 50,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "As a Bonus Action, you can drink a vial of Antitoxin to gain Advantage on saving throws to avoid or end the Poisoned condition for 1 hour."
+    }
+  },
+  {
+    "id": "arrows",
+    "name": "Arrows",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear"
+    }
+  },
+  {
+    "id": "bagpipes",
+    "name": "Bagpipes",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 6,
+    "costGp": 30,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "ball-bearings",
+    "name": "Ball bearings",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "As a Utilize action, you can spill Ball Bearings from their pouch. They spread to cover a level, 10-footsquare area within 10 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 10 Dexterity saving throw or have the Prone condition. It takes 10 minutes to recover the Ball Bearings."
+    }
+  },
+  {
+    "id": "barrel",
+    "name": "Barrel",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 70,
+    "costGp": 2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Barrel holds up to 40 gallons of liquid or up to 4 cubic feet of dry goods."
+    }
+  },
+  {
+    "id": "basket",
+    "name": "Basket",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Basket holds up to 40 pounds within 2 cubic feet."
+    }
+  },
+  {
+    "id": "battleaxe",
+    "name": "Battleaxe",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 4,
+    "costGp": 10,
+    "summary": "1d8 Slashing · Topple Mastery · Versatile",
+    "properties": {
+      "damage": "1d8 Slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Topple",
+      "tooltip": "1d8 Slashing · Topple Mastery · Versatile"
+    }
+  },
+  {
+    "id": "bedroll",
+    "name": "Bedroll",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 25,
+    "costGp": 2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Bedroll sleeps one Small or Medium creature. While in a Bedroll, you automatically succeed on saving throws against extreme cold (see “Gameplay Toolbox”)."
+    }
+  },
+  {
+    "id": "bell",
+    "name": "Bell",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "When rung as a Utilize action, a Bell produces a sound that can be heard up to 60 feet away."
+    }
+  },
+  {
+    "id": "blanket",
+    "name": "Blanket",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "While wrapped in a blanket, you have Advantage on saving throws against extreme cold (see “Gameplay Toolbox”)."
+    }
+  },
+  {
+    "id": "block-and-tackle",
+    "name": "Block and tackle",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Block and Tackle allows you to hoist up to four times the weight you can normally lift."
+    }
+  },
+  {
+    "id": "blowgun",
+    "name": "Blowgun",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 10,
+    "summary": "1 Piercing · Vex Mastery · Ammunition · Loading",
+    "properties": {
+      "damage": "1 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Vex",
+      "tooltip": "1 Piercing · Vex Mastery · Ammunition · Loading"
+    }
+  },
+  {
+    "id": "book",
+    "name": "Book",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 25,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Book contains fiction or nonfiction. If you consult an accurate nonfiction Book about its topic, you gain a +5 bonus to Intelligence (Arcana, History, Nature, or Religion) checks you make about that topic."
+    }
+  },
+  {
+    "id": "bolts",
+    "name": "Bolts",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1.5,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear"
+    }
+  },
+  {
+    "id": "bottle-glass",
+    "name": "Bottle, Glass",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Glass Bottle holds up to 11/2 pints."
+    }
+  },
+  {
+    "id": "breastplate",
+    "name": "Breastplate",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 20,
+    "costGp": 400,
+    "summary": "AC 14 + DEX (max 2) · Medium Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 14,
+      "armorType": "medium",
+      "maxDexBonus": 2,
+      "mastery": null,
+      "tooltip": "AC 14 + DEX (max 2) · Medium Armor"
+    },
+    "armorClassBase": 14,
+    "armorType": "medium"
+  },
+  {
+    "id": "brewers-supplies",
+    "name": "Brewer's Supplies",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 9,
+    "costGp": 20,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "bucket",
+    "name": "Bucket",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 0.05,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Bucket holds up to half a cubic foot of contents."
+    }
+  },
+  {
+    "id": "bullets-firearm",
+    "name": "Bullets, Firearm",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 3,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear"
+    }
+  },
+  {
+    "id": "bullets-sling",
+    "name": "Bullets, Sling",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1.5,
+    "costGp": 0.04,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear"
+    }
+  },
+  {
+    "id": "burglars-pack",
+    "name": "Burglar's Pack",
+    "category": "pack",
+    "source": "srd-2024",
+    "weightLb": 20,
+    "costGp": 16,
+    "summary": "Equipment Pack",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Burglar's Pack contains the following items: Backpack, Ball Bearings, Bell, 10 Candles, Crowbar, Hooded Lantern, 7 flasks of Oil, 5 days of Rations, Rope, Tinderbox, and Waterskin."
+    }
+  },
+  {
+    "id": "calligraphers-supplies",
+    "name": "Calligrapher's Supplies",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 10,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "caltrops",
+    "name": "Caltrops",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "As a Utilize action, you can spread Caltrops from their bag to cover a 5-foot-square area within 5 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 15 Dexterity saving throw or take 1 Piercing damage and have its Speed reduced to 0 until the start of its next turn. It takes 10 minutes to recover the Caltrops."
+    }
+  },
+  {
+    "id": "candle",
+    "name": "Candle",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 0.01,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "For 1 hour, a lit Candle sheds Bright Light in a 5-foot radius and Dim Light for an additional 5 feet."
+    }
+  },
+  {
+    "id": "carpenters-tools",
+    "name": "Carpenter's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 6,
+    "costGp": 8,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "cartographer-tools",
+    "name": "Cartographer's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 6,
+    "costGp": 15,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "case-crossbow-bolt",
+    "name": "Case, Crossbow Bolt",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Crossbow Bolt Case holds up to 20 Bolts."
+    }
+  },
+  {
+    "id": "case-map-or-scroll",
+    "name": "Case, Map or Scroll",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Map or Scroll Case holds up to 10 sheets of paper or 5 sheets of parchment."
+    }
+  },
+  {
+    "id": "chain",
+    "name": "Chain",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 6,
+    "costGp": 5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "As a Utilize action, you can wrap a Chain around an unwilling creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Strength (Athletics) check. If the creature's legs are bound, the creature has the Restrained condition until it escapes. Escaping the Chain requires the creature to make a successful DC 18 Dexterity (Acrobatics) check as an action. Bursting the Chain requires a successful DC 20 Strength (Athletics) check as an action."
+    }
+  },
+  {
+    "id": "chain-shirt",
+    "name": "Chain Shirt",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 14,
+    "costGp": 50,
+    "summary": "AC 13 + DEX (max 2) · Medium Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 13,
+      "armorType": "medium",
+      "maxDexBonus": 2,
+      "mastery": null,
+      "tooltip": "AC 13 + DEX (max 2) · Medium Armor"
+    },
+    "armorClassBase": 13,
+    "armorType": "medium"
+  },
+  {
+    "id": "chest",
+    "name": "Chest",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 20,
+    "costGp": 50,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Chest holds up to 12 cubic feet of contents."
+    }
+  },
+  {
+    "id": "climbers-kit",
+    "name": "Climber's Kit",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 8,
+    "costGp": 25,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Climber's Kit includes boot tips, gloves, pitons, and a harness. As a Utilize action, you can use the Climber's Kit to anchor yourself; when you do, you can't fall more than 25 feet from the anchor point, and you can't move more than 25 feet from there without undoing the anchor as a Bonus Action."
+    }
+  },
+  {
+    "id": "clothes-fine",
+    "name": "Clothes, Fine",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 15,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Fine Clothes are made of expensive fabrics and adorned with expertly crafted details. Some events and locations admit only people wearing these clothes."
+    }
+  },
+  {
+    "id": "clothes-travelers",
+    "name": "Clothes, Traveler's",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 4,
+    "costGp": 5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Traveler's Clothes are resilient garments designed for travel in various environments."
+    }
+  },
+  {
+    "id": "club",
+    "name": "Club",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 0.1,
+    "summary": "1d4 Bludgeoning · Slow Mastery · Light",
+    "properties": {
+      "damage": "1d4 Bludgeoning",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Slow",
+      "tooltip": "1d4 Bludgeoning · Slow Mastery · Light"
+    }
+  },
+  {
+    "id": "cobblers-tools",
+    "name": "Cobbler's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 5,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "component-pouch",
+    "name": "Component Pouch",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Component Pouch is watertight and filled with compartments that hold all the free Material components of your spells."
+    }
+  },
+  {
+    "id": "cooks-utensils",
+    "name": "Cook's Utensils",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 8,
+    "costGp": 1,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "costume",
+    "name": "Costume",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 4,
+    "costGp": 5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "While wearing a Costume, you have Advantage on any ability check you make to impersonate the person or type of person it represents."
+    }
+  },
+  {
+    "id": "crowbar",
+    "name": "Crowbar",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Using a Crowbar gives you Advantage on Strength checks where the Crowbar's leverage can be applied."
+    }
+  },
+  {
+    "id": "crystal",
+    "name": "Crystal",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 10,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear"
+    }
+  },
+  {
+    "id": "dart",
+    "name": "Dart",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 0.25,
+    "costGp": 5,
+    "summary": "1d4 Piercing · Vex Mastery · Finesse · Thrown",
+    "properties": {
+      "damage": "1d4 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Vex",
+      "tooltip": "1d4 Piercing · Vex Mastery · Finesse · Thrown"
+    }
+  },
+  {
+    "id": "dice",
+    "name": "Dice",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 0.1,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "diplomat-pack",
+    "name": "Diplomat's Pack",
+    "category": "pack",
+    "source": "srd-2024",
+    "weightLb": 20,
+    "costGp": 39,
+    "summary": "Equipment Pack",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Diplomat's Pack contains the following items: Chest, Fine Clothes, Ink, 5 Ink Pens, Lamp, 2 Map or Scroll Cases, 4 flasks of Oil, 5 sheets of Paper, 5 sheets of Parchment, Perfume, and Tinderbox."
+    }
+  },
+  {
+    "id": "disguise-kit",
+    "name": "Disguise Kit",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 25,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "dragonchess",
+    "name": "Dragonchess",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 1,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "drum",
+    "name": "Drum",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 6,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "dulcimer",
+    "name": "Dulcimer",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "costGp": 25,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "dungeoneer-pack",
+    "name": "Dungeoneer's Pack",
+    "category": "pack",
+    "source": "srd-2024",
+    "weightLb": 55,
+    "costGp": 12,
+    "summary": "Equipment Pack",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Dungeoneer's Pack contains the following items: Backpack, Caltrops, Crowbar, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin."
+    }
+  },
+  {
+    "id": "emblem",
+    "name": "Emblem",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus.\nThe table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield."
+    }
+  },
+  {
+    "id": "entertainers-pack",
+    "name": "Entertainer's Pack",
+    "category": "pack",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 40,
+    "summary": "Equipment Pack",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Equipment Pack"
+    }
+  },
+  {
+    "id": "flail",
+    "name": "Flail",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 10,
+    "summary": "1d8 Bludgeoning · Sap Mastery",
+    "properties": {
+      "damage": "1d8 Bludgeoning",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Sap",
+      "tooltip": "1d8 Bludgeoning · Sap Mastery"
+    }
+  },
+  {
+    "id": "flask",
+    "name": "Flask",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 0.02,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Flask holds up to 1 pint."
+    }
+  },
+  {
+    "id": "flute",
+    "name": "Flute",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 2,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "forgery-kit",
+    "name": "Forgery Kit",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 15,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "glaive",
+    "name": "Glaive",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 6,
+    "costGp": 20,
+    "summary": "1d10 Slashing · Graze Mastery · Heavy · Reach",
+    "properties": {
+      "damage": "1d10 Slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Graze",
+      "tooltip": "1d10 Slashing · Graze Mastery · Heavy · Reach"
+    }
+  },
+  {
+    "id": "glassblowers-tools",
+    "name": "Glassblower's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 30,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "grappling-hook",
+    "name": "Grappling Hook",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 4,
+    "costGp": 2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "As a Utilize action, you can throw the Grappling Hook at a railing, a ledge, or another catch within 50 feet of yourself, and the hook catches on if you succeed on a DC 13 Dexterity (Acrobatics) check. If you tied a Rope to the hook, you can then climb it."
+    }
+  },
+  {
+    "id": "greatclub",
+    "name": "Greatclub",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "costGp": 0.2,
+    "summary": "1d8 Bludgeoning · Push Mastery · Two-Handed",
+    "properties": {
+      "damage": "1d8 Bludgeoning",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Push",
+      "tooltip": "1d8 Bludgeoning · Push Mastery · Two-Handed"
+    }
+  },
+  {
+    "id": "greatsword",
+    "name": "Greatsword",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 6,
+    "costGp": 50,
+    "summary": "2d6 Slashing · Graze Mastery · Heavy · Two-Handed",
+    "properties": {
+      "damage": "2d6 Slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Graze",
+      "tooltip": "2d6 Slashing · Graze Mastery · Heavy · Two-Handed"
+    }
+  },
+  {
+    "id": "halberd",
+    "name": "Halberd",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 6,
+    "costGp": 20,
+    "summary": "1d10 Slashing · Cleave Mastery · Heavy · Reach",
+    "properties": {
+      "damage": "1d10 Slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Cleave",
+      "tooltip": "1d10 Slashing · Cleave Mastery · Heavy · Reach"
+    }
+  },
+  {
+    "id": "half-plate-armor",
+    "name": "Half-Plate Armor",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 40,
+    "costGp": 750,
+    "summary": "AC 15 + DEX (max 2) · Medium Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 15,
+      "armorType": "medium",
+      "maxDexBonus": 2,
+      "mastery": null,
+      "tooltip": "AC 15 + DEX (max 2) · Medium Armor"
+    },
+    "armorClassBase": 15,
+    "armorType": "medium"
+  },
+  {
+    "id": "hand-crossbow",
+    "name": "Hand Crossbow",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 25,
+    "summary": "1d6 Piercing · Vex Mastery · Ammunition · Light",
+    "properties": {
+      "damage": "1d6 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Vex",
+      "tooltip": "1d6 Piercing · Vex Mastery · Ammunition · Light"
+    }
+  },
+  {
+    "id": "handaxe",
+    "name": "Handaxe",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 5,
+    "summary": "1d6 Slashing · Vex Mastery · Light · Thrown",
+    "properties": {
+      "damage": "1d6 Slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Vex",
+      "tooltip": "1d6 Slashing · Vex Mastery · Light · Thrown"
+    }
+  },
+  {
+    "id": "heavy-crossbow",
+    "name": "Heavy Crossbow",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 18,
+    "costGp": 50,
+    "summary": "1d10 Piercing · Push Mastery · Ammunition · Heavy",
+    "properties": {
+      "damage": "1d10 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Push",
+      "tooltip": "1d10 Piercing · Push Mastery · Ammunition · Heavy"
+    }
+  },
+  {
+    "id": "herbalism-kit",
+    "name": "Herbalism Kit",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 5,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "hide-armor",
+    "name": "Hide Armor",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 12,
+    "costGp": 10,
+    "summary": "AC 12 + DEX · Light Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 12,
+      "armorType": "light",
+      "maxDexBonus": 2,
+      "mastery": null,
+      "tooltip": "AC 12 + DEX · Light Armor"
+    },
+    "armorClassBase": 12,
+    "armorType": "light"
+  },
+  {
+    "id": "holy-water",
+    "name": "Holy Water",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 25,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "When you take the Attack action, you can replace one of your attacks with throwing a flask of Holy Water. Target one creature you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d8 Radiant damage if it is a Fiend or an Undead."
+    }
+  },
+  {
+    "id": "horn",
+    "name": "Horn",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 3,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "hunting-trap",
+    "name": "Hunting Trap",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 25,
+    "costGp": 5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "As a Utilize action, you can set a Hunting Trap, which is a sawtooth steel ring that snaps shut when a creature steps on a pressure plate in the center. The trap is affixed by a heavy chain to an immobile object, such as a tree or a spike driven into the ground. A creature that steps on the plate must succeed on a DC 13 Dexterity saving throw or take 1d4 Piercing damage and have its Speed reduced to 0 until the start of its next turn. Thereafter, until the creature breaks free of the trap, its movement is limited by the length of the chain (typically 3 feet). A creature can use its action to make a DC 13 Strength (Athletics) check, freeing itself or another creature within its reach on a success. Each failed check deals 1 Piercing damage to the trapped creature."
+    }
+  },
+  {
+    "id": "ink",
+    "name": "Ink",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 10,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Ink comes in a 1-ounce bottle, which provides enough ink to write about 500 pages."
+    }
+  },
+  {
+    "id": "ink-pen",
+    "name": "Ink Pen",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 0.02,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Using Ink, an Ink Pen is used to write or draw."
+    }
+  },
+  {
+    "id": "jewelers-tools",
+    "name": "Jeweler's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 25,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "jug",
+    "name": "Jug",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 4,
+    "costGp": 0.02,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Jug holds up to 1 gallon."
+    }
+  },
+  {
+    "id": "ladder",
+    "name": "Ladder",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 25,
+    "costGp": 0.1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Ladder is 10 feet tall. You must climb to move up or down it. Lamp (5 SP)"
+    }
+  },
+  {
+    "id": "lamp",
+    "name": "Lamp",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 0.5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Lamp burns Oil as fuel to cast Bright Light in a 15- foot radius and Dim Light for an additional 30 feet"
+    }
+  },
+  {
+    "id": "lance",
+    "name": "Lance",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 6,
+    "costGp": 10,
+    "summary": "1d10 Piercing · Topple Mastery · Heavy · Reach",
+    "properties": {
+      "damage": "1d10 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Topple",
+      "tooltip": "1d10 Piercing · Topple Mastery · Heavy · Reach"
+    }
+  },
+  {
+    "id": "lantern-bullseye",
+    "name": "Lantern, Bullseye",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 10,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Bullseye Lantern burns Oil as fuel to cast Bright Light in a 60-foot Cone and Dim Light for an additional 60 feet."
+    }
+  },
+  {
+    "id": "lantern-hooded",
+    "name": "Lantern, Hooded",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Hooded Lantern burns Oil as fuel to cast Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. As a Bonus Action, you can lower the hood, reducing the light to Dim Light in a 5-foot radius, or raise it again."
+    }
+  },
+  {
+    "id": "leatherworkers-tools",
+    "name": "Leatherworker's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 5,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "light-crossbow",
+    "name": "Light Crossbow",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 25,
+    "summary": "1d8 Piercing · Slow Mastery · Ammunition · Loading",
+    "properties": {
+      "damage": "1d8 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Slow",
+      "tooltip": "1d8 Piercing · Slow Mastery · Ammunition · Loading"
+    }
+  },
+  {
+    "id": "light-hammer",
+    "name": "Light Hammer",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 2,
+    "summary": "1d4 Bludgeoning · Nick Mastery · Light · Thrown",
+    "properties": {
+      "damage": "1d4 Bludgeoning",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Nick",
+      "tooltip": "1d4 Bludgeoning · Nick Mastery · Light · Thrown"
+    }
+  },
+  {
+    "id": "lock",
+    "name": "Lock",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 10,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Lock comes with a key. Without the key, a creature can use Thieves' Tools to pick this Lock with a successful DC 15 Dexterity (Sleight of Hand) check."
+    }
+  },
+  {
+    "id": "lute",
+    "name": "Lute",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 35,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "lyre",
+    "name": "Lyre",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 30,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "mace",
+    "name": "Mace",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 5,
+    "summary": "1d6 Bludgeoning · Sap Mastery",
+    "properties": {
+      "damage": "1d6 Bludgeoning",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Sap",
+      "tooltip": "1d6 Bludgeoning · Sap Mastery"
+    }
+  },
+  {
+    "id": "magnifying-glass",
+    "name": "Magnifying Glass",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 100,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Magnifying Glass grants Advantage on any ability check made to appraise or inspect a highly detailed item. Lighting a fire with a Magnifying Glass requires light as bright as sunlight to focus, tinder to ignite, and about 5 minutes for the fire to ignite."
+    }
+  },
+  {
+    "id": "manacles",
+    "name": "Manacles",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 6,
+    "costGp": 2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "As a Utilize action, you can use Manacles to bind an unwilling Small or Medium creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Dexterity (Sleight of Hand) check. While bound, a creature has Disadvantage on attack rolls, and the creature is Restrained if the Manacles are attached to a chain or hook that is fixed in place. Escaping the Manacles requires a successful DC 20 Dexterity (Sleight of Hand) check as an action. Bursting them requires a successful DC 25 Strength (Athletics) check as an action.\nEach set of Manacles comes with a key. Without the key, a creature can use Thieves' Tools to pick the Manacles' lock with a successful DC 15 Dexterity (Sleight of Hand) check."
+    }
+  },
+  {
+    "id": "masons-tools",
+    "name": "Mason's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 8,
+    "costGp": 10,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "map",
+    "name": "Map",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "If you consult an accurate Map, you gain a +5 bonus to Wisdom (Survival) checks you make to find your way in the place represented on it."
+    }
+  },
+  {
+    "id": "mirror",
+    "name": "Mirror",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0.5,
+    "costGp": 5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A handheld steel Mirror is useful for personal cosmetics but also for peeking around corners and reflecting light as a signal."
+    }
+  },
+  {
+    "id": "maul",
+    "name": "Maul",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "costGp": 10,
+    "summary": "2d6 Bludgeoning · Topple Mastery · Heavy · Two-Handed",
+    "properties": {
+      "damage": "2d6 Bludgeoning",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Topple",
+      "tooltip": "2d6 Bludgeoning · Topple Mastery · Heavy · Two-Handed"
+    }
+  },
+  {
+    "id": "morningstar",
+    "name": "Morningstar",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 4,
+    "costGp": 15,
+    "summary": "1d8 Piercing · Sap Mastery",
+    "properties": {
+      "damage": "1d8 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Sap",
+      "tooltip": "1d8 Piercing · Sap Mastery"
+    }
+  },
+  {
+    "id": "musket",
+    "name": "Musket",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "costGp": 500,
+    "summary": "1d12 Piercing · Slow Mastery · Ammunition · Loading",
+    "properties": {
+      "damage": "1d12 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Slow",
+      "tooltip": "1d12 Piercing · Slow Mastery · Ammunition · Loading"
+    }
+  },
+  {
+    "id": "navigators-tools",
+    "name": "Navigator's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 25,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "needles",
+    "name": "Needles",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear"
+    }
+  },
+  {
+    "id": "net",
+    "name": "Net",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "When you take the Attack action, you can replace one of your attacks with throwing a Net. Target a creature you can see within 15 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or have the Restrained condition until it escapes. The target succeeds automatically if it is Huge or larger.\nTo escape, the target or a creature within 5 feet of it must take an action to make a DC 10 Strength (Athletics) check, freeing the Restrained creature on a success. Destroying the Net (AC 10; 5 HP; Immunity to Bludgeoning, Poison, and Psychic damage) also frees the target, ending the effect."
+    }
+  },
+  {
+    "id": "oil",
+    "name": "Oil",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 0.1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "You can douse a creature, object, or space with Oil or use it as fuel, as detailed below.\n**Dousing a Creature or an Object.** When you take the Attack action, you can replace one of your attacks with throwing an Oil flask. Target one creature or object within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or be covered in oil. If the target takes Fire damage before the oil dries (after 1 minute), the target takes an extra 5 Fire damage from burning oil.\n**Dousing a Space.** You can take the Utilize action to pour an Oil flask on level ground to cover a 5-foot-square area within 5 feet of yourself. If lit, the oil burns until the end of the turn 2 rounds from when the oil was lit (or 12 seconds) and deals 5 Fire damage to any creature that enters the area or ends its turn there. A creature can take this damage only once per turn.\n**Fuel.**  Oil serves as fuel for Lamps and Lanterns. Once lit, a flask of Oil burns for 6 hours in a Lamp or Lantern. That duration doesn't need to be consecutive; you can extinguish the burning Oil (as a Utilize action) and rekindle it again until it has burned for a total of 6 hours"
+    }
+  },
+  {
+    "id": "orb",
+    "name": "Orb",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 20,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear"
+    }
+  },
+  {
+    "id": "padded-armor",
+    "name": "Padded Armor",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 8,
+    "costGp": 5,
+    "summary": "AC 11 + DEX · Light Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 11,
+      "armorType": "light",
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "AC 11 + DEX · Light Armor"
+    },
+    "armorClassBase": 11,
+    "armorType": "light"
+  },
+  {
+    "id": "painters-supplies",
+    "name": "Painter's Supplies",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 10,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "pan-flute",
+    "name": "Pan flute",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 12,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "paper",
+    "name": "Paper",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 0.2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "One sheet of Paper can hold about 250 handwritten words."
+    }
+  },
+  {
+    "id": "parchment",
+    "name": "Parchment",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 3,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "One sheet of Parchment can hold about 250 handwritten words."
+    }
+  },
+  {
+    "id": "perfume",
+    "name": "Perfume",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Perfume comes in a 4-ounce vial. For 1 hour after applying Perfume to yourself, you have Advantage on Charisma (Persuasion) checks made to influence an Indifferent Humanoid within 5 feet of yourself."
+    }
+  },
+  {
+    "id": "pike",
+    "name": "Pike",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 6,
+    "costGp": 5,
+    "summary": "1d10 Piercing · Push Mastery · Heavy · Reach",
+    "properties": {
+      "damage": "1d10 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Push",
+      "tooltip": "1d10 Piercing · Push Mastery · Heavy · Reach"
+    }
+  },
+  {
+    "id": "pistol",
+    "name": "Pistol",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 250,
+    "summary": "1d10 Piercing · Vex Mastery · Ammunition · Loading",
+    "properties": {
+      "damage": "1d10 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Vex",
+      "tooltip": "1d10 Piercing · Vex Mastery · Ammunition · Loading"
+    }
+  },
+  {
+    "id": "poisoners-kit",
+    "name": "Poisoner's Kit",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 5,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "plate-armor",
+    "name": "Plate Armor",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 65,
+    "costGp": 1500,
+    "summary": "AC 18 · Heavy Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 18,
+      "armorType": "heavy",
+      "maxDexBonus": 0,
+      "mastery": null,
+      "tooltip": "AC 18 · Heavy Armor"
+    },
+    "armorClassBase": 18,
+    "armorType": "heavy"
+  },
+  {
+    "id": "playing-cards",
+    "name": "Playing Cards",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 0.5,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "poison-basic",
+    "name": "Poison, Basic",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 100,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "As a Bonus Action, you can use a vial of Basic Poison to coat one weapon or up to three pieces of ammunition. A creature that takes Piercing or Slashing damage from the poisoned weapon or ammunition takes an extra 1d4 Poison damage. Once applied, the poison retains potency for 1 minute or until its damage is dealt, whichever comes first."
+    }
+  },
+  {
+    "id": "pole",
+    "name": "Pole",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 7,
+    "costGp": 0.05,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Pole is 10 feet long. You can use it to touch something up to 10 feet away. If you must make a Strength (Athletics) check as part of a High or Long Jump, you can use the Pole to vault, giving yourself Advantage on the check."
+    }
+  },
+  {
+    "id": "pot-iron",
+    "name": "Pot, Iron",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "costGp": 2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "An Iron Pot holds up to 1 gallon."
+    }
+  },
+  {
+    "id": "potion-of-healing",
+    "name": "Potion of Healing",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0.5,
+    "costGp": 50,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "This potion is a magic item. As a Bonus Action, you can drink it or administer it to another creature within 5 feet of yourself. The creature that drinks the magical red fluid in this vial regains 2d4 + 2 Hit Points."
+    }
+  },
+  {
+    "id": "potters-tools",
+    "name": "Potter's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 10,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "pouch",
+    "name": "Pouch",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 0.5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Pouch holds up to 6 pounds within one-fifth of a cubic foot."
+    }
+  },
+  {
+    "id": "quiver",
+    "name": "Quiver",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Quiver holds up to 20 Arrows."
+    }
+  },
+  {
+    "id": "ram-portable",
+    "name": "Ram, Portable",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 35,
+    "costGp": 4,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "You can use a Portable Ram to break down doors. When doing so, you gain a +4 bonus to the Strength check. One other character can help you use the ram, giving you Advantage on this check."
+    }
+  },
+  {
+    "id": "rations",
+    "name": "Rations",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 0.5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Rations consist of travel-ready food, including jerky, dried fruit, hardtack, and nuts. See \"Malnutrition\" in \"Rules Glossary\" for the risks of not eating."
+    }
+  },
+  {
+    "id": "reliquary",
+    "name": "Reliquary",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus.\nThe table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield."
+    }
+  },
+  {
+    "id": "ring-mail",
+    "name": "Ring Mail",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 40,
+    "costGp": 30,
+    "summary": "AC 14 · Heavy Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 14,
+      "armorType": "heavy",
+      "maxDexBonus": 0,
+      "mastery": null,
+      "tooltip": "AC 14 · Heavy Armor"
+    },
+    "armorClassBase": 14,
+    "armorType": "heavy"
+  },
+  {
+    "id": "robe",
+    "name": "Robe",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Robe has vocational or ceremonial significance. Some events and locations admit only people wearing a Robe bearing certain colors or symbols."
+    }
+  },
+  {
+    "id": "rod",
+    "name": "Rod",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 10,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear"
+    }
+  },
+  {
+    "id": "rope",
+    "name": "Rope",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "As a Utilize action, you can tie a knot with Rope if you succeed on a DC 10 Dexterity (Sleight of Hand) check. The Rope can be burst with a successful DC 20 Strength (Athletics) check.\n You can bind an unwilling creature with the Rope only if the creature has the Grappled, Incapacitated, or Restrained condition. If the creature's legs are bound, the creature has the Restrained condition until it escapes. Escaping the Rope requires the creature to make a successful DC 15 Dexterity (Acrobatics) check as an action."
+    }
+  },
+  {
+    "id": "sack",
+    "name": "Sack",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 0.01,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Sack holds up to 30 pounds within 1 cubic foot."
+    }
+  },
+  {
+    "id": "scholars-pack",
+    "name": "Scholar's Pack",
+    "category": "pack",
+    "source": "srd-2024",
+    "weightLb": 22,
+    "costGp": 40,
+    "summary": "Equipment Pack",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Scholar's Pack contains the following items: Backpack, Blanket, Book, Ink, Ink Pen, Lamp, 10 flasks of Oil, 10 sheets of Parchment, and Tinderbox."
+    }
+  },
+  {
+    "id": "scimitar",
+    "name": "Scimitar",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 25,
+    "summary": "1d6 Slashing · Nick Mastery · Finesse · Light",
+    "properties": {
+      "damage": "1d6 Slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Nick",
+      "tooltip": "1d6 Slashing · Nick Mastery · Finesse · Light"
+    }
+  },
+  {
+    "id": "shawm",
+    "name": "Shawm",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 2,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "shovel",
+    "name": "Shovel",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Working for 1 hour, you can use a Shovel to dig a hole that is 5 feet on each side in soil or similar material."
+    }
+  },
+  {
+    "id": "sickle",
+    "name": "Sickle",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 1,
+    "summary": "1d4 Slashing · Nick Mastery · Light",
+    "properties": {
+      "damage": "1d4 Slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Nick",
+      "tooltip": "1d4 Slashing · Nick Mastery · Light"
+    }
+  },
+  {
+    "id": "signal-whistle",
+    "name": "Signal Whistle",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 0.05,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "When blown as a Utilize action, a Signal Whistle produces a sound that can be heard up to 600 feet away."
+    }
+  },
+  {
+    "id": "sling",
+    "name": "Sling",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 0.1,
+    "summary": "1d4 Piercing · Slow Mastery · Ammunition",
+    "properties": {
+      "damage": "1d4 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Slow",
+      "tooltip": "1d4 Piercing · Slow Mastery · Ammunition"
+    }
+  },
+  {
+    "id": "smiths-tools",
+    "name": "Smith's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 8,
+    "costGp": 20,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "spear",
+    "name": "Spear",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 5,
+    "summary": "1d6 Piercing · Sap Mastery · Thrown · Versatile",
+    "properties": {
+      "damage": "1d6 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Sap",
+      "tooltip": "1d6 Piercing · Sap Mastery · Thrown · Versatile"
+    }
+  },
+  {
+    "id": "spellbook",
+    "name": "Spellbook",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 50,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Essential for wizards, a spellbook is a leather-bound tome with 100 blank vellum pages suitable for recording spells."
+    }
+  },
+  {
+    "id": "spell-scroll-cantrip",
+    "name": "Spell Scroll, Cantrip",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 30,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A *Spell Scroll* (Cantrip) or *Spell Scroll* (Level 1) is a magic item that bears the words of a cantrip or level 1 spell, respectively, determined by the scroll's creator. If the spell is on your class's spell list, you can read the scroll and cast the spell using its normal casting time and without providing any Material components.\nIf the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is +5. The scroll disintegrates when the casting is completed."
+    }
+  },
+  {
+    "id": "spell-scroll-level-1",
+    "name": "Spell Scroll, Level 1",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 50,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A *Spell Scroll* (Cantrip) or *Spell Scroll* (Level 1) is a magic item that bears the words of a cantrip or level 1 spell, respectively, determined by the scroll's creator. If the spell is on your class's spell list, you can read the scroll and cast the spell using its normal casting time and without providing any Material components.\nIf the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is +5. The scroll disintegrates when the casting is completed."
+    }
+  },
+  {
+    "id": "spikes-iron",
+    "name": "Spikes, Iron",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Iron Spikes come in bundles of ten. As a Utilize action, you can use a blunt object, such as a Light Hammer, to hammer a spike into wood, earth, or a similar material. You can do so to jam a door shut or to then tie a Rope or Chain to the Spike."
+    }
+  },
+  {
+    "id": "splint-armor",
+    "name": "Splint Armor",
+    "category": "armor",
+    "source": "srd-2024",
+    "weightLb": 60,
+    "costGp": 200,
+    "summary": "AC 17 · Heavy Armor",
+    "properties": {
+      "damage": null,
+      "acBase": 17,
+      "armorType": "heavy",
+      "maxDexBonus": 0,
+      "mastery": null,
+      "tooltip": "AC 17 · Heavy Armor"
+    },
+    "armorClassBase": 17,
+    "armorType": "heavy"
+  },
+  {
+    "id": "sprig-of-mistletoe",
+    "name": "Sprig of Mistletoe",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear"
+    }
+  },
+  {
+    "id": "spyglass",
+    "name": "Spyglass",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 1000,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Objects viewed through a Spyglass are magnified to twice their size."
+    }
+  },
+  {
+    "id": "staff",
+    "name": "Staff",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 4,
+    "costGp": 5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear"
+    }
+  },
+  {
+    "id": "string",
+    "name": "String",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 0.1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "String is 10 feet long. You can tie a knot in it as a Utilize action."
+    }
+  },
+  {
+    "id": "tent",
+    "name": "Tent",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 20,
+    "costGp": 2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Tent sleeps up to two Small or Medium creatures."
+    }
+  },
+  {
+    "id": "three-dragon-ante",
+    "name": "Three-Dragon Ante",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 1,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "tinderbox",
+    "name": "Tinderbox",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 0.5,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Tinderbox is a small container holding flint, fire steel, and tinder (usually dry cloth soaked in light oil) used to kindle a fire. Using it to light a Candle, Lamp, Lantern, or Torch—or anything else with exposed fuel—takes a Bonus Action. Lighting any other fire takes 1 minute."
+    }
+  },
+  {
+    "id": "tinkers-tools",
+    "name": "Tinker's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 10,
+    "costGp": 50,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "trident",
+    "name": "Trident",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 4,
+    "costGp": 5,
+    "summary": "1d6 Piercing · Topple Mastery · Thrown · Versatile",
+    "properties": {
+      "damage": "1d6 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Topple",
+      "tooltip": "1d6 Piercing · Topple Mastery · Thrown · Versatile"
+    }
+  },
+  {
+    "id": "vial",
+    "name": "Vial",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 0,
+    "costGp": 1,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Vial holds up to 4 ounces."
+    }
+  },
+  {
+    "id": "viol",
+    "name": "Viol",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 30,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "wand",
+    "name": "Wand",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 10,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear"
+    }
+  },
+  {
+    "id": "warhammer",
+    "name": "Warhammer",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 15,
+    "summary": "1d8 Bludgeoning · Push Mastery · Versatile",
+    "properties": {
+      "damage": "1d8 Bludgeoning",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Push",
+      "tooltip": "1d8 Bludgeoning · Push Mastery · Versatile"
+    }
+  },
+  {
+    "id": "war-pick",
+    "name": "War Pick",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 2,
+    "costGp": 5,
+    "summary": "1d8 Piercing · Sap Mastery · Versatile",
+    "properties": {
+      "damage": "1d8 Piercing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Sap",
+      "tooltip": "1d8 Piercing · Sap Mastery · Versatile"
+    }
+  },
+  {
+    "id": "waterskin",
+    "name": "Waterskin",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 0.2,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "A Waterskin holds up to 4 pints. If you don't drink sufficient water, you risk dehydration (see “Rules Glossary”)."
+    }
+  },
+  {
+    "id": "weavers-tools",
+    "name": "Weaver's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 1,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "whip",
+    "name": "Whip",
+    "category": "weapon",
+    "source": "srd-2024",
+    "weightLb": 3,
+    "costGp": 2,
+    "summary": "1d4 Slashing · Slow Mastery · Finesse · Reach",
+    "properties": {
+      "damage": "1d4 Slashing",
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": "Slow",
+      "tooltip": "1d4 Slashing · Slow Mastery · Finesse · Reach"
+    }
+  },
+  {
+    "id": "woodcarvers-tools",
+    "name": "Woodcarver's Tools",
+    "category": "tool",
+    "source": "srd-2024",
+    "weightLb": 5,
+    "costGp": 1,
+    "summary": "Tool / Proficiency Kit",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Tool / Proficiency Kit"
+    }
+  },
+  {
+    "id": "yew-wand",
+    "name": "Yew Wand",
+    "category": "gear",
+    "source": "srd-2024",
+    "weightLb": 1,
+    "costGp": 10,
+    "summary": "Adventuring Gear",
+    "properties": {
+      "damage": null,
+      "acBase": null,
+      "armorType": null,
+      "maxDexBonus": null,
+      "mastery": null,
+      "tooltip": "Adventuring Gear"
+    }
+  }
+]

@@ -1,0 +1,704 @@
+/* ==========================================================================
+   Magpies Hoard — Rules Archive Hub (Hoard Dark Gold V8)
+   ========================================================================== */
+
+.mh-rules-page {
+  min-height: 0;
+}
+
+.mh-rules-main {
+  max-width: var(--mh-max-width);
+  margin: 0 auto;
+  padding: 1.25rem 2rem 1rem;
+}
+
+.mh-rules-loading {
+  text-align: center;
+  color: var(--mh-text-muted);
+  font-size: 14px;
+  padding: 48px 0;
+}
+
+.mh-rules-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: var(--mh-radius-md);
+  border: 1px solid #7f3939;
+  background-color: rgba(127, 57, 57, 0.15);
+  color: var(--mh-text-primary);
+  font-size: 13px;
+}
+
+.mh-rules-error__retry {
+  padding: 6px 12px;
+  border-radius: var(--mh-radius-sm);
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-size: 12px;
+}
+
+/* Archive Hub View */
+.mh-rules-archive {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.mh-rules-archive__hero {
+  max-width: 38rem;
+  margin: 0 auto;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 0.75rem;
+}
+
+.mh-rules-archive__title {
+  margin: 0;
+  font-family: var(--mh-font-display);
+  font-size: 2.5rem;
+  font-weight: 500;
+  color: var(--mh-text-primary);
+}
+
+.mh-rules-archive__form {
+  width: 100%;
+}
+
+.mh-rules-archive__search {
+  width: 100%;
+  padding: 0.8rem 1.15rem;
+  border-radius: var(--mh-radius-md);
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-card);
+  color: var(--mh-text-primary);
+  font-family: var(--mh-font-ui);
+  font-size: 0.95rem;
+}
+
+.mh-rules-archive__search::placeholder {
+  color: var(--mh-text-muted);
+}
+
+.mh-rules-archive__search:focus {
+  outline: none;
+  border-color: var(--mh-gold);
+}
+
+.mh-rules-archive__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mh-rules-archive-card {
+  text-align: left;
+  padding: 1.75rem;
+  border-radius: var(--mh-radius-lg);
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: border-color 0.15s ease;
+}
+
+.mh-rules-archive-card:hover {
+  border-color: var(--mh-gold);
+}
+
+.mh-rules-archive-card__num {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--mh-gold);
+}
+
+.mh-rules-archive-card__title {
+  margin: 0;
+  font-family: var(--mh-font-display);
+  font-size: 1.7rem;
+  font-weight: 500;
+  color: var(--mh-text-primary);
+}
+
+.mh-rules-archive-card__title span {
+  color: var(--mh-gold);
+  font-size: 1.1rem;
+}
+
+.mh-rules-archive-card__desc {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--mh-text-muted);
+}
+
+.mh-rules-archive-codex {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.mh-rules-back-link {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--mh-text-muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.mh-rules-back-link:hover {
+  color: var(--mh-gold);
+}
+
+.mh-rules-codex-frame {
+  height: calc(100vh - var(--mh-nav-height) - 11rem);
+  min-height: 24rem;
+  max-height: 46rem;
+}
+
+/* Archive Reader */
+.mh-rules-codex {
+  border-radius: var(--mh-radius-lg);
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+
+.mh-rules-codex__toolbar {
+  padding: 0.9rem 1.15rem;
+  border-bottom: 1px solid var(--mh-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.mh-rules-codex__search {
+  flex: 1 1 13rem;
+  min-width: 11rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--mh-radius-sm);
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-canvas);
+  color: var(--mh-text-primary);
+  font-family: var(--mh-font-ui);
+  font-size: 0.9rem;
+}
+
+.mh-rules-codex__search::placeholder {
+  color: var(--mh-text-muted);
+}
+
+.mh-rules-codex__search:focus {
+  outline: none;
+  border-color: var(--mh-gold);
+}
+
+.mh-rules-codex__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.mh-rules-filter-pill {
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--mh-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mh-text-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition:
+    color 0.14s ease,
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.mh-rules-filter-pill:hover {
+  color: var(--mh-text-primary);
+}
+
+.mh-rules-filter-pill--active {
+  color: var(--mh-gold);
+  border-color: rgba(214, 171, 97, 0.45);
+  background-color: var(--mh-gold-wash-subtle);
+}
+
+.mh-rules-codex__split {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  flex: 1;
+  min-height: 0;
+}
+
+.mh-rules-codex__list {
+  background-color: var(--mh-bg-recessed);
+  border-right: 1px solid var(--mh-border);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mh-border) transparent;
+}
+
+.mh-rules-codex__row {
+  width: 100%;
+  padding: 0.72rem 1rem;
+  border: none;
+  border-bottom: 1px solid rgba(52, 57, 61, 0.45);
+  border-left: 2px solid transparent;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.mh-rules-codex__row:hover {
+  background-color: rgba(240, 233, 219, 0.035);
+}
+
+.mh-rules-codex__row--active {
+  background-color: var(--mh-gold-wash-subtle);
+  border-left-color: var(--mh-gold);
+}
+
+.mh-rules-codex__row-title {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--mh-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mh-rules-codex__row--active .mh-rules-codex__row-title {
+  color: var(--mh-gold);
+}
+
+.mh-rules-codex__row-tag {
+  font-size: 0.8rem;
+  color: var(--mh-text-muted);
+  flex-shrink: 0;
+}
+
+.mh-rules-codex__empty {
+  margin: 0;
+  padding: 1.25rem 1rem;
+  font-size: 0.92rem;
+  color: var(--mh-text-muted);
+}
+
+/* Editorial Reader */
+.mh-rules-codex__reader {
+  padding: 1.75rem 2rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mh-border) transparent;
+}
+
+.mh-rules-reader__title {
+  margin: 0;
+  font-family: var(--mh-font-display);
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--mh-text-primary);
+}
+
+.mh-rules-reader__subtitle {
+  margin: 0.3rem 0 0;
+  font-size: 0.92rem;
+  color: var(--mh-text-muted);
+}
+
+.mh-rules-reader__stats {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.mh-rules-reader__stats--cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mh-rules-reader__stats--cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mh-rules-reader__stats--cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mh-rules-stat-cell {
+  border-radius: var(--mh-radius-md);
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-recessed);
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.mh-rules-stat-cell__label {
+  font-size: 0.78rem;
+  color: var(--mh-text-muted);
+}
+
+.mh-rules-stat-cell__value {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--mh-gold);
+}
+
+.mh-rules-reader__desc {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--mh-text-primary);
+  max-width: 68ch;
+}
+
+/* Weapons Table (Zero Damage Rolls) */
+.mh-rules-weapons-table {
+  border-radius: var(--mh-radius-md);
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-recessed);
+  overflow: hidden;
+  font-size: 12.5px;
+}
+
+.mh-rules-weapons-table__head {
+  display: grid;
+  grid-template-columns: 4fr 3fr 5fr;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--mh-border);
+  color: var(--mh-text-muted);
+  font-weight: 500;
+}
+
+.mh-rules-weapons-table__row {
+  display: grid;
+  grid-template-columns: 4fr 3fr 5fr;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(52, 57, 61, 0.45);
+  align-items: center;
+  gap: 6px;
+}
+
+.mh-rules-weapons-table__row:last-child {
+  border-bottom: none;
+}
+
+.mh-rules-weapons-table__name {
+  color: var(--mh-text-primary);
+  font-weight: 500;
+}
+
+.mh-rules-weapons-table__muted {
+  color: var(--mh-text-muted);
+}
+
+.mh-rules-weapons-table__props {
+  color: var(--mh-text-muted);
+  line-height: 1.45;
+}
+
+.mh-rules-inline-link {
+  padding: 0;
+  border: none;
+  border-bottom: 1px dotted rgba(173, 176, 172, 0.55);
+  background: transparent;
+  color: var(--mh-text-muted);
+  font-size: inherit;
+  transition:
+    color 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.mh-rules-inline-link:hover {
+  color: var(--mh-gold);
+  border-bottom-color: var(--mh-gold);
+}
+
+/* Related Rule Chips */
+.mh-rules-related {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mh-rules-related__label {
+  font-size: 12px;
+  color: var(--mh-text-muted);
+}
+
+.mh-rules-term-chip {
+  padding: 3px 8px;
+  border-radius: var(--mh-radius-sm);
+  border: 1px dashed rgba(214, 171, 97, 0.55);
+  background-color: transparent;
+  color: var(--mh-gold);
+  font-size: 12px;
+}
+
+.mh-rules-term-chip:hover {
+  background-color: var(--mh-gold-wash);
+}
+
+.mh-rules-reader__collapsibles {
+  border-top: 1px solid var(--mh-border);
+}
+
+.mh-rules-reader__collapsible-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--mh-text-muted);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1024px) {
+  .mh-rules-codex-frame {
+    height: auto;
+  }
+
+  .mh-rules-codex {
+    height: auto;
+  }
+
+  .mh-rules-codex__split {
+    min-height: 440px;
+  }
+
+  .mh-rules-archive__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .mh-rules-main {
+    padding: 20px 16px 32px;
+  }
+
+  .mh-rules-codex__split {
+    grid-template-columns: 1fr;
+  }
+
+  .mh-rules-codex__list {
+    border-right: none;
+    border-bottom: 1px solid var(--mh-border);
+    max-height: 220px;
+  }
+
+  .mh-rules-reader__stats--cols-3,
+  .mh-rules-reader__stats--cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mh-rules-archive__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Archive Redesign Extensions (Hoard Dark Gold V8)
+   ========================================================================== */
+
+.mh-rules-archive__grid--2col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 60rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.mh-archive-codex-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.mh-archive-section-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.mh-archive-section-tab {
+  padding: 0.25rem 0;
+  border: none;
+  border-bottom: 1.5px solid transparent;
+  background: transparent;
+  color: var(--mh-text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.mh-archive-section-tab:hover {
+  color: var(--mh-text-primary);
+}
+
+.mh-archive-section-tab--active {
+  color: var(--mh-gold);
+  border-bottom-color: var(--mh-gold);
+}
+
+.mh-class-tree__group {
+  border-bottom: 1px solid rgba(52, 57, 61, 0.55);
+}
+
+.mh-class-tree__head {
+  display: flex;
+  align-items: center;
+}
+
+.mh-class-tree__toggle {
+  width: 2.1rem;
+  height: 2.6rem;
+  border: none;
+  background: transparent;
+  color: var(--mh-text-muted);
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.mh-class-tree__toggle:hover {
+  color: var(--mh-gold);
+}
+
+.mh-class-tree__spacer {
+  width: 2.1rem;
+  flex-shrink: 0;
+}
+
+.mh-class-tree__class-btn {
+  flex: 1;
+  border-bottom: none;
+  padding-left: 0.15rem;
+}
+
+.mh-class-tree__sub-btn {
+  padding: 0.6rem 1rem 0.6rem 2.4rem;
+  font-size: 0.88rem;
+  color: var(--mh-text-muted);
+  background-color: var(--mh-bg-canvas);
+  border-bottom: none;
+  border-top: 1px solid rgba(52, 57, 61, 0.35);
+}
+
+.mh-class-tree__sub-btn.mh-rules-codex__row--active {
+  background-color: var(--mh-gold-wash-subtle);
+  color: var(--mh-gold);
+}
+
+.mh-rules-reader__source {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  color: var(--mh-text-muted);
+  letter-spacing: 0.04em;
+}
+
+.mh-rules-reader__section-title {
+  margin: 1.25rem 0 0.65rem;
+  font-family: var(--mh-font-display);
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--mh-text-primary);
+}
+
+.mh-rules-reader__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.mh-spell-upgrade {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1.1rem;
+  border-left: 2px solid var(--mh-gold);
+  background-color: var(--mh-bg-recessed);
+  border-radius: 0 var(--mh-radius-sm) var(--mh-radius-sm) 0;
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: var(--mh-text-muted);
+}
+
+.mh-spell-upgrade strong {
+  color: var(--mh-text-primary);
+}
+
+.mh-level-table-section {
+  margin-bottom: 1.15rem;
+}
+
+.mh-level-table-wrap {
+  max-height: 18rem;
+  overflow-y: auto;
+  border-radius: var(--mh-radius-md);
+  border: 1px solid var(--mh-border);
+  background-color: var(--mh-bg-recessed);
+  scrollbar-color: var(--mh-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.mh-level-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.mh-level-table th {
+  position: sticky;
+  top: 0;
+  background-color: var(--mh-bg-card);
+  color: var(--mh-gold);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--mh-border);
+}
+
+.mh-level-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgba(52, 57, 61, 0.45);
+  color: var(--mh-text-muted);
+}
+
+.mh-level-table td:first-child {
+  color: var(--mh-text-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 680px) {
+  .mh-rules-archive__grid--2col {
+    grid-template-columns: 1fr;
+  }
+}
