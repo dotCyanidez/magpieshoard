@@ -60,6 +60,8 @@ function adaptBuilderPayloadToRequest(dto: CreateCharacterDto): CreateCharacterR
     level: dto.level,
     backgroundId: dto.backgroundIndex,
     abilityMode: dto.abilityMode,
+    hpMode: dto.hpMode ?? 'fixed',
+    hpRolls: dto.hpRolls ?? {},
     choices: {
       speciesChoices: dto.choices?.speciesChoices ?? {},
       classChoices: dto.choices?.classChoices ?? {},

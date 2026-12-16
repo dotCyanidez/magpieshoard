@@ -1,9 +1,10 @@
-import type { ClassDto, SpellDto } from '@magpies-hoard/domain';
+import type { ClassDto, HpCalculationMode, HpRollsMap, SpellDto } from '@magpies-hoard/domain';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 import { ChoiceDropdown } from '../../components/ChoiceDropdown';
 import { SeamlessCollapsible } from '../../components/SeamlessCollapsible';
+import { BuilderHpModal } from '../../modals/BuilderHpModal';
 import { BuilderSpellPickerModal } from '../../modals/BuilderSpellPickerModal';
 
 const LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -21,6 +22,8 @@ export interface ClassDetailViewProps {
   maxSpellSlotLevel?: number;
   eligibleSpells?: SpellDto[];
   previewLevel: number;
+  hpMode?: HpCalculationMode;
+  hpRolls?: HpRollsMap;
   classChoices: Record<string, string>;
   selectedSpellIds: string[];
   characterName: string;
@@ -31,6 +34,8 @@ export interface ClassDetailViewProps {
   onLoadSpells: (classId: string) => void;
   onSelectClass: (classId: string) => void;
   onSetLevel: (level: number) => void;
+  onSetHpMode?: (mode: HpCalculationMode) => void;
+  onSetHpRoll?: (level: number, value: number) => void;
   onSetChoice: (groupId: string, optionId: string) => void;
   onToggleSpell: (spellId: string) => void;
   onSetCharacterName: (name: string) => void;
@@ -43,6 +48,8 @@ export function ClassDetailView({
   maxSpellSlotLevel = 0,
   eligibleSpells: eligibleSpellsProp,
   previewLevel,
+  hpMode = 'fixed',
+  hpRolls = {},
   classChoices,
   selectedSpellIds,
   characterName,
@@ -53,6 +60,8 @@ export function ClassDetailView({
   onLoadSpells,
   onSelectClass,
   onSetLevel,
+  onSetHpMode,
+  onSetHpRoll,
   onSetChoice,
   onToggleSpell,
   onSetCharacterName,
@@ -61,6 +70,7 @@ export function ClassDetailView({
   const navigate = useNavigate();
   const [showMissing, setShowMissing] = useState(false);
   const [isSpellModalOpen, setIsSpellModalOpen] = useState(false);
+  const [isHpModalOpen, setIsHpModalOpen] = useState(false);
 
   useEffect(() => {
     if (classList.length === 0) onLoadClasses();
@@ -125,6 +135,15 @@ export function ClassDetailView({
                       </option>
                     ))}
                   </select>
+                  {onSetHpMode && onSetHpRoll && (
+                    <button
+                      type="button"
+                      className="mh-hp-trigger-btn"
+                      onClick={() => setIsHpModalOpen(true)}
+                    >
+                      Manage HP
+                    </button>
+                  )}
                 </div>
               </div>
               <Link to="/builder/class" className="mh-change-btn">
@@ -317,6 +336,19 @@ export function ClassDetailView({
                 </div>
               </section>
             </div>
+            {onSetHpMode && onSetHpRoll && (
+              <BuilderHpModal
+                isOpen={isHpModalOpen}
+                className={activeClass.name}
+                hitDie={activeClass.hitDie}
+                level={previewLevel}
+                hpMode={hpMode}
+                hpRolls={hpRolls}
+                onSetHpMode={onSetHpMode}
+                onSetHpRoll={onSetHpRoll}
+                onClose={() => setIsHpModalOpen(false)}
+              />
+            )}
           </>
         )}
       </main>

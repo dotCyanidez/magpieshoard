@@ -12,6 +12,8 @@ import {
   type ClassDto,
   type CreateCharacterRequest,
   type EquipmentEntry,
+  type HpCalculationMode,
+  type HpRollsMap,
   type ItemDto,
   type LiveStateDto,
   type PatchLiveStateRequest,
@@ -127,6 +129,9 @@ export class CharacterService implements ICharacterService {
     const enrichedEquipment = await this.enrichEquipment(input.equipment);
     const creatures = (await this.validateAndNormalizeCreatures(input.creatures)) ?? [];
 
+    const hpMode: HpCalculationMode = input.hpMode === 'rolled' ? 'rolled' : 'fixed';
+    const hpRolls = this.normalizeHpRolls(input.hpRolls, rules.classRules.hitDie);
+
     const derived = this.derivationEngine.derive({
       level: input.level,
       abilityScores: input.abilityScores,
@@ -135,6 +140,8 @@ export class CharacterService implements ICharacterService {
       background: rules.background,
       choices: normalizedChoices,
       equipment: enrichedEquipment,
+      hpMode,
+      hpRolls,
     });
 
     const initialLiveState: LiveStateDto = {
@@ -152,6 +159,8 @@ export class CharacterService implements ICharacterService {
     const normalizedSpells = this.normalizeSpells(input.spells);
     const created = await this.characterRepo.create(userId, {
       ...input,
+      hpMode,
+      hpRolls,
       choices: normalizedChoices,
       equipment: enrichedEquipment,
       spells: normalizedSpells,
@@ -184,6 +193,9 @@ export class CharacterService implements ICharacterService {
     const enrichedEquipment = await this.enrichEquipment(input.equipment);
     const normalizedCreatures = await this.validateAndNormalizeCreatures(input.creatures);
 
+    const hpMode: HpCalculationMode = input.hpMode === 'rolled' ? 'rolled' : 'fixed';
+    const hpRolls = this.normalizeHpRolls(input.hpRolls, rules.classRules.hitDie);
+
     const nextDerived = this.derivationEngine.derive({
       level: input.level,
       abilityScores: input.abilityScores,
@@ -192,6 +204,8 @@ export class CharacterService implements ICharacterService {
       background: rules.background,
       choices: normalizedChoices,
       equipment: enrichedEquipment,
+      hpMode,
+      hpRolls,
       savingThrowOverrides: existing.liveState.savingThrowProficiencyOverrides,
     });
 
@@ -227,6 +241,8 @@ export class CharacterService implements ICharacterService {
 
     const updated = await this.characterRepo.updateByIdAndUser(characterId, userId, {
       ...input,
+      hpMode,
+      hpRolls,
       choices: normalizedChoices,
       equipment: enrichedEquipment,
       spells: this.normalizeSpells(input.spells),
@@ -287,6 +303,8 @@ export class CharacterService implements ICharacterService {
       background: rules.background,
       choices: existing.choices,
       equipment: nextEquipment,
+      hpMode: existing.hpMode,
+      hpRolls: existing.hpRolls,
       savingThrowOverrides: mergedOverrides,
     });
 
@@ -308,6 +326,8 @@ export class CharacterService implements ICharacterService {
         background: rules.background,
         choices: existing.choices,
         equipment: existing.equipment,
+        hpMode: existing.hpMode,
+        hpRolls: existing.hpRolls,
         savingThrowOverrides: existing.liveState.savingThrowProficiencyOverrides,
       });
       const maxHpGain = Math.max(0, derived.maxHp - prevDerived.maxHp);
@@ -409,6 +429,8 @@ export class CharacterService implements ICharacterService {
       background: rules.background,
       choices: existing.choices,
       equipment: existing.equipment,
+      hpMode: existing.hpMode,
+      hpRolls: existing.hpRolls,
       savingThrowOverrides: existing.liveState.savingThrowProficiencyOverrides,
     });
 
@@ -692,6 +714,18 @@ export class CharacterService implements ICharacterService {
     return Array.from(mergedByItemId.values());
   }
 
+  private normalizeHpRolls(raw: HpRollsMap | undefined, hitDie: number): HpRollsMap {
+    if (!raw) return {};
+    const normalized: HpRollsMap = {};
+    for (const [key, value] of Object.entries(raw)) {
+      const lv = Number(key);
+      if (Number.isInteger(lv) && lv >= 2 && lv <= 20 && Number.isFinite(value)) {
+        normalized[String(lv)] = Math.max(1, Math.min(hitDie, Math.trunc(value)));
+      }
+    }
+    return normalized;
+  }
+
   private async toDetailDto(record: StoredCharacterRecord): Promise<CharacterDetailDto> {
     const rules = await this.resolveRulesContext(
       record.userId,
@@ -709,6 +743,8 @@ export class CharacterService implements ICharacterService {
       background: rules.background,
       choices: record.choices,
       equipment: enrichedEquipment,
+      hpMode: record.hpMode,
+      hpRolls: record.hpRolls,
       savingThrowOverrides: record.liveState.savingThrowProficiencyOverrides,
     });
 
@@ -720,6 +756,8 @@ export class CharacterService implements ICharacterService {
       classId: record.classId,
       level: record.level,
       backgroundId: record.backgroundId,
+      hpMode: record.hpMode,
+      hpRolls: record.hpRolls,
       choices: record.choices,
       abilityScores: record.abilityScores,
       story: record.story,

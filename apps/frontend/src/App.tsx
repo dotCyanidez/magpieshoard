@@ -542,6 +542,8 @@ function AppRoutes() {
                 maxSpellSlotLevel={builderState.maxSpellSlotLevel}
                 eligibleSpells={builderState.eligibleSpells}
                 previewLevel={builderState.previewLevel}
+                hpMode={builderState.hpMode}
+                hpRolls={builderState.hpRolls}
                 classChoices={builderState.classChoices}
                 selectedSpellIds={builderState.selectedSpellIds}
                 characterName={builderState.characterName}
@@ -552,6 +554,8 @@ function AppRoutes() {
                 onLoadSpells={handleLoadSpells}
                 onSelectClass={(id) => builderVm.selectClass(id)}
                 onSetLevel={(lv) => builderVm.setPreviewLevel(lv)}
+                onSetHpMode={(mode) => builderVm.setHpMode(mode)}
+                onSetHpRoll={(lv, val) => builderVm.setHpRollForLevel(lv, val)}
                 onSetChoice={(groupId, optionId) => builderVm.setClassChoice(groupId, optionId)}
                 onToggleSpell={(spellId) => builderVm.toggleSpell(spellId)}
                 onSetCharacterName={(name) => builderVm.setCharacterName(name)}

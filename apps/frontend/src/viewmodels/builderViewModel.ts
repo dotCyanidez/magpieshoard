@@ -27,6 +27,8 @@ import {
   type DerivedAbilityScore,
   type DerivedCharacterSummary,
   type EquipmentEntry,
+  type HpCalculationMode,
+  type HpRollsMap,
   type InventoryEntry,
   type ItemDto,
   type SpeciesDto,
@@ -149,6 +151,8 @@ export interface BuilderSnapshot {
   selectedClassId: string | null;
   selectedClass: ClassDto | null;
   previewLevel: number;
+  hpMode: HpCalculationMode;
+  hpRolls: HpRollsMap;
   classChoices: Record<string, string>;
   selectedSpellIds: string[];
   canContinueFromClass: boolean;
@@ -195,6 +199,8 @@ interface BuilderDraftFields {
   speciesChoices: Record<string, string>;
   selectedClassId: string | null;
   previewLevel: number;
+  hpMode: HpCalculationMode;
+  hpRolls: HpRollsMap;
   classChoices: Record<string, string>;
   selectedSpellIds: string[];
   selectedBackgroundId: string | null;
@@ -235,6 +241,8 @@ export class BuilderViewModel {
   public spellList: SpellDto[] = [];
   public selectedClassId: string | null = null;
   public previewLevel = 1;
+  public hpMode: HpCalculationMode = 'fixed';
+  public hpRolls: HpRollsMap = {};
   public classChoices: Record<string, string> = {};
   public selectedSpellIds: string[] = [];
 
@@ -471,6 +479,8 @@ export class BuilderViewModel {
       hasShield,
       unarmoredDefenseAbility: this.selectedClass?.unarmoredDefenseAbility ?? null,
       hpBonusPerLevel: (hasToughFeat ? 2 : 0) + speciesHpBonus,
+      hpMode: this.hpMode,
+      hpRolls: this.hpRolls,
       inventory: currentInventory,
     });
   }
@@ -511,6 +521,8 @@ export class BuilderViewModel {
       selectedClassId: this.selectedClassId,
       selectedClass: this.selectedClass,
       previewLevel: this.previewLevel,
+      hpMode: this.hpMode,
+      hpRolls: { ...this.hpRolls },
       classChoices: { ...this.classChoices },
       selectedSpellIds: [...this.selectedSpellIds],
       canContinueFromClass: this.canContinueFromClass,
@@ -602,6 +614,8 @@ export class BuilderViewModel {
       this.speciesChoices = flattenChoices(detail.choices.speciesChoices);
       this.selectedClassId = detail.classId;
       this.previewLevel = detail.level;
+      this.hpMode = detail.hpMode === 'rolled' ? 'rolled' : 'fixed';
+      this.hpRolls = detail.hpRolls ? { ...detail.hpRolls } : {};
       this.classChoices = flattenChoices(detail.choices.classChoices);
       this.selectedSpellIds = Array.from(
         new Set([...detail.spells.knownSpellIds, ...detail.spells.preparedSpellIds]),
@@ -830,6 +844,8 @@ export class BuilderViewModel {
       speciesChoices: { ...this.speciesChoices },
       selectedClassId: this.selectedClassId,
       previewLevel: this.previewLevel,
+      hpMode: this.hpMode,
+      hpRolls: { ...this.hpRolls },
       classChoices: { ...this.classChoices },
       selectedSpellIds: [...this.selectedSpellIds],
       selectedBackgroundId: this.selectedBackgroundId,
@@ -849,6 +865,8 @@ export class BuilderViewModel {
     this.speciesChoices = { ...draft.speciesChoices };
     this.selectedClassId = draft.selectedClassId;
     this.previewLevel = draft.previewLevel;
+    this.hpMode = draft.hpMode;
+    this.hpRolls = { ...draft.hpRolls };
     this.classChoices = { ...draft.classChoices };
     this.selectedSpellIds = [...draft.selectedSpellIds];
     this.selectedBackgroundId = draft.selectedBackgroundId;
@@ -925,8 +943,31 @@ export class BuilderViewModel {
       this.editingSubclassId = null;
       this.classChoices = {};
       this.selectedSpellIds = [];
+      const nextHitDie = this.selectedClass?.hitDie;
+      if (nextHitDie) {
+        const clampedRolls: HpRollsMap = {};
+        for (const [key, value] of Object.entries(this.hpRolls)) {
+          clampedRolls[key] = Math.max(1, Math.min(nextHitDie, Math.trunc(value)));
+        }
+        this.hpRolls = clampedRolls;
+      }
       this.commitUserChange();
     }
+  }
+
+  public setHpMode(mode: HpCalculationMode): void {
+    if (this.hpMode === mode) return;
+    this.hpMode = mode;
+    this.commitUserChange();
+  }
+
+  public setHpRollForLevel(level: number, value: number): void {
+    const lv = Math.trunc(level);
+    if (lv < 2 || lv > 20 || !Number.isFinite(value)) return;
+    const hitDie = this.selectedClass?.hitDie ?? 10;
+    const clamped = Math.max(1, Math.min(hitDie, Math.trunc(value)));
+    this.hpRolls = { ...this.hpRolls, [String(lv)]: clamped };
+    this.commitUserChange();
   }
 
   public setPreviewLevel(level: number): void {
@@ -1156,6 +1197,8 @@ export class BuilderViewModel {
       subclassIndex: this.editingSubclassId,
       backgroundIndex: this.selectedBackgroundId ?? 'soldier',
       abilityMode: this.abilityMode,
+      hpMode: this.hpMode,
+      hpRolls: { ...this.hpRolls },
       bio: {
         useAlignment: this.story.useAlignment,
         alignmentIndex: this.story.useAlignment ? this.story.alignment : null,
@@ -1203,6 +1246,8 @@ export class BuilderViewModel {
       level: dto.level,
       backgroundId: dto.backgroundIndex,
       abilityMode: this.abilityMode,
+      hpMode: this.hpMode,
+      hpRolls: { ...this.hpRolls },
       choices: dto.choices ?? {
         speciesChoices: {},
         classChoices: {},
@@ -1241,6 +1286,8 @@ export class BuilderViewModel {
     this.speciesChoices = {};
     this.selectedClassId = null;
     this.previewLevel = 1;
+    this.hpMode = 'fixed';
+    this.hpRolls = {};
     this.classChoices = {};
     this.selectedSpellIds = [];
     this.selectedBackgroundId = null;
@@ -1454,6 +1501,8 @@ export class BuilderViewModel {
       speciesChoices: { ...this.speciesChoices },
       selectedClassId: this.selectedClassId,
       previewLevel: this.previewLevel,
+      hpMode: this.hpMode,
+      hpRolls: { ...this.hpRolls },
       classChoices: { ...this.classChoices },
       selectedSpellIds: [...this.selectedSpellIds],
       selectedBackgroundId: this.selectedBackgroundId,
@@ -1489,6 +1538,8 @@ export class BuilderViewModel {
       typeof saved.previewLevel === 'number'
         ? Math.min(20, Math.max(1, Math.trunc(saved.previewLevel)))
         : 1;
+    this.hpMode = saved.hpMode === 'rolled' ? 'rolled' : 'fixed';
+    this.hpRolls = saved.hpRolls && typeof saved.hpRolls === 'object' ? { ...saved.hpRolls } : {};
     this.classChoices = saved.classChoices ? { ...saved.classChoices } : {};
     this.selectedSpellIds = Array.isArray(saved.selectedSpellIds)
       ? [...saved.selectedSpellIds]
