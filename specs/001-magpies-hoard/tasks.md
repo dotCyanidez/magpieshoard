@@ -302,3 +302,14 @@ Every vertical slice MUST follow **Independent-Subagent Red-Green TDD**:
   - **Dev 3 (Homebrew Forge):** `MH-601` → `MH-602` (Feat & Species MVP) → `MH-603` (Magic Item & Background) → `MH-604` (Subclass & Full Class)
   
 - **Release Cut**: When ready for exam/milestone delivery, branch `release/v1.0.0` from `develop`, run `MH-502` final QA, merge into `main` (tag `v1.0.0`), and merge back into `develop`.
+
+
+---
+
+## Phase 10: Convergence
+
+- [ ] T063 Wire private user-owned Homebrew Subclasses, Backgrounds, Magic Items, and Feats into the Character Creator alongside SRD 5.2 options (Species and Classes are already integrated) per US6/AC3, FR-019 (partial)
+- [x] T064 Document `GET /api/rules/monsters` and the `hpMode` / `hpRolls` fields on character request/response schemas in `specs/001-magpies-hoard/contracts/openapi.yaml` so Swagger UI matches all implemented Express routes per T060, Constitution IV (partial)
+- [ ] T065 Reconcile the implemented 31-table PostgreSQL schema + `homebrew_entries` (`jsonb`) in `apps/backend/src/db/schema.ts` with the 61-table 3NF schema decision in `plan.md` (either expand remaining normalized homebrew tables or formally record the architectural simplification) per plan: Storage, T006 (partial)
+- [ ] T066 Add dedicated `apps/frontend/tests/e2e/no-dice-roller.spec.ts` and `apps/frontend/tests/e2e/level-scaling.spec.ts` specs covering full cross-screen zero-dice-roller and Level 1–20 scaling assertions per T048, T061 (missing)
+- [ ] T067 Review and formally document the out-of-spec additions (`Beginner Guided Tour` in `GuidedTourOverlay.tsx` and `Manage HP` per-level rolled HP in `BuilderHpModal.tsx`) or confirm they remain in v1 scope per spec.md (unrequested)

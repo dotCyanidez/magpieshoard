@@ -540,6 +540,18 @@ components:
         classId: { type: string }
         level: { type: integer, minimum: 1, maximum: 20 }
         backgroundId: { type: string }
+        hpMode:
+          type: string
+          enum: [fixed, rolled]
+          default: fixed
+          description: Whether Hit Points for levels 2..20 use fixed SRD average or player-entered physical dice rolls
+        hpRolls:
+          type: object
+          description: Per-level physical Hit Die roll values keyed by level ("2".."20") when hpMode is "rolled"
+          additionalProperties:
+            type: integer
+            minimum: 1
+            maximum: 12
         choices: { $ref: '#/components/schemas/CharacterChoicesDto' }
         abilityScores: { $ref: '#/components/schemas/AbilityScoresMap' }
         story: { $ref: '#/components/schemas/StoryDto' }
@@ -605,6 +617,32 @@ components:
         restType:
           type: string
           enum: [short, long]
+
+    MonsterActionDto:
+      type: object
+      required: [name, description]
+      properties:
+        name: { type: string }
+        description: { type: string }
+
+    MonsterDto:
+      type: object
+      required: [monsterId, name, role, size, creatureType, armorClass, hitPoints, speed, challengeRating, isFavorite]
+      properties:
+        monsterId: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [wildshape, familiar, companion, other] }
+        size: { type: string }
+        creatureType: { type: string }
+        armorClass: { type: integer }
+        hitPoints: { type: integer }
+        speed: { type: string }
+        challengeRating: { type: string }
+        isFavorite: { type: boolean }
+        summary: { type: string }
+        actions:
+          type: array
+          items: { $ref: '#/components/schemas/MonsterActionDto' }
         hitDiceSpent:
           type: integer
           minimum: 0
@@ -930,6 +968,19 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/SpellDto' }
+
+  /api/rules/monsters:
+    get:
+      tags: [Rules]
+      summary: List all SRD 5.2 (2024) monsters with stat blocks and actions
+      responses:
+        '200':
+          description: Array of SRD 5.2 monster definitions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MonsterDto' }
 
   /api/rules/feats:
     get:
