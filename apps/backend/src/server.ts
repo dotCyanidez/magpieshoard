@@ -1,5 +1,6 @@
 import { createApp, shouldSeedDemoData } from './app.js';
 import { initializeDatabase } from './db/migrate.js';
+import { PgCampaignRepository } from './repositories/campaignRepository.js';
 import { PgCharacterRepository } from './repositories/characterRepository.js';
 import { PgHomebrewRepository } from './repositories/homebrewRepository.js';
 import { JsonRulesRepository } from './repositories/rulesRepository.js';
@@ -19,6 +20,7 @@ async function bootstrap(): Promise<void> {
       userRepo: new PgUserRepository(db),
       characterRepo: new PgCharacterRepository(db),
       homebrewRepo: new PgHomebrewRepository(db),
+      campaignRepo: new PgCampaignRepository(db),
       rulesRepo,
     });
     app.listen(port, () => {

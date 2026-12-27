@@ -29,7 +29,9 @@ export function GlobalNav({ user, onOpenSignIn, onSignOut }: GlobalNavProps) {
           <NavLink to="/homebrew" className={linkClass}>
             Homebrew
           </NavLink>
-          <span className="mh-nav__link mh-nav__link--muted">My Campaigns</span>
+          <NavLink to="/campaigns" className={linkClass}>
+            My Campaigns
+          </NavLink>
           <NavLink to="/rules" className={linkClass}>
             Archive
           </NavLink>

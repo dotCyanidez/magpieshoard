@@ -454,6 +454,7 @@ export interface CreateCharacterRequest {
   classId: string;
   level: number;
   backgroundId: string;
+  campaignId?: string | null;
   abilityMode?: AbilityGenerationMode;
   hpMode?: HpCalculationMode;
   hpRolls?: HpRollsMap;
@@ -476,6 +477,7 @@ export interface CharacterSummaryDto {
   level: number;
   backgroundId: string;
   backgroundName: string;
+  campaignId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -483,6 +485,7 @@ export interface CharacterSummaryDto {
 export interface CharacterDetailDto extends CreateCharacterRequest {
   id: string;
   userId: string;
+  ownerDisplayName?: string;
   liveState: LiveStateDto;
   derived: DerivedCharacterStatsDto;
   createdAt: string;
@@ -497,6 +500,7 @@ export interface CreateCharacterDto {
   classIndex: string;
   subclassIndex: string | null;
   backgroundIndex: string;
+  campaignId?: string | null;
   abilityMode?: AbilityGenerationMode;
   hpMode?: HpCalculationMode;
   hpRolls?: HpRollsMap;
@@ -663,4 +667,126 @@ export interface ApiErrorResponse {
   error: string;
   message?: string;
   details?: unknown;
+}
+
+// ============================================================================
+// Campaigns (Løsning 1: Private Invite Link & QR Code)
+// ============================================================================
+
+export type CampaignMemberRole = 'dm' | 'player';
+export type AttendanceStatus = 'present' | 'not_present' | 'sick_event';
+
+export interface CreateCampaignRequest {
+  name: string;
+  description?: string;
+  sharedHomebrewEnabled: boolean;
+  attendanceEnabled: boolean;
+  allowPlayersViewSheets: boolean;
+}
+
+export type UpdateCampaignRequest = CreateCampaignRequest;
+
+export interface CampaignSummaryDto {
+  id: string;
+  name: string;
+  description: string;
+  dmUserId: string;
+  dmDisplayName: string;
+  userRole: CampaignMemberRole;
+  playerCount: number;
+  sharedHomebrewEnabled: boolean;
+  attendanceEnabled: boolean;
+  allowPlayersViewSheets: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CampaignMemberDto {
+  userId: string;
+  displayName: string;
+  role: CampaignMemberRole;
+  joinedAt: string;
+}
+
+export interface CampaignCharacterDto {
+  id: string;
+  userId: string;
+  ownerDisplayName: string;
+  name: string;
+  level: number;
+  speciesId: string;
+  speciesName: string;
+  classId: string;
+  className: string;
+  subclassId: string | null;
+  subclassName: string | null;
+  canView: boolean;
+  canEdit: boolean;
+  canRemove: boolean;
+}
+
+export interface CampaignNoteDto {
+  id: string;
+  campaignId: string;
+  authorUserId: string;
+  authorDisplayName: string;
+  title: string;
+  content: string;
+  isPrivate: boolean;
+  canEdit: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateCampaignNoteRequest {
+  title: string;
+  content: string;
+  isPrivate: boolean;
+}
+
+export type UpdateCampaignNoteRequest = CreateCampaignNoteRequest;
+
+export interface AttendanceEntryDto {
+  userId: string;
+  displayName: string;
+  status: AttendanceStatus;
+}
+
+export interface AttendanceSessionDto {
+  id: string;
+  campaignId: string;
+  sessionDate: string;
+  presentCount: number;
+  totalCount: number;
+  entries: AttendanceEntryDto[];
+  createdAt: string;
+}
+
+export interface CreateAttendanceSessionRequest {
+  sessionDate?: string;
+  entries: Array<{
+    userId: string;
+    status: AttendanceStatus;
+  }>;
+}
+
+export interface AssignCampaignCharacterRequest {
+  characterId: string;
+}
+
+export interface CampaignInvitePreviewDto {
+  id: string;
+  name: string;
+  description: string;
+  dmDisplayName: string;
+  playerCount: number;
+  sharedHomebrewEnabled: boolean;
+  alreadyMember: boolean;
+}
+
+export interface CampaignDetailDto extends CampaignSummaryDto {
+  inviteCode: string;
+  members: CampaignMemberDto[];
+  characters: CampaignCharacterDto[];
+  notes: CampaignNoteDto[];
 }

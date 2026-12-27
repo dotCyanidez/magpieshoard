@@ -252,6 +252,7 @@ export const characters = pgTable('characters', {
     .notNull()
     .references(() => backgrounds.index),
   alignmentIndex: varchar('alignment_index', { length: 32 }).references(() => alignments.index),
+  campaignId: uuid('campaign_id'),
   hpMode: varchar('hp_mode', { length: 16 }).default('fixed').notNull(),
   hpRolls: jsonb('hp_rolls').$type<Record<string, number>>().default({}).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
@@ -429,4 +430,87 @@ export const homebrewEntries = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index('homebrew_entries_owner_type_idx').on(table.ownerUserId, table.type)],
+);
+
+// ============================================================================
+// ZONE 8 — Private Campaigns (Invite Link / QR, Notes & Attendance)
+// ============================================================================
+
+export const campaigns = pgTable('campaigns', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  name: varchar('name', { length: 100 }).notNull(),
+  description: text('description').default('').notNull(),
+  dmUserId: uuid('dm_user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  inviteCode: varchar('invite_code', { length: 32 }).notNull().unique(),
+  sharedHomebrewEnabled: boolean('shared_homebrew_enabled').default(true).notNull(),
+  attendanceEnabled: boolean('attendance_enabled').default(true).notNull(),
+  allowPlayersViewSheets: boolean('allow_players_view_sheets').default(true).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const campaignMembers = pgTable(
+  'campaign_members',
+  {
+    campaignId: uuid('campaign_id')
+      .notNull()
+      .references(() => campaigns.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: varchar('role', { length: 16 }).notNull(), // dm | player
+    joinedAt: timestamp('joined_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.campaignId, table.userId] })],
+);
+
+export const campaignNotes = pgTable(
+  'campaign_notes',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    campaignId: uuid('campaign_id')
+      .notNull()
+      .references(() => campaigns.id, { onDelete: 'cascade' }),
+    authorUserId: uuid('author_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    title: varchar('title', { length: 140 }).notNull(),
+    content: text('content').default('').notNull(),
+    isPrivate: boolean('is_private').default(false).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('campaign_notes_campaign_idx').on(table.campaignId)],
+);
+
+export const campaignAttendanceSessions = pgTable(
+  'campaign_attendance_sessions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    campaignId: uuid('campaign_id')
+      .notNull()
+      .references(() => campaigns.id, { onDelete: 'cascade' }),
+    sessionDate: varchar('session_date', { length: 10 }).notNull(), // YYYY-MM-DD
+    createdByUserId: uuid('created_by_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('campaign_attendance_sessions_campaign_idx').on(table.campaignId)],
+);
+
+export const campaignAttendanceEntries = pgTable(
+  'campaign_attendance_entries',
+  {
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => campaignAttendanceSessions.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    status: varchar('status', { length: 16 }).notNull(), // present | not_present | sick_event
+  },
+  (table) => [primaryKey({ columns: [table.sessionId, table.userId] })],
 );

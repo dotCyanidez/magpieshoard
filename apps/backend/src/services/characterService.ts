@@ -21,12 +21,14 @@ import {
   type RulesFeatureDto,
 } from '@magpies-hoard/domain';
 import { HttpError } from '../middleware/errorHandler.js';
+import type { ICampaignRepository } from '../repositories/campaignRepository.js';
 import type {
   ICharacterRepository,
   StoredCharacterRecord,
 } from '../repositories/characterRepository.js';
 import type { IHomebrewRepository } from '../repositories/homebrewRepository.js';
 import type { IRulesRepository } from '../repositories/rulesRepository.js';
+import type { IUserRepository } from '../repositories/userRepository.js';
 
 export interface ICharacterService {
   listForUser(userId: string): Promise<CharacterSummaryDto[]>;
@@ -50,6 +52,8 @@ export class CharacterService implements ICharacterService {
   private readonly characterRepo: ICharacterRepository;
   private readonly rulesRepo: IRulesRepository;
   private readonly homebrewRepo?: IHomebrewRepository;
+  private readonly campaignRepo?: ICampaignRepository;
+  private readonly userRepo?: IUserRepository;
   private readonly abilityCalc: AbilityCalculator;
   private readonly derivationEngine: CharacterDerivationEngine;
   private readonly restCalc: RestCalculator;
@@ -61,10 +65,14 @@ export class CharacterService implements ICharacterService {
     abilityCalc = new AbilityCalculator(),
     derivationEngine = new CharacterDerivationEngine(),
     restCalc = new RestCalculator(),
+    campaignRepo?: ICampaignRepository,
+    userRepo?: IUserRepository,
   ) {
     this.characterRepo = characterRepo;
     this.rulesRepo = rulesRepo;
     this.homebrewRepo = homebrewRepo;
+    this.campaignRepo = campaignRepo;
+    this.userRepo = userRepo;
     this.abilityCalc = abilityCalc;
     this.derivationEngine = derivationEngine;
     this.restCalc = restCalc;
@@ -100,23 +108,44 @@ export class CharacterService implements ICharacterService {
       level: record.level,
       backgroundId: record.backgroundId,
       backgroundName: backgroundById.get(record.backgroundId)?.name ?? record.backgroundId,
+      campaignId: record.campaignId ?? null,
       createdAt: record.createdAt.toISOString(),
       updatedAt: record.updatedAt.toISOString(),
     }));
   }
 
   public async getForUser(userId: string, characterId: string): Promise<CharacterDetailDto> {
-    const record = await this.characterRepo.findByIdAndUser(characterId, userId);
-    if (!record) {
-      throw new HttpError(404, 'Character not found');
+    const owned = await this.characterRepo.findByIdAndUser(characterId, userId);
+    if (owned) {
+      return this.toDetailDto(owned);
     }
-    return this.toDetailDto(record);
+
+    if (this.campaignRepo) {
+      const record = await this.characterRepo.findById(characterId);
+      if (record?.campaignId) {
+        const campaign = await this.campaignRepo.findById(record.campaignId);
+        const member = campaign
+          ? await this.campaignRepo.findMember(record.campaignId, userId)
+          : null;
+        if (campaign && member && (member.role === 'dm' || campaign.allowPlayersViewSheets)) {
+          return this.toDetailDto(record);
+        }
+      }
+    }
+
+    throw new HttpError(404, 'Character not found');
   }
 
   public async createForUser(
     userId: string,
     input: CreateCharacterRequest,
   ): Promise<CharacterDetailDto> {
+    if (input.campaignId && this.campaignRepo) {
+      const member = await this.campaignRepo.findMember(input.campaignId, userId);
+      if (!member) {
+        throw new HttpError(404, 'Campaign not found');
+      }
+    }
     this.validatePointBuy(input);
     const rules = await this.resolveRulesContext(
       userId,
@@ -176,14 +205,25 @@ export class CharacterService implements ICharacterService {
     characterId: string,
     input: CreateCharacterRequest,
   ): Promise<CharacterDetailDto> {
-    const existing = await this.characterRepo.findByIdAndUser(characterId, userId);
+    let existing = await this.characterRepo.findByIdAndUser(characterId, userId);
+    let targetOwnerId = userId;
+    if (!existing && this.campaignRepo) {
+      const candidate = await this.characterRepo.findById(characterId);
+      if (candidate?.campaignId) {
+        const member = await this.campaignRepo.findMember(candidate.campaignId, userId);
+        if (member?.role === 'dm') {
+          existing = candidate;
+          targetOwnerId = candidate.userId;
+        }
+      }
+    }
     if (!existing) {
       throw new HttpError(404, 'Character not found');
     }
 
     this.validatePointBuy(input);
     const rules = await this.resolveRulesContext(
-      userId,
+      targetOwnerId,
       input.speciesId,
       input.classId,
       input.backgroundId,
@@ -239,7 +279,7 @@ export class CharacterService implements ICharacterService {
         : {}),
     };
 
-    const updated = await this.characterRepo.updateByIdAndUser(characterId, userId, {
+    const updated = await this.characterRepo.updateByIdAndUser(characterId, targetOwnerId, {
       ...input,
       hpMode,
       hpRolls,
@@ -748,9 +788,14 @@ export class CharacterService implements ICharacterService {
       savingThrowOverrides: record.liveState.savingThrowProficiencyOverrides,
     });
 
+    const owner = this.userRepo ? await this.userRepo.findById(record.userId) : null;
+    const ownerDisplayName = owner?.displayName?.trim() || owner?.email?.split('@')[0] || undefined;
+
     return {
       id: record.id,
       userId: record.userId,
+      ...(ownerDisplayName ? { ownerDisplayName } : {}),
+      campaignId: record.campaignId ?? null,
       name: record.name,
       speciesId: record.speciesId,
       classId: record.classId,

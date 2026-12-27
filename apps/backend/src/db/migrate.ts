@@ -380,6 +380,62 @@ ALTER TABLE equipment ALTER COLUMN weight TYPE DOUBLE PRECISION;
 ALTER TABLE character_equipment ALTER COLUMN weight_lb TYPE DOUBLE PRECISION;
 ALTER TABLE characters ADD COLUMN IF NOT EXISTS hp_mode VARCHAR(16) NOT NULL DEFAULT 'fixed';
 ALTER TABLE characters ADD COLUMN IF NOT EXISTS hp_rolls JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+CREATE TABLE IF NOT EXISTS campaigns (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(100) NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  dm_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  invite_code VARCHAR(32) NOT NULL UNIQUE,
+  shared_homebrew_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  attendance_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  allow_players_view_sheets BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS campaign_members (
+  campaign_id UUID NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role VARCHAR(16) NOT NULL,
+  joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (campaign_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS campaign_notes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  campaign_id UUID NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+  author_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title VARCHAR(140) NOT NULL,
+  content TEXT NOT NULL DEFAULT '',
+  is_private BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS campaign_notes_campaign_idx
+  ON campaign_notes(campaign_id);
+
+CREATE TABLE IF NOT EXISTS campaign_attendance_sessions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  campaign_id UUID NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+  session_date VARCHAR(10) NOT NULL,
+  created_by_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS campaign_attendance_sessions_campaign_idx
+  ON campaign_attendance_sessions(campaign_id);
+
+CREATE TABLE IF NOT EXISTS campaign_attendance_entries (
+  session_id UUID NOT NULL REFERENCES campaign_attendance_sessions(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status VARCHAR(16) NOT NULL,
+  PRIMARY KEY (session_id, user_id)
+);
+
+ALTER TABLE characters ADD COLUMN IF NOT EXISTS campaign_id UUID REFERENCES campaigns(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS characters_campaign_idx ON characters(campaign_id);
 `;
 
 export async function ensureDatabaseSchema(pool: Pool): Promise<void> {

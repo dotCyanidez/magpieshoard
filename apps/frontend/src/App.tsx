@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-ro
 import { useAuthViewModel } from './viewmodels/authViewModel';
 import { useBackgroundCreatorViewModel } from './viewmodels/backgroundCreatorViewModel';
 import { useBuilderViewModel } from './viewmodels/builderViewModel';
+import { useCampaignViewModel } from './viewmodels/campaignViewModel';
 import { useCharacterSheetViewModel } from './viewmodels/characterSheetViewModel';
 import {
   COOKIE_CONSENT_LOCAL_KEY,
@@ -53,6 +54,11 @@ import { SpeciesOverviewPage } from './views/pages/homebrew/SpeciesOverviewPage'
 import { SubclassCreatorPage } from './views/pages/homebrew/SubclassCreatorPage';
 import { SubclassOverviewPage } from './views/pages/homebrew/SubclassOverviewPage';
 import { RulesPage } from './views/pages/rules/RulesPage';
+import { CampaignAttendancePage } from './views/pages/campaigns/CampaignAttendancePage';
+import { CampaignDetailPage } from './views/pages/campaigns/CampaignDetailPage';
+import { CampaignFormPage } from './views/pages/campaigns/CampaignFormPage';
+import { CampaignInviteJoinPage } from './views/pages/campaigns/CampaignInviteJoinPage';
+import { MyCampaignsPage } from './views/pages/campaigns/MyCampaignsPage';
 import { LiveSheetPage } from './views/pages/sheet/LiveSheetPage';
 
 function PlaceholderRoute({ title }: { title: string }) {
@@ -72,6 +78,8 @@ function AppRoutes() {
   const { vm: cookieVm, state: cookieState } = useCookieConsentViewModel();
   const { vm: authVm, state: authState } = useAuthViewModel();
   const { vm: builderVm, state: builderState } = useBuilderViewModel();
+  const { vm: campaignVm, state: campaignState } = useCampaignViewModel();
+  const pendingCampaignIdRef = useRef<string | null>(null);
   const { vm: homebrewVm, state: homebrewState } = useHomebrewViewModel();
   const { vm: speciesCreatorVm, state: speciesCreatorState } = useSpeciesCreatorViewModel();
   const { vm: classCreatorVm, state: classCreatorState } = useClassCreatorViewModel();
@@ -413,14 +421,30 @@ function AppRoutes() {
   }, [authState.user, builderVm, navigate]);
 
   const handleFinishAndOpenSheet = () => {
-    void builderVm.finishAndOpenSheet(Boolean(authState.user)).then((result) => {
+    void builderVm.finishAndOpenSheet(Boolean(authState.user)).then(async (result) => {
       if (result.status === 'requires_auth') {
         authVm.openModal('login');
       } else if (result.status === 'saved') {
+        const targetCampaignId = pendingCampaignIdRef.current;
+        pendingCampaignIdRef.current = null;
+        if (targetCampaignId) {
+          await campaignVm.assignCharacter(targetCampaignId, result.character.id);
+          navigate(`/campaigns/${targetCampaignId}`);
+          return;
+        }
         navigate(`/characters/${result.character.id}`);
       }
     });
   };
+
+  const handleStartNewCharacterForCampaign = useCallback(
+    (campaignId: string) => {
+      pendingCampaignIdRef.current = campaignId;
+      builderVm.startOverFresh();
+      navigate('/builder/species');
+    },
+    [builderVm, navigate],
+  );
 
   const handleTourContinueToNextStep = () => {
     const routeKey = tourState.currentStop?.routeKey;
@@ -1409,6 +1433,76 @@ function AppRoutes() {
             }
           />
           <Route path="/homebrew/*" element={<PlaceholderRoute title="Homebrew Forge" />} />
+          <Route
+            path="/campaigns"
+            element={
+              <MyCampaignsPage
+                user={authState.user}
+                authLoading={authState.isLoading}
+                vm={campaignVm}
+                state={campaignState}
+                onOpenSignIn={() => authVm.openModal('login')}
+              />
+            }
+          />
+          <Route
+            path="/campaigns/new"
+            element={
+              <CampaignFormPage
+                mode="create"
+                user={authState.user}
+                vm={campaignVm}
+                state={campaignState}
+                onOpenSignIn={() => authVm.openModal('login')}
+              />
+            }
+          />
+          <Route
+            path="/campaigns/join/:code"
+            element={
+              <CampaignInviteJoinPage
+                user={authState.user}
+                vm={campaignVm}
+                state={campaignState}
+                onOpenSignIn={() => authVm.openModal('login')}
+              />
+            }
+          />
+          <Route
+            path="/campaigns/:id/edit"
+            element={
+              <CampaignFormPage
+                mode="edit"
+                user={authState.user}
+                vm={campaignVm}
+                state={campaignState}
+                onOpenSignIn={() => authVm.openModal('login')}
+              />
+            }
+          />
+          <Route
+            path="/campaigns/:id/attendance"
+            element={
+              <CampaignAttendancePage
+                user={authState.user}
+                vm={campaignVm}
+                state={campaignState}
+                onOpenSignIn={() => authVm.openModal('login')}
+              />
+            }
+          />
+          <Route
+            path="/campaigns/:id"
+            element={
+              <CampaignDetailPage
+                user={authState.user}
+                vm={campaignVm}
+                state={campaignState}
+                onOpenSignIn={() => authVm.openModal('login')}
+                onStartNewCharacterForCampaign={handleStartNewCharacterForCampaign}
+              />
+            }
+          />
           <Route path="/rules" element={<RulesPage rulesVm={rulesVm} rulesState={rulesState} />} />
         </Routes>
         <Footer onOpenCookieSettings={() => cookieVm.openSettings()} />

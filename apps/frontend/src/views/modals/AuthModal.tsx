@@ -40,6 +40,24 @@ export function AuthModal({
     }
   }, [cookiesAccepted]);
 
+  useEffect(() => {
+    if (!state.isModalOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Backspace') {
+        const target = event.target as HTMLElement | null;
+        const isEditable =
+          target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement ||
+          Boolean(target?.isContentEditable);
+        if (!isEditable) {
+          event.preventDefault();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [state.isModalOpen]);
+
   if (!state.isModalOpen) {
     return null;
   }
@@ -54,12 +72,20 @@ export function AuthModal({
   };
 
   return (
-    <div className="mh-modal-backdrop" onClick={onClose}>
+    <div
+      className="mh-modal-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
       <div
         className="mh-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-modal-title"
+        onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mh-modal__header">

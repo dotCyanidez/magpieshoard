@@ -59,6 +59,7 @@ function adaptBuilderPayloadToRequest(dto: CreateCharacterDto): CreateCharacterR
     classId: dto.classIndex,
     level: dto.level,
     backgroundId: dto.backgroundIndex,
+    campaignId: dto.campaignId ?? null,
     abilityMode: dto.abilityMode,
     hpMode: dto.hpMode ?? 'fixed',
     hpRolls: dto.hpRolls ?? {},
