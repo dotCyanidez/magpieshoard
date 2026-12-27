@@ -67,6 +67,7 @@ export class CharacterSheetViewModel {
   public activeRailTab: RailTabIndex = 1;
   public spellLevelFilter: SpellLevelFilter = 'all';
   public isRestModalOpen = false;
+  public isReadOnly = false;
   public isLoading = false;
   public isSaving = false;
   public error: string | null = null;
@@ -205,7 +206,16 @@ export class CharacterSheetViewModel {
     this.notify();
   }
 
+  public setReadOnly(readOnly: boolean): void {
+    this.isReadOnly = readOnly;
+    if (readOnly && this.isRestModalOpen) {
+      this.isRestModalOpen = false;
+      this.notify();
+    }
+  }
+
   public openRestModal(): void {
+    if (this.isReadOnly) return;
     this.isRestModalOpen = true;
     this.error = null;
     this.notify();
@@ -537,7 +547,7 @@ export class CharacterSheetViewModel {
   }
 
   public async takeShortRest(hitDiceSpent = 0, hitDiceHealed = 0): Promise<void> {
-    if (!this.character) return;
+    if (!this.character || this.isReadOnly) return;
     const requestSeq = this.loadRequestSeq;
     const targetId = this.character.id;
     const spent = Number.isFinite(hitDiceSpent) ? Math.max(0, Math.floor(hitDiceSpent)) : 0;
@@ -568,7 +578,7 @@ export class CharacterSheetViewModel {
   }
 
   public async takeLongRest(): Promise<void> {
-    if (!this.character) return;
+    if (!this.character || this.isReadOnly) return;
     const requestSeq = this.loadRequestSeq;
     const targetId = this.character.id;
     this.isSaving = true;
@@ -603,7 +613,7 @@ export class CharacterSheetViewModel {
   private activePatchCount = 0;
 
   private async applyPatch(patch: PatchLiveStateRequest): Promise<void> {
-    if (!this.character) return;
+    if (!this.character || this.isReadOnly) return;
     const requestSeq = this.loadRequestSeq;
     const targetId = this.character.id;
 

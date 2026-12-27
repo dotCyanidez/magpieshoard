@@ -199,6 +199,7 @@ export const createCharacterRequestSchema = z
     classId: z.string().min(1).max(64),
     level: z.number().int().min(1).max(20),
     backgroundId: z.string().min(1).max(64),
+    campaignId: z.string().uuid().nullable().optional(),
     abilityMode: z.enum(['standard', 'point-buy', 'manual']).optional(),
     hpMode: hpCalculationModeSchema.optional().default('fixed'),
     hpRolls: hpRollsMapSchema.optional().default({}),
@@ -242,6 +243,7 @@ export const createCharacterSchema = z
     classIndex: z.string().min(1).max(64),
     subclassIndex: z.string().max(64).nullable().default(null),
     backgroundIndex: z.string().min(1).max(64),
+    campaignId: z.string().uuid().nullable().optional(),
     abilityMode: z.enum(['standard', 'point-buy', 'manual']).default('point-buy'),
     hpMode: hpCalculationModeSchema.optional().default('fixed'),
     hpRolls: hpRollsMapSchema.optional().default({}),
@@ -300,4 +302,44 @@ export const createHomebrewSchema = z.object({
   description: z.string().trim().min(1).max(5000),
   templateSourceId: z.string().trim().max(64).nullable().optional(),
   payload: z.record(z.string(), z.unknown()),
+});
+
+export const campaignMemberRoleSchema = z.enum(['dm', 'player']);
+export const attendanceStatusSchema = z.enum(['present', 'not_present', 'sick_event']);
+
+export const createCampaignSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  description: z.string().trim().max(2000).optional().default(''),
+  sharedHomebrewEnabled: z.boolean(),
+  attendanceEnabled: z.boolean(),
+  allowPlayersViewSheets: z.boolean(),
+});
+
+export const updateCampaignSchema = createCampaignSchema;
+
+export const assignCampaignCharacterSchema = z.object({
+  characterId: z.string().uuid(),
+});
+
+export const createCampaignNoteSchema = z.object({
+  title: z.string().trim().min(1).max(140),
+  content: z.string().trim().max(10000).default(''),
+  isPrivate: z.boolean().default(false),
+});
+
+export const updateCampaignNoteSchema = createCampaignNoteSchema;
+
+export const createAttendanceSessionSchema = z.object({
+  sessionDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'sessionDate must be YYYY-MM-DD')
+    .optional(),
+  entries: z
+    .array(
+      z.object({
+        userId: z.string().uuid(),
+        status: attendanceStatusSchema,
+      }),
+    )
+    .min(1, 'At least one attendance entry is required'),
 });

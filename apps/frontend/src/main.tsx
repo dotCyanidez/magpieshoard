@@ -6,6 +6,7 @@ import './styles/global.css';
 import './styles/liveSheet.css';
 import './styles/roster.css';
 import './styles/rules.css';
+import './styles/campaigns.css';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {

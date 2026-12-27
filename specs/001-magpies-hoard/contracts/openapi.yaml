@@ -19,6 +19,8 @@ tags:
     description: Authenticated user character roster, builder save, live sheet updates, and rests
   - name: Homebrew
     description: Authenticated user private Homebrew Forge CRUD (species, class, subclass, background, item, feat)
+  - name: Campaigns
+    description: Private tabletop campaigns joined via invite link or QR code, with party characters, session recaps, and DM attendance tracking
 
 components:
   securitySchemes:
@@ -1308,3 +1310,260 @@ paths:
           description: Not authenticated
         '404':
           description: Homebrew entry not found or not owned by user
+        '409':
+          description: Homebrew entry is currently in use by a character
+
+  /api/campaigns:
+    get:
+      tags: [Campaigns]
+      summary: List campaigns the authenticated user belongs to (as DM or Player)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Array of campaign summaries
+        '401':
+          description: Not authenticated
+    post:
+      tags: [Campaigns]
+      summary: Create a new private campaign with a generated invite link and QR code
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Campaign created
+        '400':
+          description: Validation error
+        '401':
+          description: Not authenticated
+
+  /api/campaigns/invite/{code}:
+    get:
+      tags: [Campaigns]
+      summary: Preview a campaign invitation from an invite link or QR code
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Campaign invite preview
+        '404':
+          description: Invite link not found or expired
+
+  /api/campaigns/invite/{code}/join:
+    post:
+      tags: [Campaigns]
+      summary: Join a private campaign as a Player via invite code
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Joined campaign detail
+        '401':
+          description: Not authenticated
+        '404':
+          description: Invite link not found or expired
+
+  /api/campaigns/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Campaigns]
+      summary: Get campaign detail (members, characters, visible notes, invite code)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Campaign detail
+        '404':
+          description: Campaign not found or not a member
+    put:
+      tags: [Campaigns]
+      summary: Update campaign settings (DM only)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Updated campaign detail
+        '403':
+          description: Only the DM can edit the campaign
+    delete:
+      tags: [Campaigns]
+      summary: Delete a campaign without deleting players' characters (DM only)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Campaign deleted
+        '403':
+          description: Only the DM can delete the campaign
+
+  /api/campaigns/{id}/leave:
+    post:
+      tags: [Campaigns]
+      summary: Leave a campaign as a Player and unassign own characters
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Left campaign
+
+  /api/campaigns/{id}/regenerate-invite:
+    post:
+      tags: [Campaigns]
+      summary: Regenerate campaign invite link and QR code (DM only)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: New invite code generated
+
+  /api/campaigns/{id}/characters:
+    post:
+      tags: [Campaigns]
+      summary: Assign an existing unassigned character to this campaign
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Updated campaign detail
+        '409':
+          description: Character is already assigned to another campaign
+
+  /api/campaigns/{id}/characters/{characterId}:
+    delete:
+      tags: [Campaigns]
+      summary: Remove a character from the campaign without deleting it from the player's library
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: path
+          name: characterId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Updated campaign detail
+
+  /api/campaigns/{id}/notes:
+    post:
+      tags: [Campaigns]
+      summary: Create a public or private session note/recap
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Note created
+
+  /api/campaigns/{id}/notes/{noteId}:
+    put:
+      tags: [Campaigns]
+      summary: Edit a session note/recap (author only)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: path
+          name: noteId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Note updated
+    delete:
+      tags: [Campaigns]
+      summary: Delete a session note/recap (author only)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: path
+          name: noteId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Note deleted
+
+  /api/campaigns/{id}/attendance:
+    get:
+      tags: [Campaigns]
+      summary: List logged attendance sessions for this campaign (DM only)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Array of attendance sessions
+    post:
+      tags: [Campaigns]
+      summary: Record a new attendance session roll call (DM only)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Attendance session recorded

@@ -54,6 +54,7 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
+      vm.setReadOnly(false);
       vm.reset();
       setRequestedId(null);
       return;
@@ -63,6 +64,15 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
       void vm.loadCharacter(characterId);
     }
   }, [characterId, user, authLoading, vm]);
+
+  const isViewingOtherPlayer = Boolean(
+    user && state.character && state.character.userId !== user.id,
+  );
+
+  useEffect(() => {
+    vm.setReadOnly(isViewingOtherPlayer);
+    return () => vm.setReadOnly(false);
+  }, [isViewingOtherPlayer, vm]);
 
   if (!authLoading && !user) {
     return (
@@ -127,7 +137,10 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
   const { derived, liveState } = character;
   const portraitSrc =
     PORTRAIT_BY_SPECIES[character.speciesId] ?? PORTRAIT_BY_CLASS[character.classId] ?? null;
-  const playerLabel = user?.displayName ?? user?.email ?? 'Adventurer';
+  const playerLabel =
+    character.ownerDisplayName ??
+    (isViewingOtherPlayer ? 'Party Member' : (user?.displayName ?? user?.email)) ??
+    'Adventurer';
   const hitDie = classRules?.hitDie ?? 10;
 
   return (
@@ -155,25 +168,34 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
         {/* Permanent Left Panel (Figma V8 09 — Live Character Sheet) */}
         <aside className="mh-sheet-left" aria-label="Character Overview">
           <div className="mh-sheet-topbar">
-            <Link to="/characters" className="mh-sheet-back">
+            <Link
+              to={
+                isViewingOtherPlayer && character.campaignId
+                  ? `/campaigns/${character.campaignId}`
+                  : '/characters'
+              }
+              className="mh-sheet-back"
+            >
               ‹ Back
             </Link>
-            <div className="mh-sheet-topbar__actions">
-              <button
-                type="button"
-                className="mh-sheet-topbtn"
-                disabled={state.isSaving}
-                onClick={() => vm.openRestModal()}
-              >
-                Rest
-              </button>
-              <Link
-                to={`/builder/species?edit=${encodeURIComponent(character.id)}`}
-                className="mh-sheet-topbtn"
-              >
-                Edit
-              </Link>
-            </div>
+            {!isViewingOtherPlayer && (
+              <div className="mh-sheet-topbar__actions">
+                <button
+                  type="button"
+                  className="mh-sheet-topbtn"
+                  disabled={state.isSaving}
+                  onClick={() => vm.openRestModal()}
+                >
+                  Rest
+                </button>
+                <Link
+                  to={`/builder/species?edit=${encodeURIComponent(character.id)}`}
+                  className="mh-sheet-topbtn"
+                >
+                  Edit
+                </Link>
+              </div>
+            )}
           </div>
 
           <div className="mh-sheet-identity">
@@ -195,7 +217,7 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
               <div className="mh-sheet-identity__level">
                 <LevelSelector
                   level={character.level}
-                  disabled={state.isSaving}
+                  disabled={state.isSaving || isViewingOtherPlayer}
                   className="mh-sheet-level-inline"
                   onChange={(lv) => void vm.setLevel(lv)}
                 />

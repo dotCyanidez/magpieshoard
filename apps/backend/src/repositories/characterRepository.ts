@@ -38,6 +38,7 @@ import { DEMO_CHARACTER_ROWAN_SEED } from '../db/seed/demoCharacter.js';
 export interface StoredCharacterRecord {
   id: string;
   userId: string;
+  campaignId: string | null;
   name: string;
   speciesId: string;
   classId: string;
@@ -75,6 +76,7 @@ export interface UpdateStoredLiveStateInput {
 export interface StoredCharacterSummaryRecord {
   id: string;
   userId: string;
+  campaignId: string | null;
   name: string;
   speciesId: string;
   classId: string;
@@ -87,7 +89,12 @@ export interface StoredCharacterSummaryRecord {
 export interface ICharacterRepository {
   findSummariesByUser(userId: string): Promise<StoredCharacterSummaryRecord[]>;
   findAllByUser(userId: string): Promise<StoredCharacterRecord[]>;
+  findById(id: string): Promise<StoredCharacterRecord | null>;
   findByIdAndUser(id: string, userId: string): Promise<StoredCharacterRecord | null>;
+  findByCampaignId(campaignId: string): Promise<StoredCharacterRecord[]>;
+  setCampaignId(characterId: string, campaignId: string | null): Promise<boolean>;
+  clearCampaignForUser(campaignId: string, userId: string): Promise<void>;
+  clearCampaignAll(campaignId: string): Promise<void>;
   create(userId: string, input: CreateStoredCharacterInput): Promise<StoredCharacterRecord>;
   updateByIdAndUser(
     id: string,
@@ -115,6 +122,7 @@ export function createSeededRowanRecord(): StoredCharacterRecord {
   return cloneRecord({
     id: DEMO_CHARACTER_ROWAN_SEED.id,
     userId: DEMO_CHARACTER_ROWAN_SEED.userId,
+    campaignId: null,
     name: DEMO_CHARACTER_ROWAN_SEED.name,
     speciesId: DEMO_CHARACTER_ROWAN_SEED.speciesId,
     classId: DEMO_CHARACTER_ROWAN_SEED.classId,
@@ -152,6 +160,7 @@ export class InMemoryCharacterRepository implements ICharacterRepository {
         owned.push({
           id: record.id,
           userId: record.userId,
+          campaignId: record.campaignId ?? null,
           name: record.name,
           speciesId: record.speciesId,
           classId: record.classId,
@@ -175,12 +184,55 @@ export class InMemoryCharacterRepository implements ICharacterRepository {
     return owned.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
   }
 
+  public async findById(id: string): Promise<StoredCharacterRecord | null> {
+    const record = this.store.get(id);
+    if (!record) return null;
+    return cloneRecord(record);
+  }
+
   public async findByIdAndUser(id: string, userId: string): Promise<StoredCharacterRecord | null> {
     const record = this.store.get(id);
     if (!record || record.userId !== userId) {
       return null;
     }
     return cloneRecord(record);
+  }
+
+  public async findByCampaignId(campaignId: string): Promise<StoredCharacterRecord[]> {
+    const matched: StoredCharacterRecord[] = [];
+    for (const record of this.store.values()) {
+      if (record.campaignId === campaignId) {
+        matched.push(cloneRecord(record));
+      }
+    }
+    return matched.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  public async setCampaignId(characterId: string, campaignId: string | null): Promise<boolean> {
+    const existing = this.store.get(characterId);
+    if (!existing) return false;
+    existing.campaignId = campaignId;
+    existing.updatedAt = new Date();
+    this.store.set(characterId, cloneRecord(existing));
+    return true;
+  }
+
+  public async clearCampaignForUser(campaignId: string, userId: string): Promise<void> {
+    for (const record of this.store.values()) {
+      if (record.campaignId === campaignId && record.userId === userId) {
+        record.campaignId = null;
+        record.updatedAt = new Date();
+      }
+    }
+  }
+
+  public async clearCampaignAll(campaignId: string): Promise<void> {
+    for (const record of this.store.values()) {
+      if (record.campaignId === campaignId) {
+        record.campaignId = null;
+        record.updatedAt = new Date();
+      }
+    }
   }
 
   public async create(
@@ -191,6 +243,7 @@ export class InMemoryCharacterRepository implements ICharacterRepository {
     const record: StoredCharacterRecord = {
       id: crypto.randomUUID(),
       userId,
+      campaignId: input.campaignId ?? null,
       name: input.name,
       speciesId: input.speciesId,
       classId: input.classId,
@@ -294,6 +347,7 @@ export class PgCharacterRepository implements ICharacterRepository {
       .select({
         id: characters.id,
         userId: characters.userId,
+        campaignId: characters.campaignId,
         name: characters.name,
         speciesId: characters.speciesIndex,
         classId: characters.classIndex,
@@ -324,6 +378,14 @@ export class PgCharacterRepository implements ICharacterRepository {
     return results;
   }
 
+  public async findById(id: string): Promise<StoredCharacterRecord | null> {
+    const rows = await this.db.select().from(characters).where(eq(characters.id, id)).limit(1);
+
+    const row = rows[0];
+    if (!row) return null;
+    return this.hydrate(this.db, row);
+  }
+
   public async findByIdAndUser(id: string, userId: string): Promise<StoredCharacterRecord | null> {
     const rows = await this.db
       .select()
@@ -336,6 +398,43 @@ export class PgCharacterRepository implements ICharacterRepository {
     return this.hydrate(this.db, row);
   }
 
+  public async findByCampaignId(campaignId: string): Promise<StoredCharacterRecord[]> {
+    const rows = await this.db
+      .select()
+      .from(characters)
+      .where(eq(characters.campaignId, campaignId))
+      .orderBy(desc(characters.updatedAt));
+
+    const results: StoredCharacterRecord[] = [];
+    for (const row of rows) {
+      results.push(await this.hydrate(this.db, row));
+    }
+    return results;
+  }
+
+  public async setCampaignId(characterId: string, campaignId: string | null): Promise<boolean> {
+    const updated = await this.db
+      .update(characters)
+      .set({ campaignId, updatedAt: new Date() })
+      .where(eq(characters.id, characterId))
+      .returning({ id: characters.id });
+    return updated.length > 0;
+  }
+
+  public async clearCampaignForUser(campaignId: string, userId: string): Promise<void> {
+    await this.db
+      .update(characters)
+      .set({ campaignId: null, updatedAt: new Date() })
+      .where(and(eq(characters.campaignId, campaignId), eq(characters.userId, userId)));
+  }
+
+  public async clearCampaignAll(campaignId: string): Promise<void> {
+    await this.db
+      .update(characters)
+      .set({ campaignId: null, updatedAt: new Date() })
+      .where(eq(characters.campaignId, campaignId));
+  }
+
   public async create(
     userId: string,
     input: CreateStoredCharacterInput,
@@ -345,6 +444,7 @@ export class PgCharacterRepository implements ICharacterRepository {
         .insert(characters)
         .values({
           userId,
+          campaignId: input.campaignId ?? null,
           name: input.name,
           level: input.level,
           speciesIndex: input.speciesId,
@@ -823,6 +923,7 @@ export class PgCharacterRepository implements ICharacterRepository {
     return {
       id: row.id,
       userId: row.userId,
+      campaignId: row.campaignId ?? null,
       name: row.name,
       speciesId: row.speciesIndex,
       classId: row.classIndex,
