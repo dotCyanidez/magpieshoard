@@ -201,7 +201,7 @@ describe('BuilderViewModel — Step IV: Point Buy Abilities & Derived Breakdown'
     expect(vm.derivedAbilities.CON.totalScore).toBe(9);
   });
 
-  it('allows stepping base scores freely between 3 and 18 without 27-point cap in manual mode', () => {
+  it('allows stepping and directly setting base scores between 3 and 18 without 27-point cap in manual mode', () => {
     const vm = new BuilderViewModel(createMockRulesModel());
     vm.setAbilityMode('manual');
 
@@ -212,6 +212,122 @@ describe('BuilderViewModel — Step IV: Point Buy Abilities & Derived Breakdown'
     expect(vm.abilityScores.STR.baseScore).toBe(18);
     expect(vm.abilityScores.CON.baseScore).toBe(18);
     expect(vm.abilityScores.INT.baseScore).toBe(3);
+
+    vm.setAbilityBaseScore('DEX', 16);
+    expect(vm.abilityScores.DEX.baseScore).toBe(16);
+    vm.setAbilityBaseScore('WIS', 25);
+    expect(vm.abilityScores.WIS.baseScore).toBe(18);
+    vm.setAbilityBaseScore('CHA', 1);
+    expect(vm.abilityScores.CHA.baseScore).toBe(3);
+    expect(vm.canContinueFromAbilities).toBe(true);
+  });
+
+  it('starts Standard Array at 0 (preserving bonuses), removes chosen values from other stats, supports clearing, and requires all 6 values to continue', async () => {
+    const vm = new BuilderViewModel(createMockRulesModel());
+    await vm.loadBackgrounds();
+    vm.selectBackground('soldier');
+    vm.setBackgroundChoice('soldier-ability-bonus', 'str-2-con-1');
+
+    vm.setAbilityMode('standard');
+
+    for (const key of ABILITY_KEYS) {
+      expect(vm.abilityScores[key].baseScore).toBe(0);
+    }
+    expect(vm.derivedAbilities.STR.totalScore).toBe(2);
+    expect(vm.derivedAbilities.CON.totalScore).toBe(1);
+    expect(vm.derivedAbilities.DEX.totalScore).toBe(0);
+    expect(vm.standardArrayAssignedCount).toBe(0);
+    expect(vm.standardArrayRemainingValues).toEqual([8, 10, 12, 13, 14, 15]);
+    expect(vm.canContinueFromAbilities).toBe(false);
+
+    // Stepping via +/- is disabled in Standard Array
+    vm.incrementAbility('STR');
+    expect(vm.abilityScores.STR.baseScore).toBe(0);
+
+    // Pick 10 on STR -> cannot pick 10 on DEX
+    vm.setAbilityBaseScore('STR', 10);
+    expect(vm.abilityScores.STR.baseScore).toBe(10);
+    expect(vm.standardArrayRemainingValues).toEqual([8, 12, 13, 14, 15]);
+
+    vm.setAbilityBaseScore('DEX', 10);
+    expect(vm.abilityScores.DEX.baseScore).toBe(0);
+
+    // Clear STR back to 0 -> 10 becomes available again
+    vm.setAbilityBaseScore('STR', 0);
+    expect(vm.abilityScores.STR.baseScore).toBe(0);
+    expect(vm.standardArrayRemainingValues).toEqual([8, 10, 12, 13, 14, 15]);
+
+    // Assign all 6 values -> canContinueFromAbilities becomes true
+    vm.setAbilityBaseScore('STR', 15);
+    vm.setAbilityBaseScore('DEX', 12);
+    vm.setAbilityBaseScore('CON', 14);
+    vm.setAbilityBaseScore('INT', 8);
+    vm.setAbilityBaseScore('WIS', 10);
+    vm.setAbilityBaseScore('CHA', 13);
+
+    expect(vm.standardArrayAssignedCount).toBe(6);
+    expect(vm.standardArrayRemainingValues).toEqual([]);
+    expect(vm.canContinueFromAbilities).toBe(true);
+  });
+
+  it('supports direct Point Buy dropdown selection with spending, refunding, and budget enforcement', () => {
+    const vm = new BuilderViewModel(createMockRulesModel());
+
+    // Raise STR from 8 to 15 (-9 points -> 18 remaining)
+    vm.setAbilityBaseScore('STR', 15);
+    expect(vm.abilityScores.STR.baseScore).toBe(15);
+    expect(vm.pointsSpent).toBe(9);
+    expect(vm.pointsRemaining).toBe(18);
+
+    // Raise DEX and CON to 15 (-18 points -> 0 remaining)
+    vm.setAbilityBaseScore('DEX', 15);
+    vm.setAbilityBaseScore('CON', 15);
+    expect(vm.pointsRemaining).toBe(0);
+
+    // Cannot raise INT when 0 points remain
+    vm.setAbilityBaseScore('INT', 9);
+    expect(vm.abilityScores.INT.baseScore).toBe(8);
+
+    // Lower STR from 15 to 12 (+5 points refunded -> 5 remaining)
+    vm.setAbilityBaseScore('STR', 12);
+    expect(vm.abilityScores.STR.baseScore).toBe(12);
+    expect(vm.pointsRemaining).toBe(5);
+
+    // Now raising INT to 13 (-5 points) succeeds
+    vm.setAbilityBaseScore('INT', 13);
+    expect(vm.abilityScores.INT.baseScore).toBe(13);
+    expect(vm.pointsRemaining).toBe(0);
+  });
+
+  it('normalizes unassigned Standard Array 0 scores to 8 when switching to manual mode', () => {
+    const vm = new BuilderViewModel(createMockRulesModel());
+    vm.setAbilityMode('standard');
+    vm.setAbilityBaseScore('STR', 15);
+
+    vm.setAbilityMode('manual');
+    expect(vm.abilityScores.STR.baseScore).toBe(15);
+    expect(vm.abilityScores.DEX.baseScore).toBe(8);
+    expect(vm.canContinueFromAbilities).toBe(true);
+  });
+
+  it('blocks finishAndOpenSheet when Standard Array has unassigned scores and clears error once resolved', async () => {
+    const vm = new BuilderViewModel(createMockRulesModel());
+    vm.setAbilityMode('standard');
+    vm.setAbilityBaseScore('STR', 15);
+
+    const resLoggedOut = await vm.finishAndOpenSheet(false);
+    expect(resLoggedOut.status).toBe('error');
+    expect(vm.error).toMatch(/Assign all 6 Standard Array/i);
+
+    const resLoggedIn = await vm.finishAndOpenSheet(true);
+    expect(resLoggedIn.status).toBe('error');
+
+    vm.setAbilityBaseScore('DEX', 14);
+    vm.setAbilityBaseScore('CON', 13);
+    vm.setAbilityBaseScore('INT', 12);
+    vm.setAbilityBaseScore('WIS', 10);
+    vm.setAbilityBaseScore('CHA', 8);
+    expect(vm.error).toBeNull();
     expect(vm.canContinueFromAbilities).toBe(true);
   });
 });

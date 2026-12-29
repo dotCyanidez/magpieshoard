@@ -4,15 +4,20 @@ import {
   calculatePointBuySpent,
   canDecrementBaseScore,
   canIncrementBaseScore,
+  canSetPointBuyScore,
   createDefaultAbilityScores,
   deriveAllAbilityScores,
   deriveCharacterSummary,
+  getAvailableStandardArrayValues,
+  getRemainingStandardArrayValues,
   mapHomebrewClassToClassDto,
   mapHomebrewSpeciesToSpeciesDto,
   parseBackgroundAbilityBonuses,
   POINT_BUY_MIN_SCORE,
   SpellcastingCalculator,
+  STANDARD_ARRAY_VALUES,
   validatePointBuy,
+  validateStandardArray,
   type AbilityGenerationMode,
   type AbilityKey,
   type AbilityScoreInput,
@@ -168,6 +173,8 @@ export interface BuilderSnapshot {
   derivedAbilities: Record<AbilityKey, DerivedAbilityScore>;
   pointsSpent: number;
   pointsRemaining: number;
+  standardArrayAssignedCount: number;
+  standardArrayRemainingValues: number[];
   canContinueFromAbilities: boolean;
   itemList: ItemDto[];
   classEquipmentOption: EquipmentOption;
@@ -375,7 +382,7 @@ export class BuilderViewModel {
   }
 
   public get pointsSpent(): number {
-    if (this.abilityMode === 'manual') return 0;
+    if (this.abilityMode !== 'point-buy') return 0;
     try {
       return calculatePointBuySpent(ABILITY_KEYS.map((key) => this.abilityScores[key]));
     } catch {
@@ -384,12 +391,20 @@ export class BuilderViewModel {
   }
 
   public get pointsRemaining(): number {
-    if (this.abilityMode === 'manual') return 0;
+    if (this.abilityMode !== 'point-buy') return 0;
     try {
       return calculatePointBuyRemaining(ABILITY_KEYS.map((key) => this.abilityScores[key]));
     } catch {
       return 0;
     }
+  }
+
+  public get standardArrayRemainingValues(): number[] {
+    return getRemainingStandardArrayValues(this.abilityScores);
+  }
+
+  public get standardArrayAssignedCount(): number {
+    return validateStandardArray(this.abilityScores).assignedCount;
   }
 
   public get canContinueFromAbilities(): boolean {
@@ -398,6 +413,9 @@ export class BuilderViewModel {
         const score = this.abilityScores[key].baseScore;
         return Number.isInteger(score) && score >= MANUAL_MIN_SCORE && score <= MANUAL_MAX_SCORE;
       });
+    }
+    if (this.abilityMode === 'standard') {
+      return validateStandardArray(this.abilityScores).valid;
     }
     return validatePointBuy(ABILITY_KEYS.map((key) => this.abilityScores[key])).valid;
   }
@@ -538,6 +556,8 @@ export class BuilderViewModel {
       derivedAbilities: this.derivedAbilities,
       pointsSpent: this.pointsSpent,
       pointsRemaining: this.pointsRemaining,
+      standardArrayAssignedCount: this.standardArrayAssignedCount,
+      standardArrayRemainingValues: this.standardArrayRemainingValues,
       canContinueFromAbilities: this.canContinueFromAbilities,
       itemList: this.itemList,
       classEquipmentOption: this.classEquipmentOption,
@@ -1024,19 +1044,98 @@ export class BuilderViewModel {
     if (this.abilityMode === mode) {
       return;
     }
+    this.error = null;
     this.abilityMode = mode;
     if (mode === 'standard') {
-      this.applyStandardArray();
+      this.resetStandardArrayAbilities();
       return;
     }
     if (mode === 'point-buy') {
       this.resetAbilities();
       return;
     }
+    // Manual mode: ensure any unassigned (0) or out-of-range scores default cleanly to 8
+    const next = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      const current = this.abilityScores[key];
+      const baseScore =
+        Number.isInteger(current.baseScore) &&
+        current.baseScore >= MANUAL_MIN_SCORE &&
+        current.baseScore <= MANUAL_MAX_SCORE
+          ? current.baseScore
+          : POINT_BUY_MIN_SCORE;
+      next[key] = { ...current, baseScore };
+    }
+    this.abilityScores = next;
+    this.commitUserChange();
+  }
+
+  public setAbilityBaseScore(ability: AbilityKey, value: number): void {
+    const current = this.abilityScores[ability];
+    if (this.abilityMode === 'standard') {
+      if (value === 0) {
+        if (current.baseScore === 0) return;
+        this.abilityScores = {
+          ...this.abilityScores,
+          [ability]: { ...current, baseScore: 0 },
+        };
+        this.commitUserChange();
+        return;
+      }
+      if (!STANDARD_ARRAY_VALUES.includes(value)) {
+        return;
+      }
+      const available = getAvailableStandardArrayValues(this.abilityScores, ability);
+      if (!available.includes(value)) {
+        return;
+      }
+      if (current.baseScore === value) {
+        return;
+      }
+      this.abilityScores = {
+        ...this.abilityScores,
+        [ability]: { ...current, baseScore: value },
+      };
+      this.error = null;
+      this.commitUserChange();
+      return;
+    }
+
+    if (this.abilityMode === 'point-buy') {
+      if (!canSetPointBuyScore(current.baseScore, value, this.pointsRemaining)) {
+        return;
+      }
+      if (current.baseScore === value) {
+        return;
+      }
+      this.abilityScores = {
+        ...this.abilityScores,
+        [ability]: { ...current, baseScore: value },
+      };
+      this.error = null;
+      this.commitUserChange();
+      return;
+    }
+
+    if (!Number.isFinite(value)) {
+      return;
+    }
+    const clamped = Math.min(MANUAL_MAX_SCORE, Math.max(MANUAL_MIN_SCORE, Math.trunc(value)));
+    if (current.baseScore === clamped) {
+      return;
+    }
+    this.abilityScores = {
+      ...this.abilityScores,
+      [ability]: { ...current, baseScore: clamped },
+    };
+    this.error = null;
     this.commitUserChange();
   }
 
   public incrementAbility(ability: AbilityKey): void {
+    if (this.abilityMode === 'standard') {
+      return;
+    }
     const current = this.abilityScores[ability];
     const allowed =
       this.abilityMode === 'manual'
@@ -1053,6 +1152,9 @@ export class BuilderViewModel {
   }
 
   public decrementAbility(ability: AbilityKey): void {
+    if (this.abilityMode === 'standard') {
+      return;
+    }
     const current = this.abilityScores[ability];
     const allowed =
       this.abilityMode === 'manual'
@@ -1095,6 +1197,18 @@ export class BuilderViewModel {
       next[key] = {
         ...this.abilityScores[key],
         baseScore: STANDARD_ARRAY_SCORES[key],
+      };
+    }
+    this.abilityScores = next;
+    this.commitUserChange();
+  }
+
+  public resetStandardArrayAbilities(): void {
+    const next = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      next[key] = {
+        ...this.abilityScores[key],
+        baseScore: 0,
       };
     }
     this.abilityScores = next;
@@ -1396,6 +1510,18 @@ export class BuilderViewModel {
   public async finishAndOpenSheet(isAuthenticated: boolean): Promise<FinishCharacterResult> {
     if (this.isSaving) {
       return { status: 'error', message: 'Save already in progress' };
+    }
+
+    if (!this.canContinueFromAbilities) {
+      const message =
+        this.abilityMode === 'standard'
+          ? 'Assign all 6 Standard Array ability scores (8, 10, 12, 13, 14, 15) before saving.'
+          : this.abilityMode === 'manual'
+            ? 'Keep all manual ability base scores between 3 and 18 before saving.'
+            : 'Adjust Point Buy ability scores within the 27-point budget before saving.';
+      this.error = message;
+      this.notify();
+      return { status: 'error', message };
     }
 
     const payload = this.buildCreatePayload();
