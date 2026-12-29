@@ -9,6 +9,7 @@ import {
 } from '../../../viewmodels/subclassCreatorViewModel';
 import { HoardDropdown } from '../../components/HoardDropdown';
 import { HomebrewStepBar } from '../../components/HomebrewStepBar';
+import { SmartScrollBody } from '../../components/SmartScrollBody';
 
 export interface SubclassCreatorPageProps {
   draft: SubclassCreatorDraft;
@@ -314,106 +315,116 @@ export function SubclassCreatorPage({
             </div>
           </section>
 
-          <section className="mh-hb-card" aria-label="Subclass Level Gaps">
-            <div className="mh-hb-card__head">
-              <div>
-                <p className="mh-hb-card__eyebrow">{rightHeading}</p>
-                <p className="mh-hb-card__subtitle">{rightSubtitle}</p>
+          <section className="mh-hb-card mh-hb-card--fill" aria-label="Subclass Level Gaps">
+            <div className="mh-hb-card__inner">
+              <div className="mh-panel__header">
+                <div className="mh-hb-card__head">
+                  <div>
+                    <p className="mh-hb-card__eyebrow">{rightHeading}</p>
+                    <p className="mh-hb-card__subtitle">{rightSubtitle}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="mh-hb-add-btn"
+                    onClick={() => handleAddFeature()}
+                  >
+                    + Add Feature
+                  </button>
+                </div>
               </div>
-              <button type="button" className="mh-hb-add-btn" onClick={() => handleAddFeature()}>
-                + Add Feature
-              </button>
-            </div>
 
-            {chronologicalRows.length === 0 ? (
-              <div className="mh-hb-traits-empty">
-                <p>No subclass features added yet.</p>
-                <p className="mh-hb-traits-empty__hint">
-                  Pick a Base Class on the left or click &ldquo;+ Add Feature&rdquo; to begin.
-                </p>
-              </div>
-            ) : (
-              <div className="mh-class-prog__list">
-                {chronologicalRows.map((row) => {
-                  if (row.kind === 'gap') {
-                    return (
-                      <div
-                        key={`gap-${row.level}`}
-                        className="mh-class-prog__item mh-class-prog__item--milestone"
-                      >
-                        <button
-                          type="button"
-                          className="mh-class-prog__row"
-                          onClick={() => handleAddFeature(row.level)}
-                        >
-                          <span className="mh-class-prog__lv-badge">Lv {row.level}</span>
-                          <span className="mh-class-prog__info">
-                            <span className="mh-class-prog__name">
-                              Open Level {row.level} Subclass Feature
-                            </span>
-                            <span className="mh-class-prog__desc">
-                              Click to add a Level {row.level} feature for {draft.baseClass}
-                            </span>
-                          </span>
-                          <span className="mh-class-prog__tag">+ Add</span>
-                        </button>
-                      </div>
-                    );
-                  }
-
-                  const { feature } = row;
-                  const isExpanded = expandedFeatureId === feature.id;
-                  const badge = summarizeFeatureAttachments(feature);
-
-                  return (
-                    <div key={feature.id} className="mh-class-prog__item">
-                      <button
-                        type="button"
-                        className="mh-class-prog__row"
-                        aria-expanded={isExpanded}
-                        onClick={() => setExpandedFeatureId(isExpanded ? null : feature.id)}
-                      >
-                        <span className="mh-class-prog__lv-badge">Lv {feature.level}</span>
-                        <span className="mh-class-prog__info">
-                          <span className="mh-class-prog__name">{feature.name}</span>
-                          <span className="mh-class-prog__desc">
-                            {feature.description || 'Custom subclass feature'}
-                          </span>
-                        </span>
-                        <span className="mh-class-prog__tag">{badge}</span>
-                        <span className="mh-class-prog__chevron" aria-hidden="true">
-                          {isExpanded ? '▴' : '▾'}
-                        </span>
-                      </button>
-
-                      {isExpanded && (
-                        <div className="mh-class-prog__details">
-                          <p className="mh-class-prog__full-desc">
-                            {feature.description || 'No description added yet.'}
-                          </p>
-                          <div className="mh-class-prog__row-actions">
+              <SmartScrollBody>
+                {chronologicalRows.length === 0 ? (
+                  <div className="mh-hb-traits-empty">
+                    <p>No subclass features added yet.</p>
+                    <p className="mh-hb-traits-empty__hint">
+                      Pick a Base Class on the left or click &ldquo;+ Add Feature&rdquo; to begin.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mh-class-prog__list">
+                    {chronologicalRows.map((row) => {
+                      if (row.kind === 'gap') {
+                        return (
+                          <div
+                            key={`gap-${row.level}`}
+                            className="mh-class-prog__item mh-class-prog__item--milestone"
+                          >
                             <button
                               type="button"
-                              className="mh-hb-inline-edit"
-                              onClick={() => handleEditFeature(feature.id)}
+                              className="mh-class-prog__row"
+                              onClick={() => handleAddFeature(row.level)}
                             >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              className="mh-hb-inline-remove"
-                              onClick={() => onRemoveFeature(feature.id)}
-                            >
-                              Remove
+                              <span className="mh-class-prog__lv-badge">Lv {row.level}</span>
+                              <span className="mh-class-prog__info">
+                                <span className="mh-class-prog__name">
+                                  Open Level {row.level} Subclass Feature
+                                </span>
+                                <span className="mh-class-prog__desc">
+                                  Click to add a Level {row.level} feature for {draft.baseClass}
+                                </span>
+                              </span>
+                              <span className="mh-class-prog__tag">+ Add</span>
                             </button>
                           </div>
+                        );
+                      }
+
+                      const { feature } = row;
+                      const isExpanded = expandedFeatureId === feature.id;
+                      const badge = summarizeFeatureAttachments(feature);
+
+                      return (
+                        <div key={feature.id} className="mh-class-prog__item">
+                          <button
+                            type="button"
+                            className="mh-class-prog__row"
+                            aria-expanded={isExpanded}
+                            onClick={() => setExpandedFeatureId(isExpanded ? null : feature.id)}
+                          >
+                            <span className="mh-class-prog__lv-badge">Lv {feature.level}</span>
+                            <span className="mh-class-prog__info">
+                              <span className="mh-class-prog__name">{feature.name}</span>
+                              <span className="mh-class-prog__desc">
+                                {feature.description || 'Custom subclass feature'}
+                              </span>
+                            </span>
+                            <span className="mh-class-prog__tag">{badge}</span>
+                            <span className="mh-class-prog__chevron" aria-hidden="true">
+                              {isExpanded ? '▴' : '▾'}
+                            </span>
+                          </button>
+
+                          {isExpanded && (
+                            <div className="mh-class-prog__details">
+                              <p className="mh-class-prog__full-desc">
+                                {feature.description || 'No description added yet.'}
+                              </p>
+                              <div className="mh-class-prog__row-actions">
+                                <button
+                                  type="button"
+                                  className="mh-hb-inline-edit"
+                                  onClick={() => handleEditFeature(feature.id)}
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  className="mh-hb-inline-remove"
+                                  onClick={() => onRemoveFeature(feature.id)}
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+                      );
+                    })}
+                  </div>
+                )}
+              </SmartScrollBody>
+            </div>
           </section>
         </div>
       </main>
