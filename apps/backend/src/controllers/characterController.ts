@@ -5,6 +5,7 @@ import {
   patchLiveStateRequestSchema,
   restRequestSchema,
   validatePointBuy,
+  validateStandardArray,
   type AbilityScoresMap,
   type AlignmentCode,
   type CreateCharacterDto,
@@ -35,7 +36,12 @@ function isLegacyBuilderPayload(body: unknown): boolean {
 }
 
 function adaptBuilderPayloadToRequest(dto: CreateCharacterDto): CreateCharacterRequest {
-  if (dto.abilityMode !== 'manual') {
+  if (dto.abilityMode === 'standard') {
+    const sa = validateStandardArray(dto.abilityScores);
+    if (!sa.valid) {
+      throw new HttpError(400, sa.errors.join('; ') || 'Invalid Standard Array allocation');
+    }
+  } else if (dto.abilityMode !== 'manual') {
     const pb = validatePointBuy(dto.abilityScores);
     if (!pb.valid) {
       throw new HttpError(400, pb.errors.join('; ') || 'Invalid Point Buy allocation');
@@ -151,6 +157,10 @@ export class CharacterController {
             ...created.liveState,
             deathSaveSuccesses: created.liveState.deathSaves.successes,
             deathSaveFailures: created.liveState.deathSaves.failures,
+            pp: created.liveState.currency.pp,
+            gp: created.liveState.currency.gp,
+            sp: created.liveState.currency.sp,
+            cp: created.liveState.currency.cp,
           },
         });
         return;

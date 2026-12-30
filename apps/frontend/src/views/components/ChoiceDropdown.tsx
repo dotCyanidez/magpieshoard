@@ -1,5 +1,6 @@
 import type { RulesChoiceOptionDto } from '@magpies-hoard/domain';
 import { useEffect, useRef, useState } from 'react';
+import { SeamlessCollapsible } from './SeamlessCollapsible';
 
 export interface ChoiceDropdownProps {
   id: string;
@@ -8,6 +9,9 @@ export interface ChoiceDropdownProps {
   options: RulesChoiceOptionDto[];
   onChange: (optionId: string) => void;
   highlightMissing?: boolean;
+  required?: boolean;
+  placeholder?: string;
+  showSelectedDetail?: boolean;
 }
 
 /**
@@ -22,12 +26,31 @@ export function ChoiceDropdown({
   options,
   onChange,
   highlightMissing = false,
+  required = false,
+  placeholder,
+  showSelectedDetail = false,
 }: ChoiceDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredOption, setHoveredOption] = useState<RulesChoiceOptionDto | null>(null);
+  const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number } | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const selected = options.find((o) => o.id === value) ?? null;
+
+  useEffect(() => {
+    if (!isOpen || !hoveredOption || !triggerRef.current) {
+      setTooltipPos(null);
+      return;
+    }
+    const rect = triggerRef.current.getBoundingClientRect();
+    const tooltipWidth = 248; // 15.5rem
+    const gap = 12;
+    const fitsRight = rect.right + gap + tooltipWidth <= window.innerWidth - 12;
+    const left = fitsRight ? rect.right + gap : Math.max(12, rect.left - gap - tooltipWidth);
+    const top = Math.min(rect.bottom + 6, Math.max(12, window.innerHeight - 160));
+    setTooltipPos({ top, left });
+  }, [isOpen, hoveredOption]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -62,10 +85,17 @@ export function ChoiceDropdown({
     <div className="mh-choice-group" ref={wrapRef}>
       <label htmlFor={id} className="mh-field__label mh-field__label--gold">
         {label}
+        {required && (
+          <span className="mh-required-star" aria-hidden="true">
+            {' '}
+            *
+          </span>
+        )}
       </label>
 
       <div className="mh-dropdown">
         <button
+          ref={triggerRef}
           id={id}
           type="button"
           role="combobox"
@@ -84,7 +114,7 @@ export function ChoiceDropdown({
           onClick={() => setIsOpen((prev) => !prev)}
         >
           <span className={selected ? 'mh-dropdown__value' : 'mh-dropdown__placeholder'}>
-            {selected ? selected.label : `Select ${label}...`}
+            {selected ? selected.label : (placeholder ?? `Select ${label}...`)}
           </span>
           <span className="mh-dropdown__chevron" aria-hidden="true">
             {isOpen ? '⌃' : '⌄'}
@@ -134,8 +164,12 @@ export function ChoiceDropdown({
               })}
             </ul>
 
-            {hoveredOption && (
-              <div role="tooltip" className="mh-dropdown__tooltip">
+            {hoveredOption && tooltipPos && (
+              <div
+                role="tooltip"
+                className="mh-dropdown__tooltip mh-dropdown__tooltip--fixed"
+                style={{ top: `${tooltipPos.top}px`, left: `${tooltipPos.left}px` }}
+              >
                 <p className="mh-dropdown__tooltip-title">{hoveredOption.label}</p>
                 <p className="mh-dropdown__tooltip-body">{hoveredOption.tooltip}</p>
               </div>
@@ -143,6 +177,21 @@ export function ChoiceDropdown({
           </div>
         )}
       </div>
+
+      {showSelectedDetail && selected && (selected.detailDescription || selected.detailSummary) && (
+        <div className="mh-choice-detail">
+          <SeamlessCollapsible
+            title={selected.label}
+            summary={selected.detailSummary ?? selected.tooltip}
+          >
+            {(selected.detailDescription ?? selected.tooltip).split(/\n{2,}/).map((para, idx) => (
+              <p key={idx} className="mh-feature-list__desc mh-feature-list__desc--spaced">
+                {para}
+              </p>
+            ))}
+          </SeamlessCollapsible>
+        </div>
+      )}
     </div>
   );
 }

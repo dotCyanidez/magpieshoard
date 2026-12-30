@@ -192,4 +192,134 @@ describe('MH-202 — POST /api/characters (Save Builder Draft & Validation)', ()
       expect.arrayContaining([expect.objectContaining({ itemId: 'longsword', quantity: 1 })]),
     );
   });
+
+  it('validates Standard Array permutations on POST and PUT (accepts unique 8/10/12/13/14/15, rejects duplicates or non-array scores)', async () => {
+    const { token } = await registerAndGetAuth();
+
+    // Valid custom Standard Array permutation (INT 15, DEX 14, CON 13, WIS 12, CHA 10, STR 8)
+    const validSaRes = await request(app)
+      .post('/api/characters')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        ...VALID_CHARACTER_PAYLOAD,
+        abilityMode: 'standard',
+        abilityScores: [
+          { ability: 'STR', baseScore: 8, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'DEX', baseScore: 14, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'CON', baseScore: 13, bonus: 1, otherModifier: 0, overrideScore: null },
+          { ability: 'INT', baseScore: 15, bonus: 2, otherModifier: 0, overrideScore: null },
+          { ability: 'WIS', baseScore: 12, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'CHA', baseScore: 10, bonus: 0, otherModifier: 0, overrideScore: null },
+        ],
+      });
+    expect(validSaRes.status).toBe(201);
+    const createdId = validSaRes.body.id as string;
+
+    // Reject duplicate Standard Array values (two 15s)
+    const duplicateSaRes = await request(app)
+      .post('/api/characters')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        ...VALID_CHARACTER_PAYLOAD,
+        abilityMode: 'standard',
+        abilityScores: [
+          { ability: 'STR', baseScore: 15, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'DEX', baseScore: 15, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'CON', baseScore: 13, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'INT', baseScore: 12, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'WIS', baseScore: 10, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'CHA', baseScore: 8, bonus: 0, otherModifier: 0, overrideScore: null },
+        ],
+      });
+    expect(duplicateSaRes.status).toBe(400);
+
+    // Reject non-Standard-Array score (11 is not in [8, 10, 12, 13, 14, 15])
+    const invalidValueSaRes = await request(app)
+      .post('/api/characters')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        ...VALID_CHARACTER_PAYLOAD,
+        abilityMode: 'standard',
+        abilityScores: [
+          { ability: 'STR', baseScore: 15, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'DEX', baseScore: 14, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'CON', baseScore: 13, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'INT', baseScore: 11, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'WIS', baseScore: 10, bonus: 0, otherModifier: 0, overrideScore: null },
+          { ability: 'CHA', baseScore: 8, bonus: 0, otherModifier: 0, overrideScore: null },
+        ],
+      });
+    expect(invalidValueSaRes.status).toBe(400);
+
+    // PUT /api/characters/:id rejects duplicate Standard Array and accepts valid permutation
+    const badPutRes = await request(app)
+      .put(`/api/characters/${createdId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Rowan Halstead',
+        speciesId: 'human',
+        classId: 'paladin',
+        level: 1,
+        backgroundId: 'soldier',
+        abilityMode: 'standard',
+        choices: { speciesChoices: {}, classChoices: {}, backgroundChoices: {}, subclassId: null },
+        abilityScores: {
+          STR: { base: 14, bonus: 0, otherModifier: 0, overrideScore: null },
+          DEX: { base: 14, bonus: 0, otherModifier: 0, overrideScore: null },
+          CON: { base: 13, bonus: 0, otherModifier: 0, overrideScore: null },
+          INT: { base: 12, bonus: 0, otherModifier: 0, overrideScore: null },
+          WIS: { base: 10, bonus: 0, otherModifier: 0, overrideScore: null },
+          CHA: { base: 8, bonus: 0, otherModifier: 0, overrideScore: null },
+        },
+        story: {
+          useAlignment: false,
+          alignment: null,
+          hair: '',
+          skin: '',
+          eyes: '',
+          height: '',
+          age: '',
+          gender: '',
+          backstory: '',
+        },
+        equipment: [],
+        spells: { knownSpellIds: [], preparedSpellIds: [] },
+      });
+    expect(badPutRes.status).toBe(400);
+
+    const goodPutRes = await request(app)
+      .put(`/api/characters/${createdId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Rowan Halstead',
+        speciesId: 'human',
+        classId: 'paladin',
+        level: 1,
+        backgroundId: 'soldier',
+        abilityMode: 'standard',
+        choices: { speciesChoices: {}, classChoices: {}, backgroundChoices: {}, subclassId: null },
+        abilityScores: {
+          STR: { base: 15, bonus: 2, otherModifier: 0, overrideScore: null },
+          DEX: { base: 10, bonus: 0, otherModifier: 0, overrideScore: null },
+          CON: { base: 14, bonus: 1, otherModifier: 0, overrideScore: null },
+          INT: { base: 8, bonus: 0, otherModifier: 0, overrideScore: null },
+          WIS: { base: 12, bonus: 0, otherModifier: 0, overrideScore: null },
+          CHA: { base: 13, bonus: 0, otherModifier: 0, overrideScore: null },
+        },
+        story: {
+          useAlignment: false,
+          alignment: null,
+          hair: '',
+          skin: '',
+          eyes: '',
+          height: '',
+          age: '',
+          gender: '',
+          backstory: '',
+        },
+        equipment: [],
+        spells: { knownSpellIds: [], preparedSpellIds: [] },
+      });
+    expect(goodPutRes.status).toBe(200);
+  });
 });

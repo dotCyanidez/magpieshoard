@@ -282,6 +282,7 @@ export const characterLiveState = pgTable('character_live_state', {
   expendedHitDice: smallint('expended_hit_dice').default(0).notNull(),
   deathSaveSuccesses: smallint('death_save_successes').default(0).notNull(),
   deathSaveFailures: smallint('death_save_failures').default(0).notNull(),
+  pp: integer('pp').default(0).notNull(),
   gp: integer('gp').default(0).notNull(),
   sp: integer('sp').default(0).notNull(),
   cp: integer('cp').default(0).notNull(),

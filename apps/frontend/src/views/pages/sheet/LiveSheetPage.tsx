@@ -142,6 +142,7 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
     (isViewingOtherPlayer ? 'Party Member' : (user?.displayName ?? user?.email)) ??
     'Adventurer';
   const hitDie = classRules?.hitDie ?? 10;
+  const controlsDisabled = state.isSaving || isViewingOtherPlayer;
 
   return (
     <main className="mh-sheet-shell">
@@ -240,7 +241,7 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
             hitDie={hitDie}
             level={character.level}
             deathSaves={liveState.deathSaves}
-            disabled={state.isSaving}
+            disabled={controlsDisabled}
             onSetCurrentHp={(hp) => void vm.setCurrentHp(hp)}
             onAdjustHp={(delta) => void vm.adjustHp(delta)}
             onApplyDamage={(amount) => void vm.applyDamage(amount)}
@@ -334,7 +335,7 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
               derived={derived}
               species={species}
               background={background}
-              disabled={state.isSaving}
+              disabled={controlsDisabled}
               readOnly={isViewingOtherPlayer}
               onSetSavingThrowProficiency={(ability, level) =>
                 void vm.setSavingThrowProficiency(ability, level)
@@ -349,11 +350,11 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
               itemsCatalog={itemsCatalog}
               currency={liveState.currency}
               totalWeightLb={derived.totalWeightLb}
-              disabled={state.isSaving}
+              disabled={controlsDisabled}
               onToggleEquipped={(itemId) => void vm.toggleItemEquipped(itemId)}
               onAdjustQuantity={(itemId, delta) => void vm.adjustItemQuantity(itemId, delta)}
               onAddItem={(item) => void vm.addItemToBackpack(item)}
-              onUpdateCurrency={(currency) => void vm.updateCurrency(currency)}
+              onUpdateCurrency={(currency) => vm.updateCurrency(currency)}
             />
           )}
 
@@ -366,7 +367,7 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
               spellsCatalog={spellsCatalog}
               expendedSpellSlots={liveState.expendedSpellSlots}
               spellLevelFilter={state.spellLevelFilter}
-              disabled={state.isSaving}
+              disabled={controlsDisabled}
               onSetFilter={(filter) => vm.setSpellLevelFilter(filter)}
               onToggleSpellSlot={(lv, idx) => void vm.toggleSpellSlot(lv, idx)}
               onCastSpell={(spellLv, slotLv) => void vm.castSpell(spellLv, slotLv)}
@@ -383,7 +384,7 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
               bonusActionFeatures={bonusActionFeatures}
               background={background}
               expendedFeatures={liveState.expendedFeatures}
-              disabled={state.isSaving}
+              disabled={controlsDisabled}
               onToggleFeatureUse={(featureId, idx) => void vm.toggleFeatureUse(featureId, idx)}
             />
           )}
@@ -398,7 +399,7 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
               derived={derived}
               knownLanguages={knownLanguages}
               expendedFeatures={liveState.expendedFeatures}
-              disabled={state.isSaving}
+              disabled={controlsDisabled}
               onToggleFeatureUse={(featureId, idx) => void vm.toggleFeatureUse(featureId, idx)}
             />
           )}
@@ -411,7 +412,7 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
             <ExtraCreaturesTab
               creatures={character.creatures}
               creatureFavorites={liveState.creatureFavorites}
-              disabled={state.isSaving}
+              disabled={controlsDisabled}
               onToggleFavorite={(monsterId) => void vm.toggleCreatureFavorite(monsterId)}
             />
           )}

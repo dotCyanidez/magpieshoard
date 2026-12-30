@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { CharacterDetailDto } from '@magpies-hoard/domain';
+import { MAX_CURRENCY_AMOUNT, type CharacterDetailDto } from '@magpies-hoard/domain';
 import type { ICharacterModel } from '../../src/models/characterModel.js';
 import { CharacterSheetViewModel } from '../../src/viewmodels/characterSheetViewModel.js';
 
@@ -67,7 +67,7 @@ function makeRowanDetail(overrides: Partial<CharacterDetailDto> = {}): Character
       expendedSpellSlots: {},
       expendedFeatures: {},
       savingThrowProficiencyOverrides: {},
-      currency: { gp: 23, sp: 0, cp: 0 },
+      currency: { pp: 0, gp: 23, sp: 0, cp: 0 },
       creatureFavorites: {},
     },
     derived: {
@@ -468,7 +468,8 @@ describe('CharacterSheetViewModel — Core Tab 1, HP, Death Saves, Saves & Level
 
     // Non-finite inputs must be ignored without calling patchLiveState
     await vm.setLevel(Number.NaN);
-    await vm.updateCurrency({ gp: Number.NaN, sp: 0, cp: 0 });
+    await vm.updateCurrency({ pp: Number.NaN, gp: 0, sp: 0, cp: 0 });
+    await vm.updateCurrency({ pp: 0, gp: Number.NaN, sp: 0, cp: 0 });
     await vm.adjustItemQuantity('longsword', Number.NaN);
     expect(model.patchLiveState).not.toHaveBeenCalled();
 
@@ -537,5 +538,36 @@ describe('CharacterSheetViewModel — Core Tab 1, HP, Death Saves, Saves & Level
     await vm.loadCharacter(rowan.id);
     expect(vm.species?.id).toBe('human');
     expect(vm.classRules).toBeNull();
+  });
+
+  it('updateCurrency clamps pp/gp/sp/cp to [0, MAX_CURRENCY_AMOUNT], floors decimals, and returns save status', async () => {
+    const rowan = makeRowanDetail();
+    const model = createMockCharacterModel(rowan);
+    const vm = new CharacterSheetViewModel(model);
+    await vm.loadCharacter(rowan.id);
+
+    const saved = await vm.updateCurrency({
+      pp: MAX_CURRENCY_AMOUNT + 500,
+      gp: 12.9,
+      sp: -4,
+      cp: 3.1,
+    });
+    expect(saved).toBe(true);
+
+    expect(model.patchLiveState).toHaveBeenCalledWith(rowan.id, {
+      liveState: {
+        currency: {
+          pp: MAX_CURRENCY_AMOUNT,
+          gp: 12,
+          sp: 0,
+          cp: 3,
+        },
+      },
+    });
+
+    vi.mocked(model.patchLiveState).mockRejectedValueOnce(new Error('Network down'));
+    const failed = await vm.updateCurrency({ pp: 99, gp: 12, sp: 0, cp: 3 });
+    expect(failed).toBe(false);
+    expect(vm.error).toBe('Network down');
   });
 });

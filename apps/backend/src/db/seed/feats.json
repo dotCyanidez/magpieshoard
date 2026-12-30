@@ -5,16 +5,34 @@
     "category": "origin",
     "repeatable": false,
     "summary": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally.",
-    "description": "Always on the lookout for danger, you add your Proficiency Bonus to Initiative rolls and can swap your Initiative order with one willing ally immediately after rolling.",
+    "description": "You gain the following:\n\nInitiative Proficiency: You can add your proficiency bonus to your initiative.\n\nInitiative Swap: You can swap your initiative with one willing ally immediately after you roll initiative. You cannot swap if you or your ally is incapacitated.",
     "source": "srd-2024"
   },
   {
-    "id": "magic-initiate",
-    "name": "Magic Initiate",
+    "id": "magic-initiate-cleric",
+    "name": "Magic Initiate - Cleric",
     "category": "origin",
     "repeatable": true,
-    "summary": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
-    "description": "You learn two cantrips and one Level 1 spell from a chosen spell list, and can cast the Level 1 spell once without a spell slot per Long Rest.",
+    "summary": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+    "description": "You gain the following:\n\nTwo Cantrips: You can choose two cantrips from the Cleric spell list. Choose which modifier you want to use for your spellcasting (Intelligence, Wisdom, or Charisma).\n\nLevel 1 Spell: Choose a level 1 spell from the Cleric spell list. You always have that spell prepared, and can cast it once per long rest without using a spell slot. You regain the one use after a long rest, and you can cast the spell using any spell slots you have.\n\nSpell Change: Whenever you gain a new level, you can replace the spells you have chosen with different spells from the same list.\n\nRepeatable: You can take this feat more than once, but you must choose a different spell list each time.",
+    "source": "srd-2024"
+  },
+  {
+    "id": "magic-initiate-druid",
+    "name": "Magic Initiate - Druid",
+    "category": "origin",
+    "repeatable": true,
+    "summary": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+    "description": "You gain the following:\n\nTwo Cantrips: You can choose two cantrips from the Druid spell list. Choose which modifier you want to use for your spellcasting (Intelligence, Wisdom, or Charisma).\n\nLevel 1 Spell: Choose a level 1 spell from the Druid spell list. You always have that spell prepared, and can cast it once per long rest without using a spell slot. You regain the one use after a long rest, and you can cast the spell using any spell slots you have.\n\nSpell Change: Whenever you gain a new level, you can replace the spells you have chosen with different spells from the same list.\n\nRepeatable: You can take this feat more than once, but you must choose a different spell list each time.",
+    "source": "srd-2024"
+  },
+  {
+    "id": "magic-initiate-wizard",
+    "name": "Magic Initiate - Wizard",
+    "category": "origin",
+    "repeatable": true,
+    "summary": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
+    "description": "You gain the following:\n\nTwo Cantrips: You can choose two cantrips from the Wizard spell list. Choose which modifier you want to use for your spellcasting (Intelligence, Wisdom, or Charisma).\n\nLevel 1 Spell: Choose a level 1 spell from the Wizard spell list. You always have that spell prepared, and can cast it once per long rest without using a spell slot. You regain the one use after a long rest, and you can cast the spell using any spell slots you have.\n\nSpell Change: Whenever you gain a new level, you can replace the spells you have chosen with different spells from the same list.\n\nRepeatable: You can take this feat more than once, but you must choose a different spell list each time.",
     "source": "srd-2024"
   },
   {
@@ -22,8 +40,8 @@
     "name": "Savage Attacker",
     "category": "origin",
     "repeatable": false,
-    "summary": "Roll weapon damage dice twice once per turn and use either total.",
-    "description": "You have trained to deal particularly damaging strikes. Once per turn when you hit a target with a weapon, roll the weapon's physical damage dice twice and use either roll.",
+    "summary": "Once per turn when you hit with a weapon, reroll the weapon's damage and choose either roll.",
+    "description": "You gain the following:\n\nOnce per turn when you hit a target with a weapon, you can reroll the weapon's damage and choose either of the rolls.",
     "source": "srd-2024"
   },
   {
@@ -32,7 +50,7 @@
     "category": "origin",
     "repeatable": true,
     "summary": "Gain proficiency in any combination of three skills or tools.",
-    "description": "You gain proficiency in any combination of three skills or tools of your choice.",
+    "description": "You gain the following:\n\nYou gain proficiency in 3 skills or tools of your choice.\n\nRepeatable: You can take this feat more than once.",
     "source": "srd-2024"
   },
   {
@@ -59,7 +77,7 @@
     "category": "general",
     "repeatable": false,
     "summary": "Punch and grab with Unarmed Strikes, gain Advantage against grappled foes, and move faster.",
-    "description": "Prerequisite: Level 4+, Strength or Dexterity 13+. Increase Strength or Dexterity by 1, deal damage and grapple in the same Unarmed Strike, and gain Advantage on attack rolls against creatures you are grappling.",
+    "description": "Prerequisite: Character level 4+, Strength or Dexterity 13+.\n\nAbility Score Increase: Increase your Dexterity or Strength score by 1, to a maximum of 20.\n\nPunch and Grab: When you hit a creature with an unarmed strike as an action, you can both deal the damage and use grapple. You can only use this once per turn.\n\nAttack Advantage: You have advantage on attack rolls against creatures grappled by you.\n\nFast Wrestler: You don't have to spend extra movement to move a creature grappled by you, if the creature is your size or smaller.",
     "source": "srd-2024"
   },
   {
@@ -113,7 +131,7 @@
     "category": "epic_boon",
     "repeatable": false,
     "summary": "Turn a missed attack roll into a hit once per turn.",
-    "description": "Prerequisite: Level 19+. Increase one ability score by 1 (up to 30). When you miss with an attack roll, you can hit instead; usable once per turn.",
+    "description": "Prerequisite: Character level 19.\n\nAbility Score Increase: Increase one ability score of your choice by 1, to a maximum of 30.\n\nPeerless Aim: You can use this to change a missed attack roll to a hit instead. Once used, you can't use it again until the start of your next turn.",
     "source": "srd-2024"
   },
   {
@@ -122,7 +140,7 @@
     "category": "epic_boon",
     "repeatable": false,
     "summary": "Teleport up to 30 feet immediately after taking the Attack or Magic action.",
-    "description": "Prerequisite: Level 19+. Increase one ability score by 1 (up to 30). Immediately after taking the Attack or Magic action, you can teleport up to 30 feet to an unoccupied space you can see.",
+    "description": "Prerequisite: Character level 19.\n\nAbility Score Increase: Increase one ability score of your choice by 1, to a maximum of 30.\n\nBlink Steps: Immediately after you use an attack or magic action, you can teleport up to 30 feet to an unoccupied space that you can see.",
     "source": "srd-2024"
   },
   {
@@ -131,7 +149,7 @@
     "category": "epic_boon",
     "repeatable": false,
     "summary": "Add or subtract 2d4 from a d20 Test within 60 feet.",
-    "description": "Prerequisite: Level 19+. Increase one ability score by 1 (up to 30). When you or another creature within 60 feet succeeds on or fails a d20 Test, add or subtract 2d4 to the roll once per Initiative or Short Rest.",
+    "description": "Prerequisite: Character level 19.\n\nAbility Score Increase: Increase one ability score of your choice by 1, to a maximum of 30.\n\nImprove Fate: When you or a creature within 60 feet of you succeeds or fails a D20 test, you can roll 2d4 and add the total as a bonus or penalty to the roll. You can't use this ability again until you either roll for initiative, finish a short rest, or finish a long rest.",
     "source": "srd-2024"
   },
   {
@@ -140,7 +158,7 @@
     "category": "epic_boon",
     "repeatable": false,
     "summary": "Overcome physical damage resistances and add extra damage on a natural 20.",
-    "description": "Prerequisite: Level 19+. Increase Strength or Dexterity by 1 (up to 30). Your Bludgeoning, Piercing, and Slashing damage ignores Resistance, and rolling a 20 on an attack adds extra damage equal to that ability score.",
+    "description": "Prerequisite: Character level 19.\n\nAbility Score Increase: Increase your Strength or Dexterity score by 1, to a maximum of 30.\n\nOvercome Defenses: The Bludgeoning, Piercing, and Slashing damage you deal always ignores Resistance.\n\nOverwhelming Strike: When you roll a 20 on the d20 for an attack roll, you can deal extra damage to the target equal to the ability score increased by this feat. The extra damage's type is the same as the attack's type.",
     "source": "srd-2024"
   },
   {
@@ -149,7 +167,25 @@
     "category": "epic_boon",
     "repeatable": false,
     "summary": "Chance to preserve a Level 1–4 spell slot when casting.",
-    "description": "Prerequisite: Level 19+, Spellcasting feature. Increase Intelligence, Wisdom, or Charisma by 1 (up to 30). Whenever you cast a spell with a Level 1–4 slot, roll a physical d4; if the result equals the slot's level, the slot is not expended.",
+    "description": "Prerequisite: Character level 19.\n\nAbility Score Increase: Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 30.\n\nFree Casting: Whenever you cast a spell with a level 1–4 spell slot, roll 1d4. If the number you roll is the same as the slot's level, the slot isn't expended.",
+    "source": "srd-2024"
+  },
+  {
+    "id": "boon-of-truesight",
+    "name": "Boon of Truesight",
+    "category": "epic_boon",
+    "repeatable": false,
+    "summary": "Gain Truesight with a range of 60 feet.",
+    "description": "Prerequisite: Character level 19.\n\nAbility Score Increase: Increase one ability score of your choice by 1, to a maximum of 30.\n\nTruesight: You have Truesight with a range of 60 feet.",
+    "source": "srd-2024"
+  },
+  {
+    "id": "boon-of-the-night-spirit",
+    "name": "Boon of the Night Spirit",
+    "category": "epic_boon",
+    "repeatable": false,
+    "summary": "Become Invisible and gain damage Resistance while in Dim Light or Darkness.",
+    "description": "Prerequisite: Character level 19.\n\nAbility Score Increase: Increase one ability score of your choice by 1, to a maximum of 30.\n\nMerge with Shadows: While within Dim Light or Darkness, you can give yourself the Invisible condition as a Bonus Action. The condition ends on you immediately after you take an action, a Bonus Action, or a Reaction.\n\nShadowy Form: While within Dim Light or Darkness, you have Resistance to all damage except Psychic and Radiant.",
     "source": "srd-2024"
   }
 ]

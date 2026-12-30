@@ -1,7 +1,11 @@
 import type {
   AbilityKey,
   ClassDto,
+  FeatCategory,
+  FeatDto,
   HomebrewEntryDto,
+  RulesChoiceGroupDto,
+  RulesChoiceOptionDto,
   RulesFeatureDto,
   SpeciesDto,
   SpellcastingProgression,
@@ -107,6 +111,84 @@ function parseStringArray(raw: unknown): string[] {
   return raw.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
 }
 
+export const SRD_STANDARD_LANGUAGES: readonly RulesChoiceOptionDto[] = [
+  {
+    id: 'common-sign-language',
+    label: 'Common Sign Language',
+    tooltip: 'A widely understood visual language used across settlements and trade routes.',
+  },
+  {
+    id: 'draconic',
+    label: 'Draconic',
+    tooltip: 'The ancient tongue of dragons, dragonborn, and arcane scholarship.',
+  },
+  {
+    id: 'dwarvish',
+    label: 'Dwarvish',
+    tooltip: 'Spoken by dwarves, known for its crisp consonants and runic script.',
+  },
+  {
+    id: 'elvish',
+    label: 'Elvish',
+    tooltip: 'A fluid, melodic language shared by elves and steeped in poetry and magic.',
+  },
+  {
+    id: 'giant',
+    label: 'Giant',
+    tooltip: 'The booming language of giants, goliaths, and mountain folk.',
+  },
+  {
+    id: 'gnomish',
+    label: 'Gnomish',
+    tooltip: 'A lively language prized by gnomes for technical manuals and folklore.',
+  },
+  {
+    id: 'goblin',
+    label: 'Goblin',
+    tooltip: 'Spoken by goblins, hobgoblins, and bugbears across wild frontiers.',
+  },
+  {
+    id: 'halfling',
+    label: 'Halfling',
+    tooltip: 'A warm, conversational tongue spoken among halfling communities.',
+  },
+  {
+    id: 'orc',
+    label: 'Orc',
+    tooltip: 'A direct, forceful language spoken by orcs and borderland clans.',
+  },
+];
+
+export function createLanguageChoices(
+  extraLanguages: readonly RulesChoiceOptionDto[] = [],
+): RulesChoiceGroupDto[] {
+  const seen = new Set<string>();
+  const options: RulesChoiceOptionDto[] = [];
+  for (const lang of [...SRD_STANDARD_LANGUAGES, ...extraLanguages]) {
+    const key = lang.id.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      options.push(lang);
+    }
+  }
+  return [
+    {
+      id: 'species-language-1',
+      label: 'Language 1',
+      count: 1,
+      required: true,
+      options,
+    },
+    {
+      id: 'species-language-2',
+      label: 'Language 2',
+      count: 1,
+      required: true,
+      options,
+    },
+  ];
+}
+
 /**
  * Pure adapter converting a user-owned Homebrew Forge Species entry
  * into the canonical `SpeciesDto` consumed by Character Builder,
@@ -125,6 +207,8 @@ export function mapHomebrewSpeciesToSpeciesDto(entry: HomebrewEntryDto): Species
 
   const rawTraits = Array.isArray(payload.traits) ? payload.traits : [];
   const features: RulesFeatureDto[] = [];
+  const choices: RulesChoiceGroupDto[] = [];
+
   for (let i = 0; i < rawTraits.length; i += 1) {
     const trait = rawTraits[i] as Record<string, unknown> | null;
     if (!trait || typeof trait !== 'object') continue;
@@ -144,7 +228,54 @@ export function mapHomebrewSpeciesToSpeciesDto(entry: HomebrewEntryDto): Species
       summary: summarizeText(desc, name),
       description: desc,
     });
+
+    // If a homebrew trait defines attached options (e.g. subspecies/lineage choices), expose them in Builder
+    const attachments = trait.attachments as Record<string, unknown> | undefined;
+    const rawOptions = Array.isArray(attachments?.options) ? attachments.options : [];
+    const mappedOptions: RulesChoiceOptionDto[] = [];
+    for (let j = 0; j < rawOptions.length; j += 1) {
+      const opt = rawOptions[j] as Record<string, unknown> | null;
+      if (!opt || typeof opt !== 'object') continue;
+      const optLabel = typeof opt.label === 'string' ? opt.label.trim() : '';
+      if (!optLabel) continue;
+      const optDetail =
+        typeof opt.detail === 'string' && opt.detail.trim() ? opt.detail.trim() : optLabel;
+      const optId =
+        typeof opt.id === 'string' && opt.id.trim() ? opt.id.trim() : `${id}-opt-${j + 1}`;
+      mappedOptions.push({
+        id: optId,
+        label: optLabel,
+        tooltip: summarizeText(optDetail, optLabel),
+        detailSummary: summarizeText(optDetail, optLabel),
+        detailDescription: optDetail,
+      });
+    }
+    if (mappedOptions.length > 0) {
+      choices.push({
+        id: `${id}-choice`,
+        label: name,
+        count: 1,
+        required: true,
+        options: mappedOptions,
+      });
+    }
   }
+
+  // Ensure every homebrew species also has the standard 2024 Language feature & 2 extra language choices
+  if (
+    !features.some(
+      (f) => f.name.toLowerCase() === 'language' || f.name.toLowerCase() === 'languages',
+    )
+  ) {
+    features.push({
+      id: `${entry.id}-language`,
+      name: 'Language',
+      summary: 'Common + 2 extra languages of your choice.',
+      description:
+        'All characters know Common by default and can choose 2 extra languages from the standard language list (including homebrew languages).',
+    });
+  }
+  choices.push(...createLanguageChoices());
 
   return {
     id: entry.id,
@@ -154,8 +285,34 @@ export function mapHomebrewSpeciesToSpeciesDto(entry: HomebrewEntryDto): Species
     size,
     lore,
     artworkKey: null,
+    languages: ['Common'],
     features,
-    choices: [],
+    choices,
+  };
+}
+
+/**
+ * Pure adapter converting a user-owned Homebrew Forge Feat entry
+ * into the canonical `FeatDto` consumed by Character Builder (e.g. Human Versatile).
+ */
+export function mapHomebrewFeatToFeatDto(entry: HomebrewEntryDto): FeatDto {
+  const payload = entry.payload ?? {};
+  const rawCategory =
+    typeof payload.category === 'string' ? payload.category.toLowerCase() : 'origin';
+  const category: FeatCategory =
+    rawCategory === 'general' || rawCategory === 'fighting_style' || rawCategory === 'epic_boon'
+      ? rawCategory
+      : 'origin';
+  const description = entry.description.trim() || entry.shortDescription?.trim() || entry.name;
+  const summary = entry.shortDescription?.trim() || summarizeText(description, entry.name);
+  return {
+    id: entry.id,
+    name: entry.name,
+    category,
+    repeatable: Boolean(payload.repeatable),
+    summary,
+    description,
+    source: 'homebrew',
   };
 }
 

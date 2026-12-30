@@ -78,6 +78,7 @@ export interface CharacterLiveState {
   expendedHitDice: number;
   deathSaveSuccesses: number; // 0..3
   deathSaveFailures: number; // 0..3
+  pp: number;
   gp: number;
   sp: number;
   cp: number;
@@ -116,12 +117,16 @@ export interface RulesChoiceOptionDto {
   id: string;
   label: string;
   tooltip: string;
+  detailSummary?: string;
+  detailDescription?: string;
 }
 
 export interface RulesChoiceGroupDto {
   id: string;
   label: string;
   count: number;
+  required?: boolean;
+  placeholder?: string;
   options: RulesChoiceOptionDto[];
 }
 
@@ -347,6 +352,7 @@ export interface EquipmentEntry {
 }
 
 export interface CurrencyDto {
+  pp: number;
   gp: number;
   sp: number;
   cp: number;

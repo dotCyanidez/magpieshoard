@@ -4,15 +4,21 @@ import {
   calculatePointBuySpent,
   canDecrementBaseScore,
   canIncrementBaseScore,
+  canSetPointBuyScore,
   createDefaultAbilityScores,
   deriveAllAbilityScores,
   deriveCharacterSummary,
+  getAvailableStandardArrayValues,
+  getRemainingStandardArrayValues,
   mapHomebrewClassToClassDto,
+  mapHomebrewFeatToFeatDto,
   mapHomebrewSpeciesToSpeciesDto,
   parseBackgroundAbilityBonuses,
   POINT_BUY_MIN_SCORE,
   SpellcastingCalculator,
+  STANDARD_ARRAY_VALUES,
   validatePointBuy,
+  validateStandardArray,
   type AbilityGenerationMode,
   type AbilityKey,
   type AbilityScoreInput,
@@ -27,10 +33,12 @@ import {
   type DerivedAbilityScore,
   type DerivedCharacterSummary,
   type EquipmentEntry,
+  type FeatDto,
   type HpCalculationMode,
   type HpRollsMap,
   type InventoryEntry,
   type ItemDto,
+  type RulesChoiceOptionDto,
   type SpeciesDto,
   type SpellDto,
   type StoryDto,
@@ -139,6 +147,10 @@ export interface BuilderSnapshot {
   selectedSpecies: SpeciesDto | null;
   speciesChoices: Record<string, string>;
   canContinueFromSpecies: boolean;
+  versatileFeatOptions: RulesChoiceOptionDto[];
+  versatileSpellsByClass: Record<string, SpellDto[]>;
+  homebrewLanguageOptions: RulesChoiceOptionDto[];
+  homebrewSubspeciesByParent: Record<string, RulesChoiceOptionDto[]>;
   classList: ClassDto[];
   visibleClassList: ClassDto[];
   includeHomebrewClasses: boolean;
@@ -168,6 +180,8 @@ export interface BuilderSnapshot {
   derivedAbilities: Record<AbilityKey, DerivedAbilityScore>;
   pointsSpent: number;
   pointsRemaining: number;
+  standardArrayAssignedCount: number;
+  standardArrayRemainingValues: number[];
   canContinueFromAbilities: boolean;
   itemList: ItemDto[];
   classEquipmentOption: EquipmentOption;
@@ -229,6 +243,11 @@ export class BuilderViewModel {
   public editingCharacterId: string | null = null;
   public speciesList: SpeciesDto[] = [];
   public homebrewSpeciesList: SpeciesDto[] = [];
+  public featList: FeatDto[] = [];
+  public homebrewFeatList: FeatDto[] = [];
+  public homebrewLanguageOptions: RulesChoiceOptionDto[] = [];
+  public homebrewSubspeciesByParent: Record<string, RulesChoiceOptionDto[]> = {};
+  public versatileSpellsByClass: Record<string, SpellDto[]> = {};
   public includeHomebrewSpecies = false;
   public selectedSpeciesId: string | null = null;
   public speciesChoices: Record<string, string> = {};
@@ -301,9 +320,65 @@ export class BuilderViewModel {
     );
   }
 
+  public get versatileFeatOptions(): RulesChoiceOptionDto[] {
+    const combined = [...this.featList, ...this.homebrewFeatList];
+    const filtered = combined.filter(
+      (feat) =>
+        feat.id !== 'ability-score-improvement' &&
+        feat.name.trim().toLowerCase() !== 'ability score improvement',
+    );
+    const seen = new Set<string>();
+    const options: RulesChoiceOptionDto[] = [];
+    for (const feat of filtered) {
+      if (seen.has(feat.id)) continue;
+      seen.add(feat.id);
+      options.push({
+        id: feat.id,
+        label: feat.source === 'homebrew' ? `${feat.name} (Homebrew)` : feat.name,
+        tooltip: feat.summary,
+        detailSummary: feat.summary,
+        detailDescription: feat.description,
+      });
+    }
+    return options;
+  }
+
   public get canContinueFromSpecies(): boolean {
     const species = this.selectedSpecies;
-    return Boolean(species && species.choices.every((g) => Boolean(this.speciesChoices[g.id])));
+    if (!species) return false;
+    const requiredGroupsOk = species.choices
+      .filter((g) => g.required !== false)
+      .every((g) => Boolean(this.speciesChoices[g.id]));
+    if (!requiredGroupsOk) return false;
+
+    const versatileFeat = this.speciesChoices['human-origin-feat'];
+    if (versatileFeat === 'skilled') {
+      if (
+        !this.speciesChoices['human-skilled-1'] ||
+        !this.speciesChoices['human-skilled-2'] ||
+        !this.speciesChoices['human-skilled-3']
+      ) {
+        return false;
+      }
+    } else if (versatileFeat === 'grappler') {
+      if (!this.speciesChoices['human-grappler-asi']) {
+        return false;
+      }
+    } else if (
+      versatileFeat === 'magic-initiate-cleric' ||
+      versatileFeat === 'magic-initiate-druid' ||
+      versatileFeat === 'magic-initiate-wizard'
+    ) {
+      if (
+        !this.speciesChoices['human-mi-stat'] ||
+        !this.speciesChoices['human-mi-cantrip-1'] ||
+        !this.speciesChoices['human-mi-cantrip-2'] ||
+        !this.speciesChoices['human-mi-spell-1']
+      ) {
+        return false;
+      }
+    }
+    return true;
   }
 
   public get selectedClass(): ClassDto | null {
@@ -375,7 +450,7 @@ export class BuilderViewModel {
   }
 
   public get pointsSpent(): number {
-    if (this.abilityMode === 'manual') return 0;
+    if (this.abilityMode !== 'point-buy') return 0;
     try {
       return calculatePointBuySpent(ABILITY_KEYS.map((key) => this.abilityScores[key]));
     } catch {
@@ -384,12 +459,20 @@ export class BuilderViewModel {
   }
 
   public get pointsRemaining(): number {
-    if (this.abilityMode === 'manual') return 0;
+    if (this.abilityMode !== 'point-buy') return 0;
     try {
       return calculatePointBuyRemaining(ABILITY_KEYS.map((key) => this.abilityScores[key]));
     } catch {
       return 0;
     }
+  }
+
+  public get standardArrayRemainingValues(): number[] {
+    return getRemainingStandardArrayValues(this.abilityScores);
+  }
+
+  public get standardArrayAssignedCount(): number {
+    return validateStandardArray(this.abilityScores).assignedCount;
   }
 
   public get canContinueFromAbilities(): boolean {
@@ -398,6 +481,9 @@ export class BuilderViewModel {
         const score = this.abilityScores[key].baseScore;
         return Number.isInteger(score) && score >= MANUAL_MIN_SCORE && score <= MANUAL_MAX_SCORE;
       });
+    }
+    if (this.abilityMode === 'standard') {
+      return validateStandardArray(this.abilityScores).valid;
     }
     return validatePointBuy(ABILITY_KEYS.map((key) => this.abilityScores[key])).valid;
   }
@@ -509,6 +595,10 @@ export class BuilderViewModel {
       selectedSpecies: this.selectedSpecies,
       speciesChoices: { ...this.speciesChoices },
       canContinueFromSpecies: this.canContinueFromSpecies,
+      versatileFeatOptions: this.versatileFeatOptions,
+      versatileSpellsByClass: { ...this.versatileSpellsByClass },
+      homebrewLanguageOptions: [...this.homebrewLanguageOptions],
+      homebrewSubspeciesByParent: { ...this.homebrewSubspeciesByParent },
       classList: this.classList,
       visibleClassList: this.visibleClassList,
       includeHomebrewClasses: this.includeHomebrewClasses,
@@ -538,6 +628,8 @@ export class BuilderViewModel {
       derivedAbilities: this.derivedAbilities,
       pointsSpent: this.pointsSpent,
       pointsRemaining: this.pointsRemaining,
+      standardArrayAssignedCount: this.standardArrayAssignedCount,
+      standardArrayRemainingValues: this.standardArrayRemainingValues,
       canContinueFromAbilities: this.canContinueFromAbilities,
       itemList: this.itemList,
       classEquipmentOption: this.classEquipmentOption,
@@ -555,10 +647,92 @@ export class BuilderViewModel {
 
   public async loadSpecies(): Promise<void> {
     await this.runLoad(async () => {
-      this.speciesList = await this.rulesModel.getSpecies();
+      const [species, feats] = await Promise.all([
+        this.rulesModel.getSpecies(),
+        this.rulesModel.getFeats ? this.rulesModel.getFeats().catch(() => []) : Promise.resolve([]),
+      ]);
+      this.speciesList = species;
+      if (feats.length > 0) {
+        this.featList = feats;
+      }
     }, 'Failed to load species');
     if (this.includeHomebrewSpecies) {
       await this.loadHomebrewSpecies();
+    }
+    void this.loadHomebrewFeatsAndExtrasSilently();
+  }
+
+  public async loadVersatileSpells(classId: 'cleric' | 'druid' | 'wizard'): Promise<void> {
+    if (this.versatileSpellsByClass[classId]?.length) return;
+    try {
+      const spells = await this.rulesModel.getSpells(classId);
+      this.versatileSpellsByClass = {
+        ...this.versatileSpellsByClass,
+        [classId]: spells.filter((s) => s.level === 0 || s.level === 1),
+      };
+      this.notify();
+    } catch {
+      // Non-blocking: UI falls back gracefully if offline
+    }
+  }
+
+  private async loadHomebrewFeatsAndExtrasSilently(): Promise<void> {
+    if (!this.homebrewModel) return;
+    try {
+      const [featEntries, speciesEntries] = await Promise.all([
+        this.homebrewModel.list('feat'),
+        this.homebrewModel.list('species'),
+      ]);
+      this.homebrewFeatList = featEntries
+        .filter((entry) => entry.type === 'feat')
+        .map(mapHomebrewFeatToFeatDto);
+
+      const subMap: Record<string, RulesChoiceOptionDto[]> = {};
+      const extraLangs: RulesChoiceOptionDto[] = [];
+      const seenLangs = new Set<string>();
+
+      for (const entry of speciesEntries) {
+        if (entry.type !== 'species') continue;
+        const payload = (entry.payload ?? {}) as Record<string, unknown>;
+        const parentIdRaw =
+          typeof payload.parentSpeciesId === 'string'
+            ? payload.parentSpeciesId
+            : typeof payload.subspeciesOf === 'string'
+              ? payload.subspeciesOf
+              : '';
+        const parentId = parentIdRaw.trim().toLowerCase();
+        if (parentId) {
+          const desc = entry.description.trim() || entry.shortDescription?.trim() || entry.name;
+          const summary = entry.shortDescription?.trim() || desc.slice(0, 140);
+          if (!subMap[parentId]) subMap[parentId] = [];
+          subMap[parentId].push({
+            id: entry.id,
+            label: `${entry.name} (Homebrew)`,
+            tooltip: summary,
+            detailSummary: summary,
+            detailDescription: desc,
+          });
+        }
+        const rawLangs = Array.isArray(payload.languages) ? payload.languages : [];
+        for (const lang of rawLangs) {
+          if (typeof lang !== 'string') continue;
+          const clean = lang.trim();
+          const slug = clean.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          if (!clean || !slug || seenLangs.has(slug) || slug === 'common') continue;
+          seenLangs.add(slug);
+          extraLangs.push({
+            id: slug,
+            label: `${clean} (Homebrew)`,
+            tooltip: `Custom homebrew language (${clean}).`,
+          });
+        }
+      }
+
+      this.homebrewSubspeciesByParent = subMap;
+      this.homebrewLanguageOptions = extraLangs;
+      this.notify();
+    } catch {
+      // Unauthenticated users simply see SRD feats/languages
     }
   }
 
@@ -608,7 +782,14 @@ export class BuilderViewModel {
 
       this.editingCharacterId = detail.id;
       this.editingSubclassId = detail.choices.subclassId ?? null;
-      this.editingCurrency = detail.liveState?.currency ? { ...detail.liveState.currency } : null;
+      this.editingCurrency = detail.liveState?.currency
+        ? {
+            pp: detail.liveState.currency.pp ?? 0,
+            gp: detail.liveState.currency.gp ?? 0,
+            sp: detail.liveState.currency.sp ?? 0,
+            cp: detail.liveState.currency.cp ?? 0,
+          }
+        : null;
       this.hasChangedEquipmentInEdit = false;
       this.selectedSpeciesId = detail.speciesId;
       this.speciesChoices = flattenChoices(detail.choices.speciesChoices);
@@ -753,6 +934,9 @@ export class BuilderViewModel {
     this.includeHomebrewClasses = false;
     this.homebrewSpeciesList = [];
     this.homebrewClassList = [];
+    this.homebrewFeatList = [];
+    this.homebrewLanguageOptions = [];
+    this.homebrewSubspeciesByParent = {};
     this.homebrewError = null;
     this.notify();
   }
@@ -933,7 +1117,47 @@ export class BuilderViewModel {
   }
 
   public setSpeciesChoice(groupId: string, optionId: string): void {
-    this.speciesChoices = { ...this.speciesChoices, [groupId]: optionId };
+    const next: Record<string, string> = { ...this.speciesChoices, [groupId]: optionId };
+
+    // When changing Human Versatile feat, clear previous feat-specific sub-choices
+    if (groupId === 'human-origin-feat') {
+      delete next['human-skilled-1'];
+      delete next['human-skilled-2'];
+      delete next['human-skilled-3'];
+      delete next['human-grappler-asi'];
+      delete next['human-mi-stat'];
+      delete next['human-mi-cantrip-1'];
+      delete next['human-mi-cantrip-2'];
+      delete next['human-mi-spell-1'];
+      if (optionId === 'magic-initiate-cleric') void this.loadVersatileSpells('cleric');
+      else if (optionId === 'magic-initiate-druid') void this.loadVersatileSpells('druid');
+      else if (optionId === 'magic-initiate-wizard') void this.loadVersatileSpells('wizard');
+    }
+
+    // Prevent duplicate proficiency between Human Skillful and Skilled feat slots
+    if (groupId === 'human-skill' && optionId) {
+      for (const slot of ['human-skilled-1', 'human-skilled-2', 'human-skilled-3']) {
+        if (next[slot] === optionId) {
+          delete next[slot];
+        }
+      }
+    }
+
+    // Prevent choosing the same extra language twice
+    if (groupId === 'species-language-1' && next['species-language-2'] === optionId) {
+      delete next['species-language-2'];
+    } else if (groupId === 'species-language-2' && next['species-language-1'] === optionId) {
+      delete next['species-language-1'];
+    }
+
+    // Prevent choosing the same Magic Initiate cantrip twice
+    if (groupId === 'human-mi-cantrip-1' && next['human-mi-cantrip-2'] === optionId) {
+      delete next['human-mi-cantrip-2'];
+    } else if (groupId === 'human-mi-cantrip-2' && next['human-mi-cantrip-1'] === optionId) {
+      delete next['human-mi-cantrip-1'];
+    }
+
+    this.speciesChoices = next;
     this.commitUserChange();
   }
 
@@ -1024,19 +1248,98 @@ export class BuilderViewModel {
     if (this.abilityMode === mode) {
       return;
     }
+    this.error = null;
     this.abilityMode = mode;
     if (mode === 'standard') {
-      this.applyStandardArray();
+      this.resetStandardArrayAbilities();
       return;
     }
     if (mode === 'point-buy') {
       this.resetAbilities();
       return;
     }
+    // Manual mode: ensure any unassigned (0) or out-of-range scores default cleanly to 8
+    const next = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      const current = this.abilityScores[key];
+      const baseScore =
+        Number.isInteger(current.baseScore) &&
+        current.baseScore >= MANUAL_MIN_SCORE &&
+        current.baseScore <= MANUAL_MAX_SCORE
+          ? current.baseScore
+          : POINT_BUY_MIN_SCORE;
+      next[key] = { ...current, baseScore };
+    }
+    this.abilityScores = next;
+    this.commitUserChange();
+  }
+
+  public setAbilityBaseScore(ability: AbilityKey, value: number): void {
+    const current = this.abilityScores[ability];
+    if (this.abilityMode === 'standard') {
+      if (value === 0) {
+        if (current.baseScore === 0) return;
+        this.abilityScores = {
+          ...this.abilityScores,
+          [ability]: { ...current, baseScore: 0 },
+        };
+        this.commitUserChange();
+        return;
+      }
+      if (!STANDARD_ARRAY_VALUES.includes(value)) {
+        return;
+      }
+      const available = getAvailableStandardArrayValues(this.abilityScores, ability);
+      if (!available.includes(value)) {
+        return;
+      }
+      if (current.baseScore === value) {
+        return;
+      }
+      this.abilityScores = {
+        ...this.abilityScores,
+        [ability]: { ...current, baseScore: value },
+      };
+      this.error = null;
+      this.commitUserChange();
+      return;
+    }
+
+    if (this.abilityMode === 'point-buy') {
+      if (!canSetPointBuyScore(current.baseScore, value, this.pointsRemaining)) {
+        return;
+      }
+      if (current.baseScore === value) {
+        return;
+      }
+      this.abilityScores = {
+        ...this.abilityScores,
+        [ability]: { ...current, baseScore: value },
+      };
+      this.error = null;
+      this.commitUserChange();
+      return;
+    }
+
+    if (!Number.isFinite(value)) {
+      return;
+    }
+    const clamped = Math.min(MANUAL_MAX_SCORE, Math.max(MANUAL_MIN_SCORE, Math.trunc(value)));
+    if (current.baseScore === clamped) {
+      return;
+    }
+    this.abilityScores = {
+      ...this.abilityScores,
+      [ability]: { ...current, baseScore: clamped },
+    };
+    this.error = null;
     this.commitUserChange();
   }
 
   public incrementAbility(ability: AbilityKey): void {
+    if (this.abilityMode === 'standard') {
+      return;
+    }
     const current = this.abilityScores[ability];
     const allowed =
       this.abilityMode === 'manual'
@@ -1053,6 +1356,9 @@ export class BuilderViewModel {
   }
 
   public decrementAbility(ability: AbilityKey): void {
+    if (this.abilityMode === 'standard') {
+      return;
+    }
     const current = this.abilityScores[ability];
     const allowed =
       this.abilityMode === 'manual'
@@ -1095,6 +1401,18 @@ export class BuilderViewModel {
       next[key] = {
         ...this.abilityScores[key],
         baseScore: STANDARD_ARRAY_SCORES[key],
+      };
+    }
+    this.abilityScores = next;
+    this.commitUserChange();
+  }
+
+  public resetStandardArrayAbilities(): void {
+    const next = {} as Record<AbilityKey, AbilityScoreInput>;
+    for (const key of ABILITY_KEYS) {
+      next[key] = {
+        ...this.abilityScores[key],
+        baseScore: 0,
       };
     }
     this.abilityScores = next;
@@ -1222,7 +1540,7 @@ export class BuilderViewModel {
         preparedSpellIds: selectedSpells,
       },
       equipment,
-      currency: { gp: this.goldPieces, sp: 0, cp: 0 },
+      currency: { pp: 0, gp: this.goldPieces, sp: 0, cp: 0 },
     };
   }
 
@@ -1398,6 +1716,18 @@ export class BuilderViewModel {
       return { status: 'error', message: 'Save already in progress' };
     }
 
+    if (!this.canContinueFromAbilities) {
+      const message =
+        this.abilityMode === 'standard'
+          ? 'Assign all 6 Standard Array ability scores (8, 10, 12, 13, 14, 15) before saving.'
+          : this.abilityMode === 'manual'
+            ? 'Keep all manual ability base scores between 3 and 18 before saving.'
+            : 'Adjust Point Buy ability scores within the 27-point budget before saving.';
+      this.error = message;
+      this.notify();
+      return { status: 'error', message };
+    }
+
     const payload = this.buildCreatePayload();
 
     if (!isAuthenticated) {
@@ -1443,6 +1773,7 @@ export class BuilderViewModel {
               expendedHitDice: updated.liveState.expendedHitDice,
               deathSaveSuccesses: updated.liveState.deathSaves.successes,
               deathSaveFailures: updated.liveState.deathSaves.failures,
+              pp: updated.liveState.currency.pp,
               gp: updated.liveState.currency.gp,
               sp: updated.liveState.currency.sp,
               cp: updated.liveState.currency.cp,

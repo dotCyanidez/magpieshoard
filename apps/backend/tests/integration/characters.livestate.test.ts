@@ -220,7 +220,7 @@ describe('MH-301/MH-302/MH-303 — PATCH /api/characters/:id/live-state', () => 
       liveState: {
         expendedSpellSlots: { '1': 1 },
         expendedFeatures: { 'paladin-lay-on-hands': 1 },
-        currency: { gp: 55, sp: 12, cp: 8 },
+        currency: { pp: 3, gp: 55, sp: 12, cp: 8 },
         creatureFavorites: { 'riding-horse': true },
       },
     });
@@ -236,7 +236,7 @@ describe('MH-301/MH-302/MH-303 — PATCH /api/characters/:id/live-state', () => 
     expect(reloadRes.body.level).toBe(5);
     expect(reloadRes.body.liveState.expendedSpellSlots).toEqual({ '1': 1 });
     expect(reloadRes.body.liveState.expendedFeatures).toEqual({ 'paladin-lay-on-hands': 1 });
-    expect(reloadRes.body.liveState.currency).toEqual({ gp: 55, sp: 12, cp: 8 });
+    expect(reloadRes.body.liveState.currency).toEqual({ pp: 3, gp: 55, sp: 12, cp: 8 });
     expect(reloadRes.body.liveState.savingThrowProficiencyOverrides).toEqual({
       STR: true,
       DEX: 'half',
@@ -286,6 +286,40 @@ describe('MH-301/MH-302/MH-303 — PATCH /api/characters/:id/live-state', () => 
       .send({ liveState: { currentHp: 5 } });
     expect(badUuidRes.status).toBe(400);
 
+    // 8b. Currency payload missing required pp, negative pp, fractional pp, or INT4 overflow returns 400
+    const missingPpRes = await agent
+      .patch(`/api/characters/${charId}/live-state`)
+      .send({ liveState: { currency: { gp: 10, sp: 0, cp: 0 } } });
+    expect(missingPpRes.status).toBe(400);
+
+    const negativePpRes = await agent
+      .patch(`/api/characters/${charId}/live-state`)
+      .send({ liveState: { currency: { pp: -1, gp: 10, sp: 0, cp: 0 } } });
+    expect(negativePpRes.status).toBe(400);
+
+    const fractionalPpRes = await agent
+      .patch(`/api/characters/${charId}/live-state`)
+      .send({ liveState: { currency: { pp: 2.5, gp: 10, sp: 0, cp: 0 } } });
+    expect(fractionalPpRes.status).toBe(400);
+
+    const overflowPpRes = await agent
+      .patch(`/api/characters/${charId}/live-state`)
+      .send({ liveState: { currency: { pp: 2_147_483_648, gp: 10, sp: 0, cp: 0 } } });
+    expect(overflowPpRes.status).toBe(400);
+
+    // 8c. Short and Long Rest preserve platinum currency alongside gp/sp/cp
+    const shortRestRes = await agent
+      .post(`/api/characters/${charId}/rest`)
+      .send({ restType: 'short', hitDiceSpent: 0, hitDiceHealed: 0 });
+    expect(shortRestRes.status).toBe(200);
+    expect(shortRestRes.body.liveState.currency).toEqual({ pp: 3, gp: 55, sp: 12, cp: 8 });
+
+    const longRestRes = await agent
+      .post(`/api/characters/${charId}/rest`)
+      .send({ restType: 'long' });
+    expect(longRestRes.status).toBe(200);
+    expect(longRestRes.body.liveState.currency).toEqual({ pp: 3, gp: 55, sp: 12, cp: 8 });
+
     // 9. Spellbook updates: deduplicate IDs, ensure prepared spells are included in knownSpellIds, and persist
     const spellPatchRes = await agent.patch(`/api/characters/${charId}/live-state`).send({
       spells: {
@@ -306,14 +340,14 @@ describe('MH-301/MH-302/MH-303 — PATCH /api/characters/:id/live-state', () => 
       preparedSpellIds: ['divine-smite', 'cure-wounds'],
     });
 
-    // 10. Rules endpoints: invalid item category returns 400; /api/rules/feats returns 17 SRD 5.2 feats
+    // 10. Rules endpoints: invalid item category returns 400; /api/rules/feats returns 21 SRD 5.2 feats
     const badCatRes = await request(app).get('/api/rules/items?category=invalid-category');
     expect(badCatRes.status).toBe(400);
 
     const featsRes = await request(app).get('/api/rules/feats');
     expect(featsRes.status).toBe(200);
     expect(Array.isArray(featsRes.body)).toBe(true);
-    expect(featsRes.body).toHaveLength(17);
+    expect(featsRes.body).toHaveLength(21);
     expect(featsRes.body.every((f: { source: string }) => f.source === 'srd-2024')).toBe(true);
   });
 });

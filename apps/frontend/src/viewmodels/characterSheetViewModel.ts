@@ -1,5 +1,6 @@
 import {
   CombatCalculator,
+  MAX_CURRENCY_AMOUNT,
   deriveKnownLanguages,
   mapHomebrewClassToClassDto,
   mapHomebrewSpeciesToSpeciesDto,
@@ -459,25 +460,34 @@ export class CharacterSheetViewModel {
     await this.applyPatch({ equipment: updatedEquipment });
   }
 
-  public async updateCurrency(currency: CurrencyDto): Promise<void> {
+  public async updateCurrency(currency: CurrencyDto): Promise<boolean> {
     if (
       !this.character ||
+      !Number.isFinite(currency.pp) ||
       !Number.isFinite(currency.gp) ||
       !Number.isFinite(currency.sp) ||
       !Number.isFinite(currency.cp)
     ) {
-      return;
+      return false;
     }
+    const clampCoin = (value: number): number =>
+      Math.min(MAX_CURRENCY_AMOUNT, Math.max(0, Math.floor(value)));
     const sanitized: CurrencyDto = {
-      gp: Math.max(0, Math.floor(currency.gp)),
-      sp: Math.max(0, Math.floor(currency.sp)),
-      cp: Math.max(0, Math.floor(currency.cp)),
+      pp: clampCoin(currency.pp),
+      gp: clampCoin(currency.gp),
+      sp: clampCoin(currency.sp),
+      cp: clampCoin(currency.cp),
     };
     const current = this.character.liveState.currency;
-    if (sanitized.gp === current.gp && sanitized.sp === current.sp && sanitized.cp === current.cp) {
-      return;
+    if (
+      sanitized.pp === (current.pp ?? 0) &&
+      sanitized.gp === (current.gp ?? 0) &&
+      sanitized.sp === (current.sp ?? 0) &&
+      sanitized.cp === (current.cp ?? 0)
+    ) {
+      return true;
     }
-    await this.applyPatch({ liveState: { currency: sanitized } });
+    return this.applyPatch({ liveState: { currency: sanitized } });
   }
 
   public async toggleSpellSlot(spellLevel: number, slotIndex: number): Promise<void> {
@@ -660,10 +670,11 @@ export class CharacterSheetViewModel {
   private patchQueue: Promise<void> = Promise.resolve();
   private activePatchCount = 0;
 
-  private async applyPatch(patch: PatchLiveStateRequest): Promise<void> {
-    if (!this.character || this.isReadOnly) return;
+  private async applyPatch(patch: PatchLiveStateRequest): Promise<boolean> {
+    if (!this.character || this.isReadOnly) return false;
     const requestSeq = this.loadRequestSeq;
     const targetId = this.character.id;
+    let succeeded = false;
 
     const run = async (): Promise<void> => {
       if (requestSeq !== this.loadRequestSeq || this.character?.id !== targetId) return;
@@ -677,6 +688,7 @@ export class CharacterSheetViewModel {
         this.character = updated;
         this.lastFailedPatch = null;
         this.error = null;
+        succeeded = true;
       } catch (err) {
         if (requestSeq !== this.loadRequestSeq || this.character?.id !== targetId) return;
         this.lastFailedPatch = patch;
@@ -693,6 +705,7 @@ export class CharacterSheetViewModel {
     const next = this.patchQueue.then(run, run);
     this.patchQueue = next;
     await next;
+    return succeeded;
   }
 
   private reconcileSpellLevelFilter(): void {

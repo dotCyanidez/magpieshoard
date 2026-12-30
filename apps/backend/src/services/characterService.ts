@@ -1,10 +1,12 @@
 import {
+  ABILITY_KEYS,
   AbilityCalculator,
   CharacterDerivationEngine,
   POINT_BUY_MAX_BUDGET,
   RestCalculator,
   mapHomebrewClassToClassDto,
   mapHomebrewSpeciesToSpeciesDto,
+  validateStandardArray,
   type CharacterChoicesDto,
   type CharacterCreatureDto,
   type CharacterDetailDto,
@@ -182,7 +184,7 @@ export class CharacterService implements ICharacterService {
       expendedFeatures: {},
       savingThrowProficiencyOverrides: {},
       skillProficiencyOverrides: {},
-      currency: input.currency ? { ...input.currency } : { gp: 0, sp: 0, cp: 0 },
+      currency: input.currency ? { ...input.currency } : { pp: 0, gp: 0, sp: 0, cp: 0 },
       creatureFavorites: Object.fromEntries(creatures.map((c) => [c.monsterId, c.isFavorite])),
     };
 
@@ -605,6 +607,21 @@ export class CharacterService implements ICharacterService {
 
   private validatePointBuy(input: CreateCharacterRequest): void {
     if (input.abilityMode === 'manual') {
+      return;
+    }
+    if (input.abilityMode === 'standard') {
+      const sa = validateStandardArray(
+        ABILITY_KEYS.map((ability) => ({
+          ability,
+          baseScore: input.abilityScores[ability].base,
+          bonus: input.abilityScores[ability].bonus,
+          otherModifier: input.abilityScores[ability].otherModifier,
+          overrideScore: input.abilityScores[ability].overrideScore,
+        })),
+      );
+      if (!sa.valid) {
+        throw new HttpError(400, sa.errors.join('; ') || 'Invalid Standard Array allocation');
+      }
       return;
     }
     let cost: number;

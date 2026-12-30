@@ -72,6 +72,7 @@ const CREATED_CHARACTER: CharacterDto = {
     expendedHitDice: 0,
     deathSaveSuccesses: 0,
     deathSaveFailures: 0,
+    pp: 0,
     gp: 0,
     sp: 0,
     cp: 0,
@@ -287,5 +288,31 @@ describe('MH-202 — DraftStorageModel & BuilderViewModel Auth Gate Preservation
     vm.onBuilderRouteChange('/builder/species', true);
 
     expect(vm.getSnapshot().showResumeDraftModal).toBe(false);
+  });
+
+  it('normalizes legacy localStorage drafts missing currency.pp to pp: 0 on load and auto-save', async () => {
+    const storage = createMemoryStorage();
+    const legacyDraft = {
+      pendingAutoSave: true,
+      savedAt: '2026-12-14T00:00:00.000Z',
+      payload: {
+        ...SAMPLE_PAYLOAD,
+        currency: { gp: 23, sp: 4, cp: 1 },
+      },
+    };
+    storage.setItem(BUILDER_DRAFT_STORAGE_KEY, JSON.stringify(legacyDraft));
+
+    const draftModel = new DraftStorageModel(storage);
+    expect(draftModel.load()?.payload.currency).toEqual({ pp: 0, gp: 23, sp: 4, cp: 1 });
+
+    const characterModel = createMockCharacterModel();
+    const vm = new BuilderViewModel(createMockRulesModel(), characterModel, draftModel);
+    await vm.completePendingAutoSave();
+
+    expect(characterModel.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        currency: { pp: 0, gp: 23, sp: 4, cp: 1 },
+      }),
+    );
   });
 });

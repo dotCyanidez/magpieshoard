@@ -53,7 +53,7 @@ function makeInjuredCharacter(): CharacterDetailDto {
         'paladin-lay-on-hands': 1,
       },
       savingThrowProficiencyOverrides: {},
-      currency: { gp: 23, sp: 0, cp: 0 },
+      currency: { pp: 0, gp: 23, sp: 0, cp: 0 },
       creatureFavorites: {},
     },
     derived: {
