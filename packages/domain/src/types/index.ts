@@ -69,6 +69,7 @@ export interface CharacterLiveState {
   expendedHitDice: number;
   deathSaveSuccesses: number; // 0..3
   deathSaveFailures: number; // 0..3
+  pp: number;
   gp: number;
   sp: number;
   cp: number;
@@ -338,6 +339,7 @@ export interface EquipmentEntry {
 }
 
 export interface CurrencyDto {
+  pp: number;
   gp: number;
   sp: number;
   cp: number;

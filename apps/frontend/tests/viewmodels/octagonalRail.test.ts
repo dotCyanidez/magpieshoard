@@ -75,7 +75,7 @@ function makeCharacter(): CharacterDetailDto {
       expendedSpellSlots: { '1': 0 },
       expendedFeatures: {},
       savingThrowProficiencyOverrides: {},
-      currency: { gp: 23, sp: 4, cp: 0 },
+      currency: { pp: 2, gp: 23, sp: 4, cp: 0 },
       creatureFavorites: { 'riding-horse': false },
     },
     derived: {
@@ -192,7 +192,7 @@ describe('CharacterSheetViewModel — 7-Tab Octagonal Rail, Inventory, Spells & 
     unsub();
   });
 
-  it('Tab 2 Inventory: toggles equipped status on an item and updates GP/SP/CP currency', async () => {
+  it('Tab 2 Inventory: toggles equipped status on an item and updates PP/GP/SP/CP currency', async () => {
     const initial = makeCharacter();
     const model = createMockModel(initial);
     const vm = new CharacterSheetViewModel(model);
@@ -208,16 +208,16 @@ describe('CharacterSheetViewModel — 7-Tab Octagonal Rail, Inventory, Spells & 
       }),
     );
 
-    await vm.updateCurrency({ gp: 50, sp: 10, cp: 5 });
+    await vm.updateCurrency({ pp: 5, gp: 50, sp: 10, cp: 5 });
     expect(model.patchLiveState).toHaveBeenLastCalledWith(
       initial.id,
       expect.objectContaining({
         liveState: expect.objectContaining({
-          currency: { gp: 50, sp: 10, cp: 5 },
+          currency: { pp: 5, gp: 50, sp: 10, cp: 5 },
         }),
       }),
     );
-    expect(vm.character?.liveState.currency).toEqual({ gp: 50, sp: 10, cp: 5 });
+    expect(vm.character?.liveState.currency).toEqual({ pp: 5, gp: 50, sp: 10, cp: 5 });
   });
 
   it('Tab 3 Spells: filters by spell level and toggles spell slot pips persistently', async () => {
@@ -355,9 +355,9 @@ describe('CharacterSheetViewModel — 7-Tab Octagonal Rail, Inventory, Spells & 
     expect(vm.character?.equipment.find((i) => i.itemId === 'leather-armor')?.equipped).toBe(true);
     expect(vm.character?.equipment.find((i) => i.itemId === 'chain-mail')?.equipped).toBe(false);
 
-    // No-op currency update with unchanged gp/sp/cp skips redundant PATCH
+    // No-op currency update with unchanged pp/gp/sp/cp skips redundant PATCH
     const callsBefore = vi.mocked(model.patchLiveState).mock.calls.length;
-    await vm.updateCurrency({ gp: 23, sp: 4, cp: 0 });
+    await vm.updateCurrency({ pp: 2, gp: 23, sp: 4, cp: 0 });
     expect(vi.mocked(model.patchLiveState).mock.calls.length).toBe(callsBefore);
   });
 

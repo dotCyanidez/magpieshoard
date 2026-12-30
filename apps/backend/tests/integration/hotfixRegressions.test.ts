@@ -32,11 +32,12 @@ describe('QA Audit Hotfix Regressions (Backend Integration)', () => {
         { ability: 'WIS', baseScore: 12, bonus: 0, otherModifier: 0, overrideScore: null },
         { ability: 'CHA', baseScore: 15, bonus: 0, otherModifier: 0, overrideScore: null },
       ],
-      currency: { gp: 23, sp: 0, cp: 0 },
+      currency: { pp: 2, gp: 23, sp: 0, cp: 0 },
     });
 
     expect(createRes.status).toBe(201);
-    expect(createRes.body.liveState.currency).toEqual({ gp: 23, sp: 0, cp: 0 });
+    expect(createRes.body.liveState.currency).toEqual({ pp: 2, gp: 23, sp: 0, cp: 0 });
+    expect(createRes.body.liveState).toMatchObject({ pp: 2, gp: 23, sp: 0, cp: 0 });
     const initialMaxHp = createRes.body.derived.maxHp;
     expect(createRes.body.liveState.currentHp).toBe(initialMaxHp);
 

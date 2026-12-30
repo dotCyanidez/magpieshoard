@@ -705,6 +705,7 @@ export class PgCharacterRepository implements ICharacterRepository {
       expendedHitDice: liveState.expendedHitDice,
       deathSaveSuccesses: liveState.deathSaves.successes,
       deathSaveFailures: liveState.deathSaves.failures,
+      pp: liveState.currency.pp,
       gp: liveState.currency.gp,
       sp: liveState.currency.sp,
       cp: liveState.currency.cp,
@@ -962,6 +963,7 @@ export class PgCharacterRepository implements ICharacterRepository {
         expendedFeatures,
         savingThrowProficiencyOverrides,
         currency: {
+          pp: live?.pp ?? 0,
           gp: live?.gp ?? 0,
           sp: live?.sp ?? 0,
           cp: live?.cp ?? 0,

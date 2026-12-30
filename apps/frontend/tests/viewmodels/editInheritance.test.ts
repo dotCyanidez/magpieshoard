@@ -284,7 +284,7 @@ function createSavedCharacterDetail(
       expendedSpellSlots: {},
       expendedFeatures: {},
       savingThrowProficiencyOverrides: {},
-      currency: { gp: 23, sp: 0, cp: 0 },
+      currency: { pp: 0, gp: 23, sp: 0, cp: 0 },
     },
     derived: {} as CharacterDetailDto['derived'],
     createdAt: '2026-12-14T00:00:00.000Z',
@@ -431,5 +431,34 @@ describe('Character Inheritance & Edit Preselection (BuilderViewModel)', () => {
     expect(vm.characterName).toBe('Draft Hero');
     expect(vm.abilityScores.STR.baseScore).toBe(9);
     expect(vm.classEquipmentOption).toBe('B');
+  });
+
+  it('preserves existing platinum currency on buildUpdateRequest() when equipment is not changed in edit mode', async () => {
+    const saved = createSavedCharacterDetail({
+      liveState: {
+        currentHp: 38,
+        tempHp: 0,
+        expendedHitDice: 0,
+        deathSaves: { successes: 0, failures: 0 },
+        expendedSpellSlots: {},
+        expendedFeatures: {},
+        savingThrowProficiencyOverrides: {},
+        currency: { pp: 9, gp: 23, sp: 4, cp: 2 },
+      },
+    });
+    const characterModel: IBuilderCharacterModel = {
+      create: vi.fn(),
+      getById: vi.fn().mockResolvedValue(saved),
+    };
+    const vm = new BuilderViewModel(
+      createMockRulesModel(),
+      characterModel,
+      new DraftStorageModel(createMemoryStorage()),
+    );
+
+    await vm.loadCharacterForEdit(saved.id);
+    vm.setCharacterName('Ser Alaric the Wealthy');
+
+    expect(vm.buildUpdateRequest().currency).toEqual({ pp: 9, gp: 23, sp: 4, cp: 2 });
   });
 });

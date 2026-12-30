@@ -258,7 +258,7 @@ describe('BuilderViewModel — Step I: Species Selection (MVVM + SOLID DIP)', ()
         expendedSpellSlots: {},
         expendedFeatures: {},
         savingThrowProficiencyOverrides: {},
-        currency: { gp: 10, sp: 0, cp: 0 },
+        currency: { pp: 0, gp: 10, sp: 0, cp: 0 },
         creatureFavorites: {},
       },
       derived: {

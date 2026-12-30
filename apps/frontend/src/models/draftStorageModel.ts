@@ -80,8 +80,34 @@ export class DraftStorageModel implements IDraftStorageModel {
       if (!parsed || typeof parsed !== 'object' || !parsed.payload) {
         return null;
       }
+      const rawCurrency = parsed.payload.currency as
+        Partial<Record<'pp' | 'gp' | 'sp' | 'cp', unknown>> | undefined;
+      const normalizedPayload: CreateCharacterDto =
+        rawCurrency && typeof rawCurrency === 'object'
+          ? {
+              ...parsed.payload,
+              currency: {
+                pp:
+                  typeof rawCurrency.pp === 'number' && Number.isFinite(rawCurrency.pp)
+                    ? rawCurrency.pp
+                    : 0,
+                gp:
+                  typeof rawCurrency.gp === 'number' && Number.isFinite(rawCurrency.gp)
+                    ? rawCurrency.gp
+                    : 0,
+                sp:
+                  typeof rawCurrency.sp === 'number' && Number.isFinite(rawCurrency.sp)
+                    ? rawCurrency.sp
+                    : 0,
+                cp:
+                  typeof rawCurrency.cp === 'number' && Number.isFinite(rawCurrency.cp)
+                    ? rawCurrency.cp
+                    : 0,
+              },
+            }
+          : parsed.payload;
       return {
-        payload: parsed.payload,
+        payload: normalizedPayload,
         pendingAutoSave: Boolean(parsed.pendingAutoSave),
         savedAt: typeof parsed.savedAt === 'string' ? parsed.savedAt : new Date().toISOString(),
         ...(parsed.builderState ? { builderState: parsed.builderState } : {}),

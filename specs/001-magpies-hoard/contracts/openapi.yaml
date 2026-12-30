@@ -398,11 +398,12 @@ components:
 
     CurrencyDto:
       type: object
-      required: [gp, sp, cp]
+      required: [pp, gp, sp, cp]
       properties:
-        gp: { type: integer, minimum: 0 }
-        sp: { type: integer, minimum: 0 }
-        cp: { type: integer, minimum: 0 }
+        pp: { type: integer, minimum: 0, maximum: 2147483647 }
+        gp: { type: integer, minimum: 0, maximum: 2147483647 }
+        sp: { type: integer, minimum: 0, maximum: 2147483647 }
+        cp: { type: integer, minimum: 0, maximum: 2147483647 }
 
     SavingThrowOverridesDto:
       type: object
