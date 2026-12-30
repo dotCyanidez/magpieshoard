@@ -3,6 +3,8 @@ import { useState, type ReactNode } from 'react';
 export interface SeamlessCollapsibleProps {
   title: string;
   summary?: string;
+  /** Small muted label next to the title (e.g. "Lv 3 · Oath of Devotion"). */
+  tag?: string;
   defaultOpen?: boolean;
   children: ReactNode;
 }
@@ -15,6 +17,7 @@ export interface SeamlessCollapsibleProps {
 export function SeamlessCollapsible({
   title,
   summary,
+  tag,
   defaultOpen = false,
   children,
 }: SeamlessCollapsibleProps) {
@@ -29,7 +32,14 @@ export function SeamlessCollapsible({
         onClick={() => setIsOpen((prev) => !prev)}
       >
         <span className="mh-collapsible__head">
-          <span className="mh-collapsible__title">{title}</span>
+          {tag ? (
+            <span className="mh-collapsible__title-row">
+              <span className="mh-collapsible__title">{title}</span>
+              <span className="mh-collapsible__tag">{tag}</span>
+            </span>
+          ) : (
+            <span className="mh-collapsible__title">{title}</span>
+          )}
           {summary && <span className="mh-collapsible__summary">{summary}</span>}
         </span>
         <span className="mh-collapsible__chevron" aria-hidden="true">

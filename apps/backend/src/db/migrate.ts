@@ -6,7 +6,7 @@ import {
   mapHomebrewSpeciesToSpeciesDto,
   type HomebrewType,
 } from '@magpies-hoard/domain';
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import type { Pool } from 'pg';
 import { JsonRulesRepository, type IRulesRepository } from '../repositories/rulesRepository.js';
 import { createDbClient, type AppDb } from './client.js';
@@ -569,7 +569,22 @@ export async function seedDatabase(
       ),
     ];
     if (featureRows.length > 0) {
-      await db.insert(features).values(featureRows).onConflictDoNothing();
+      // Upsert so an existing database picks up corrected levels and texts from
+      // the seed JSON (single source of truth) without creating duplicates.
+      await db
+        .insert(features)
+        .values(featureRows)
+        .onConflictDoUpdate({
+          target: features.index,
+          set: {
+            name: sql`excluded.name`,
+            classIndex: sql`excluded.class_index`,
+            level: sql`excluded.level`,
+            recharge: sql`excluded.recharge`,
+            maxUses: sql`excluded.max_uses`,
+            summary: sql`excluded.summary`,
+          },
+        });
     }
   }
 

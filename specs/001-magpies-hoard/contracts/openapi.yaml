@@ -106,17 +106,36 @@ components:
         id: { type: string }
         label: { type: string }
         tooltip: { type: string }
+        levelRequired:
+          type: integer
+          minimum: 1
+          maximum: 20
+          description: Minimum character level before this option may be picked (e.g. an Eldritch Invocation prerequisite). Defaults to 1.
+        repeatable:
+          type: boolean
+          description: Repeatable options (e.g. the Ability Score Improvement feat) may be picked by several groups in the same pool.
 
     RulesChoiceGroupDto:
       type: object
       required: [id, label, count, options]
       properties:
-        id: { type: string }
+        id: { type: string, maxLength: 64 }
         label: { type: string }
         count: { type: integer, minimum: 1 }
         options:
           type: array
           items: { $ref: '#/components/schemas/RulesChoiceOptionDto' }
+        levelRequired:
+          type: integer
+          minimum: 1
+          maximum: 20
+          description: Character level at which this choice becomes available. Defaults to 1 for class groups and to the subclass unlock level for subclass groups.
+        poolId:
+          type: string
+          description: Groups sharing a poolId cannot pick the same non-repeatable option twice.
+        sourceFeature:
+          type: string
+          description: Name of the class or subclass feature that grants this choice (e.g. "Weapon Mastery").
 
     SpeciesDto:
       type: object
@@ -162,6 +181,10 @@ components:
               unlockLevel: { type: integer, example: 3 }
               summary: { type: string }
               features: { type: array, items: { $ref: '#/components/schemas/RulesFeatureDto' } }
+              choices:
+                type: array
+                description: Choices granted by subclass features (e.g. Hunter's Prey).
+                items: { $ref: '#/components/schemas/RulesChoiceGroupDto' }
         choices: { type: array, items: { $ref: '#/components/schemas/RulesChoiceGroupDto' } }
 
     BackgroundDto:
@@ -906,7 +929,7 @@ paths:
   /api/rules/classes:
     get:
       tags: [Rules]
-      summary: List all 12 SRD 5.2 (2024) classes with 1 SRD subclass each
+      summary: List all 12 SRD 5.2 (2024) classes with 1 SRD subclass each, full Level 1–20 class and subclass features, and level-gated feature choices
       responses:
         '200':
           description: Array of class definitions including key stats and level progression

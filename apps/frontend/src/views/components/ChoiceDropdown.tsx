@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 export interface ChoiceDropdownProps {
   id: string;
   label: string;
+  /** Optional muted caption under the label (e.g. "Weapon Mastery · Level 1"). */
+  caption?: string;
   value: string;
   options: RulesChoiceOptionDto[];
   onChange: (optionId: string) => void;
@@ -18,6 +20,7 @@ export interface ChoiceDropdownProps {
 export function ChoiceDropdown({
   id,
   label,
+  caption,
   value,
   options,
   onChange,
@@ -63,6 +66,7 @@ export function ChoiceDropdown({
       <label htmlFor={id} className="mh-field__label mh-field__label--gold">
         {label}
       </label>
+      {caption && <span className="mh-choice-group__caption">{caption}</span>}
 
       <div className="mh-dropdown">
         <button

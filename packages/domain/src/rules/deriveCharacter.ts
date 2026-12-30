@@ -107,6 +107,7 @@ function hasToughOriginFeat(choices: CharacterChoicesDto, background: Background
   }
   const allChoiceValues = [
     ...Object.values(choices.speciesChoices).flat(),
+    ...Object.values(choices.classChoices).flat(),
     ...Object.values(choices.backgroundChoices).flat(),
   ];
   return allChoiceValues.some((value) => value.trim().toLowerCase().includes('tough'));
