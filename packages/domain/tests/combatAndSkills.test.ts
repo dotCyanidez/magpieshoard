@@ -74,7 +74,7 @@ function makeLiveState(overrides: Partial<LiveStateDto> = {}): LiveStateDto {
     expendedSpellSlots: {},
     expendedFeatures: {},
     savingThrowProficiencyOverrides: {},
-    currency: { gp: 23, sp: 0, cp: 0 },
+    currency: { pp: 0, gp: 23, sp: 0, cp: 0 },
     ...overrides,
   };
 }

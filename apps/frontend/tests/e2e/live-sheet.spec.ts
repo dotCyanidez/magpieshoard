@@ -264,7 +264,7 @@ function createRowanState() {
       expendedSpellSlots: { '1': 0 },
       expendedFeatures: {},
       savingThrowProficiencyOverrides: {} as Record<string, boolean>,
-      currency: { gp: 23, sp: 4, cp: 8 },
+      currency: { pp: 0, gp: 23, sp: 4, cp: 8 },
       creatureFavorites: { 'riding-horse': false } as Record<string, boolean>,
     },
     derived: {
@@ -649,9 +649,14 @@ test.describe('MH-301 / MH-302 / MH-303 / MH-401 â€” Live Character Sheet (1280Ã
     await expect(page.getByText(/Equipped:/i).first()).toBeVisible();
     await expect(page.getByText(/Backpack:/i).first()).toBeVisible();
     await expect(page.getByText('Chain Mail').first()).toBeVisible();
+    await expect(page.getByText(/PP/i).first()).toBeVisible();
     await expect(page.getByText(/GP/i).first()).toBeVisible();
     await expect(page.getByText(/SP/i).first()).toBeVisible();
     await expect(page.getByText(/CP/i).first()).toBeVisible();
+    const coinLabels = await page
+      .locator('.mh-coin-purse--v8 .mh-coin-field span')
+      .allTextContents();
+    expect(coinLabels).toEqual(['PP', 'GP', 'SP', 'CP']);
     await assertNoDigitalDiceControls(page);
 
     // Tab 3 â€” Spells (filter & slot pips)
@@ -843,8 +848,15 @@ test.describe('MH-301 / MH-302 / MH-303 / MH-401 â€” Live Character Sheet (1280Ã
     await expect(page.getByText('Slots (1/2)')).toBeVisible();
     expect(state.liveState.expendedSpellSlots['1']).toBe(1);
 
-    // Tab 2 Inventory: clearing GP input and blurring restores 23 instead of dropping to 0
+    // Tab 2 Inventory: clearing GP input and blurring restores 23 instead of dropping to 0; PP edits persist
     await page.locator('[data-testid="rail-tab-2"]').click();
+    const ppInput = page.getByLabel('Platinum Pieces (PP)');
+    await expect(ppInput).toHaveValue('0');
+    await ppInput.fill('7');
+    await ppInput.blur();
+    await expect(ppInput).toHaveValue('7');
+    expect(state.liveState.currency.pp).toBe(7);
+
     const gpInput = page.getByLabel('Gold Pieces (GP)');
     await gpInput.fill('');
     await gpInput.blur();
@@ -858,8 +870,10 @@ test.describe('MH-301 / MH-302 / MH-303 / MH-401 â€” Live Character Sheet (1280Ã
     await expect(page.getByText('Uses (0/1)')).toBeVisible();
     expect(state.liveState.expendedFeatures['paladin-lay-on-hands']).toBe(1);
 
-    // Reload and confirm learned/prepared spell, expended slot, and expended feature persisted
+    // Reload and confirm learned/prepared spell, expended slot, PP currency, and expended feature persisted
     await page.reload();
+    await page.locator('[data-testid="rail-tab-2"]').click();
+    await expect(page.getByLabel('Platinum Pieces (PP)')).toHaveValue('7');
     await page.locator('[data-testid="rail-tab-3"]').click();
     await expect(page.getByText('Divine Smite').first()).toBeVisible();
     await expect(page.getByText('Slots (1/2)')).toBeVisible();
@@ -867,5 +881,101 @@ test.describe('MH-301 / MH-302 / MH-303 / MH-401 â€” Live Character Sheet (1280Ã
     await expect(page.getByText('Uses (0/1)')).toBeVisible();
 
     await assertNoDigitalDiceControls(page);
+  });
+
+  test('Tab 2 Inventory coin purse keeps PP/GP/SP/CP within bounds across desktop, tablet, and mobile viewports and disables inputs in read-only mode', async ({
+    page,
+  }) => {
+    const state = await setupStatefulSheetRoutes(page);
+    await page.goto(`/characters/${ROWAN_ID}`);
+
+    await page.locator('[data-testid="rail-tab-2"]').click();
+    const ppInput = page.getByLabel('Platinum Pieces (PP)');
+    await expect(ppInput).toBeVisible();
+
+    // Clearing PP restores existing value; overflow value clamps to 32-bit INT max
+    await ppInput.fill('11');
+    await ppInput.press('Enter');
+    await expect(ppInput).toHaveValue('11');
+    expect(state.liveState.currency.pp).toBe(11);
+
+    await ppInput.fill('');
+    await ppInput.blur();
+    await expect(ppInput).toHaveValue('11');
+
+    await ppInput.fill('9999999999');
+    await ppInput.blur();
+    await expect(ppInput).toHaveValue('2147483647');
+    expect(state.liveState.currency.pp).toBe(2147483647);
+
+    // Multi-field sequential edits (PP -> GP -> SP -> CP) persist atomically without losing values
+    const gpInput = page.getByLabel('Gold Pieces (GP)');
+    const spInput = page.getByLabel('Silver Pieces (SP)');
+    const cpInput = page.getByLabel('Copper Pieces (CP)');
+    await ppInput.fill('1234');
+    await gpInput.fill('5678');
+    await spInput.fill('90');
+    await cpInput.fill('12');
+    await cpInput.blur();
+    await expect(ppInput).toHaveValue('1234');
+    await expect(gpInput).toHaveValue('5678');
+    await expect(spInput).toHaveValue('90');
+    await expect(cpInput).toHaveValue('12');
+    expect(state.liveState.currency).toEqual({ pp: 1234, gp: 5678, sp: 90, cp: 12 });
+
+    // Responsive check: coin purse must not overflow center column at desktop, tablet, or mobile
+    // even with 10-digit max platinum value
+    await ppInput.fill('2147483647');
+    await ppInput.blur();
+    await expect(ppInput).toHaveValue('2147483647');
+    const ppClipped = await ppInput.evaluate((el) => el.scrollWidth > el.clientWidth + 2);
+    expect(ppClipped).toBe(false);
+
+    for (const vp of [
+      { width: 1280, height: 840 },
+      { width: 1024, height: 840 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(vp);
+      const overflow = await page.evaluate(() => {
+        const center = document.querySelector('.mh-sheet-center');
+        const purse = document.querySelector('.mh-coin-purse--v8');
+        if (!center || !purse) return true;
+        return purse.getBoundingClientRect().right > center.getBoundingClientRect().right + 1;
+      });
+      expect(overflow, `Coin purse overflowed at ${vp.width}x${vp.height}`).toBe(false);
+    }
+
+    // Failed PATCH reverts coin input to the last persisted value and supports Retry recovery
+    await page.setViewportSize({ width: 1280, height: 840 });
+    let failOnce = true;
+    await page.route(`**/api/characters/${ROWAN_ID}/live-state`, async (route) => {
+      if (failOnce) {
+        failOnce = false;
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'Temporary save error' }),
+        });
+        return;
+      }
+      await route.fallback();
+    });
+    await ppInput.fill('999');
+    await ppInput.blur();
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(ppInput).toHaveValue('2147483647');
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await expect(ppInput).toHaveValue('999');
+    expect(state.liveState.currency.pp).toBe(999);
+
+    // Read-only campaign viewer mode: viewing another player's character disables PP/GP/SP/CP inputs
+    state.userId = '00000000-0000-4000-8000-0000000000bb';
+    await page.reload();
+    await page.locator('[data-testid="rail-tab-2"]').click();
+    await expect(page.getByLabel('Platinum Pieces (PP)')).toBeDisabled();
+    await expect(page.getByLabel('Gold Pieces (GP)')).toBeDisabled();
+    await expect(page.getByLabel('Silver Pieces (SP)')).toBeDisabled();
+    await expect(page.getByLabel('Copper Pieces (CP)')).toBeDisabled();
   });
 });

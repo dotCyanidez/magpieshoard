@@ -246,7 +246,7 @@ describe.skipIf(!DATABASE_URL)('PostgreSQL 16 — 3NF Migration, Persistence & O
           'paladin-lay-on-hands': 1,
         },
         savingThrowProficiencyOverrides: { STR: true },
-        currency: { gp: 50, sp: 4, cp: 9 },
+        currency: { pp: 4, gp: 50, sp: 4, cp: 9 },
         creatureFavorites: { 'riding-horse': true },
       },
     });
@@ -282,7 +282,7 @@ describe.skipIf(!DATABASE_URL)('PostgreSQL 16 — 3NF Migration, Persistence & O
     const reloadRes = await owner.get(`/api/characters/${charId}`);
     expect(reloadRes.status).toBe(200);
     expect(reloadRes.body.liveState.currentHp).toBe(44);
-    expect(reloadRes.body.liveState.currency).toEqual({ gp: 50, sp: 4, cp: 9 });
+    expect(reloadRes.body.liveState.currency).toEqual({ pp: 4, gp: 50, sp: 4, cp: 9 });
     expect(reloadRes.body.liveState.savingThrowProficiencyOverrides).toEqual({ STR: true });
     expect(reloadRes.body.creatures[0].isFavorite).toBe(true);
 

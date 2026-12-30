@@ -151,6 +151,10 @@ export class CharacterController {
             ...created.liveState,
             deathSaveSuccesses: created.liveState.deathSaves.successes,
             deathSaveFailures: created.liveState.deathSaves.failures,
+            pp: created.liveState.currency.pp,
+            gp: created.liveState.currency.gp,
+            sp: created.liveState.currency.sp,
+            cp: created.liveState.currency.cp,
           },
         });
         return;

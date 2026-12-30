@@ -181,7 +181,7 @@ export class CharacterService implements ICharacterService {
       expendedSpellSlots: {},
       expendedFeatures: {},
       savingThrowProficiencyOverrides: {},
-      currency: input.currency ? { ...input.currency } : { gp: 0, sp: 0, cp: 0 },
+      currency: input.currency ? { ...input.currency } : { pp: 0, gp: 0, sp: 0, cp: 0 },
       creatureFavorites: Object.fromEntries(creatures.map((c) => [c.monsterId, c.isFavorite])),
     };
 

@@ -42,7 +42,7 @@ function makeLiveState(overrides: Partial<LiveStateDto> = {}): LiveStateDto {
       'paladin-lay-on-hands': 1,
     },
     savingThrowProficiencyOverrides: { STR: true },
-    currency: { gp: 23, sp: 5, cp: 10 },
+    currency: { pp: 2, gp: 23, sp: 5, cp: 10 },
     ...overrides,
   };
 }
@@ -74,7 +74,7 @@ describe('RestCalculator (D&D 5e 2024 SRD 5.2 Short & Long Rest)', () => {
 
       // Standard long_rest spell slots are NOT recovered on a Short Rest
       expect(after.expendedSpellSlots).toEqual({ '1': 2, '2': 1 });
-      expect(after.currency).toEqual({ gp: 23, sp: 5, cp: 10 });
+      expect(after.currency).toEqual({ pp: 2, gp: 23, sp: 5, cp: 10 });
       expect(after.savingThrowProficiencyOverrides).toEqual({ STR: true });
     });
 
@@ -176,7 +176,7 @@ describe('RestCalculator (D&D 5e 2024 SRD 5.2 Short & Long Rest)', () => {
       expect(after.expendedFeatures['paladin-channel-divinity'] ?? 0).toBe(0);
       expect(after.expendedFeatures['paladin-lay-on-hands'] ?? 0).toBe(0);
       // Preserves player currency & save overrides
-      expect(after.currency).toEqual({ gp: 23, sp: 5, cp: 10 });
+      expect(after.currency).toEqual({ pp: 2, gp: 23, sp: 5, cp: 10 });
       expect(after.savingThrowProficiencyOverrides).toEqual({ STR: true });
     });
   });

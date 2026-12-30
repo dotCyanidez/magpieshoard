@@ -608,7 +608,14 @@ export class BuilderViewModel {
 
       this.editingCharacterId = detail.id;
       this.editingSubclassId = detail.choices.subclassId ?? null;
-      this.editingCurrency = detail.liveState?.currency ? { ...detail.liveState.currency } : null;
+      this.editingCurrency = detail.liveState?.currency
+        ? {
+            pp: detail.liveState.currency.pp ?? 0,
+            gp: detail.liveState.currency.gp ?? 0,
+            sp: detail.liveState.currency.sp ?? 0,
+            cp: detail.liveState.currency.cp ?? 0,
+          }
+        : null;
       this.hasChangedEquipmentInEdit = false;
       this.selectedSpeciesId = detail.speciesId;
       this.speciesChoices = flattenChoices(detail.choices.speciesChoices);
@@ -1222,7 +1229,7 @@ export class BuilderViewModel {
         preparedSpellIds: selectedSpells,
       },
       equipment,
-      currency: { gp: this.goldPieces, sp: 0, cp: 0 },
+      currency: { pp: 0, gp: this.goldPieces, sp: 0, cp: 0 },
     };
   }
 
@@ -1443,6 +1450,7 @@ export class BuilderViewModel {
               expendedHitDice: updated.liveState.expendedHitDice,
               deathSaveSuccesses: updated.liveState.deathSaves.successes,
               deathSaveFailures: updated.liveState.deathSaves.failures,
+              pp: updated.liveState.currency.pp,
               gp: updated.liveState.currency.gp,
               sp: updated.liveState.currency.sp,
               cp: updated.liveState.currency.cp,
