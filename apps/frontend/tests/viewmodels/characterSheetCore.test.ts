@@ -155,6 +155,10 @@ function createMockCharacterModel(
             ...stored.liveState.savingThrowProficiencyOverrides,
             ...(patch.liveState?.savingThrowProficiencyOverrides ?? {}),
           },
+          skillProficiencyOverrides: {
+            ...(stored.liveState.skillProficiencyOverrides ?? {}),
+            ...(patch.liveState?.skillProficiencyOverrides ?? {}),
+          },
         },
       };
       return stored;
@@ -302,6 +306,33 @@ describe('CharacterSheetViewModel — Core Tab 1, HP, Death Saves, Saves & Level
       expect.objectContaining({
         liveState: expect.objectContaining({
           savingThrowProficiencyOverrides: expect.objectContaining({ WIS: false }),
+        }),
+      }),
+    );
+  });
+
+  it('setSavingThrowProficiency() and setSkillProficiency() persist 4-tier proficiency levels via patchLiveState', async () => {
+    const rowan = makeRowanDetail();
+    const model = createMockCharacterModel(rowan);
+    const vm = new CharacterSheetViewModel(model);
+    await vm.loadCharacter(rowan.id);
+
+    await vm.setSavingThrowProficiency('DEX', 'half');
+    expect(model.patchLiveState).toHaveBeenLastCalledWith(
+      rowan.id,
+      expect.objectContaining({
+        liveState: expect.objectContaining({
+          savingThrowProficiencyOverrides: expect.objectContaining({ DEX: 'half' }),
+        }),
+      }),
+    );
+
+    await vm.setSkillProficiency('stealth', 'expertise');
+    expect(model.patchLiveState).toHaveBeenLastCalledWith(
+      rowan.id,
+      expect.objectContaining({
+        liveState: expect.objectContaining({
+          skillProficiencyOverrides: expect.objectContaining({ stealth: 'expertise' }),
         }),
       }),
     );

@@ -183,6 +183,7 @@ export class CharacterService implements ICharacterService {
       expendedSpellSlots: {},
       expendedFeatures: {},
       savingThrowProficiencyOverrides: {},
+      skillProficiencyOverrides: {},
       currency: input.currency ? { ...input.currency } : { pp: 0, gp: 0, sp: 0, cp: 0 },
       creatureFavorites: Object.fromEntries(creatures.map((c) => [c.monsterId, c.isFavorite])),
     };
@@ -249,6 +250,7 @@ export class CharacterService implements ICharacterService {
       hpMode,
       hpRolls,
       savingThrowOverrides: existing.liveState.savingThrowProficiencyOverrides,
+      skillProficiencyOverrides: existing.liveState.skillProficiencyOverrides,
     });
 
     const unlockedFeatures = this.collectUnlockedFeatures(
@@ -330,6 +332,10 @@ export class CharacterService implements ICharacterService {
       ...existing.liveState.savingThrowProficiencyOverrides,
       ...(patch.liveState?.savingThrowProficiencyOverrides ?? {}),
     };
+    const mergedSkillOverrides = {
+      ...(existing.liveState.skillProficiencyOverrides ?? {}),
+      ...(patch.liveState?.skillProficiencyOverrides ?? {}),
+    };
 
     const rules = await this.resolveRulesContext(
       userId,
@@ -348,6 +354,7 @@ export class CharacterService implements ICharacterService {
       hpMode: existing.hpMode,
       hpRolls: existing.hpRolls,
       savingThrowOverrides: mergedOverrides,
+      skillProficiencyOverrides: mergedSkillOverrides,
     });
 
     let rawCurrentHp =
@@ -371,6 +378,7 @@ export class CharacterService implements ICharacterService {
         hpMode: existing.hpMode,
         hpRolls: existing.hpRolls,
         savingThrowOverrides: existing.liveState.savingThrowProficiencyOverrides,
+        skillProficiencyOverrides: existing.liveState.skillProficiencyOverrides,
       });
       const maxHpGain = Math.max(0, derived.maxHp - prevDerived.maxHp);
       rawCurrentHp = existing.liveState.currentHp + maxHpGain;
@@ -429,6 +437,7 @@ export class CharacterService implements ICharacterService {
       expendedSpellSlots: this.clampExpendedSpellSlots(mergedSpellSlots, derived.spellSlotsMax),
       expendedFeatures: this.clampExpendedFeatures(mergedFeatures, unlockedFeatures),
       savingThrowProficiencyOverrides: mergedOverrides,
+      skillProficiencyOverrides: mergedSkillOverrides,
       currency: patch.liveState?.currency ?? existing.liveState.currency,
       creatureFavorites: mergedCreatureFavorites,
     };
@@ -474,6 +483,7 @@ export class CharacterService implements ICharacterService {
       hpMode: existing.hpMode,
       hpRolls: existing.hpRolls,
       savingThrowOverrides: existing.liveState.savingThrowProficiencyOverrides,
+      skillProficiencyOverrides: existing.liveState.skillProficiencyOverrides,
     });
 
     const unlockedFeatures = this.collectUnlockedFeatures(
@@ -803,6 +813,7 @@ export class CharacterService implements ICharacterService {
       hpMode: record.hpMode,
       hpRolls: record.hpRolls,
       savingThrowOverrides: record.liveState.savingThrowProficiencyOverrides,
+      skillProficiencyOverrides: record.liveState.skillProficiencyOverrides,
     });
 
     const owner = this.userRepo ? await this.userRepo.findById(record.userId) : null;

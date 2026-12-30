@@ -1983,6 +1983,139 @@
 }
 
 /* Tab 1: Saving Throws Pills + Passive Senses + Immunities + Skills Table */
+.mh-abilities-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.625rem;
+}
+
+.mh-abilities-header .mh-v8-heading {
+  margin-bottom: 0;
+}
+
+.mh-manage-prof-btn {
+  white-space: nowrap;
+}
+
+.mh-manage-prof-btn--active {
+  border-color: var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-gold);
+}
+
+.mh-prof-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.mh-prof-icon--none {
+  color: var(--mh-text-muted);
+  opacity: 0.75;
+}
+
+.mh-prof-icon--half,
+.mh-prof-icon--proficient,
+.mh-prof-icon--expertise {
+  color: var(--mh-gold);
+}
+
+.mh-prof-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.mh-prof-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  height: 1.6875rem;
+  padding: 0 0.5625rem;
+  border-radius: 62.4375rem;
+  border: 1px solid var(--mh-border-strong);
+  background-color: var(--mh-bg-recessed);
+  color: var(--mh-text-primary);
+  font-family: var(--mh-font-ui);
+  font-size: 0.7188rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.mh-prof-btn:hover:not(:disabled),
+.mh-prof-btn--open {
+  border-color: var(--mh-gold);
+  background-color: var(--mh-gold-wash);
+  color: var(--mh-gold);
+}
+
+.mh-prof-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mh-prof-btn__caret {
+  font-size: 0.6875rem;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.mh-prof-dropdown__menu {
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+  padding: 0.375rem;
+  border-radius: var(--mh-radius-md);
+  border: 1px solid var(--mh-gold);
+  background-color: var(--mh-bg-card);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.62);
+}
+
+.mh-prof-dropdown__option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5625rem;
+  padding: 0.4375rem 0.625rem;
+  border: 1px solid transparent;
+  border-radius: var(--mh-radius-sm);
+  background: transparent;
+  color: var(--mh-text-primary);
+  font-family: var(--mh-font-ui);
+  font-size: 0.7813rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.mh-prof-dropdown__option:hover {
+  background-color: var(--mh-gold-wash-subtle);
+  border-color: rgba(214, 171, 97, 0.38);
+}
+
+.mh-prof-dropdown__option--selected {
+  background-color: var(--mh-gold-wash);
+  border-color: var(--mh-gold);
+  color: var(--mh-gold);
+  font-weight: 700;
+}
+
+.mh-prof-dropdown__option-label {
+  flex: 1;
+}
+
 .mh-saves-list--pills {
   list-style: none;
   margin: 0;
@@ -1994,17 +2127,17 @@
 
 .mh-saves-list--pills .mh-save-toggle {
   width: 100%;
-  height: 2.5rem;
-  padding: 0 1rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.875rem;
   border-radius: 62.4375rem;
   border: 1px solid var(--mh-border-strong);
   background-color: var(--mh-bg-card);
   color: var(--mh-text-primary);
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5625rem;
   font-size: 0.8125rem;
-  cursor: pointer;
+  cursor: default;
 }
 
 .mh-saves-list--pills .mh-save-toggle--active {
@@ -2013,6 +2146,9 @@
 }
 
 .mh-saves-list--pills .mh-save-toggle__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--mh-text-muted);
   font-size: 0.8125rem;
 }
@@ -2131,6 +2267,11 @@
 .mh-skill-bonus--gold {
   color: var(--mh-gold) !important;
   font-weight: 700;
+}
+
+.mh-skills-table__manage {
+  text-align: right !important;
+  width: 7.75rem;
 }
 
 /* Tab 2: Inventory V8 */

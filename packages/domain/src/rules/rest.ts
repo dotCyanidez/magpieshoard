@@ -64,6 +64,9 @@ export class RestCalculator {
       expendedSpellSlots: nextExpendedSpellSlots,
       expendedFeatures: nextExpendedFeatures,
       savingThrowProficiencyOverrides: { ...liveState.savingThrowProficiencyOverrides },
+      ...(liveState.skillProficiencyOverrides
+        ? { skillProficiencyOverrides: { ...liveState.skillProficiencyOverrides } }
+        : {}),
       currency: { ...liveState.currency },
       ...(liveState.creatureFavorites
         ? { creatureFavorites: { ...liveState.creatureFavorites } }
@@ -95,6 +98,9 @@ export class RestCalculator {
       expendedSpellSlots: {},
       expendedFeatures: nextExpendedFeatures,
       savingThrowProficiencyOverrides: { ...liveState.savingThrowProficiencyOverrides },
+      ...(liveState.skillProficiencyOverrides
+        ? { skillProficiencyOverrides: { ...liveState.skillProficiencyOverrides } }
+        : {}),
       currency: { ...liveState.currency },
       ...(liveState.creatureFavorites
         ? { creatureFavorites: { ...liveState.creatureFavorites } }

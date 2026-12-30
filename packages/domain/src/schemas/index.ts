@@ -99,14 +99,44 @@ export const currencySchema = z.object({
   cp: z.number().int().min(0).max(MAX_CURRENCY_AMOUNT),
 });
 
+export const proficiencyLevelSchema = z.enum(['none', 'half', 'proficient', 'expertise']);
+
+export const skillKeySchema = z.enum([
+  'acrobatics',
+  'animal_handling',
+  'arcana',
+  'athletics',
+  'deception',
+  'history',
+  'insight',
+  'intimidation',
+  'investigation',
+  'medicine',
+  'nature',
+  'perception',
+  'performance',
+  'persuasion',
+  'religion',
+  'sleight_of_hand',
+  'stealth',
+  'survival',
+]);
+
+const savingThrowOverrideValueSchema = z.union([z.boolean(), proficiencyLevelSchema]);
+
 export const savingThrowOverridesSchema = z.object({
-  STR: z.boolean().optional(),
-  DEX: z.boolean().optional(),
-  CON: z.boolean().optional(),
-  INT: z.boolean().optional(),
-  WIS: z.boolean().optional(),
-  CHA: z.boolean().optional(),
+  STR: savingThrowOverrideValueSchema.optional(),
+  DEX: savingThrowOverrideValueSchema.optional(),
+  CON: savingThrowOverrideValueSchema.optional(),
+  INT: savingThrowOverrideValueSchema.optional(),
+  WIS: savingThrowOverrideValueSchema.optional(),
+  CHA: savingThrowOverrideValueSchema.optional(),
 });
+
+export const skillProficiencyOverridesSchema = z.partialRecord(
+  skillKeySchema,
+  proficiencyLevelSchema,
+);
 
 export const characterChoicesSchema = z.object({
   speciesChoices: z.record(z.string(), z.array(z.string())).default({}),
@@ -167,6 +197,7 @@ export const partialLiveStateSchema = z.object({
   expendedSpellSlots: z.record(z.string(), z.number().int().min(0)).optional(),
   expendedFeatures: z.record(z.string(), z.number().int().min(0)).optional(),
   savingThrowProficiencyOverrides: savingThrowOverridesSchema.optional(),
+  skillProficiencyOverrides: skillProficiencyOverridesSchema.optional(),
   currency: currencySchema.optional(),
   creatureFavorites: z.record(z.string(), z.boolean()).optional(),
 });

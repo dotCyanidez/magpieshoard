@@ -13,9 +13,13 @@ import type {
   HpRollsMap,
   ItemCategory,
   LiveStateDto,
+  ProficiencyLevel,
+  SavingThrowOverridesDto,
+  SkillKey,
+  SkillProficiencyOverridesDto,
   StoryDto,
 } from '@magpies-hoard/domain';
-import { ABILITY_KEYS } from '@magpies-hoard/domain';
+import { ABILITY_KEYS, PROFICIENCY_LEVELS, SRD_SKILLS } from '@magpies-hoard/domain';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { AppDb } from '../db/client.js';
 import {
@@ -27,6 +31,7 @@ import {
   characterExpendedFeatures,
   characterLiveState,
   characterSaveOverrides,
+  characterSkillOverrides,
   characterSpellSlots,
   characterSpells,
   characters,
@@ -743,13 +748,36 @@ export class PgCharacterRepository implements ICharacterRepository {
       .where(eq(characterSaveOverrides.characterId, characterId));
     const overrideRows = Object.entries(liveState.savingThrowProficiencyOverrides)
       .filter(([, value]) => value !== undefined)
-      .map(([abilityScoreIndex, isProficient]) => ({
-        characterId,
-        abilityScoreIndex,
-        isProficient: Boolean(isProficient),
-      }));
+      .map(([abilityScoreIndex, rawValue]) => {
+        const level: ProficiencyLevel =
+          typeof rawValue === 'boolean'
+            ? rawValue
+              ? 'proficient'
+              : 'none'
+            : (rawValue as ProficiencyLevel);
+        return {
+          characterId,
+          abilityScoreIndex,
+          isProficient: level === 'proficient' || level === 'expertise',
+          proficiencyLevel: level,
+        };
+      });
     if (overrideRows.length > 0) {
       await executor.insert(characterSaveOverrides).values(overrideRows);
+    }
+
+    await executor
+      .delete(characterSkillOverrides)
+      .where(eq(characterSkillOverrides.characterId, characterId));
+    const skillOverrideRows = Object.entries(liveState.skillProficiencyOverrides ?? {})
+      .filter(([, value]) => value !== undefined)
+      .map(([skillIndex, proficiencyLevel]) => ({
+        characterId,
+        skillIndex,
+        proficiencyLevel: proficiencyLevel as ProficiencyLevel,
+      }));
+    if (skillOverrideRows.length > 0) {
+      await executor.insert(characterSkillOverrides).values(skillOverrideRows);
     }
 
     if (syncCreatureFavorites && liveState.creatureFavorites) {
@@ -803,6 +831,10 @@ export class PgCharacterRepository implements ICharacterRepository {
       .select()
       .from(characterSaveOverrides)
       .where(eq(characterSaveOverrides.characterId, row.id));
+    const skillOverrideRows = await executor
+      .select()
+      .from(characterSkillOverrides)
+      .where(eq(characterSkillOverrides.characterId, row.id));
     const equipmentRows = await executor
       .select()
       .from(characterEquipment)
@@ -897,9 +929,23 @@ export class PgCharacterRepository implements ICharacterRepository {
     for (const feat of featureRows) {
       expendedFeatures[feat.featureIndex] = feat.expendedUses;
     }
-    const savingThrowProficiencyOverrides: Partial<Record<AbilityKey, boolean>> = {};
+    const validProfLevels = new Set<string>(PROFICIENCY_LEVELS);
+    const validSkillIds = new Set<string>(SRD_SKILLS.map((s) => s.id));
+    const savingThrowProficiencyOverrides: SavingThrowOverridesDto = {};
     for (const ov of saveRows) {
-      savingThrowProficiencyOverrides[ov.abilityScoreIndex as AbilityKey] = ov.isProficient;
+      const key = ov.abilityScoreIndex as AbilityKey;
+      if (ov.proficiencyLevel && validProfLevels.has(ov.proficiencyLevel)) {
+        savingThrowProficiencyOverrides[key] = ov.proficiencyLevel as ProficiencyLevel;
+      } else {
+        savingThrowProficiencyOverrides[key] = ov.isProficient;
+      }
+    }
+    const skillProficiencyOverrides: SkillProficiencyOverridesDto = {};
+    for (const sk of skillOverrideRows) {
+      if (validSkillIds.has(sk.skillIndex) && validProfLevels.has(sk.proficiencyLevel)) {
+        skillProficiencyOverrides[sk.skillIndex as SkillKey] =
+          sk.proficiencyLevel as ProficiencyLevel;
+      }
     }
     const creatureFavorites: Record<string, boolean> = {};
     const creatures: CharacterCreatureDto[] = creatureRows.map((cr) => {
@@ -962,6 +1008,7 @@ export class PgCharacterRepository implements ICharacterRepository {
         expendedSpellSlots,
         expendedFeatures,
         savingThrowProficiencyOverrides,
+        skillProficiencyOverrides,
         currency: {
           pp: live?.pp ?? 0,
           gp: live?.gp ?? 0,

@@ -168,9 +168,37 @@ describe('MH-301/MH-302/MH-303 — PATCH /api/characters/:id/live-state', () => 
       },
     });
     expect(saveOverrideRes.status).toBe(200);
-    expect(saveOverrideRes.body.derived.savingThrows.STR).toEqual({
+    expect(saveOverrideRes.body.derived.savingThrows.STR).toMatchObject({
       bonus: 5, // +3 STR +2 PB
       proficient: true,
+      proficiencyLevel: 'proficient',
+    });
+
+    // 1b. Override saving throw & skill to half proficiency and expertise at Level 1 (PB = +2 -> half = +1, exp = +4)
+    const multiTierRes = await agent.patch(`/api/characters/${charId}/live-state`).send({
+      liveState: {
+        savingThrowProficiencyOverrides: { DEX: 'half' },
+        skillProficiencyOverrides: { stealth: 'expertise', acrobatics: 'half' },
+      },
+    });
+    expect(multiTierRes.status).toBe(200);
+    expect(multiTierRes.body.derived.savingThrows.DEX).toMatchObject({
+      bonus: 1,
+      proficient: false,
+      halfProficient: true,
+      proficiencyLevel: 'half',
+    });
+    expect(multiTierRes.body.derived.skills.stealth).toMatchObject({
+      bonus: 4,
+      proficient: true,
+      expertise: true,
+      proficiencyLevel: 'expertise',
+    });
+    expect(multiTierRes.body.derived.skills.acrobatics).toMatchObject({
+      bonus: 1,
+      proficient: false,
+      halfProficient: true,
+      proficiencyLevel: 'half',
     });
 
     // 2. Unequip Shield -> AC drops by 2 while total weight remains unchanged
@@ -209,7 +237,17 @@ describe('MH-301/MH-302/MH-303 — PATCH /api/characters/:id/live-state', () => 
     expect(reloadRes.body.liveState.expendedSpellSlots).toEqual({ '1': 1 });
     expect(reloadRes.body.liveState.expendedFeatures).toEqual({ 'paladin-lay-on-hands': 1 });
     expect(reloadRes.body.liveState.currency).toEqual({ pp: 3, gp: 55, sp: 12, cp: 8 });
-    expect(reloadRes.body.liveState.savingThrowProficiencyOverrides).toEqual({ STR: true });
+    expect(reloadRes.body.liveState.savingThrowProficiencyOverrides).toEqual({
+      STR: true,
+      DEX: 'half',
+    });
+    expect(reloadRes.body.liveState.skillProficiencyOverrides).toEqual({
+      stealth: 'expertise',
+      acrobatics: 'half',
+    });
+    // At Level 5, PB = +3 -> half proficiency adds floor(3/2) = +1; expertise adds 2*3 = +6
+    expect(reloadRes.body.derived.skills.acrobatics.bonus).toBe(1);
+    expect(reloadRes.body.derived.skills.stealth.bonus).toBe(6);
     expect(reloadRes.body.liveState.creatureFavorites).toEqual({ 'riding-horse': true });
 
     // 5. Expended spell slots are clamped to spellSlotsMax for the character's level
