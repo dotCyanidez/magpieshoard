@@ -629,7 +629,7 @@ export class BuilderViewModel {
     await this.runLoad(async () => {
       const [species, feats] = await Promise.all([
         this.rulesModel.getSpecies(),
-        this.rulesModel.getFeats ? this.rulesModel.getFeats() : Promise.resolve([]),
+        this.rulesModel.getFeats ? this.rulesModel.getFeats().catch(() => []) : Promise.resolve([]),
       ]);
       this.speciesList = species;
       if (feats.length > 0) {
