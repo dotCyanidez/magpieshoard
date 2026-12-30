@@ -366,6 +366,17 @@ test.describe('MH-202 — Save Builder Draft & Auth Gate Preservation (1280×840
 
     await expect(page).toHaveURL(/\/builder\/abilities$/);
     await page.getByRole('tab', { name: /Standard Array/i }).click();
+    for (const [label, score] of [
+      ['Strength', '15'],
+      ['Dexterity', '14'],
+      ['Constitution', '13'],
+      ['Intelligence', '12'],
+      ['Wisdom', '10'],
+      ['Charisma', '8'],
+    ] as const) {
+      await page.getByRole('combobox', { name: new RegExp(`${label} base score`, 'i') }).click();
+      await page.getByRole('option', { name: score, exact: true }).click();
+    }
     await page
       .getByRole('button', { name: /Continue to Equipment/i })
       .or(page.getByRole('link', { name: /Continue to Equipment/i }))

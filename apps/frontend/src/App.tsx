@@ -616,8 +616,11 @@ function AppRoutes() {
             element={
               <AbilitiesView
                 abilityMode={builderState.abilityMode}
+                abilityScores={builderState.abilityScores}
                 derivedAbilities={builderState.derivedAbilities}
                 pointsRemaining={builderState.pointsRemaining}
+                standardArrayAssignedCount={builderState.standardArrayAssignedCount}
+                standardArrayRemainingValues={builderState.standardArrayRemainingValues}
                 canContinue={builderState.canContinueFromAbilities}
                 selectedClass={builderState.selectedClass}
                 selectedBackground={builderState.selectedBackground}
@@ -625,6 +628,7 @@ function AppRoutes() {
                 editingCharacterId={builderState.editingCharacterId}
                 onSetCharacterName={(name) => builderVm.setCharacterName(name)}
                 onSetAbilityMode={(mode) => builderVm.setAbilityMode(mode)}
+                onSetBaseScore={(ability, val) => builderVm.setAbilityBaseScore(ability, val)}
                 onIncrement={(ability) => builderVm.incrementAbility(ability)}
                 onDecrement={(ability) => builderVm.decrementAbility(ability)}
                 onSetOtherModifier={(ability, val) =>
