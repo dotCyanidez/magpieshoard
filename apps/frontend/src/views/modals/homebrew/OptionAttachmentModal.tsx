@@ -3,6 +3,7 @@ import type {
   OptionActionDraft,
   TraitAttachment,
 } from '../../../viewmodels/speciesCreatorViewModel';
+import { SmartScrollBody } from '../../components/SmartScrollBody';
 import { ConfigureActionModal } from './ConfigureActionModal';
 
 export interface OptionAttachmentModalProps {
@@ -147,44 +148,53 @@ export function OptionAttachmentModal({
               </label>
             </div>
 
-            <aside className="mh-hb-option-actions" aria-label="Option Actions">
-              <button
-                type="button"
-                className="mh-hb-gold-outline-btn mh-hb-option-actions__add"
-                onClick={handleOpenAddAction}
-              >
-                + Add an Action
-              </button>
+            <aside
+              className="mh-hb-option-actions mh-hb-option-actions--fill"
+              aria-label="Option Actions"
+            >
+              <div className="mh-hb-option-actions__inner">
+                <div className="mh-panel__header">
+                  <button
+                    type="button"
+                    className="mh-hb-gold-outline-btn mh-hb-option-actions__add"
+                    onClick={handleOpenAddAction}
+                  >
+                    + Add an Action
+                  </button>
+                </div>
 
-              {actions.length === 0 ? (
-                <p className="mh-hb-option-actions__empty">No custom actions attached yet.</p>
-              ) : (
-                <ul className="mh-hb-option-actions__list">
-                  {actions.map((action, index) => (
-                    <li key={action.id} className="mh-hb-option-actions__item">
-                      <span className="mh-hb-option-actions__name">
-                        Action {index + 1} — {action.name}
-                      </span>
-                      <div className="mh-hb-option-actions__btns">
-                        <button
-                          type="button"
-                          className="mh-hb-mini-btn mh-hb-mini-btn--gold"
-                          onClick={() => handleOpenEditAction(action)}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          className="mh-hb-mini-btn"
-                          onClick={() => handleRemoveAction(action.id)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                <SmartScrollBody>
+                  {actions.length === 0 ? (
+                    <p className="mh-hb-option-actions__empty">No custom actions attached yet.</p>
+                  ) : (
+                    <ul className="mh-hb-option-actions__list">
+                      {actions.map((action, index) => (
+                        <li key={action.id} className="mh-hb-option-actions__item">
+                          <span className="mh-hb-option-actions__name">
+                            Action {index + 1} — {action.name}
+                          </span>
+                          <div className="mh-hb-option-actions__btns">
+                            <button
+                              type="button"
+                              className="mh-hb-mini-btn mh-hb-mini-btn--gold"
+                              onClick={() => handleOpenEditAction(action)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              className="mh-hb-mini-btn"
+                              onClick={() => handleRemoveAction(action.id)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </SmartScrollBody>
+              </div>
             </aside>
           </div>
 

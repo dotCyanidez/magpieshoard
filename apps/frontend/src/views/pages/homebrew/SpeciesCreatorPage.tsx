@@ -6,6 +6,7 @@ import type {
   SpeciesTraitDraft,
 } from '../../../viewmodels/speciesCreatorViewModel';
 import { HomebrewStepBar } from '../../components/HomebrewStepBar';
+import { SmartScrollBody } from '../../components/SmartScrollBody';
 
 const SPECIES_SIZES = ['Medium or Small', 'Medium', 'Small', 'Large'] as const;
 
@@ -298,82 +299,91 @@ export function SpeciesCreatorPage({
             </div>
           </section>
 
-          <section className="mh-hb-card" aria-label="Species Traits and Mechanics">
-            <div className="mh-hb-card__header-row">
-              <div>
-                <p className="mh-hb-card__eyebrow">SPECIES TRAITS &amp; MECHANICS</p>
-                <p className="mh-hb-card__subtitle">
-                  Seamless inline traits with modular Modifiers, Options, Actions &amp; Spells.
-                </p>
+          <section
+            className="mh-hb-card mh-hb-card--fill"
+            aria-label="Species Traits and Mechanics"
+          >
+            <div className="mh-hb-card__inner">
+              <div className="mh-panel__header">
+                <div className="mh-hb-card__header-row">
+                  <div>
+                    <p className="mh-hb-card__eyebrow">SPECIES TRAITS &amp; MECHANICS</p>
+                    <p className="mh-hb-card__subtitle">
+                      Seamless inline traits with modular Modifiers, Options, Actions &amp; Spells.
+                    </p>
+                  </div>
+
+                  <button type="button" className="mh-hb-gold-outline-btn" onClick={handleAddTrait}>
+                    + Add Trait
+                  </button>
+                </div>
               </div>
 
-              <button type="button" className="mh-hb-gold-outline-btn" onClick={handleAddTrait}>
-                + Add Trait
-              </button>
-            </div>
+              <SmartScrollBody>
+                {draft.traits.length === 0 ? (
+                  <div className="mh-hb-traits-empty">
+                    <p>No species traits added yet.</p>
+                    <p className="mh-hb-traits-empty__hint">
+                      Click <strong>+ Add Trait</strong> to attach senses, choices, innate spells,
+                      or actions.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mh-hb-traits-list">
+                    {draft.traits.map((trait) => {
+                      const isOpen = Boolean(expandedTraitIds[trait.id]);
+                      const { subtitle, badge } = summarizeTrait(trait);
 
-            {draft.traits.length === 0 ? (
-              <div className="mh-hb-traits-empty">
-                <p>No species traits added yet.</p>
-                <p className="mh-hb-traits-empty__hint">
-                  Click <strong>+ Add Trait</strong> to attach senses, choices, innate spells, or
-                  actions.
-                </p>
-              </div>
-            ) : (
-              <div className="mh-hb-traits-list">
-                {draft.traits.map((trait) => {
-                  const isOpen = Boolean(expandedTraitIds[trait.id]);
-                  const { subtitle, badge } = summarizeTrait(trait);
+                      return (
+                        <div key={trait.id} className="mh-hb-trait-row">
+                          <button
+                            type="button"
+                            className="mh-hb-trait-row__trigger"
+                            aria-expanded={isOpen}
+                            onClick={() => toggleTrait(trait.id)}
+                          >
+                            <div className="mh-hb-trait-row__info">
+                              <span className="mh-hb-trait-row__name">{trait.name}</span>
+                              <span className="mh-hb-trait-row__sub">{subtitle}</span>
+                            </div>
+                            <div className="mh-hb-trait-row__meta">
+                              <span className="mh-hb-trait-row__badge">{badge}</span>
+                              <span className="mh-hb-trait-row__chevron" aria-hidden="true">
+                                {isOpen ? '▴' : '▾'}
+                              </span>
+                            </div>
+                          </button>
 
-                  return (
-                    <div key={trait.id} className="mh-hb-trait-row">
-                      <button
-                        type="button"
-                        className="mh-hb-trait-row__trigger"
-                        aria-expanded={isOpen}
-                        onClick={() => toggleTrait(trait.id)}
-                      >
-                        <div className="mh-hb-trait-row__info">
-                          <span className="mh-hb-trait-row__name">{trait.name}</span>
-                          <span className="mh-hb-trait-row__sub">{subtitle}</span>
-                        </div>
-                        <div className="mh-hb-trait-row__meta">
-                          <span className="mh-hb-trait-row__badge">{badge}</span>
-                          <span className="mh-hb-trait-row__chevron" aria-hidden="true">
-                            {isOpen ? '▴' : '▾'}
-                          </span>
-                        </div>
-                      </button>
-
-                      {isOpen ? (
-                        <div className="mh-hb-trait-row__body">
-                          {trait.description ? (
-                            <p className="mh-hb-trait-row__desc">{trait.description}</p>
+                          {isOpen ? (
+                            <div className="mh-hb-trait-row__body">
+                              {trait.description ? (
+                                <p className="mh-hb-trait-row__desc">{trait.description}</p>
+                              ) : null}
+                              <div className="mh-hb-trait-row__actions">
+                                <button
+                                  type="button"
+                                  className="mh-hb-link-btn"
+                                  onClick={() => handleEditTrait(trait.id)}
+                                >
+                                  Edit trait
+                                </button>
+                                <button
+                                  type="button"
+                                  className="mh-hb-link-btn mh-hb-link-btn--muted"
+                                  onClick={() => onRemoveTrait(trait.id)}
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            </div>
                           ) : null}
-                          <div className="mh-hb-trait-row__actions">
-                            <button
-                              type="button"
-                              className="mh-hb-link-btn"
-                              onClick={() => handleEditTrait(trait.id)}
-                            >
-                              Edit trait
-                            </button>
-                            <button
-                              type="button"
-                              className="mh-hb-link-btn mh-hb-link-btn--muted"
-                              onClick={() => onRemoveTrait(trait.id)}
-                            >
-                              Remove
-                            </button>
-                          </div>
                         </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+                      );
+                    })}
+                  </div>
+                )}
+              </SmartScrollBody>
+            </div>
           </section>
         </div>
       </main>

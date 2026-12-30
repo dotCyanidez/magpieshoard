@@ -10,6 +10,7 @@ import type {
   TraitAttachmentCategory,
 } from '../../../viewmodels/speciesCreatorViewModel';
 import { HomebrewStepBar } from '../../components/HomebrewStepBar';
+import { SmartScrollBody } from '../../components/SmartScrollBody';
 import {
   buildActionSummary,
   ConfigureActionModal,
@@ -177,97 +178,106 @@ export function FeatCreatorPage({
             </div>
           </section>
 
-          <section className="mh-hb-card" aria-labelledby="feat-mechanics-heading">
-            <h2 id="feat-mechanics-heading" className="mh-hb-card__eyebrow">
-              MECHANICS &amp; ATTACHMENTS
-            </h2>
-            <p className="mh-hb-card__subtitle">
-              Add modular D&amp;D 5e (2024) rules blocks — no digital dice required.
-            </p>
+          <section className="mh-hb-card mh-hb-card--fill" aria-labelledby="feat-mechanics-heading">
+            <div className="mh-hb-card__inner">
+              <div className="mh-panel__header">
+                <h2 id="feat-mechanics-heading" className="mh-hb-card__eyebrow">
+                  MECHANICS &amp; ATTACHMENTS
+                </h2>
+                <p className="mh-hb-card__subtitle">
+                  Add modular D&amp;D 5e (2024) rules blocks — no digital dice required.
+                </p>
+              </div>
 
-            <div className="mh-hb-attach-list">
-              {FEAT_ATTACHMENT_ROWS.map((row) => {
-                const items = draft.attachments[row.category];
-                const isOpen = Boolean(expandedCategories[row.category]);
+              <SmartScrollBody>
+                <div className="mh-hb-attach-list">
+                  {FEAT_ATTACHMENT_ROWS.map((row) => {
+                    const items = draft.attachments[row.category];
+                    const isOpen = Boolean(expandedCategories[row.category]);
 
-                return (
-                  <div key={row.category} className="mh-hb-attach-row">
-                    <div className="mh-hb-attach-row__top">
-                      <div>
-                        <h3 className="mh-hb-attach-row__title">{row.title}</h3>
-                        <p className="mh-hb-attach-row__desc">{row.emptyHint}</p>
+                    return (
+                      <div key={row.category} className="mh-hb-attach-row">
+                        <div className="mh-hb-attach-row__top">
+                          <div>
+                            <h3 className="mh-hb-attach-row__title">{row.title}</h3>
+                            <p className="mh-hb-attach-row__desc">{row.emptyHint}</p>
+                          </div>
+
+                          <div className="mh-hb-attach-row__controls">
+                            <span
+                              className={
+                                items.length > 0
+                                  ? 'mh-hb-attach-row__count mh-hb-attach-row__count--active'
+                                  : 'mh-hb-attach-row__count'
+                              }
+                            >
+                              {items.length} added
+                            </span>
+
+                            <button
+                              type="button"
+                              className="mh-hb-add-chip"
+                              onClick={() => onOpenAttachmentModal(row.category)}
+                            >
+                              + Add
+                            </button>
+
+                            <button
+                              type="button"
+                              className="mh-hb-chevron-btn"
+                              aria-expanded={isOpen}
+                              aria-label={`Toggle ${row.title}`}
+                              onClick={() => toggleCategory(row.category)}
+                            >
+                              {isOpen ? '▴' : '▾'}
+                            </button>
+                          </div>
+                        </div>
+
+                        {isOpen && items.length > 0 ? (
+                          <ul className="mh-hb-attach-items">
+                            {items.map((item) => (
+                              <li key={item.id} className="mh-hb-attach-item">
+                                <div>
+                                  <span className="mh-hb-attach-item__label">
+                                    {item.label}
+                                    {item.levelRequired ? ` (L${item.levelRequired})` : ''}
+                                    {item.actions && item.actions.length > 0
+                                      ? ` (${item.actions.length} ${item.actions.length === 1 ? 'action' : 'actions'})`
+                                      : ''}
+                                  </span>
+                                  {item.detail ? (
+                                    <span className="mh-hb-attach-item__detail">
+                                      {' '}
+                                      — {item.detail}
+                                    </span>
+                                  ) : null}
+                                </div>
+                                <div className="mh-hb-attach-item__actions">
+                                  <button
+                                    type="button"
+                                    className="mh-hb-link-btn"
+                                    onClick={() => onOpenEditAttachmentModal(row.category, item.id)}
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="mh-hb-link-btn mh-hb-link-btn--muted"
+                                    onClick={() => onRemoveAttachment(row.category, item.id)}
+                                  >
+                                    Remove
+                                  </button>
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
                       </div>
-
-                      <div className="mh-hb-attach-row__controls">
-                        <span
-                          className={
-                            items.length > 0
-                              ? 'mh-hb-attach-row__count mh-hb-attach-row__count--active'
-                              : 'mh-hb-attach-row__count'
-                          }
-                        >
-                          {items.length} added
-                        </span>
-
-                        <button
-                          type="button"
-                          className="mh-hb-add-chip"
-                          onClick={() => onOpenAttachmentModal(row.category)}
-                        >
-                          + Add
-                        </button>
-
-                        <button
-                          type="button"
-                          className="mh-hb-chevron-btn"
-                          aria-expanded={isOpen}
-                          aria-label={`Toggle ${row.title}`}
-                          onClick={() => toggleCategory(row.category)}
-                        >
-                          {isOpen ? '▴' : '▾'}
-                        </button>
-                      </div>
-                    </div>
-
-                    {isOpen && items.length > 0 ? (
-                      <ul className="mh-hb-attach-items">
-                        {items.map((item) => (
-                          <li key={item.id} className="mh-hb-attach-item">
-                            <div>
-                              <span className="mh-hb-attach-item__label">
-                                {item.label}
-                                {item.levelRequired ? ` (L${item.levelRequired})` : ''}
-                                {item.actions && item.actions.length > 0
-                                  ? ` (${item.actions.length} ${item.actions.length === 1 ? 'action' : 'actions'})`
-                                  : ''}
-                              </span>
-                              {item.detail ? (
-                                <span className="mh-hb-attach-item__detail"> — {item.detail}</span>
-                              ) : null}
-                            </div>
-                            <div className="mh-hb-attach-item__actions">
-                              <button
-                                type="button"
-                                className="mh-hb-link-btn"
-                                onClick={() => onOpenEditAttachmentModal(row.category, item.id)}
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                className="mh-hb-link-btn mh-hb-link-btn--muted"
-                                onClick={() => onRemoveAttachment(row.category, item.id)}
-                              >
-                                Remove
-                              </button>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </div>
-                );
-              })}
+                    );
+                  })}
+                </div>
+              </SmartScrollBody>
             </div>
           </section>
         </div>

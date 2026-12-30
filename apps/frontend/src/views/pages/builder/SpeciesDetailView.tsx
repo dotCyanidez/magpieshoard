@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 import { ChoiceDropdown } from '../../components/ChoiceDropdown';
 import { SeamlessCollapsible } from '../../components/SeamlessCollapsible';
+import { SmartScrollBody } from '../../components/SmartScrollBody';
 
 const SPECIES_ART: Record<string, string> = {
   human: '/assets/species-human.png',
@@ -491,19 +492,19 @@ export function SpeciesDetailView({
               </Link>
             </header>
 
-            <div className="mh-detail-3col mh-detail-3col--equal mh-detail-3col--species">
+            <div className="mh-detail-3col mh-detail-3col--equal mh-detail-3col--locked">
               {/* Column 1: Scrollable Seamless Collapsible Species Features */}
               <section
                 className="mh-panel mh-panel--scrollable"
                 aria-label="Species features"
                 data-tour="species-features"
               >
-                <div className="mh-panel__header-fixed">
+                <div className="mh-panel__header">
                   <h2 className="mh-panel__heading">Species features</h2>
                   <p className="mh-panel__sub">Open a feature when you want the details.</p>
                 </div>
 
-                <div className="mh-panel__scroll-body">
+                <SmartScrollBody tone="gold">
                   <div className="mh-feature-list">
                     <SeamlessCollapsible title="Creature Type" summary="Humanoid">
                       <p className="mh-feature-list__desc">
@@ -536,7 +537,7 @@ export function SpeciesDetailView({
                       </SeamlessCollapsible>
                     ))}
                   </div>
-                </div>
+                </SmartScrollBody>
               </section>
 
               {/* Column 2: Scrollable Interactive Choice Dropdowns with Gold Hover Tips */}
@@ -545,7 +546,7 @@ export function SpeciesDetailView({
                 aria-label="Species choices"
                 data-tour="species-choices"
               >
-                <div className="mh-panel__header-fixed">
+                <div className="mh-panel__header">
                   <h2 className="mh-panel__heading">Your choices</h2>
                   <p className="mh-panel__sub">
                     Just the decisions your character needs. Fields marked{' '}
@@ -553,7 +554,7 @@ export function SpeciesDetailView({
                   </p>
                 </div>
 
-                <div className="mh-panel__scroll-body">
+                <SmartScrollBody tone="gold">
                   {effectiveChoices.length === 0 ? (
                     <p className="mh-panel__muted">
                       {activeSpecies.name} has no extra choices required at Step I — all traits are
@@ -693,24 +694,29 @@ export function SpeciesDetailView({
                       ))}
                     </div>
                   )}
-                </div>
+                </SmartScrollBody>
 
-                <p className="mh-panel__footnote">2024 5e Rules · Common choice presets</p>
+                <div className="mh-panel__footer">
+                  <p className="mh-panel__footnote">2024 5e Rules · Common choice presets</p>
+                </div>
               </section>
 
               {/* Column 3: A Little Lore (Portrait + Lore + CTA + Italic Gold Quote) */}
               <section className="mh-panel mh-panel--stretch" aria-label="Species lore">
-                <div>
+                <div className="mh-panel__header">
                   <h2 className="mh-panel__heading">A little lore</h2>
+                </div>
+
+                <SmartScrollBody>
                   {artUrl && (
                     <div className="mh-lore-portrait">
                       <img src={artUrl} alt="" className="mh-lore-portrait__img" />
                     </div>
                   )}
                   <p className="mh-panel__lore">{activeSpecies.lore}</p>
-                </div>
+                </SmartScrollBody>
 
-                <div>
+                <div className="mh-panel__footer">
                   <div
                     className={
                       !canContinue

@@ -1540,6 +1540,71 @@ button {
   gap: 1.25rem;
 }
 
+/* Locked-height panels with discreet internal scroll (invisible until overflow) */
+.mh-detail-3col--locked .mh-panel {
+  height: var(--mh-panel-locked-height, 32.5rem);
+  min-height: var(--mh-panel-locked-height, 32.5rem);
+  max-height: var(--mh-panel-locked-height, 32.5rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mh-detail-3col--background {
+  --mh-panel-locked-height: 34.5rem;
+}
+
+.mh-detail-3col--locked .mh-panel--stretch {
+  gap: 0;
+  justify-content: flex-start;
+}
+
+.mh-panel__header {
+  flex-shrink: 0;
+}
+
+.mh-panel__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: hidden;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  margin-right: 0;
+  padding-right: 0;
+}
+
+/* Compensate exact scrollbar width into the panel's right padding so inner content width stays 100% constant */
+.mh-panel__scroll--active {
+  overflow-y: auto;
+  margin-right: calc(-1 * var(--mh-sb-w, 0px) - 0.375rem);
+  padding-right: 0.375rem;
+}
+
+.mh-panel__scroll--idle {
+  overflow-y: hidden;
+}
+
+.mh-panel__scroll-content {
+  display: flow-root;
+}
+
+.mh-panel__footer {
+  flex-shrink: 0;
+  margin-top: 0.5rem;
+}
+
+/* Matches /rules (Classes & Subclasses) subtle native thin scrollbar */
+.mh-scroll-subtle {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mh-border) transparent;
+}
+
+/* Matches pages that already use dark-gold scrollbars */
+.mh-scroll-gold {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mh-gold) transparent;
+}
+
 .mh-panel__heading {
   margin: 0 0 0.25rem;
   font-family: var(--mh-font-display);
@@ -1693,6 +1758,14 @@ button {
   z-index: 40;
 }
 
+.mh-dropdown__popover--portal {
+  position: fixed;
+  top: auto;
+  left: auto;
+  right: auto;
+  z-index: 60;
+}
+
 .mh-dropdown__menu {
   list-style: none;
   margin: 0;
@@ -1704,6 +1777,9 @@ button {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  max-height: min(18rem, 45vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .mh-dropdown__option {
@@ -1745,6 +1821,11 @@ button {
 .mh-dropdown__tooltip--fixed {
   position: fixed;
   z-index: 120;
+}
+
+.mh-dropdown__tooltip--left {
+  left: auto;
+  right: calc(100% + 0.75rem);
 }
 
 .mh-dropdown__tooltip-title {
@@ -3495,6 +3576,8 @@ button {
   padding: 0;
   max-height: 12.5rem;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mh-border) transparent;
 }
 
 .mh-spell-launcher__item {
@@ -3954,6 +4037,21 @@ select.mh-input option {
   border-bottom-right-radius: var(--mh-radius-sm);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
   z-index: 60;
+}
+
+.mh-hoard-dropdown__menu--portal {
+  position: fixed;
+  top: auto;
+  left: auto;
+  right: auto;
+  margin: 0;
+  z-index: 80;
+}
+
+.mh-hoard-dropdown__menu--upward {
+  border-top: 1px solid var(--mh-gold);
+  border-bottom: 1px solid var(--mh-border);
+  border-radius: var(--mh-radius-sm) var(--mh-radius-sm) 0 0;
 }
 
 .mh-dropdown__option {
@@ -4823,6 +4921,32 @@ select.mh-input option {
   min-height: 594px;
 }
 
+/* Right-side Homebrew card: matches sibling card height without ever stretching the grid row */
+.mh-hb-card--fill {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+
+.mh-hb-card__inner {
+  position: absolute;
+  inset: 0;
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Left-side Homebrew card with growing tag chips: locked to natural resting height */
+.mh-hb-card--locked {
+  height: var(--mh-hb-locked-height, 664px);
+  min-height: var(--mh-hb-locked-height, 664px);
+  max-height: var(--mh-hb-locked-height, 664px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .mh-hb-card__header-row {
   display: flex;
   align-items: flex-start;
@@ -5265,6 +5389,26 @@ select.mh-input option {
   border-radius: var(--mh-radius-md);
   border: 1px solid var(--mh-border);
   background-color: var(--mh-bg-recessed);
+}
+
+.mh-hb-option-actions--fill {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+
+.mh-hb-option-actions__inner {
+  position: absolute;
+  inset: 0;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mh-hb-option-actions__inner .mh-panel__scroll--active {
+  margin-right: calc(-1 * var(--mh-sb-w, 0px) - 0.1875rem);
+  padding-right: 0.1875rem;
 }
 
 .mh-hb-option-actions__add {
