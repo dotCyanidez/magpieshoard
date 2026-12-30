@@ -5,8 +5,11 @@ import {
   type DerivedSavingThrowDto,
   type DerivedSkillDto,
   type PassiveSensesDto,
+  type ProficiencyLevel,
+  type SavingThrowOverrideValue,
   type SavingThrowOverridesDto,
   type SkillKey,
+  type SkillProficiencyOverridesDto,
 } from '../types/index.js';
 import { formatModifier, type DerivedAbilityScore } from './abilities.js';
 
@@ -44,6 +47,46 @@ function normalizeSkillId(raw: string): string {
     .replace(/[\s-]+/g, '_');
 }
 
+export function calculateProficiencyContribution(
+  proficiencyBonus: number,
+  level: ProficiencyLevel,
+): number {
+  switch (level) {
+    case 'half':
+      return Math.floor(proficiencyBonus / 2);
+    case 'proficient':
+      return proficiencyBonus;
+    case 'expertise':
+      return proficiencyBonus * 2;
+    case 'none':
+    default:
+      return 0;
+  }
+}
+
+export function resolveProficiencyOverrideLevel(
+  override: SavingThrowOverrideValue | undefined,
+  fallback: ProficiencyLevel,
+): ProficiencyLevel {
+  if (override === undefined) return fallback;
+  if (typeof override === 'boolean') return override ? 'proficient' : 'none';
+  return override;
+}
+
+export function resolveDerivedSavingThrowLevel(save: DerivedSavingThrowDto): ProficiencyLevel {
+  if (save.proficiencyLevel) return save.proficiencyLevel;
+  if (save.expertise) return 'expertise';
+  if (save.halfProficient) return 'half';
+  return save.proficient ? 'proficient' : 'none';
+}
+
+export function resolveDerivedSkillLevel(skill: DerivedSkillDto): ProficiencyLevel {
+  if (skill.proficiencyLevel) return skill.proficiencyLevel;
+  if (skill.expertise) return 'expertise';
+  if (skill.halfProficient) return 'half';
+  return skill.proficient ? 'proficient' : 'none';
+}
+
 /**
  * Pure D&D 5e (2024 SRD 5.2) Saving Throws, 18 Skills, and Passive Senses calculator.
  */
@@ -58,10 +101,21 @@ export class SkillAndSaveCalculator {
     const result = {} as Record<AbilityKey, DerivedSavingThrowDto>;
 
     for (const key of ABILITY_KEYS) {
-      const override = overrides[key];
-      const proficient = override !== undefined ? override : baseSet.has(key);
-      const bonus = abilities[key].modifier + (proficient ? proficiencyBonus : 0);
-      result[key] = { bonus, proficient };
+      const baseLevel: ProficiencyLevel = baseSet.has(key) ? 'proficient' : 'none';
+      const proficiencyLevel = resolveProficiencyOverrideLevel(overrides[key], baseLevel);
+      const proficient = proficiencyLevel === 'proficient' || proficiencyLevel === 'expertise';
+      const halfProficient = proficiencyLevel === 'half';
+      const expertise = proficiencyLevel === 'expertise';
+      const bonus =
+        abilities[key].modifier +
+        calculateProficiencyContribution(proficiencyBonus, proficiencyLevel);
+      result[key] = {
+        bonus,
+        proficient,
+        halfProficient,
+        expertise,
+        proficiencyLevel,
+      };
     }
 
     return result;
@@ -72,20 +126,32 @@ export class SkillAndSaveCalculator {
     proficientSkillIds: readonly string[],
     expertiseSkillIds: readonly string[],
     proficiencyBonus: number,
+    overrides: SkillProficiencyOverridesDto = {},
   ): Record<SkillKey, DerivedSkillDto> {
     const profSet = new Set(proficientSkillIds.map(normalizeSkillId));
     const expSet = new Set(expertiseSkillIds.map(normalizeSkillId));
     const result = {} as Record<SkillKey, DerivedSkillDto>;
 
     for (const skill of SRD_SKILLS) {
-      const expertise = expSet.has(skill.id);
-      const proficient = expertise || profSet.has(skill.id);
-      const profMultiplier = expertise ? 2 : proficient ? 1 : 0;
-      const bonus = abilities[skill.ability].modifier + proficiencyBonus * profMultiplier;
+      const baseLevel: ProficiencyLevel = expSet.has(skill.id)
+        ? 'expertise'
+        : profSet.has(skill.id)
+          ? 'proficient'
+          : 'none';
+      const override = overrides[skill.id];
+      const proficiencyLevel: ProficiencyLevel = override !== undefined ? override : baseLevel;
+      const expertise = proficiencyLevel === 'expertise';
+      const halfProficient = proficiencyLevel === 'half';
+      const proficient = proficiencyLevel === 'proficient' || proficiencyLevel === 'expertise';
+      const bonus =
+        abilities[skill.ability].modifier +
+        calculateProficiencyContribution(proficiencyBonus, proficiencyLevel);
       result[skill.id] = {
         bonus,
         proficient,
+        halfProficient,
         expertise,
+        proficiencyLevel,
         ability: skill.ability,
       };
     }

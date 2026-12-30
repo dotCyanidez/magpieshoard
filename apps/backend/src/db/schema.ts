@@ -282,6 +282,7 @@ export const characterLiveState = pgTable('character_live_state', {
   expendedHitDice: smallint('expended_hit_dice').default(0).notNull(),
   deathSaveSuccesses: smallint('death_save_successes').default(0).notNull(),
   deathSaveFailures: smallint('death_save_failures').default(0).notNull(),
+  pp: integer('pp').default(0).notNull(),
   gp: integer('gp').default(0).notNull(),
   sp: integer('sp').default(0).notNull(),
   cp: integer('cp').default(0).notNull(),
@@ -362,8 +363,21 @@ export const characterSaveOverrides = pgTable(
       .notNull()
       .references(() => abilityScores.index),
     isProficient: boolean('is_proficient').notNull(),
+    proficiencyLevel: varchar('proficiency_level', { length: 16 }),
   },
   (table) => [primaryKey({ columns: [table.characterId, table.abilityScoreIndex] })],
+);
+
+export const characterSkillOverrides = pgTable(
+  'character_skill_overrides',
+  {
+    characterId: uuid('character_id')
+      .notNull()
+      .references(() => characters.id, { onDelete: 'cascade' }),
+    skillIndex: varchar('skill_index', { length: 64 }).notNull(),
+    proficiencyLevel: varchar('proficiency_level', { length: 16 }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.skillIndex] })],
 );
 
 export const characterCreatures = pgTable(

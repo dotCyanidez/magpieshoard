@@ -1,5 +1,10 @@
-import { useEffect, useState } from 'react';
-import type { CurrencyDto, EquipmentEntry, ItemDto } from '@magpies-hoard/domain';
+import { useEffect, useRef, useState } from 'react';
+import {
+  MAX_CURRENCY_AMOUNT,
+  type CurrencyDto,
+  type EquipmentEntry,
+  type ItemDto,
+} from '@magpies-hoard/domain';
 
 export interface InventoryTabProps {
   equipment: readonly EquipmentEntry[];
@@ -10,7 +15,7 @@ export interface InventoryTabProps {
   onToggleEquipped: (itemId: string) => void;
   onAdjustQuantity?: (itemId: string, delta: number) => void;
   onAddItem?: (item: ItemDto) => void;
-  onUpdateCurrency: (currency: CurrencyDto) => void;
+  onUpdateCurrency: (currency: CurrencyDto) => Promise<boolean> | void;
 }
 
 type CatalogFilter = 'all' | 'weapon' | 'armor' | 'shield' | 'gear' | 'pack_tool';
@@ -35,18 +40,41 @@ export function InventoryTab({
   onAddItem,
   onUpdateCurrency,
 }: InventoryTabProps) {
-  const [gp, setGp] = useState(String(currency.gp));
-  const [sp, setSp] = useState(String(currency.sp));
-  const [cp, setCp] = useState(String(currency.cp));
+  const safePp = currency.pp ?? 0;
+  const safeGp = currency.gp ?? 0;
+  const safeSp = currency.sp ?? 0;
+  const safeCp = currency.cp ?? 0;
+
+  const [pp, setPp] = useState(String(safePp));
+  const [gp, setGp] = useState(String(safeGp));
+  const [sp, setSp] = useState(String(safeSp));
+  const [cp, setCp] = useState(String(safeCp));
+  const latestCurrencyRef = useRef<CurrencyDto>({
+    pp: safePp,
+    gp: safeGp,
+    sp: safeSp,
+    cp: safeCp,
+  });
+  latestCurrencyRef.current = { pp: safePp, gp: safeGp, sp: safeSp, cp: safeCp };
   const [manageMode, setManageMode] = useState(false);
   const [gearQuery, setGearQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<CatalogFilter>('all');
 
   useEffect(() => {
-    setGp(String(currency.gp));
-    setSp(String(currency.sp));
-    setCp(String(currency.cp));
-  }, [currency.gp, currency.sp, currency.cp]);
+    setPp(String(safePp));
+  }, [safePp]);
+
+  useEffect(() => {
+    setGp(String(safeGp));
+  }, [safeGp]);
+
+  useEffect(() => {
+    setSp(String(safeSp));
+  }, [safeSp]);
+
+  useEffect(() => {
+    setCp(String(safeCp));
+  }, [safeCp]);
 
   const normalizedQuery = gearQuery.trim().toLowerCase();
   const filteredCatalog = itemsCatalog.filter((item) => {
@@ -70,26 +98,42 @@ export function InventoryTab({
   const backpackItems = equipment.filter((item) => !item.equipped);
 
   const commitCurrency = () => {
+    if (disabled) return;
     const parseCoin = (draft: string, fallback: number): number => {
       const trimmed = draft.trim();
       if (trimmed === '') return fallback;
       const parsed = Number(trimmed);
       if (!Number.isFinite(parsed)) return fallback;
-      return Math.max(0, Math.floor(parsed));
+      return Math.min(MAX_CURRENCY_AMOUNT, Math.max(0, Math.floor(parsed)));
     };
 
-    const nextGp = parseCoin(gp, currency.gp);
-    const nextSp = parseCoin(sp, currency.sp);
-    const nextCp = parseCoin(cp, currency.cp);
+    const nextPp = parseCoin(pp, safePp);
+    const nextGp = parseCoin(gp, safeGp);
+    const nextSp = parseCoin(sp, safeSp);
+    const nextCp = parseCoin(cp, safeCp);
 
+    setPp(String(nextPp));
     setGp(String(nextGp));
     setSp(String(nextSp));
     setCp(String(nextCp));
 
-    if (nextGp !== currency.gp || nextSp !== currency.sp || nextCp !== currency.cp) {
-      onUpdateCurrency({ gp: nextGp, sp: nextSp, cp: nextCp });
+    if (nextPp !== safePp || nextGp !== safeGp || nextSp !== safeSp || nextCp !== safeCp) {
+      const result = onUpdateCurrency({ pp: nextPp, gp: nextGp, sp: nextSp, cp: nextCp });
+      if (result && typeof result.then === 'function') {
+        void result.then((ok) => {
+          if (ok === false) {
+            const latest = latestCurrencyRef.current;
+            setPp(String(latest.pp));
+            setGp(String(latest.gp));
+            setSp(String(latest.sp));
+            setCp(String(latest.cp));
+          }
+        });
+      }
     }
   };
+
+  const coinInputWidth = (value: string): string => `${Math.max(2, value.length) + 1}ch`;
 
   const formatRowWeight = (weightLb: number, quantity: number): number =>
     Math.round(weightLb * quantity * 100) / 100;
@@ -117,16 +161,44 @@ export function InventoryTab({
           <h2 className="mh-v8-page-title">Inventory</h2>
         </div>
 
-        <div className="mh-coin-purse mh-coin-purse--v8" aria-label="Coin Purse">
+        <div
+          className="mh-coin-purse mh-coin-purse--v8"
+          aria-label="Coin Purse"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              commitCurrency();
+            }
+          }}
+        >
           <label className="mh-coin-field">
             <input
               type="number"
               min={0}
+              max={MAX_CURRENCY_AMOUNT}
+              aria-label="Platinum Pieces (PP)"
+              style={{ width: coinInputWidth(pp) }}
+              value={pp}
+              disabled={disabled}
+              onChange={(e) => setPp(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitCurrency();
+              }}
+            />
+            <span>PP</span>
+          </label>
+          <span className="mh-coin-sep" aria-hidden="true">
+            ·
+          </span>
+          <label className="mh-coin-field">
+            <input
+              type="number"
+              min={0}
+              max={MAX_CURRENCY_AMOUNT}
               aria-label="Gold Pieces (GP)"
+              style={{ width: coinInputWidth(gp) }}
               value={gp}
               disabled={disabled}
               onChange={(e) => setGp(e.target.value)}
-              onBlur={commitCurrency}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') commitCurrency();
               }}
@@ -140,11 +212,12 @@ export function InventoryTab({
             <input
               type="number"
               min={0}
+              max={MAX_CURRENCY_AMOUNT}
               aria-label="Silver Pieces (SP)"
+              style={{ width: coinInputWidth(sp) }}
               value={sp}
               disabled={disabled}
               onChange={(e) => setSp(e.target.value)}
-              onBlur={commitCurrency}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') commitCurrency();
               }}
@@ -158,11 +231,12 @@ export function InventoryTab({
             <input
               type="number"
               min={0}
+              max={MAX_CURRENCY_AMOUNT}
               aria-label="Copper Pieces (CP)"
+              style={{ width: coinInputWidth(cp) }}
               value={cp}
               disabled={disabled}
               onChange={(e) => setCp(e.target.value)}
-              onBlur={commitCurrency}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') commitCurrency();
               }}

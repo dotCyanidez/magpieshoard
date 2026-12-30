@@ -74,7 +74,7 @@ function makeLiveState(overrides: Partial<LiveStateDto> = {}): LiveStateDto {
     expendedSpellSlots: {},
     expendedFeatures: {},
     savingThrowProficiencyOverrides: {},
-    currency: { gp: 23, sp: 0, cp: 0 },
+    currency: { pp: 0, gp: 23, sp: 0, cp: 0 },
     ...overrides,
   };
 }
@@ -93,55 +93,112 @@ describe('SkillAndSaveCalculator (D&D 5e 2024 SRD 5.2)', () => {
     expect(SRD_SKILLS.find((s) => s.id === 'persuasion')).toMatchObject({ ability: 'CHA' });
   });
 
-  it('derives saving throws from class proficiencies and respects user toggle overrides', () => {
+  it('derives saving throws from class proficiencies and respects boolean and 4-tier proficiency overrides', () => {
     const baseSaves = skillCalc.deriveSavingThrows(derivedAbilities, ['WIS', 'CHA'], 2);
 
-    expect(baseSaves.STR).toEqual({ bonus: 3, proficient: false });
-    expect(baseSaves.WIS).toEqual({ bonus: 2, proficient: true });
-    expect(baseSaves.CHA).toEqual({ bonus: 4, proficient: true });
-
-    const overriddenSaves = skillCalc.deriveSavingThrows(derivedAbilities, ['WIS', 'CHA'], 2, {
-      STR: true,
-      WIS: false,
+    expect(baseSaves.STR).toMatchObject({ bonus: 3, proficient: false, proficiencyLevel: 'none' });
+    expect(baseSaves.WIS).toMatchObject({
+      bonus: 2,
+      proficient: true,
+      proficiencyLevel: 'proficient',
+    });
+    expect(baseSaves.CHA).toMatchObject({
+      bonus: 4,
+      proficient: true,
+      proficiencyLevel: 'proficient',
     });
 
-    expect(overriddenSaves.STR).toEqual({ bonus: 5, proficient: true });
-    expect(overriddenSaves.WIS).toEqual({ bonus: 0, proficient: false });
-    expect(overriddenSaves.CHA).toEqual({ bonus: 4, proficient: true });
+    const overriddenSaves = skillCalc.deriveSavingThrows(derivedAbilities, ['WIS', 'CHA'], 3, {
+      STR: 'expertise', // +3 STR + 2*3 PB = +9
+      DEX: 'half', // +0 DEX + floor(3/2) = +1
+      CON: true, // +2 CON + 3 PB = +5
+      WIS: false, // +0 WIS + 0 = 0
+    });
+
+    expect(overriddenSaves.STR).toMatchObject({
+      bonus: 9,
+      proficient: true,
+      expertise: true,
+      proficiencyLevel: 'expertise',
+    });
+    expect(overriddenSaves.DEX).toMatchObject({
+      bonus: 1,
+      proficient: false,
+      halfProficient: true,
+      proficiencyLevel: 'half',
+    });
+    expect(overriddenSaves.CON).toMatchObject({
+      bonus: 5,
+      proficient: true,
+      proficiencyLevel: 'proficient',
+    });
+    expect(overriddenSaves.WIS).toMatchObject({
+      bonus: 0,
+      proficient: false,
+      proficiencyLevel: 'none',
+    });
+    expect(overriddenSaves.CHA).toMatchObject({
+      bonus: 5, // +2 CHA + 3 PB
+      proficient: true,
+      proficiencyLevel: 'proficient',
+    });
   });
 
-  it('derives skills with normal proficiency (+PB) and expertise (+2*PB) and passive senses', () => {
+  it('derives skills with half proficiency (+floor(PB/2)), normal proficiency (+PB), expertise (+2*PB), overrides, and passive senses', () => {
     const skills = skillCalc.deriveSkills(
       derivedAbilities,
       ['athletics', 'perception', 'insight'],
       ['perception'],
-      2,
+      3,
+      {
+        acrobatics: 'half', // +0 DEX + floor(3/2)=1 -> +1
+        athletics: 'none', // +3 STR + 0 -> +3 (downgraded from proficient)
+        stealth: 'expertise', // +0 DEX + 2*3 -> +6
+      },
     );
 
-    expect(skills.athletics).toEqual({
-      bonus: 5, // +3 STR +2 PB
-      proficient: true,
+    expect(skills.acrobatics).toMatchObject({
+      bonus: 1,
+      proficient: false,
+      halfProficient: true,
       expertise: false,
+      proficiencyLevel: 'half',
+      ability: 'DEX',
+    });
+    expect(skills.athletics).toMatchObject({
+      bonus: 3,
+      proficient: false,
+      expertise: false,
+      proficiencyLevel: 'none',
       ability: 'STR',
     });
-    expect(skills.perception).toEqual({
-      bonus: 4, // +0 WIS +4 Expertise
+    expect(skills.stealth).toMatchObject({
+      bonus: 6,
       proficient: true,
       expertise: true,
+      proficiencyLevel: 'expertise',
+      ability: 'DEX',
+    });
+    expect(skills.perception).toMatchObject({
+      bonus: 6, // +0 WIS + 2*3 Expertise
+      proficient: true,
+      expertise: true,
+      proficiencyLevel: 'expertise',
       ability: 'WIS',
     });
-    expect(skills.arcana).toEqual({
+    expect(skills.arcana).toMatchObject({
       bonus: -1, // -1 INT
       proficient: false,
       expertise: false,
+      proficiencyLevel: 'none',
       ability: 'INT',
     });
 
     const passiveSenses = skillCalc.derivePassiveSenses(skills);
     expect(passiveSenses).toEqual({
-      perception: 14,
+      perception: 16,
       investigation: 9,
-      insight: 12,
+      insight: 13,
     });
   });
 });
@@ -464,8 +521,8 @@ describe('CharacterDerivationEngine (End-to-End Derived Sheet)', () => {
     expect(derived.initiative).toBe(0);
     expect(derived.speedFt).toBe(30);
     expect(derived.totalWeightLb).toBe(61);
-    expect(derived.savingThrows.WIS).toEqual({ bonus: 2, proficient: true });
-    expect(derived.savingThrows.CHA).toEqual({ bonus: 4, proficient: true });
+    expect(derived.savingThrows.WIS).toMatchObject({ bonus: 2, proficient: true });
+    expect(derived.savingThrows.CHA).toMatchObject({ bonus: 4, proficient: true });
     expect(derived.skills.athletics.proficient).toBe(true);
     expect(derived.skills.perception.proficient).toBe(true);
     expect(derived.skills.persuasion.proficient).toBe(true);

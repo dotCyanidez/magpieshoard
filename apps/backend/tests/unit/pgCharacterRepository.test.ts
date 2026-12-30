@@ -9,6 +9,7 @@ import {
   characterExpendedFeatures,
   characterLiveState,
   characterSaveOverrides,
+  characterSkillOverrides,
   characterSpellSlots,
   characterSpells,
   characters,
@@ -86,6 +87,7 @@ function createFakePgDb() {
                     expendedHitDice: 0,
                     deathSaveSuccesses: 0,
                     deathSaveFailures: 0,
+                    pp: 1,
                     gp: 23,
                     sp: 0,
                     cp: 0,
@@ -96,6 +98,7 @@ function createFakePgDb() {
               if (table === characterSpellSlots) return [];
               if (table === characterExpendedFeatures) return [];
               if (table === characterSaveOverrides) return [];
+              if (table === characterSkillOverrides) return [];
               if (table === characterEquipment) {
                 return rowan.equipment.map((item) => ({
                   characterId: rowan.id,
@@ -269,6 +272,7 @@ describe('PgCharacterRepository (3NF Persistence & Hydration)', () => {
       summary: 'A trained road mount.',
       actions: [{ name: 'Hooves', description: 'Melee Attack: +5 to hit.' }],
     });
+    expect(loaded!.liveState.currency).toEqual({ pp: 1, gp: 23, sp: 0, cp: 0 });
   });
 
   it('updateLiveStateByIdAndUser writes equipment, spells, and creatures without redundant creature UPDATEs', async () => {
@@ -280,6 +284,7 @@ describe('PgCharacterRepository (3NF Persistence & Hydration)', () => {
       level: 2,
       liveState: {
         ...rowan.liveState,
+        currency: { pp: 6, gp: 23, sp: 4, cp: 2 },
         creatureFavorites: { 'riding-horse': true },
       },
       equipment: rowan.equipment,
@@ -292,6 +297,19 @@ describe('PgCharacterRepository (3NF Persistence & Hydration)', () => {
     expect(fake.insertedTables).toContain(characterCreatures);
     // Should NOT issue redundant UPDATEs on characterCreatures after replacing rows via writeCreaturesTable
     expect(fake.updatedTables).not.toContain(characterCreatures);
+
+    const liveStateInserts = fake.insertedValuesByTable.get(characterLiveState) as Array<{
+      pp: number;
+      gp: number;
+      sp: number;
+      cp: number;
+    }>;
+    expect(liveStateInserts?.[0]).toMatchObject({
+      pp: 6,
+      gp: 23,
+      sp: 4,
+      cp: 2,
+    });
   });
 
   it('preserves fractional equipment weightLb without integer rounding when writing to character_equipment', async () => {

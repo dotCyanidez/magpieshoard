@@ -1,6 +1,7 @@
 import type { RulesChoiceOptionDto } from '@magpies-hoard/domain';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { SeamlessCollapsible } from './SeamlessCollapsible';
 
 export interface ChoiceDropdownProps {
   id: string;
@@ -9,6 +10,9 @@ export interface ChoiceDropdownProps {
   options: RulesChoiceOptionDto[];
   onChange: (optionId: string) => void;
   highlightMissing?: boolean;
+  required?: boolean;
+  placeholder?: string;
+  showSelectedDetail?: boolean;
 }
 
 interface PopoverCoords {
@@ -33,6 +37,9 @@ export function ChoiceDropdown({
   options,
   onChange,
   highlightMissing = false,
+  required = false,
+  placeholder,
+  showSelectedDetail = false,
 }: ChoiceDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredOption, setHoveredOption] = useState<RulesChoiceOptionDto | null>(null);
@@ -116,7 +123,7 @@ export function ChoiceDropdown({
           id={`${id}-listbox`}
           role="listbox"
           aria-label={label}
-          className="mh-dropdown__menu mh-scroll-subtle"
+          className="mh-dropdown__menu mh-scroll-gold"
         >
           {options.map((option) => {
             const isSelected = option.id === value;
@@ -173,6 +180,12 @@ export function ChoiceDropdown({
     <div className="mh-choice-group" ref={wrapRef}>
       <label htmlFor={id} className="mh-field__label mh-field__label--gold">
         {label}
+        {required && (
+          <span className="mh-required-star" aria-hidden="true">
+            {' '}
+            *
+          </span>
+        )}
       </label>
 
       <div className="mh-dropdown">
@@ -196,7 +209,7 @@ export function ChoiceDropdown({
           onClick={() => setIsOpen((prev) => !prev)}
         >
           <span className={selected ? 'mh-dropdown__value' : 'mh-dropdown__placeholder'}>
-            {selected ? selected.label : `Select ${label}...`}
+            {selected ? selected.label : (placeholder ?? `Select ${label}...`)}
           </span>
           <span className="mh-dropdown__chevron" aria-hidden="true">
             {isOpen ? '⌃' : '⌄'}
@@ -207,6 +220,21 @@ export function ChoiceDropdown({
           ? createPortal(popoverNode, document.body)
           : popoverNode}
       </div>
+
+      {showSelectedDetail && selected && (selected.detailDescription || selected.detailSummary) && (
+        <div className="mh-choice-detail">
+          <SeamlessCollapsible
+            title={selected.label}
+            summary={selected.detailSummary ?? selected.tooltip}
+          >
+            {(selected.detailDescription ?? selected.tooltip).split(/\n{2,}/).map((para, idx) => (
+              <p key={idx} className="mh-feature-list__desc mh-feature-list__desc--spaced">
+                {para}
+              </p>
+            ))}
+          </SeamlessCollapsible>
+        </div>
+      )}
     </div>
   );
 }

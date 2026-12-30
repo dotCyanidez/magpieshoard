@@ -300,7 +300,7 @@ describe('MH-203 — Character CRUD, Demo Seed & Strict Ownership Isolation', ()
       // -> HP & expendedFeatures clamp cleanly while preserving currency/tempHp, and spells are normalized
       const patchRes = await userA.patch(`/api/characters/${charId}/live-state`).send({
         liveState: {
-          currency: { gp: 42, sp: 7, cp: 3 },
+          currency: { pp: 5, gp: 42, sp: 7, cp: 3 },
           tempHp: 4,
           expendedFeatures: {
             'paladin-channel-divinity': 2,
@@ -329,7 +329,7 @@ describe('MH-203 — Character CRUD, Demo Seed & Strict Ownership Isolation', ()
       expect(putA.body.derived.maxHp).toBe(12);
       // currentHp was level3MaxHp (> 12), so PUT must clamp it to new maxHp (12) while preserving currency & tempHp
       expect(putA.body.liveState.currentHp).toBe(12);
-      expect(putA.body.liveState.currency).toEqual({ gp: 42, sp: 7, cp: 3 });
+      expect(putA.body.liveState.currency).toEqual({ pp: 5, gp: 42, sp: 7, cp: 3 });
       expect(putA.body.liveState.tempHp).toBe(4);
       // Channel Divinity (level 3) must be dropped from expendedFeatures at level 1 while Lay on Hands (level 1) remains
       expect(putA.body.liveState.expendedFeatures).toEqual({ 'paladin-lay-on-hands': 1 });
