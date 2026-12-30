@@ -202,6 +202,7 @@ export function BackgroundView({
                 <ChoiceDropdown
                   id="bg-select-origin"
                   label="Select Origin"
+                  placeholder="Select Origin..."
                   value={selectedBackground?.id ?? ''}
                   options={originOptions}
                   onChange={onSelectBackground}
