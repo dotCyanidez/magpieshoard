@@ -331,7 +331,15 @@ CREATE TABLE IF NOT EXISTS character_save_overrides (
   character_id UUID NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
   ability_score_index VARCHAR(16) NOT NULL REFERENCES ability_scores(index),
   is_proficient BOOLEAN NOT NULL,
+  proficiency_level VARCHAR(16),
   PRIMARY KEY (character_id, ability_score_index)
+);
+
+CREATE TABLE IF NOT EXISTS character_skill_overrides (
+  character_id UUID NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  skill_index VARCHAR(64) NOT NULL,
+  proficiency_level VARCHAR(16) NOT NULL,
+  PRIMARY KEY (character_id, skill_index)
 );
 
 CREATE TABLE IF NOT EXISTS character_creatures (
@@ -436,6 +444,7 @@ CREATE TABLE IF NOT EXISTS campaign_attendance_entries (
 
 ALTER TABLE characters ADD COLUMN IF NOT EXISTS campaign_id UUID REFERENCES campaigns(id) ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS characters_campaign_idx ON characters(campaign_id);
+ALTER TABLE character_save_overrides ADD COLUMN IF NOT EXISTS proficiency_level VARCHAR(16);
 `;
 
 export async function ensureDatabaseSchema(pool: Pool): Promise<void> {

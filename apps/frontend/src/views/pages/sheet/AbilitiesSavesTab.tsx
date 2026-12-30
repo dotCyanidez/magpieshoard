@@ -1,20 +1,29 @@
 import {
   ABILITY_KEYS,
+  PROFICIENCY_LEVELS,
   SRD_SKILLS,
+  resolveDerivedSavingThrowLevel,
+  resolveDerivedSkillLevel,
   type AbilityKey,
   type BackgroundDto,
   type DerivedCharacterStatsDto,
+  type ProficiencyLevel,
   type SkillKey,
   type SpeciesDto,
 } from '@magpies-hoard/domain';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { GoldHoverTip } from '../../components/GoldHoverTip';
+import { PROFICIENCY_LABELS, ProficiencyIcon } from '../../components/ProficiencyIcon';
 
 export interface AbilitiesSavesTabProps {
   derived: DerivedCharacterStatsDto;
   species?: SpeciesDto | null;
   background?: BackgroundDto | null;
   disabled?: boolean;
-  onToggleSavingThrow: (ability: AbilityKey) => void;
+  readOnly?: boolean;
+  onSetSavingThrowProficiency?: (ability: AbilityKey, level: ProficiencyLevel) => void;
+  onSetSkillProficiency?: (skill: SkillKey, level: ProficiencyLevel) => void;
 }
 
 const ABILITY_NAMES: Readonly<Record<AbilityKey, string>> = {
@@ -36,12 +45,12 @@ const ABILITY_SHORT_CASE: Readonly<Record<AbilityKey, string>> = {
 };
 
 const SAVE_TOOLTIPS: Readonly<Record<AbilityKey, string>> = {
-  STR: 'Strength Save — Resisting shoves, grapples, and effects that try to knock you down. Click to toggle proficiency.',
-  DEX: 'Dexterity Save — Dodging fireballs, dragon breath, and sudden traps. Click to toggle proficiency.',
-  CON: 'Constitution Save — Shrugging off poison, cold, and keeping Concentration on spells. Click to toggle proficiency.',
-  INT: 'Intelligence Save — Seeing through illusions and resisting psychic assaults. Click to toggle proficiency.',
-  WIS: 'Wisdom Save — Resisting charm, fear, and mind-controlling magic. Click to toggle proficiency.',
-  CHA: 'Charisma Save — Resisting banishment, possession, and force of will effects. Click to toggle proficiency.',
+  STR: 'Strength Save — Resisting shoves, grapples, and effects that try to knock you down.',
+  DEX: 'Dexterity Save — Dodging fireballs, dragon breath, and sudden traps.',
+  CON: 'Constitution Save — Shrugging off poison, cold, and keeping Concentration on spells.',
+  INT: 'Intelligence Save — Seeing through illusions and resisting psychic assaults.',
+  WIS: 'Wisdom Save — Resisting charm, fear, and mind-controlling magic.',
+  CHA: 'Charisma Save — Resisting banishment, possession, and force of will effects.',
 };
 
 const SKILL_TOOLTIPS: Readonly<Record<SkillKey, string>> = {
@@ -70,13 +79,189 @@ function formatSigned(value: number): string {
   return value >= 0 ? `+${value}` : `${value}`;
 }
 
+interface ProficiencyDropdownButtonProps {
+  id: string;
+  targetName: string;
+  currentLevel: ProficiencyLevel;
+  isOpen: boolean;
+  disabled: boolean;
+  onToggleOpen: (id: string) => void;
+  onSelectLevel: (level: ProficiencyLevel) => void;
+}
+
+const MENU_WIDTH = 196;
+const MENU_HEIGHT_ESTIMATE = 178;
+const VIEWPORT_MARGIN = 10;
+
+function ProficiencyDropdownButton({
+  id,
+  targetName,
+  currentLevel,
+  isOpen,
+  disabled,
+  onToggleOpen,
+  onSelectLevel,
+}: ProficiencyDropdownButtonProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
+
+  const updateMenuPosition = useCallback(() => {
+    const btn = buttonRef.current;
+    if (!btn || typeof window === 'undefined') return;
+    const rect = btn.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    const left = Math.min(
+      Math.max(VIEWPORT_MARGIN, rect.right - MENU_WIDTH),
+      Math.max(VIEWPORT_MARGIN, vw - MENU_WIDTH - VIEWPORT_MARGIN),
+    );
+    const openUpwards =
+      rect.bottom + MENU_HEIGHT_ESTIMATE + VIEWPORT_MARGIN > vh && rect.top > MENU_HEIGHT_ESTIMATE;
+
+    if (openUpwards) {
+      setMenuStyle({
+        position: 'fixed',
+        left: `${left}px`,
+        bottom: `${Math.max(VIEWPORT_MARGIN, vh - rect.top + 6)}px`,
+        width: `${MENU_WIDTH}px`,
+      });
+    } else {
+      setMenuStyle({
+        position: 'fixed',
+        left: `${left}px`,
+        top: `${rect.bottom + 6}px`,
+        width: `${MENU_WIDTH}px`,
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') return;
+    updateMenuPosition();
+
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (buttonRef.current?.contains(target) || menuRef.current?.contains(target)) {
+        return;
+      }
+      onToggleOpen(id);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onToggleOpen(id);
+        buttonRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('scroll', updateMenuPosition, true);
+    window.addEventListener('resize', updateMenuPosition);
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('scroll', updateMenuPosition, true);
+      window.removeEventListener('resize', updateMenuPosition);
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [id, isOpen, onToggleOpen, updateMenuPosition]);
+
+  const menuPortal =
+    isOpen && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            ref={menuRef}
+            role="menu"
+            aria-label={`${targetName} proficiency options`}
+            data-testid={`proficiency-menu-${id}`}
+            className="mh-prof-dropdown__menu"
+            style={menuStyle}
+          >
+            {PROFICIENCY_LEVELS.map((option) => {
+              const selected = option === currentLevel;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={selected}
+                  data-testid={`proficiency-option-${id}-${option}`}
+                  className={
+                    selected
+                      ? 'mh-prof-dropdown__option mh-prof-dropdown__option--selected'
+                      : 'mh-prof-dropdown__option'
+                  }
+                  onClick={() => onSelectLevel(option)}
+                >
+                  <ProficiencyIcon level={option} size={15} />
+                  <span className="mh-prof-dropdown__option-label">
+                    {PROFICIENCY_LABELS[option]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>,
+          document.body,
+        )
+      : null;
+
+  return (
+    <div className="mh-prof-dropdown">
+      <button
+        ref={buttonRef}
+        type="button"
+        data-testid={`proficiency-btn-${id}`}
+        aria-label={`Proficiency for ${targetName}`}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        disabled={disabled}
+        className={isOpen ? 'mh-prof-btn mh-prof-btn--open' : 'mh-prof-btn'}
+        onClick={() => onToggleOpen(id)}
+      >
+        <ProficiencyIcon level={currentLevel} size={13} />
+        <span>Proficiency</span>
+        <span className="mh-prof-btn__caret" aria-hidden="true">
+          ▾
+        </span>
+      </button>
+      {menuPortal}
+    </div>
+  );
+}
+
 export function AbilitiesSavesTab({
   derived,
   species = null,
   background = null,
   disabled = false,
-  onToggleSavingThrow,
+  readOnly = false,
+  onSetSavingThrowProficiency,
+  onSetSkillProficiency,
 }: AbilitiesSavesTabProps) {
+  const [manageMode, setManageMode] = useState(false);
+  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (readOnly && manageMode) {
+      setManageMode(false);
+      setOpenDropdownId(null);
+    }
+  }, [readOnly, manageMode]);
+
+  const canManage = !readOnly && Boolean(onSetSavingThrowProficiency || onSetSkillProficiency);
+
+  const handleToggleManageMode = () => {
+    setManageMode((prev) => !prev);
+    setOpenDropdownId(null);
+  };
+
+  const handleToggleDropdown = useCallback((id: string) => {
+    setOpenDropdownId((prev) => (prev === id ? null : id));
+  }, []);
+
   const highlights: string[] = [];
   if (species?.features[0]) {
     highlights.push(`${species.features[0].name}: ${species.features[0].summary}`);
@@ -90,33 +275,72 @@ export function AbilitiesSavesTab({
 
   return (
     <div className="mh-tab-panel mh-tab-panel--v8" role="tabpanel" aria-labelledby="rail-tab-1">
-      {/* Saving Throws (Figma V8 09 — 2-column pill buttons with gold hover tips) */}
+      {/* Saving Throws (Figma V8 09 — 2-column pills with gold hover tips) */}
       <section className="mh-v8-section" aria-label="Saving Throws">
-        <h2 className="mh-v8-heading">Saving throws:</h2>
+        <div className="mh-abilities-header">
+          <h2 className="mh-v8-heading">Saving throws:</h2>
+          {canManage && (
+            <button
+              type="button"
+              data-testid="manage-proficiencies-btn"
+              aria-pressed={manageMode}
+              className={
+                manageMode
+                  ? 'mh-sheet-topbtn mh-manage-prof-btn mh-manage-prof-btn--active'
+                  : 'mh-sheet-topbtn mh-manage-prof-btn'
+              }
+              onClick={handleToggleManageMode}
+            >
+              {manageMode ? 'Done' : 'Manage Proficiencies'}
+            </button>
+          )}
+        </div>
+
         <ul className="mh-saves-list mh-saves-list--pills">
           {ABILITY_KEYS.map((ability) => {
             const save = derived.savingThrows[ability];
+            const saveLevel = resolveDerivedSavingThrowLevel(save);
+            const hasTraining = saveLevel !== 'none';
+            const dropdownId = `save-${ability}`;
+
+            const pillNode = (
+              <div
+                data-testid={`save-toggle-${ability}`}
+                data-proficiency-level={saveLevel}
+                aria-label={`${ability} Saving Throw (${PROFICIENCY_LABELS[saveLevel]})`}
+                className={hasTraining ? 'mh-save-toggle mh-save-toggle--active' : 'mh-save-toggle'}
+              >
+                <span className="mh-save-toggle__dot" aria-hidden="true">
+                  <ProficiencyIcon level={saveLevel} size={15} />
+                </span>
+                <span className="mh-save-toggle__name">{ABILITY_NAMES[ability]}</span>
+                <span className="mh-save-toggle__bonus">{formatSigned(save.bonus)}</span>
+                {manageMode && onSetSavingThrowProficiency && (
+                  <ProficiencyDropdownButton
+                    id={dropdownId}
+                    targetName={`${ABILITY_NAMES[ability]} Saving Throw`}
+                    currentLevel={saveLevel}
+                    isOpen={openDropdownId === dropdownId}
+                    disabled={disabled}
+                    onToggleOpen={handleToggleDropdown}
+                    onSelectLevel={(nextLevel) => {
+                      setOpenDropdownId(null);
+                      onSetSavingThrowProficiency(ability, nextLevel);
+                    }}
+                  />
+                )}
+              </div>
+            );
+
             return (
               <li key={ability} className="mh-saves-list__row">
-                <GoldHoverTip tip={SAVE_TOOLTIPS[ability]} placement="top" block>
-                  <button
-                    type="button"
-                    data-testid={`save-toggle-${ability}`}
-                    aria-label={`${ability} Saving Throw`}
-                    aria-pressed={save.proficient}
-                    disabled={disabled}
-                    className={
-                      save.proficient ? 'mh-save-toggle mh-save-toggle--active' : 'mh-save-toggle'
-                    }
-                    onClick={() => onToggleSavingThrow(ability)}
-                  >
-                    <span className="mh-save-toggle__dot" aria-hidden="true">
-                      {save.proficient ? '●' : '○'}
-                    </span>
-                    <span className="mh-save-toggle__name">{ABILITY_NAMES[ability]}</span>
-                    <span className="mh-save-toggle__bonus">{formatSigned(save.bonus)}</span>
-                  </button>
-                </GoldHoverTip>
+                {manageMode ? (
+                  pillNode
+                ) : (
+                  <GoldHoverTip tip={SAVE_TOOLTIPS[ability]} placement="top" block>
+                    {pillNode}
+                  </GoldHoverTip>
+                )}
               </li>
             );
           })}
@@ -184,32 +408,32 @@ export function AbilitiesSavesTab({
                 <th>Modifier</th>
                 <th>Skill</th>
                 <th className="mh-skills-table__num">Bonus</th>
+                {manageMode && onSetSkillProficiency && (
+                  <th className="mh-skills-table__manage">Manage</th>
+                )}
               </tr>
             </thead>
             <tbody>
               {SRD_SKILLS.map((skillDef) => {
                 const derivedSkill = derived.skills[skillDef.id];
-                const marker = derivedSkill.expertise ? '◆' : derivedSkill.proficient ? '●' : '○';
+                const skillLevel = resolveDerivedSkillLevel(derivedSkill);
+                const hasTraining = skillLevel !== 'none';
+                const dropdownId = `skill-${skillDef.id}`;
+
                 return (
                   <tr
                     key={skillDef.id}
-                    className={derivedSkill.proficient ? 'mh-skill-row--proficient' : undefined}
+                    data-testid={`skill-row-${skillDef.id}`}
+                    data-proficiency-level={skillLevel}
+                    className={hasTraining ? 'mh-skill-row--proficient' : undefined}
                   >
                     <td
                       className={
-                        derivedSkill.proficient
-                          ? 'mh-skill-prof mh-skill-prof--active'
-                          : 'mh-skill-prof'
+                        hasTraining ? 'mh-skill-prof mh-skill-prof--active' : 'mh-skill-prof'
                       }
-                      aria-label={
-                        derivedSkill.expertise
-                          ? 'Expertise'
-                          : derivedSkill.proficient
-                            ? 'Proficient'
-                            : 'Not proficient'
-                      }
+                      aria-label={PROFICIENCY_LABELS[skillLevel]}
                     >
-                      {marker}
+                      <ProficiencyIcon level={skillLevel} size={15} />
                     </td>
                     <td className="mh-skill-ability">{ABILITY_SHORT_CASE[skillDef.ability]}</td>
                     <td className="mh-skill-name">
@@ -218,14 +442,31 @@ export function AbilitiesSavesTab({
                       </GoldHoverTip>
                     </td>
                     <td
+                      data-testid={`skill-bonus-${skillDef.id}`}
                       className={
-                        derivedSkill.proficient
+                        hasTraining
                           ? 'mh-skills-table__num mh-skill-bonus mh-skill-bonus--gold'
                           : 'mh-skills-table__num mh-skill-bonus'
                       }
                     >
                       {formatSigned(derivedSkill.bonus)}
                     </td>
+                    {manageMode && onSetSkillProficiency && (
+                      <td className="mh-skills-table__manage">
+                        <ProficiencyDropdownButton
+                          id={dropdownId}
+                          targetName={skillDef.name}
+                          currentLevel={skillLevel}
+                          isOpen={openDropdownId === dropdownId}
+                          disabled={disabled}
+                          onToggleOpen={handleToggleDropdown}
+                          onSelectLevel={(nextLevel) => {
+                            setOpenDropdownId(null);
+                            onSetSkillProficiency(skillDef.id, nextLevel);
+                          }}
+                        />
+                      </td>
+                    )}
                   </tr>
                 );
               })}

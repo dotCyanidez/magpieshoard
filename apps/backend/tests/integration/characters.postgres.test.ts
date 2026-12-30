@@ -245,7 +245,8 @@ describe.skipIf(!DATABASE_URL)('PostgreSQL 16 — 3NF Migration, Persistence & O
           'devotion-sacred-weapon': 1,
           'paladin-lay-on-hands': 1,
         },
-        savingThrowProficiencyOverrides: { STR: true },
+        savingThrowProficiencyOverrides: { STR: 'proficient', DEX: 'half' },
+        skillProficiencyOverrides: { stealth: 'expertise' },
         currency: { gp: 50, sp: 4, cp: 9 },
         creatureFavorites: { 'riding-horse': true },
       },
@@ -283,7 +284,13 @@ describe.skipIf(!DATABASE_URL)('PostgreSQL 16 — 3NF Migration, Persistence & O
     expect(reloadRes.status).toBe(200);
     expect(reloadRes.body.liveState.currentHp).toBe(44);
     expect(reloadRes.body.liveState.currency).toEqual({ gp: 50, sp: 4, cp: 9 });
-    expect(reloadRes.body.liveState.savingThrowProficiencyOverrides).toEqual({ STR: true });
+    expect(reloadRes.body.liveState.savingThrowProficiencyOverrides).toEqual({
+      STR: 'proficient',
+      DEX: 'half',
+    });
+    expect(reloadRes.body.liveState.skillProficiencyOverrides).toEqual({
+      stealth: 'expertise',
+    });
     expect(reloadRes.body.creatures[0].isFavorite).toBe(true);
 
     // Clean delete cascades all child rows

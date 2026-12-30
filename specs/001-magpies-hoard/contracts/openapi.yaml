@@ -404,15 +404,28 @@ components:
         sp: { type: integer, minimum: 0 }
         cp: { type: integer, minimum: 0 }
 
+    ProficiencyLevel:
+      type: string
+      enum: [none, half, proficient, expertise]
+
+    SavingThrowOverrideValue:
+      oneOf:
+        - { type: boolean }
+        - { $ref: '#/components/schemas/ProficiencyLevel' }
+
     SavingThrowOverridesDto:
       type: object
       properties:
-        STR: { type: boolean }
-        DEX: { type: boolean }
-        CON: { type: boolean }
-        INT: { type: boolean }
-        WIS: { type: boolean }
-        CHA: { type: boolean }
+        STR: { $ref: '#/components/schemas/SavingThrowOverrideValue' }
+        DEX: { $ref: '#/components/schemas/SavingThrowOverrideValue' }
+        CON: { $ref: '#/components/schemas/SavingThrowOverrideValue' }
+        INT: { $ref: '#/components/schemas/SavingThrowOverrideValue' }
+        WIS: { $ref: '#/components/schemas/SavingThrowOverrideValue' }
+        CHA: { $ref: '#/components/schemas/SavingThrowOverrideValue' }
+
+    SkillProficiencyOverridesDto:
+      type: object
+      additionalProperties: { $ref: '#/components/schemas/ProficiencyLevel' }
 
     LiveStateDto:
       type: object
@@ -434,6 +447,7 @@ components:
           type: object
           additionalProperties: { type: integer, minimum: 0 }
         savingThrowProficiencyOverrides: { $ref: '#/components/schemas/SavingThrowOverridesDto' }
+        skillProficiencyOverrides: { $ref: '#/components/schemas/SkillProficiencyOverridesDto' }
         currency: { $ref: '#/components/schemas/CurrencyDto' }
         creatureFavorites:
           type: object
@@ -458,6 +472,7 @@ components:
           type: object
           additionalProperties: { type: integer, minimum: 0 }
         savingThrowProficiencyOverrides: { $ref: '#/components/schemas/SavingThrowOverridesDto' }
+        skillProficiencyOverrides: { $ref: '#/components/schemas/SkillProficiencyOverridesDto' }
         currency: { $ref: '#/components/schemas/CurrencyDto' }
         creatureFavorites:
           type: object
@@ -510,6 +525,9 @@ components:
             properties:
               bonus: { type: integer }
               proficient: { type: boolean }
+              halfProficient: { type: boolean }
+              expertise: { type: boolean }
+              proficiencyLevel: { $ref: '#/components/schemas/ProficiencyLevel' }
         skills:
           type: object
           additionalProperties:
@@ -518,7 +536,9 @@ components:
             properties:
               bonus: { type: integer }
               proficient: { type: boolean }
+              halfProficient: { type: boolean }
               expertise: { type: boolean }
+              proficiencyLevel: { $ref: '#/components/schemas/ProficiencyLevel' }
               ability: { type: string, enum: [STR, DEX, CON, INT, WIS, CHA] }
         passiveSenses:
           type: object

@@ -12,10 +12,13 @@ import {
   type EquipmentEntry,
   type ItemDto,
   type PatchLiveStateRequest,
+  type ProficiencyLevel,
   type RulesFeatureDto,
+  type SkillKey,
   type SpeciesDto,
   type SpellDto,
 } from '@magpies-hoard/domain';
+import { resolveDerivedSavingThrowLevel, resolveDerivedSkillLevel } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
 import { ApiClient } from '../models/apiClient.js';
 import { CharacterModel, type ICharacterModel } from '../models/characterModel.js';
@@ -326,6 +329,51 @@ export class CharacterSheetViewModel {
     await this.applyPatch({
       liveState: {
         savingThrowProficiencyOverrides: nextOverrides,
+      },
+    });
+  }
+
+  public async setSavingThrowProficiency(
+    ability: AbilityKey,
+    level: ProficiencyLevel,
+  ): Promise<void> {
+    if (!this.character) return;
+    const currentLevel = resolveDerivedSavingThrowLevel(
+      this.character.derived.savingThrows[ability],
+    );
+    if (
+      currentLevel === level &&
+      this.character.liveState.savingThrowProficiencyOverrides[ability] === level
+    ) {
+      return;
+    }
+    const nextOverrides = {
+      ...this.character.liveState.savingThrowProficiencyOverrides,
+      [ability]: level,
+    };
+    await this.applyPatch({
+      liveState: {
+        savingThrowProficiencyOverrides: nextOverrides,
+      },
+    });
+  }
+
+  public async setSkillProficiency(skill: SkillKey, level: ProficiencyLevel): Promise<void> {
+    if (!this.character) return;
+    const currentLevel = resolveDerivedSkillLevel(this.character.derived.skills[skill]);
+    if (
+      currentLevel === level &&
+      this.character.liveState.skillProficiencyOverrides?.[skill] === level
+    ) {
+      return;
+    }
+    const nextSkillOverrides = {
+      ...(this.character.liveState.skillProficiencyOverrides ?? {}),
+      [skill]: level,
+    };
+    await this.applyPatch({
+      liveState: {
+        skillProficiencyOverrides: nextSkillOverrides,
       },
     });
   }

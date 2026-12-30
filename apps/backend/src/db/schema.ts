@@ -362,8 +362,21 @@ export const characterSaveOverrides = pgTable(
       .notNull()
       .references(() => abilityScores.index),
     isProficient: boolean('is_proficient').notNull(),
+    proficiencyLevel: varchar('proficiency_level', { length: 16 }),
   },
   (table) => [primaryKey({ columns: [table.characterId, table.abilityScoreIndex] })],
+);
+
+export const characterSkillOverrides = pgTable(
+  'character_skill_overrides',
+  {
+    characterId: uuid('character_id')
+      .notNull()
+      .references(() => characters.id, { onDelete: 'cascade' }),
+    skillIndex: varchar('skill_index', { length: 64 }).notNull(),
+    proficiencyLevel: varchar('proficiency_level', { length: 16 }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.skillIndex] })],
 );
 
 export const characterCreatures = pgTable(

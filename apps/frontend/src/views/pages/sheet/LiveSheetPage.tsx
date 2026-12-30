@@ -335,7 +335,11 @@ export function LiveSheetPage({ user, authLoading, vm, state, onOpenSignIn }: Li
               species={species}
               background={background}
               disabled={state.isSaving}
-              onToggleSavingThrow={(ability) => void vm.toggleSavingThrowProficiency(ability)}
+              readOnly={isViewingOtherPlayer}
+              onSetSavingThrowProficiency={(ability, level) =>
+                void vm.setSavingThrowProficiency(ability, level)
+              }
+              onSetSkillProficiency={(skill, level) => void vm.setSkillProficiency(skill, level)}
             />
           )}
 

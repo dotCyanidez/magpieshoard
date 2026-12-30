@@ -180,6 +180,9 @@ export class CombatCalculator {
       expendedSpellSlots: { ...liveState.expendedSpellSlots },
       expendedFeatures: { ...liveState.expendedFeatures },
       savingThrowProficiencyOverrides: { ...liveState.savingThrowProficiencyOverrides },
+      ...(liveState.skillProficiencyOverrides
+        ? { skillProficiencyOverrides: { ...liveState.skillProficiencyOverrides } }
+        : {}),
       currency: { ...liveState.currency },
       ...(liveState.creatureFavorites
         ? { creatureFavorites: { ...liveState.creatureFavorites } }
@@ -200,6 +203,9 @@ export class CombatCalculator {
       expendedSpellSlots: { ...liveState.expendedSpellSlots },
       expendedFeatures: { ...liveState.expendedFeatures },
       savingThrowProficiencyOverrides: { ...liveState.savingThrowProficiencyOverrides },
+      ...(liveState.skillProficiencyOverrides
+        ? { skillProficiencyOverrides: { ...liveState.skillProficiencyOverrides } }
+        : {}),
       currency: { ...liveState.currency },
       ...(liveState.creatureFavorites
         ? { creatureFavorites: { ...liveState.creatureFavorites } }

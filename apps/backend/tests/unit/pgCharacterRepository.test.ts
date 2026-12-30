@@ -9,6 +9,7 @@ import {
   characterExpendedFeatures,
   characterLiveState,
   characterSaveOverrides,
+  characterSkillOverrides,
   characterSpellSlots,
   characterSpells,
   characters,
@@ -96,6 +97,7 @@ function createFakePgDb() {
               if (table === characterSpellSlots) return [];
               if (table === characterExpendedFeatures) return [];
               if (table === characterSaveOverrides) return [];
+              if (table === characterSkillOverrides) return [];
               if (table === characterEquipment) {
                 return rowan.equipment.map((item) => ({
                   characterId: rowan.id,
