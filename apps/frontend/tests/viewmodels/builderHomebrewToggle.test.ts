@@ -95,6 +95,9 @@ describe('BuilderViewModel — Homebrew Species & Classes Toggle', () => {
     expect(vm.visibleSpeciesList.map((s) => s.id)).toEqual(['human', 'hb-species-moonkin']);
     vm.selectSpecies('hb-species-moonkin');
     expect(vm.selectedSpecies?.source).toBe('homebrew');
+    expect(vm.canContinueFromSpecies).toBe(false);
+    vm.setSpeciesChoice('species-language-1', 'elvish');
+    vm.setSpeciesChoice('species-language-2', 'draconic');
     expect(vm.canContinueFromSpecies).toBe(true);
 
     await vm.setIncludeHomebrewClasses(true);

@@ -268,14 +268,14 @@ describe('MH-301/MH-302/MH-303 — PATCH /api/characters/:id/live-state', () => 
       preparedSpellIds: ['divine-smite', 'cure-wounds'],
     });
 
-    // 10. Rules endpoints: invalid item category returns 400; /api/rules/feats returns 17 SRD 5.2 feats
+    // 10. Rules endpoints: invalid item category returns 400; /api/rules/feats returns 21 SRD 5.2 feats
     const badCatRes = await request(app).get('/api/rules/items?category=invalid-category');
     expect(badCatRes.status).toBe(400);
 
     const featsRes = await request(app).get('/api/rules/feats');
     expect(featsRes.status).toBe(200);
     expect(Array.isArray(featsRes.body)).toBe(true);
-    expect(featsRes.body).toHaveLength(17);
+    expect(featsRes.body).toHaveLength(21);
     expect(featsRes.body.every((f: { source: string }) => f.source === 'srd-2024')).toBe(true);
   });
 });
