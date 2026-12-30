@@ -524,12 +524,17 @@ function AppRoutes() {
                 speciesList={builderState.visibleSpeciesList}
                 selectedSpecies={builderState.selectedSpecies}
                 speciesChoices={builderState.speciesChoices}
+                versatileFeatOptions={builderState.versatileFeatOptions}
+                versatileSpellsByClass={builderState.versatileSpellsByClass}
+                homebrewLanguageOptions={builderState.homebrewLanguageOptions}
+                homebrewSubspeciesByParent={builderState.homebrewSubspeciesByParent}
                 characterName={builderState.characterName}
                 editingCharacterId={builderState.editingCharacterId}
                 canContinue={builderState.canContinueFromSpecies}
                 isLoading={builderState.isLoading}
                 onSelectSpecies={(id) => builderVm.selectSpecies(id)}
                 onSetChoice={(groupId, optionId) => builderVm.setSpeciesChoice(groupId, optionId)}
+                onLoadVersatileSpells={(cls) => void builderVm.loadVersatileSpells(cls)}
                 onSetCharacterName={(name) => builderVm.setCharacterName(name)}
               />
             }

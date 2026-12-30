@@ -41,11 +41,12 @@ describe('homebrewAdapter — mapHomebrewSpeciesToSpeciesDto', () => {
     expect(dto.source).toBe('homebrew');
     expect(dto.size).toBe('Small');
     expect(dto.speedFt).toBe(35);
-    expect(dto.features).toHaveLength(2);
+    expect(dto.features).toHaveLength(3);
     expect(dto.features[0]?.summary.endsWith('...')).toBe(true);
     expect(dto.features[1]?.id).toBe('hb-species-test1-trait-2');
     expect(dto.features[1]?.description).toBe('Custom species trait.');
-    expect(dto.choices).toEqual([]);
+    expect(dto.features[2]?.name).toBe('Language');
+    expect(dto.choices.map((c) => c.id)).toEqual(['species-language-1', 'species-language-2']);
   });
 
   it('applies safe fallbacks when payload fields are missing or out of bounds', () => {

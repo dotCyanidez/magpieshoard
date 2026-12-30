@@ -108,12 +108,16 @@ export interface RulesChoiceOptionDto {
   id: string;
   label: string;
   tooltip: string;
+  detailSummary?: string;
+  detailDescription?: string;
 }
 
 export interface RulesChoiceGroupDto {
   id: string;
   label: string;
   count: number;
+  required?: boolean;
+  placeholder?: string;
   options: RulesChoiceOptionDto[];
 }
 
