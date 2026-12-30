@@ -221,7 +221,6 @@ function ProficiencyDropdownButton({
         className={isOpen ? 'mh-prof-btn mh-prof-btn--open' : 'mh-prof-btn'}
         onClick={() => onToggleOpen(id)}
       >
-        <ProficiencyIcon level={currentLevel} size={13} />
         <span>Proficiency</span>
         <span className="mh-prof-btn__caret" aria-hidden="true">
           ▾
