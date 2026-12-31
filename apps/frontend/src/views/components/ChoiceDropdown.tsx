@@ -6,6 +6,8 @@ import { SeamlessCollapsible } from './SeamlessCollapsible';
 export interface ChoiceDropdownProps {
   id: string;
   label: string;
+  /** Optional muted caption under the label (e.g. "Weapon Mastery · Level 1"). */
+  caption?: string;
   value: string;
   options: RulesChoiceOptionDto[];
   onChange: (optionId: string) => void;
@@ -33,6 +35,7 @@ interface PopoverCoords {
 export function ChoiceDropdown({
   id,
   label,
+  caption,
   value,
   options,
   onChange,
@@ -187,6 +190,7 @@ export function ChoiceDropdown({
           </span>
         )}
       </label>
+      {caption && <span className="mh-choice-group__caption">{caption}</span>}
 
       <div className="mh-dropdown">
         <button

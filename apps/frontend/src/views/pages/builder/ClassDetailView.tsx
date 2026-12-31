@@ -1,4 +1,12 @@
-import type { ClassDto, HpCalculationMode, HpRollsMap, SpellDto } from '@magpies-hoard/domain';
+import type {
+  ClassDto,
+  HpCalculationMode,
+  HpRollsMap,
+  RulesChoiceGroupDto,
+  SpellDto,
+  SubclassDto,
+  UnlockedFeatureEntry,
+} from '@magpies-hoard/domain';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
@@ -26,6 +34,12 @@ export interface ClassDetailViewProps {
   hpMode?: HpCalculationMode;
   hpRolls?: HpRollsMap;
   classChoices: Record<string, string>;
+  /** Spec 004: subclass + level-gated features and choices from the ViewModel. */
+  activeSubclass?: SubclassDto | null;
+  subclassUnlockLevel?: number | null;
+  unlockedClassFeatures?: UnlockedFeatureEntry[];
+  visibleClassChoiceGroups?: RulesChoiceGroupDto[];
+  missingClassChoiceLabels?: string[];
   selectedSpellIds: string[];
   characterName: string;
   editingCharacterId?: string | null;
@@ -38,6 +52,7 @@ export interface ClassDetailViewProps {
   onSetHpMode?: (mode: HpCalculationMode) => void;
   onSetHpRoll?: (level: number, value: number) => void;
   onSetChoice: (groupId: string, optionId: string) => void;
+  onSetSubclass?: (subclassId: string) => void;
   onToggleSpell: (spellId: string) => void;
   onSetCharacterName: (name: string) => void;
 }
@@ -52,6 +67,11 @@ export function ClassDetailView({
   hpMode = 'fixed',
   hpRolls = {},
   classChoices,
+  activeSubclass = null,
+  subclassUnlockLevel = null,
+  unlockedClassFeatures = [],
+  visibleClassChoiceGroups = [],
+  missingClassChoiceLabels = [],
   selectedSpellIds,
   characterName,
   editingCharacterId = null,
@@ -64,6 +84,7 @@ export function ClassDetailView({
   onSetHpMode,
   onSetHpRoll,
   onSetChoice,
+  onSetSubclass,
   onToggleSpell,
   onSetCharacterName,
 }: ClassDetailViewProps) {
@@ -88,8 +109,7 @@ export function ClassDetailView({
   }, [canContinue, showMissing]);
 
   const activeClass = selectedClass ?? classList.find((c) => c.id === classId) ?? null;
-  const missingChoices =
-    activeClass?.choices.filter((g) => !classChoices[g.id]).map((g) => g.label) ?? [];
+  const missingChoices = missingClassChoiceLabels;
   const loadedSpellsForRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -99,8 +119,12 @@ export function ClassDetailView({
     }
   }, [activeClass?.id, activeClass?.spellcastingAbility, onLoadSpells]);
 
-  const visibleFeatures =
-    activeClass?.features.filter((f) => (f.levelRequired ?? 1) <= previewLevel) ?? [];
+  const unlockedSubclasses =
+    activeClass?.subclasses.filter((sc) => sc.unlockLevel <= previewLevel) ?? [];
+  const subclassGroupIds = new Set((activeSubclass?.choices ?? []).map((g) => g.id));
+  const groupLevel = (group: RulesChoiceGroupDto): number =>
+    group.levelRequired ??
+    (subclassGroupIds.has(group.id) ? (activeSubclass?.unlockLevel ?? 1) : 1);
   const artUrl = activeClass ? CLASS_ART[activeClass.id] : undefined;
 
   return (
@@ -181,16 +205,26 @@ export function ClassDetailView({
                         stats: {activeClass.keyStats.join(', ')}.
                       </p>
                     </SeamlessCollapsible>
-                    {visibleFeatures.map((feature) => (
+                    {unlockedClassFeatures.map(({ feature, source, level }) => (
                       <SeamlessCollapsible
                         key={feature.id}
                         title={feature.name}
                         summary={feature.summary}
+                        tag={
+                          source === 'subclass' && activeSubclass
+                            ? `Lv ${level} · ${activeSubclass.name}`
+                            : `Lv ${level}`
+                        }
                       >
                         <p className="mh-feature-list__desc">{feature.description}</p>
                       </SeamlessCollapsible>
                     ))}
                   </div>
+                  {subclassUnlockLevel !== null && previewLevel < subclassUnlockLevel && (
+                    <p className="mh-panel__muted mh-subclass-hint">
+                      Subclass unlocks at level {subclassUnlockLevel}.
+                    </p>
+                  )}
                 </SmartScrollBody>
               </section>
 
@@ -206,21 +240,57 @@ export function ClassDetailView({
                 </div>
 
                 <SmartScrollBody>
-                  {activeClass.choices.length === 0 ? (
-                    <p className="mh-panel__muted">No required choices for {activeClass.name}.</p>
+                  {activeSubclass && (
+                    <div className="mh-choice-group mh-subclass-picker">
+                      <label
+                        htmlFor="class-subclass"
+                        className="mh-field__label mh-field__label--gold"
+                      >
+                        Subclass
+                      </label>
+                      <select
+                        id="class-subclass"
+                        aria-label="Subclass"
+                        className="mh-level-select mh-subclass-picker__select"
+                        value={activeSubclass.id}
+                        onChange={(e) => onSetSubclass?.(e.target.value)}
+                      >
+                        {unlockedSubclasses.map((sc) => (
+                          <option key={sc.id} value={sc.id}>
+                            {sc.name}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="mh-choice-group__caption">{activeSubclass.summary}</p>
+                    </div>
+                  )}
+
+                  {visibleClassChoiceGroups.length === 0 ? (
+                    <p className="mh-panel__muted">
+                      No required choices for {activeClass.name} at level {previewLevel}.
+                    </p>
                   ) : (
                     <div className="mh-choice-list">
-                      {activeClass.choices.map((group) => (
-                        <ChoiceDropdown
-                          key={group.id}
-                          id={`class-choice-${group.id}`}
-                          label={group.label}
-                          value={classChoices[group.id] ?? ''}
-                          options={group.options}
-                          onChange={(optionId) => onSetChoice(group.id, optionId)}
-                          highlightMissing={showMissing}
-                        />
-                      ))}
+                      {visibleClassChoiceGroups.map((group) => {
+                        const picked = classChoices[group.id] ?? '';
+                        const value = group.options.some((o) => o.id === picked) ? picked : '';
+                        return (
+                          <ChoiceDropdown
+                            key={group.id}
+                            id={`class-choice-${group.id}`}
+                            label={group.label}
+                            caption={
+                              group.sourceFeature
+                                ? `${group.sourceFeature} · Level ${groupLevel(group)}`
+                                : undefined
+                            }
+                            value={value}
+                            options={group.options}
+                            onChange={(optionId) => onSetChoice(group.id, optionId)}
+                            highlightMissing={showMissing}
+                          />
+                        );
+                      })}
                     </div>
                   )}
 

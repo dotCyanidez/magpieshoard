@@ -8,13 +8,19 @@ import {
   createDefaultAbilityScores,
   deriveAllAbilityScores,
   deriveCharacterSummary,
+  getAvailableChoiceOptions,
   getAvailableStandardArrayValues,
   getRemainingStandardArrayValues,
+  getSubclassUnlockLevel,
+  getUnlockedClassFeatures,
+  getUnlockedSubclass,
+  getVisibleChoiceGroups,
   mapHomebrewClassToClassDto,
   mapHomebrewFeatToFeatDto,
   mapHomebrewSpeciesToSpeciesDto,
   parseBackgroundAbilityBonuses,
   POINT_BUY_MIN_SCORE,
+  resolveEffectiveChoices,
   SpellcastingCalculator,
   STANDARD_ARRAY_VALUES,
   validatePointBuy,
@@ -38,10 +44,13 @@ import {
   type HpRollsMap,
   type InventoryEntry,
   type ItemDto,
+  type RulesChoiceGroupDto,
   type RulesChoiceOptionDto,
   type SpeciesDto,
   type SpellDto,
   type StoryDto,
+  type SubclassDto,
+  type UnlockedFeatureEntry,
 } from '@magpies-hoard/domain';
 import { useEffect, useState } from 'react';
 import { ApiClient } from '../models/apiClient.js';
@@ -166,6 +175,12 @@ export interface BuilderSnapshot {
   hpMode: HpCalculationMode;
   hpRolls: HpRollsMap;
   classChoices: Record<string, string>;
+  selectedSubclassId: string | null;
+  activeSubclass: SubclassDto | null;
+  subclassUnlockLevel: number | null;
+  unlockedClassFeatures: UnlockedFeatureEntry[];
+  visibleClassChoiceGroups: RulesChoiceGroupDto[];
+  missingClassChoiceLabels: string[];
   selectedSpellIds: string[];
   canContinueFromClass: boolean;
   backgroundList: BackgroundDto[];
@@ -216,6 +231,7 @@ interface BuilderDraftFields {
   hpMode: HpCalculationMode;
   hpRolls: HpRollsMap;
   classChoices: Record<string, string>;
+  selectedSubclassId: string | null;
   selectedSpellIds: string[];
   selectedBackgroundId: string | null;
   backgroundChoices: Record<string, string>;
@@ -236,7 +252,6 @@ export class BuilderViewModel {
   private readonly listeners = new Set<Listener>();
   private lastAttemptedEditId: string | null = null;
   private editDraftBackup: BuilderDraftFields | null = null;
-  private editingSubclassId: string | null = null;
   private editingCurrency: CurrencyDto | null = null;
   private hasChangedEquipmentInEdit = false;
 
@@ -263,6 +278,8 @@ export class BuilderViewModel {
   public hpMode: HpCalculationMode = 'fixed';
   public hpRolls: HpRollsMap = {};
   public classChoices: Record<string, string> = {};
+  /** Preferred subclass (spec 004); the active one is resolved per level. */
+  public selectedSubclassId: string | null = null;
   public selectedSpellIds: string[] = [];
 
   public backgroundList: BackgroundDto[] = [];
@@ -390,8 +407,56 @@ export class BuilderViewModel {
   }
 
   public get canContinueFromClass(): boolean {
+    return Boolean(this.selectedClass) && this.missingClassChoiceLabels.length === 0;
+  }
+
+  /** Lowest subclass unlock level of the selected class (null without subclasses). */
+  public get subclassUnlockLevel(): number | null {
     const cls = this.selectedClass;
-    return Boolean(cls && cls.choices.every((g) => Boolean(this.classChoices[g.id])));
+    return cls ? getSubclassUnlockLevel(cls) : null;
+  }
+
+  /** The subclass in effect at the preview level (auto-picks the first when none chosen). */
+  public get activeSubclass(): SubclassDto | null {
+    const cls = this.selectedClass;
+    return cls ? getUnlockedSubclass(cls, this.previewLevel, this.selectedSubclassId) : null;
+  }
+
+  /** Class + subclass features unlocked at the preview level, in level order. */
+  public get unlockedClassFeatures(): UnlockedFeatureEntry[] {
+    const cls = this.selectedClass;
+    return cls ? getUnlockedClassFeatures(cls, this.activeSubclass, this.previewLevel) : [];
+  }
+
+  /** Choice groups unlocked at the preview level, each with only its pickable options. */
+  public get visibleClassChoiceGroups(): RulesChoiceGroupDto[] {
+    const groups = this.rawVisibleClassChoiceGroups;
+    return groups.map((group) => ({
+      ...group,
+      options: getAvailableChoiceOptions(group, groups, this.classChoices, this.previewLevel),
+    }));
+  }
+
+  /** Labels of visible choice groups that still need a valid pick. */
+  public get missingClassChoiceLabels(): string[] {
+    const effective = this.effectiveClassChoices;
+    return this.rawVisibleClassChoiceGroups
+      .filter((group) => !effective[group.id])
+      .map((group) => group.label);
+  }
+
+  private get rawVisibleClassChoiceGroups(): RulesChoiceGroupDto[] {
+    const cls = this.selectedClass;
+    return cls ? getVisibleChoiceGroups(cls, this.activeSubclass, this.previewLevel) : [];
+  }
+
+  /** Picks that count at the preview level (hidden or invalid picks are left out). */
+  private get effectiveClassChoices(): Record<string, string> {
+    return resolveEffectiveChoices(
+      this.rawVisibleClassChoiceGroups,
+      this.classChoices,
+      this.previewLevel,
+    );
   }
 
   public get maxSpellSlotLevel(): number {
@@ -545,12 +610,13 @@ export class BuilderViewModel {
     const skillProficiencies = [
       ...(this.selectedBackground?.skillProficiencies ?? []),
       ...Object.values(this.speciesChoices),
-      ...Object.values(this.classChoices),
+      ...Object.values(this.effectiveClassChoices),
     ];
 
-    const hasToughFeat = Object.values(this.speciesChoices).some((v) =>
-      v.toLowerCase().includes('tough'),
-    );
+    const hasToughFeat = [
+      ...Object.values(this.speciesChoices),
+      ...Object.values(this.effectiveClassChoices),
+    ].some((v) => v.toLowerCase().includes('tough'));
 
     const speciesHpBonus = this.selectedSpecies?.bonusHpPerLevel ?? 0;
 
@@ -614,6 +680,12 @@ export class BuilderViewModel {
       hpMode: this.hpMode,
       hpRolls: { ...this.hpRolls },
       classChoices: { ...this.classChoices },
+      selectedSubclassId: this.selectedSubclassId,
+      activeSubclass: this.activeSubclass,
+      subclassUnlockLevel: this.subclassUnlockLevel,
+      unlockedClassFeatures: this.unlockedClassFeatures,
+      visibleClassChoiceGroups: this.visibleClassChoiceGroups,
+      missingClassChoiceLabels: this.missingClassChoiceLabels,
       selectedSpellIds: [...this.selectedSpellIds],
       canContinueFromClass: this.canContinueFromClass,
       backgroundList: this.backgroundList,
@@ -781,7 +853,7 @@ export class BuilderViewModel {
       }
 
       this.editingCharacterId = detail.id;
-      this.editingSubclassId = detail.choices.subclassId ?? null;
+      this.selectedSubclassId = detail.choices.subclassId ?? null;
       this.editingCurrency = detail.liveState?.currency
         ? {
             pp: detail.liveState.currency.pp ?? 0,
@@ -1006,7 +1078,7 @@ export class BuilderViewModel {
 
     if (this.editingCharacterId !== null) {
       this.editingCharacterId = null;
-      this.editingSubclassId = null;
+      this.selectedSubclassId = null;
       this.editingCurrency = null;
       this.hasChangedEquipmentInEdit = false;
       if (this.editDraftBackup) {
@@ -1031,6 +1103,7 @@ export class BuilderViewModel {
       hpMode: this.hpMode,
       hpRolls: { ...this.hpRolls },
       classChoices: { ...this.classChoices },
+      selectedSubclassId: this.selectedSubclassId,
       selectedSpellIds: [...this.selectedSpellIds],
       selectedBackgroundId: this.selectedBackgroundId,
       backgroundChoices: { ...this.backgroundChoices },
@@ -1052,6 +1125,7 @@ export class BuilderViewModel {
     this.hpMode = draft.hpMode;
     this.hpRolls = { ...draft.hpRolls };
     this.classChoices = { ...draft.classChoices };
+    this.selectedSubclassId = draft.selectedSubclassId ?? null;
     this.selectedSpellIds = [...draft.selectedSpellIds];
     this.selectedBackgroundId = draft.selectedBackgroundId;
     this.backgroundChoices = { ...draft.backgroundChoices };
@@ -1164,7 +1238,7 @@ export class BuilderViewModel {
   public selectClass(classId: string): void {
     if (this.selectedClassId !== classId) {
       this.selectedClassId = classId;
-      this.editingSubclassId = null;
+      this.selectedSubclassId = null;
       this.classChoices = {};
       this.selectedSpellIds = [];
       const nextHitDie = this.selectedClass?.hitDie;
@@ -1215,6 +1289,13 @@ export class BuilderViewModel {
 
   public setClassChoice(groupId: string, optionId: string): void {
     this.classChoices = { ...this.classChoices, [groupId]: optionId };
+    this.commitUserChange();
+  }
+
+  public setSubclass(subclassId: string): void {
+    const cls = this.selectedClass;
+    if (!cls?.subclasses.some((sc) => sc.id === subclassId)) return;
+    this.selectedSubclassId = subclassId;
     this.commitUserChange();
   }
 
@@ -1512,7 +1593,7 @@ export class BuilderViewModel {
       speciesIndex: this.selectedSpeciesId ?? 'human',
       subspeciesIndex: null,
       classIndex: this.selectedClassId ?? 'paladin',
-      subclassIndex: this.editingSubclassId,
+      subclassIndex: this.activeSubclass?.id ?? null,
       backgroundIndex: this.selectedBackgroundId ?? 'soldier',
       abilityMode: this.abilityMode,
       hpMode: this.hpMode,
@@ -1531,9 +1612,9 @@ export class BuilderViewModel {
       abilityScores: ABILITY_KEYS.map((key) => ({ ...this.abilityScores[key] })),
       choices: {
         speciesChoices: wrapChoices(this.speciesChoices),
-        classChoices: wrapChoices(this.classChoices),
+        classChoices: wrapChoices(this.effectiveClassChoices),
         backgroundChoices: wrapChoices(this.backgroundChoices),
-        subclassId: this.editingSubclassId,
+        subclassId: this.activeSubclass?.id ?? null,
       },
       spells: {
         knownSpellIds: selectedSpells,
@@ -1570,7 +1651,7 @@ export class BuilderViewModel {
         speciesChoices: {},
         classChoices: {},
         backgroundChoices: {},
-        subclassId: this.editingSubclassId,
+        subclassId: this.activeSubclass?.id ?? null,
       },
       abilityScores: abilityMap,
       story: {
@@ -1596,7 +1677,7 @@ export class BuilderViewModel {
   public resetDraft(): void {
     this.draftStorage.clear();
     this.editingCharacterId = null;
-    this.editingSubclassId = null;
+    this.selectedSubclassId = null;
     this.editingCurrency = null;
     this.hasChangedEquipmentInEdit = false;
     this.editDraftBackup = null;
@@ -1835,6 +1916,7 @@ export class BuilderViewModel {
       hpMode: this.hpMode,
       hpRolls: { ...this.hpRolls },
       classChoices: { ...this.classChoices },
+      selectedSubclassId: this.selectedSubclassId,
       selectedSpellIds: [...this.selectedSpellIds],
       selectedBackgroundId: this.selectedBackgroundId,
       backgroundChoices: { ...this.backgroundChoices },
@@ -1872,6 +1954,8 @@ export class BuilderViewModel {
     this.hpMode = saved.hpMode === 'rolled' ? 'rolled' : 'fixed';
     this.hpRolls = saved.hpRolls && typeof saved.hpRolls === 'object' ? { ...saved.hpRolls } : {};
     this.classChoices = saved.classChoices ? { ...saved.classChoices } : {};
+    this.selectedSubclassId =
+      typeof saved.selectedSubclassId === 'string' ? saved.selectedSubclassId : null;
     this.selectedSpellIds = Array.isArray(saved.selectedSpellIds)
       ? [...saved.selectedSpellIds]
       : [];

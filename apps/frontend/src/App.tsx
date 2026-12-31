@@ -574,6 +574,11 @@ function AppRoutes() {
                 hpMode={builderState.hpMode}
                 hpRolls={builderState.hpRolls}
                 classChoices={builderState.classChoices}
+                activeSubclass={builderState.activeSubclass}
+                subclassUnlockLevel={builderState.subclassUnlockLevel}
+                unlockedClassFeatures={builderState.unlockedClassFeatures}
+                visibleClassChoiceGroups={builderState.visibleClassChoiceGroups}
+                missingClassChoiceLabels={builderState.missingClassChoiceLabels}
                 selectedSpellIds={builderState.selectedSpellIds}
                 characterName={builderState.characterName}
                 editingCharacterId={builderState.editingCharacterId}
@@ -586,6 +591,7 @@ function AppRoutes() {
                 onSetHpMode={(mode) => builderVm.setHpMode(mode)}
                 onSetHpRoll={(lv, val) => builderVm.setHpRollForLevel(lv, val)}
                 onSetChoice={(groupId, optionId) => builderVm.setClassChoice(groupId, optionId)}
+                onSetSubclass={(subclassId) => builderVm.setSubclass(subclassId)}
                 onToggleSpell={(spellId) => builderVm.toggleSpell(spellId)}
                 onSetCharacterName={(name) => builderVm.setCharacterName(name)}
               />

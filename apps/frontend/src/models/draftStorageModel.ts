@@ -24,6 +24,7 @@ export interface BuilderPartialState {
   hpMode?: HpCalculationMode;
   hpRolls?: HpRollsMap;
   classChoices: Record<string, string>;
+  selectedSubclassId?: string | null;
   selectedSpellIds: string[];
   selectedBackgroundId: string | null;
   backgroundChoices: Record<string, string>;

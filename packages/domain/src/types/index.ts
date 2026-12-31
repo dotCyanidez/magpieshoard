@@ -117,6 +117,10 @@ export interface RulesChoiceOptionDto {
   id: string;
   label: string;
   tooltip: string;
+  /** Minimum character level before this option may be picked (e.g. an Eldritch Invocation prerequisite). Defaults to 1. */
+  levelRequired?: number;
+  /** Repeatable options (e.g. the Ability Score Improvement feat) may be picked by several groups in the same pool. */
+  repeatable?: boolean;
   detailSummary?: string;
   detailDescription?: string;
 }
@@ -128,6 +132,12 @@ export interface RulesChoiceGroupDto {
   required?: boolean;
   placeholder?: string;
   options: RulesChoiceOptionDto[];
+  /** Character level at which this choice becomes available. Defaults to 1 (class groups) or the subclass unlock level (subclass groups). */
+  levelRequired?: number;
+  /** Groups sharing a poolId cannot pick the same non-repeatable option twice. */
+  poolId?: string;
+  /** Name of the class or subclass feature that grants this choice (e.g. "Weapon Mastery"). */
+  sourceFeature?: string;
 }
 
 export type SpellcastingProgression = 'full' | 'half' | 'pact' | 'none';
@@ -154,6 +164,8 @@ export interface SubclassDto {
   unlockLevel: number;
   summary: string;
   features: RulesFeatureDto[];
+  /** Choices granted by subclass features (e.g. Hunter's Prey). */
+  choices?: RulesChoiceGroupDto[];
 }
 
 export interface ClassDto {
