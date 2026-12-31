@@ -747,9 +747,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -820,9 +832,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -893,9 +917,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -966,9 +1002,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -1064,9 +1112,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -2351,9 +2411,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -2424,9 +2496,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -2497,9 +2581,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -2770,9 +2866,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -2843,9 +2951,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -3116,9 +3236,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -3214,9 +3346,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -3570,9 +3714,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -3618,9 +3774,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -3666,9 +3834,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -3714,9 +3894,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -3787,9 +3979,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -4680,9 +4884,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -4848,9 +5064,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -4896,9 +5124,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -4944,9 +5184,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -4992,9 +5244,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -5065,9 +5329,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -5362,9 +5638,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -5429,9 +5717,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -5477,9 +5777,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -5525,9 +5837,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -5598,9 +5922,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -6638,9 +6974,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -6711,9 +7059,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -6884,9 +7244,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -6957,9 +7329,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -7055,9 +7439,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -7976,9 +8372,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -8024,9 +8432,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -8242,9 +8662,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -8290,9 +8722,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -8363,9 +8807,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -9378,9 +9834,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -9426,9 +9894,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -9674,9 +10154,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -9722,9 +10214,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -9795,9 +10299,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -10167,9 +10683,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -10234,9 +10762,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -10282,9 +10822,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -10330,9 +10882,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -10403,9 +10967,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -10761,9 +11337,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -10809,9 +11397,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -10857,9 +11457,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -10905,9 +11517,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -10978,9 +11602,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -11435,9 +12071,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -11483,9 +12131,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -11651,9 +12311,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -11699,9 +12371,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -11892,9 +12576,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -12738,9 +13434,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -13317,9 +14025,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -13719,9 +14439,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -13944,9 +14676,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {
@@ -14194,9 +14938,21 @@
             "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
           },
           {
-            "id": "magic-initiate",
-            "label": "Magic Initiate",
-            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric, Druid, or Wizard list.",
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "repeatable": true
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
             "repeatable": true
           },
           {

@@ -591,7 +591,15 @@ const WEAPON_MASTERY: Record<string, { levels: number[]; scope: WeaponScope }> =
   rogue: { levels: [1, 1], scope: 'simple+martial-finesse-light' },
 };
 
-const ORIGIN_FEATS = ['alert', 'magic-initiate', 'savage-attacker', 'skilled', 'tough'];
+const ORIGIN_FEATS = [
+  'alert',
+  'magic-initiate-cleric',
+  'magic-initiate-druid',
+  'magic-initiate-wizard',
+  'savage-attacker',
+  'skilled',
+  'tough',
+];
 const FIGHTING_STYLE_FEATS = [
   'archery',
   'defense',
@@ -1144,7 +1152,13 @@ describe('Spec 004 — GET /api/rules/classes: feature choice groups (FR-006)', 
               problems.push(`${g.id}/${o.id}: repeatable ${String(o.repeatable)}`);
             }
           }
-          for (const repeatableId of ['ability-score-improvement', 'magic-initiate', 'skilled']) {
+          for (const repeatableId of [
+            'ability-score-improvement',
+            'magic-initiate-cleric',
+            'magic-initiate-druid',
+            'magic-initiate-wizard',
+            'skilled',
+          ]) {
             const o = g.options.find((x) => x.id === repeatableId);
             if (o && o.repeatable !== true) problems.push(`${g.id}/${repeatableId} not repeatable`);
           }
