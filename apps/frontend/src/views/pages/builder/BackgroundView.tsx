@@ -5,6 +5,7 @@ import type { AppearanceFields } from '../../../viewmodels/builderViewModel';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 import { ChoiceDropdown } from '../../components/ChoiceDropdown';
 import { SeamlessCollapsible } from '../../components/SeamlessCollapsible';
+import { SmartScrollBody } from '../../components/SmartScrollBody';
 import { OriginLoreModal } from '../../modals/OriginLoreModal';
 import { StoryModal } from '../../modals/StoryModal';
 
@@ -140,12 +141,15 @@ export function BackgroundView({
           <p className="mh-builder__status">Loading SRD 5.2 backgrounds...</p>
         )}
 
-        <div className="mh-detail-3col mh-detail-3col--equal">
+        <div className="mh-detail-3col mh-detail-3col--equal mh-detail-3col--locked mh-detail-3col--background">
           {/* Box 1: Seamless Collapsible Background Features */}
           <section className="mh-panel mh-panel--stretch" aria-label="Background features">
-            <div>
+            <div className="mh-panel__header">
               <h2 className="mh-panel__heading">Background features</h2>
               <p className="mh-panel__sub">Open a feature when you want the details.</p>
+            </div>
+
+            <SmartScrollBody>
               {!selectedBackground ? (
                 <p className="mh-panel__muted">
                   Choose an origin under &ldquo;Select Origin&rdquo; to inspect its traits.
@@ -171,12 +175,14 @@ export function BackgroundView({
                   </SeamlessCollapsible>
                 </div>
               )}
-            </div>
+            </SmartScrollBody>
 
             {selectedBackground && (
-              <button type="button" className="mh-link-btn" onClick={() => setLoreOpen(true)}>
-                Origin Lore &nbsp;↗
-              </button>
+              <div className="mh-panel__footer">
+                <button type="button" className="mh-link-btn" onClick={() => setLoreOpen(true)}>
+                  Origin Lore &nbsp;↗
+                </button>
+              </div>
             )}
           </section>
 
@@ -186,14 +192,17 @@ export function BackgroundView({
             aria-label="Background choices"
             data-tour="background-origin"
           >
-            <div>
+            <div className="mh-panel__header">
               <h2 className="mh-panel__heading">Your choices</h2>
               <p className="mh-panel__sub">Just the decisions your character needs.</p>
+            </div>
 
+            <SmartScrollBody>
               <div className="mh-choice-list">
                 <ChoiceDropdown
                   id="bg-select-origin"
                   label="Select Origin"
+                  placeholder="Select Origin..."
                   value={selectedBackground?.id ?? ''}
                   options={originOptions}
                   onChange={onSelectBackground}
@@ -212,8 +221,11 @@ export function BackgroundView({
                   />
                 ))}
               </div>
+            </SmartScrollBody>
+
+            <div className="mh-panel__footer">
+              <p className="mh-panel__footnote">2024 5e Rules · Common choice presets</p>
             </div>
-            <p className="mh-panel__footnote">2024 5e Rules · Common choice presets</p>
           </section>
 
           {/* Box 3: Your Story (V8 Alignment Toggle, 6 horizontal appearance rows, Story Modal + CTA) */}
@@ -222,9 +234,11 @@ export function BackgroundView({
             aria-label="Your story"
             data-tour="background-story"
           >
-            <div>
+            <div className="mh-panel__header">
               <h2 className="mh-panel__heading">Your story</h2>
+            </div>
 
+            <SmartScrollBody>
               <div className="mh-alignment-block">
                 <p className="mh-alignment-block__label">Do you use alignment?</p>
                 <div className="mh-toggle-pair">
@@ -296,9 +310,9 @@ export function BackgroundView({
                   </label>
                 ))}
               </div>
-            </div>
+            </SmartScrollBody>
 
-            <div className="mh-story-actions">
+            <div className="mh-panel__footer mh-story-actions">
               <button
                 type="button"
                 className="mh-btn-gold-outline"

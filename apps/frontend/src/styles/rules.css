@@ -242,15 +242,19 @@
 
 .mh-rules-codex__split {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   flex: 1;
   min-height: 0;
+  overflow: hidden;
 }
 
 .mh-rules-codex__list {
   background-color: var(--mh-bg-recessed);
   border-right: 1px solid var(--mh-border);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  min-width: 0;
   scrollbar-width: thin;
   scrollbar-color: var(--mh-border) transparent;
 }
@@ -311,6 +315,9 @@
 .mh-rules-codex__reader {
   padding: 1.75rem 2rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -480,16 +487,26 @@
 
 /* Responsive Breakpoints */
 @media (max-width: 1024px) {
+  .mh-rules-main {
+    padding: 1rem 1.25rem 1rem;
+  }
+
   .mh-rules-codex-frame {
-    height: auto;
+    height: calc(100vh - var(--mh-nav-height) - 10.5rem);
+    min-height: 24rem;
+    max-height: 46rem;
   }
 
   .mh-rules-codex {
-    height: auto;
+    height: 100%;
   }
 
   .mh-rules-codex__split {
-    min-height: 440px;
+    min-height: 0;
+  }
+
+  .mh-rules-codex__reader {
+    padding: 1.25rem 1.5rem;
   }
 
   .mh-rules-archive__grid {
@@ -502,14 +519,30 @@
     padding: 20px 16px 32px;
   }
 
+  .mh-rules-codex-frame {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .mh-rules-codex {
+    height: auto;
+  }
+
   .mh-rules-codex__split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
   }
 
   .mh-rules-codex__list {
     border-right: none;
     border-bottom: 1px solid var(--mh-border);
-    max-height: 220px;
+    max-height: 14rem;
+  }
+
+  .mh-rules-codex__reader {
+    max-height: 30rem;
+    padding: 1.25rem;
   }
 
   .mh-rules-reader__stats--cols-3,

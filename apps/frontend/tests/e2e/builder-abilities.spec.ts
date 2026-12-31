@@ -245,22 +245,34 @@ test.describe('MH-104 — Step IV: Point Buy Abilities & Derived Breakdown (1280
       }
     }
 
-    // Increment STRENGTH base score from 8 -> 9 and verify budget updates to 26 / 27
+    // Select 9 (-1 Point) from STRENGTH Point Buy dropdown and verify budget updates to 26 / 27
     const strCard = page
       .locator('[data-ability="STR"], section, article')
       .filter({ hasText: 'STRENGTH' })
       .filter({ hasText: 'Athletics · Melee' })
       .first();
 
-    const increaseStrBtn = page
-      .getByRole('button', { name: /Increase Strength/i })
-      .or(strCard.getByRole('button', { name: /\+/ }))
-      .first();
-    await increaseStrBtn.click();
+    // Point Buy uses a dropdown instead of +/- buttons
+    await expect(strCard.getByRole('button', { name: /Increase Strength/i })).toHaveCount(0);
+    const strCombo = strCard.getByRole('combobox', { name: /Strength base score/i });
+    await strCombo.click();
+    await expect(page.getByRole('option', { name: '15 (-9 Points)' })).toBeVisible();
+    await page.getByRole('option', { name: '9 (-1 Point)' }).click();
 
     await expect(page.getByText(/Points Remaining:\s*26\s*\/\s*27/i)).toBeVisible();
     await expect(strCard.getByText(/Base Score/i)).toBeVisible();
-    await expect(strCard.getByText(/\b9\b/).first()).toBeVisible();
+    await expect(strCombo).toContainText('9');
+
+    // Raise STR to 15 (-8 more points -> 18 remaining), then verify refund options (+9 Points down to +2 Points)
+    await strCombo.click();
+    await page.getByRole('option', { name: '15 (-8 Points)' }).click();
+    await expect(page.getByText(/Points Remaining:\s*18\s*\/\s*27/i)).toBeVisible();
+
+    await strCombo.click();
+    await expect(page.getByRole('option', { name: '8 (+9 Points)' })).toBeVisible();
+    await expect(page.getByRole('option', { name: '14 (+2 Points)' })).toBeVisible();
+    await page.getByRole('option', { name: '9 (+8 Points)' }).click();
+    await expect(page.getByText(/Points Remaining:\s*26\s*\/\s*27/i)).toBeVisible();
 
     // Hover the Bonus ⓘ row/trigger on STRENGTH -> gold tooltip mentions Soldier and +2
     const bonusTrigger = strCard
@@ -275,7 +287,7 @@ test.describe('MH-104 — Step IV: Point Buy Abilities & Derived Breakdown (1280
     await expect(tooltip.first()).toContainText(/Soldier/i);
     await expect(tooltip.first()).toContainText(/\+2/);
 
-    // Fill Override Score on INTELLIGENCE with 19 -> shows Score 19 and +4
+    // Fill Override Score on INTELLIGENCE with 19 -> shows Score 19 and +4, and has no native number spinners
     const intCard = page
       .locator('[data-ability="INT"], section, article')
       .filter({ hasText: 'INTELLIGENCE' })
@@ -284,6 +296,8 @@ test.describe('MH-104 — Step IV: Point Buy Abilities & Derived Breakdown (1280
 
     const intOverrideInput = intCard.getByLabel(/Override Score/i);
     await expect(intOverrideInput).toBeVisible();
+    await expect(intOverrideInput).toHaveAttribute('type', 'text');
+    await expect(page.locator('.mh-ability-card input[type="number"]')).toHaveCount(0);
     await intOverrideInput.fill('19');
 
     await expect(intCard.getByText(/Score\s*19/i).first()).toBeVisible();
@@ -299,5 +313,106 @@ test.describe('MH-104 — Step IV: Point Buy Abilities & Derived Breakdown (1280
 
     // Physical Dice First rule: ZERO digital dice roller controls in the DOM
     await assertNoDigitalDiceControls(page);
+  });
+
+  test('supports Standard Array exclusive choice boxes starting at 0, Point Buy unaffordable filtering, and Manual direct input', async ({
+    page,
+  }) => {
+    await page.goto('/builder/abilities');
+    await expect(page).toHaveURL(/\/builder\/abilities$/);
+
+    // 1. Point Buy: spend 25 points (STR 15 = 9, DEX 15 = 9, CON 14 = 7 -> 2 remaining)
+    await page.getByRole('combobox', { name: /Strength base score/i }).click();
+    await page.getByRole('option', { name: '15 (-9 Points)' }).click();
+    await page.getByRole('combobox', { name: /Dexterity base score/i }).click();
+    await page.getByRole('option', { name: '15 (-9 Points)' }).click();
+    await page.getByRole('combobox', { name: /Constitution base score/i }).click();
+    await page.getByRole('option', { name: '14 (-7 Points)' }).click();
+    await expect(page.getByText(/Points Remaining:\s*2\s*\/\s*27/i)).toBeVisible();
+
+    // With 2 points left, INT (at 8) can only pick 8, 9 (-1 Point), 10 (-2 Points); 11..15 are hidden
+    await page.getByRole('combobox', { name: /Intelligence base score/i }).click();
+    await expect(page.getByRole('option', { name: '10 (-2 Points)' })).toBeVisible();
+    await expect(page.getByRole('option', { name: /11 \(/ })).toHaveCount(0);
+    await expect(page.getByRole('option', { name: /15 \(/ })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+
+    // 2. Standard Array: all 6 start at 0 with "Pick your score" and "--" modifier, Continue is disabled
+    await page.getByRole('tab', { name: /Standard Array/i }).click();
+    await expect(page.getByText(/Standard Array:\s*0\s*\/\s*6\s*Assigned/i)).toBeVisible();
+    const continueBtn = page.getByRole('button', { name: /Continue to Equipment/i });
+    await expect(continueBtn).toBeDisabled();
+    // Clicking the blocked Continue wrapper surfaces the guidance hint
+    await page.locator('.mh-continue-wrap--blocked').click();
+    await expect(
+      page.getByText(/Assign all 6 Standard Array scores \(8, 10, 12, 13, 14, 15\)/i),
+    ).toBeVisible();
+
+    const strCard = page.locator('[data-ability="STR"]');
+    const dexCard = page.locator('[data-ability="DEX"]');
+    await expect(strCard.getByLabel(/Strength modifier/i)).toHaveText('--');
+    await expect(strCard.getByRole('combobox', { name: /Strength base score/i })).toContainText(
+      'Pick your score',
+    );
+
+    // Pick 10 on Strength -> 10 disappears from Dexterity options
+    await strCard.getByRole('combobox', { name: /Strength base score/i }).click();
+    await page.getByRole('option', { name: '10', exact: true }).click();
+    await expect(strCard.getByLabel(/Strength modifier/i)).toHaveText('+0');
+
+    await dexCard.getByRole('combobox', { name: /Dexterity base score/i }).click();
+    await expect(page.getByRole('option', { name: '10', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('option', { name: '15', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // Clear Strength back to "Pick your score" -> 10 returns to Dexterity
+    await strCard.getByRole('combobox', { name: /Strength base score/i }).click();
+    await page.getByRole('option', { name: 'Pick your score', exact: true }).click();
+    await expect(strCard.getByLabel(/Strength modifier/i)).toHaveText('--');
+
+    await dexCard.getByRole('combobox', { name: /Dexterity base score/i }).click();
+    await expect(page.getByRole('option', { name: '10', exact: true })).toBeVisible();
+    await page.getByRole('option', { name: '10', exact: true }).click();
+
+    // Assign remaining 5 values -> Continue to Equipment becomes enabled
+    const remainingAssignments: Array<[string, string]> = [
+      ['Strength', '15'],
+      ['Constitution', '14'],
+      ['Intelligence', '13'],
+      ['Wisdom', '12'],
+      ['Charisma', '8'],
+    ];
+    for (const [label, score] of remainingAssignments) {
+      await page.getByRole('combobox', { name: new RegExp(`${label} base score`, 'i') }).click();
+      await page.getByRole('option', { name: score, exact: true }).click();
+    }
+    await expect(page.getByText(/Standard Array:\s*6\s*\/\s*6\s*Assigned/i)).toBeVisible();
+    await expect(continueBtn).toBeEnabled();
+
+    // 3. Manual / Physical: supports both direct typing in the score box and +/- buttons
+    await page.getByRole('tab', { name: /Manual \/ Physical/i }).click();
+    const strInput = strCard.getByRole('textbox', { name: /Strength base score/i });
+    await expect(strInput).toBeVisible();
+    await expect(strInput).toHaveAttribute('type', 'text');
+    await strInput.fill('17');
+    await expect(strCard.getByText('Score 17')).toBeVisible();
+    await expect(strCard.getByLabel(/Strength modifier/i)).toHaveText('+3');
+
+    await strCard.getByRole('button', { name: /Increase Strength/i }).click();
+    await expect(strInput).toHaveValue('18');
+    await expect(strCard.getByLabel(/Strength modifier/i)).toHaveText('+4');
+
+    // Out-of-range value clamps to 18 on blur
+    await strInput.fill('25');
+    await strInput.blur();
+    await expect(strInput).toHaveValue('18');
+
+    // Keyboard mode switch closes an open dropdown cleanly
+    await page.getByRole('tab', { name: /Point Buy/i }).click();
+    await page.getByRole('combobox', { name: /Strength base score/i }).click();
+    await expect(page.getByRole('listbox', { name: /Strength base score/i })).toBeVisible();
+    await page.getByRole('tab', { name: /Standard Array/i }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('listbox', { name: /Strength base score/i })).toHaveCount(0);
   });
 });

@@ -22,15 +22,15 @@ export interface BuilderStepBarProps {
 }
 
 /**
- * V8 UX Rule: Top builder step bar shows inline-editable ADVENTURER name + Steps I–VI + gold progress bar.
- * Level 1 ▾ is exclusively placed next to the class name on Class Detail & Live Sheet.
+ * V8 UX Rule: Top builder step bar shows Steps I–VI + gold progress bar + Guide button.
+ * The ADVENTURER character name input is shown exclusively on the Background step.
  */
 export function BuilderStepBar({
   activeStep,
   characterName = '',
   onCharacterNameChange,
   highlightName = false,
-  hideNameInput = false,
+  hideNameInput = true,
   editingCharacterId = null,
 }: BuilderStepBarProps) {
   const resolveStepPath = (step: { key: BuilderStepKey; path: string }): string => {

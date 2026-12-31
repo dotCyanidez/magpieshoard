@@ -49,6 +49,7 @@ export const DEMO_CHARACTER_ROWAN = {
     expendedHitDice: 0,
     deathSaveSuccesses: 0,
     deathSaveFailures: 0,
+    pp: 0,
     gp: 23,
     sp: 0,
     cp: 0,
@@ -202,7 +203,7 @@ export const DEMO_CHARACTER_ROWAN_SEED = {
     expendedSpellSlots: {},
     expendedFeatures: {},
     savingThrowProficiencyOverrides: {},
-    currency: { gp: 23, sp: 0, cp: 0 },
+    currency: { pp: 0, gp: 23, sp: 0, cp: 0 },
     creatureFavorites: { 'riding-horse': false, owl: false },
   } satisfies LiveStateDto,
 };

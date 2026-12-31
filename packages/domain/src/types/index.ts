@@ -34,6 +34,15 @@ export type SkillKey =
   | 'stealth'
   | 'survival';
 
+export type ProficiencyLevel = 'none' | 'half' | 'proficient' | 'expertise';
+
+export const PROFICIENCY_LEVELS: readonly ProficiencyLevel[] = [
+  'none',
+  'half',
+  'proficient',
+  'expertise',
+];
+
 export interface AbilityScoreInput {
   ability: AbilityKey;
   baseScore: number; // 8..15 (Point Buy)
@@ -69,6 +78,7 @@ export interface CharacterLiveState {
   expendedHitDice: number;
   deathSaveSuccesses: number; // 0..3
   deathSaveFailures: number; // 0..3
+  pp: number;
   gp: number;
   sp: number;
   cp: number;
@@ -111,12 +121,16 @@ export interface RulesChoiceOptionDto {
   levelRequired?: number;
   /** Repeatable options (e.g. the Ability Score Improvement feat) may be picked by several groups in the same pool. */
   repeatable?: boolean;
+  detailSummary?: string;
+  detailDescription?: string;
 }
 
 export interface RulesChoiceGroupDto {
   id: string;
   label: string;
   count: number;
+  required?: boolean;
+  placeholder?: string;
   options: RulesChoiceOptionDto[];
   /** Character level at which this choice becomes available. Defaults to 1 (class groups) or the subclass unlock level (subclass groups). */
   levelRequired?: number;
@@ -350,12 +364,17 @@ export interface EquipmentEntry {
 }
 
 export interface CurrencyDto {
+  pp: number;
   gp: number;
   sp: number;
   cp: number;
 }
 
-export type SavingThrowOverridesDto = Partial<Record<AbilityKey, boolean>>;
+export type SavingThrowOverrideValue = boolean | ProficiencyLevel;
+
+export type SavingThrowOverridesDto = Partial<Record<AbilityKey, SavingThrowOverrideValue>>;
+
+export type SkillProficiencyOverridesDto = Partial<Record<SkillKey, ProficiencyLevel>>;
 
 export interface DeathSavesDto {
   successes: number;
@@ -370,6 +389,7 @@ export interface LiveStateDto {
   expendedSpellSlots: Record<string, number>;
   expendedFeatures: Record<string, number>;
   savingThrowProficiencyOverrides: SavingThrowOverridesDto;
+  skillProficiencyOverrides?: SkillProficiencyOverridesDto;
   currency: CurrencyDto;
   creatureFavorites?: Record<string, boolean>;
 }
@@ -382,6 +402,7 @@ export interface PartialLiveStateDto {
   expendedSpellSlots?: Record<string, number>;
   expendedFeatures?: Record<string, number>;
   savingThrowProficiencyOverrides?: SavingThrowOverridesDto;
+  skillProficiencyOverrides?: SkillProficiencyOverridesDto;
   currency?: CurrencyDto;
   creatureFavorites?: Record<string, boolean>;
 }
@@ -426,12 +447,17 @@ export interface DerivedAbilityDto {
 export interface DerivedSavingThrowDto {
   bonus: number;
   proficient: boolean;
+  halfProficient?: boolean;
+  expertise?: boolean;
+  proficiencyLevel?: ProficiencyLevel;
 }
 
 export interface DerivedSkillDto {
   bonus: number;
   proficient: boolean;
+  halfProficient?: boolean;
   expertise: boolean;
+  proficiencyLevel?: ProficiencyLevel;
   ability: AbilityKey;
 }
 

@@ -524,12 +524,17 @@ function AppRoutes() {
                 speciesList={builderState.visibleSpeciesList}
                 selectedSpecies={builderState.selectedSpecies}
                 speciesChoices={builderState.speciesChoices}
+                versatileFeatOptions={builderState.versatileFeatOptions}
+                versatileSpellsByClass={builderState.versatileSpellsByClass}
+                homebrewLanguageOptions={builderState.homebrewLanguageOptions}
+                homebrewSubspeciesByParent={builderState.homebrewSubspeciesByParent}
                 characterName={builderState.characterName}
                 editingCharacterId={builderState.editingCharacterId}
                 canContinue={builderState.canContinueFromSpecies}
                 isLoading={builderState.isLoading}
                 onSelectSpecies={(id) => builderVm.selectSpecies(id)}
                 onSetChoice={(groupId, optionId) => builderVm.setSpeciesChoice(groupId, optionId)}
+                onLoadVersatileSpells={(cls) => void builderVm.loadVersatileSpells(cls)}
                 onSetCharacterName={(name) => builderVm.setCharacterName(name)}
               />
             }
@@ -622,8 +627,11 @@ function AppRoutes() {
             element={
               <AbilitiesView
                 abilityMode={builderState.abilityMode}
+                abilityScores={builderState.abilityScores}
                 derivedAbilities={builderState.derivedAbilities}
                 pointsRemaining={builderState.pointsRemaining}
+                standardArrayAssignedCount={builderState.standardArrayAssignedCount}
+                standardArrayRemainingValues={builderState.standardArrayRemainingValues}
                 canContinue={builderState.canContinueFromAbilities}
                 selectedClass={builderState.selectedClass}
                 selectedBackground={builderState.selectedBackground}
@@ -631,6 +639,7 @@ function AppRoutes() {
                 editingCharacterId={builderState.editingCharacterId}
                 onSetCharacterName={(name) => builderVm.setCharacterName(name)}
                 onSetAbilityMode={(mode) => builderVm.setAbilityMode(mode)}
+                onSetBaseScore={(ability, val) => builderVm.setAbilityBaseScore(ability, val)}
                 onIncrement={(ability) => builderVm.incrementAbility(ability)}
                 onDecrement={(ability) => builderVm.decrementAbility(ability)}
                 onSetOtherModifier={(ability, val) =>

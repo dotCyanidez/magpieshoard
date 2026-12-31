@@ -11,6 +11,7 @@ import type {
   HpRollsMap,
   ItemDto,
   SavingThrowOverridesDto,
+  SkillProficiencyOverridesDto,
   SpeciesDto,
 } from '../types/index.js';
 import {
@@ -52,6 +53,7 @@ export interface DeriveCharacterInput {
   hpMode?: HpCalculationMode;
   hpRolls?: Readonly<HpRollsMap>;
   savingThrowOverrides?: SavingThrowOverridesDto;
+  skillProficiencyOverrides?: SkillProficiencyOverridesDto;
   expertiseSkillIds?: readonly string[];
 }
 
@@ -197,6 +199,7 @@ export class CharacterDerivationEngine {
       proficientSkills,
       expertiseSkills,
       proficiencyBonus,
+      input.skillProficiencyOverrides,
     );
 
     const passiveSenses = this.skillCalc.derivePassiveSenses(skills);

@@ -24,25 +24,52 @@
       {
         "id": "human-versatile",
         "name": "Versatile",
-        "summary": "Gain an extra Origin Feat of your choice.",
-        "description": "You gain an Origin feat of your choice (such as Skilled, Alert, or Tough) in addition to your Background feat."
+        "summary": "Gain an extra feat of your choice.",
+        "description": "You gain an extra feat of your choice (any feat except Ability Score Improvement, including homebrew feats) in addition to your Background feat."
+      },
+      {
+        "id": "human-language",
+        "name": "Language",
+        "summary": "Common + 2 extra languages of your choice.",
+        "description": "All characters know Common by default and can choose 2 extra languages from the standard language list (including homebrew languages)."
       }
     ],
     "choices": [
       {
         "id": "human-skill",
-        "label": "Skillful Proficiency",
+        "label": "Skillful",
         "count": 1,
+        "required": true,
         "options": [
           {
-            "id": "perception",
-            "label": "Perception",
-            "tooltip": "Notice hidden creatures, traps, and subtle clues in your surroundings."
+            "id": "acrobatics",
+            "label": "Acrobatics",
+            "tooltip": "Stay on your feet in tricky situations, perform stunts, and keep your balance."
           },
           {
-            "id": "persuasion",
-            "label": "Persuasion",
-            "tooltip": "Influence others with tact, social grace, or good nature."
+            "id": "animal-handling",
+            "label": "Animal Handling",
+            "tooltip": "Calm down a domesticated animal, keep a mount from spooking, or intuit an animal's intentions."
+          },
+          {
+            "id": "arcana",
+            "label": "Arcana",
+            "tooltip": "Recall lore about spells, magic items, eldritch symbols, and the planes of existence."
+          },
+          {
+            "id": "athletics",
+            "label": "Athletics",
+            "tooltip": "Climb sheer surfaces, jump unusually long distances, or swim through rough water."
+          },
+          {
+            "id": "deception",
+            "label": "Deception",
+            "tooltip": "Convincingly hide the truth, either verbally or through your actions."
+          },
+          {
+            "id": "history",
+            "label": "History",
+            "tooltip": "Recall lore about historical events, legendary people, ancient kingdoms, and past wars."
           },
           {
             "id": "insight",
@@ -50,31 +77,222 @@
             "tooltip": "Read body language and sense whether someone is being truthful."
           },
           {
+            "id": "intimidation",
+            "label": "Intimidation",
+            "tooltip": "Influence someone through overt threats, hostile actions, or physical violence."
+          },
+          {
+            "id": "investigation",
+            "label": "Investigation",
+            "tooltip": "Look around for clues and make deductions based on those clues."
+          },
+          {
+            "id": "medicine",
+            "label": "Medicine",
+            "tooltip": "Try to stabilize a dying companion or diagnose an illness."
+          },
+          {
+            "id": "nature",
+            "label": "Nature",
+            "tooltip": "Recall lore about terrain, plants and animals, the weather, and natural cycles."
+          },
+          {
+            "id": "perception",
+            "label": "Perception",
+            "tooltip": "Notice hidden creatures, traps, and subtle clues in your surroundings."
+          },
+          {
+            "id": "performance",
+            "label": "Performance",
+            "tooltip": "Delight an audience with music, dance, acting, storytelling, or another form of entertainment."
+          },
+          {
+            "id": "persuasion",
+            "label": "Persuasion",
+            "tooltip": "Influence others with tact, social grace, or good nature."
+          },
+          {
+            "id": "religion",
+            "label": "Religion",
+            "tooltip": "Recall lore about deities, rites and prayers, religious hierarchies, and holy symbols."
+          },
+          {
+            "id": "sleight-of-hand",
+            "label": "Sleight of Hand",
+            "tooltip": "Perform acts of legerdemain, pick pockets, or conceal an object on your person."
+          },
+          {
             "id": "stealth",
             "label": "Stealth",
             "tooltip": "Move quietly and remain unseen when sneaking past danger."
+          },
+          {
+            "id": "survival",
+            "label": "Survival",
+            "tooltip": "Follow tracks, hunt wild game, guide your group through frozen wastelands, and predict weather."
           }
         ]
       },
       {
         "id": "human-origin-feat",
-        "label": "Versatile Origin Feat",
+        "label": "Versatile",
         "count": 1,
+        "required": true,
         "options": [
           {
             "id": "alert",
             "label": "Alert",
-            "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally."
+            "tooltip": "Add your Proficiency Bonus to Initiative and swap Initiative with a willing ally.",
+            "detailSummary": "Initiative Proficiency & Initiative Swap",
+            "detailDescription": "You gain the following:\n\nInitiative Proficiency: You can add your proficiency bonus to your initiative.\n\nInitiative Swap: You can swap your initiative with one willing ally immediately after you roll initiative. You cannot swap if you or your ally is incapacitated."
           },
           {
-            "id": "tough",
-            "label": "Tough",
-            "tooltip": "Increase your Hit Point maximum by 2 for every character level."
+            "id": "magic-initiate-cleric",
+            "label": "Magic Initiate - Cleric",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Cleric spell list.",
+            "detailSummary": "2 Cleric Cantrips & 1 Level 1 Cleric Spell",
+            "detailDescription": "Two Cantrips: Choose two cantrips from the Cleric spell list and choose Intelligence, Wisdom, or Charisma as your spellcasting modifier.\n\nLevel 1 Spell: Choose a level 1 spell from the Cleric spell list. You always have that spell prepared and can cast it once per long rest without using a spell slot.\n\nSpell Change: Whenever you gain a new level, you can replace the spells you have chosen with different spells from the same list.\n\nRepeatable: You can take this feat more than once, but you must choose a different spell list each time."
+          },
+          {
+            "id": "magic-initiate-druid",
+            "label": "Magic Initiate - Druid",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Druid spell list.",
+            "detailSummary": "2 Druid Cantrips & 1 Level 1 Druid Spell",
+            "detailDescription": "Two Cantrips: Choose two cantrips from the Druid spell list and choose Intelligence, Wisdom, or Charisma as your spellcasting modifier.\n\nLevel 1 Spell: Choose a level 1 spell from the Druid spell list. You always have that spell prepared and can cast it once per long rest without using a spell slot.\n\nSpell Change: Whenever you gain a new level, you can replace the spells you have chosen with different spells from the same list.\n\nRepeatable: You can take this feat more than once, but you must choose a different spell list each time."
+          },
+          {
+            "id": "magic-initiate-wizard",
+            "label": "Magic Initiate - Wizard",
+            "tooltip": "Learn two cantrips and one Level 1 spell from the Wizard spell list.",
+            "detailSummary": "2 Wizard Cantrips & 1 Level 1 Wizard Spell",
+            "detailDescription": "Two Cantrips: Choose two cantrips from the Wizard spell list and choose Intelligence, Wisdom, or Charisma as your spellcasting modifier.\n\nLevel 1 Spell: Choose a level 1 spell from the Wizard spell list. You always have that spell prepared and can cast it once per long rest without using a spell slot.\n\nSpell Change: Whenever you gain a new level, you can replace the spells you have chosen with different spells from the same list.\n\nRepeatable: You can take this feat more than once, but you must choose a different spell list each time."
+          },
+          {
+            "id": "savage-attacker",
+            "label": "Savage Attacker",
+            "tooltip": "Once per turn when you hit with a weapon, reroll the weapon's damage and choose either roll.",
+            "detailSummary": "Reroll weapon damage once per turn",
+            "detailDescription": "You gain the following:\n\nOnce per turn when you hit a target with a weapon, you can reroll the weapon's damage and choose either of the rolls."
           },
           {
             "id": "skilled",
             "label": "Skilled",
-            "tooltip": "Gain proficiency in any combination of three skills or tools."
+            "tooltip": "Gain proficiency in any combination of three skills or tools.",
+            "detailSummary": "Gain proficiency in 3 skills or tools (Repeatable)",
+            "detailDescription": "You gain the following:\n\nYou gain proficiency in 3 skills or tools of your choice.\n\nRepeatable: You can take this feat more than once."
+          },
+          {
+            "id": "tough",
+            "label": "Tough",
+            "tooltip": "Increase your Hit Point maximum by 2 for every character level.",
+            "detailSummary": "+2 Max HP per character level",
+            "detailDescription": "Your Hit Point maximum increases by an amount equal to twice your character level when you gain this feat, and by 2 every time you gain a level thereafter."
+          }
+        ]
+      },
+      {
+        "id": "species-language-1",
+        "label": "Language 1",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
+      },
+      {
+        "id": "species-language-2",
+        "label": "Language 2",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
           }
         ]
       }
@@ -88,7 +306,7 @@
     "size": "Medium",
     "lore": "Created by the god Corellon, the first elves could change their forms at will and carry an ageless grace connected to magic and nature.",
     "artworkKey": "species-elf",
-    "languages": ["Common", "Elvish"],
+    "languages": ["Common"],
     "features": [
       {
         "id": "elf-darkvision",
@@ -107,6 +325,18 @@
         "name": "Trance",
         "summary": "Magic cannot put you to sleep; finish a Long Rest in 4 hours.",
         "description": "You don't need to sleep, and magic can't put you to sleep. You can finish a Long Rest in 4 hours of meditation."
+      },
+      {
+        "id": "elf-lineage-spells",
+        "name": "Elven Lineage Spells",
+        "summary": "Choose Intelligence, Wisdom, or Charisma as your spellcasting ability for lineage spells.",
+        "description": "Choose Intelligence, Wisdom, or Charisma as the spellcasting ability for the spells you gain through your Elven Lineage — especially useful if your class does not normally cast spells."
+      },
+      {
+        "id": "elf-language",
+        "name": "Language",
+        "summary": "Common + 2 extra languages of your choice.",
+        "description": "All characters know Common by default and can choose 2 extra languages from the standard language list (including homebrew languages)."
       }
     ],
     "choices": [
@@ -114,6 +344,7 @@
         "id": "elf-lineage",
         "label": "Elven Lineage",
         "count": 1,
+        "required": true,
         "options": [
           {
             "id": "high-elf",
@@ -133,9 +364,34 @@
         ]
       },
       {
-        "id": "elf-keen-senses",
-        "label": "Keen Senses Skill",
+        "id": "elf-lineage-stat",
+        "label": "Elven Lineage Spells",
         "count": 1,
+        "required": true,
+        "placeholder": "Choose spellcasting ability...",
+        "options": [
+          {
+            "id": "INT",
+            "label": "Intelligence",
+            "tooltip": "Use Intelligence as your spellcasting ability for your Elven Lineage spells."
+          },
+          {
+            "id": "WIS",
+            "label": "Wisdom",
+            "tooltip": "Use Wisdom as your spellcasting ability for your Elven Lineage spells."
+          },
+          {
+            "id": "CHA",
+            "label": "Charisma",
+            "tooltip": "Use Charisma as your spellcasting ability for your Elven Lineage spells."
+          }
+        ]
+      },
+      {
+        "id": "elf-keen-senses",
+        "label": "Keen Senses",
+        "count": 1,
+        "required": true,
         "options": [
           {
             "id": "perception",
@@ -153,6 +409,112 @@
             "tooltip": "Track quarry and navigate untamed wilderness safely."
           }
         ]
+      },
+      {
+        "id": "species-language-1",
+        "label": "Language 1",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
+      },
+      {
+        "id": "species-language-2",
+        "label": "Language 2",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
       }
     ]
   },
@@ -164,7 +526,7 @@
     "size": "Medium",
     "lore": "Orcs trace their creation to Gruumsh, a powerful god who gifted them legendary endurance, swift bursts of speed, and fierce determination.",
     "artworkKey": "species-orc",
-    "languages": ["Common", "Orc"],
+    "languages": ["Common"],
     "features": [
       {
         "id": "orc-adrenaline-rush",
@@ -183,9 +545,122 @@
         "name": "Relentless Endurance",
         "summary": "Drop to 1 HP instead of 0 HP once per Long Rest.",
         "description": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead once per Long Rest."
+      },
+      {
+        "id": "orc-language",
+        "name": "Language",
+        "summary": "Common + 2 extra languages of your choice.",
+        "description": "All characters know Common by default and can choose 2 extra languages from the standard language list (including homebrew languages)."
       }
     ],
-    "choices": []
+    "choices": [
+      {
+        "id": "species-language-1",
+        "label": "Language 1",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
+      },
+      {
+        "id": "species-language-2",
+        "label": "Language 2",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "dwarf",
@@ -196,7 +671,7 @@
     "lore": "Dwarves were raised from the earth in the elder days by a deity of the forge, renowned for stonecraft, resilience, and loyalty.",
     "artworkKey": "species-dwarf",
     "bonusHpPerLevel": 1,
-    "languages": ["Common", "Dwarvish"],
+    "languages": ["Common"],
     "features": [
       {
         "id": "dwarf-darkvision",
@@ -221,9 +696,122 @@
         "name": "Stonecunning",
         "summary": "Gain Tremorsense 60 ft. on stone surfaces as a Bonus Action.",
         "description": "As a Bonus Action, gain Tremorsense with a range of 60 feet for 10 minutes while touching stone."
+      },
+      {
+        "id": "dwarf-language",
+        "name": "Language",
+        "summary": "Common + 2 extra languages of your choice.",
+        "description": "All characters know Common by default and can choose 2 extra languages from the standard language list (including homebrew languages)."
       }
     ],
-    "choices": []
+    "choices": [
+      {
+        "id": "species-language-1",
+        "label": "Language 1",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
+      },
+      {
+        "id": "species-language-2",
+        "label": "Language 2",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "tiefling",
@@ -233,7 +821,7 @@
     "size": "Medium or Small",
     "lore": "Tieflings are either born in the Lower Planes or have fiendish ancestors who originated there, carrying a spark of planar magic in their blood.",
     "artworkKey": "species-tiefling",
-    "languages": ["Common", "Infernal"],
+    "languages": ["Common"],
     "features": [
       {
         "id": "tiefling-darkvision",
@@ -246,6 +834,18 @@
         "name": "Otherworldly Presence",
         "summary": "Know the Thaumaturgy cantrip.",
         "description": "You know the Thaumaturgy cantrip and can cast it using your chosen spellcasting ability."
+      },
+      {
+        "id": "tiefling-legacy-spells",
+        "name": "Fiendish Legacy Spells",
+        "summary": "Choose Intelligence, Wisdom, or Charisma as your spellcasting ability for lineage spells.",
+        "description": "Choose Intelligence, Wisdom, or Charisma as the spellcasting ability for the spells you gain through your Fiendish Legacy — especially useful if your class does not normally cast spells."
+      },
+      {
+        "id": "tiefling-language",
+        "name": "Language",
+        "summary": "Common + 2 extra languages of your choice.",
+        "description": "All characters know Common by default and can choose 2 extra languages from the standard language list (including homebrew languages)."
       }
     ],
     "choices": [
@@ -253,21 +853,158 @@
         "id": "tiefling-legacy",
         "label": "Fiendish Legacy",
         "count": 1,
+        "required": true,
         "options": [
-          {
-            "id": "infernal",
-            "label": "Infernal",
-            "tooltip": "Gain Fire Resistance and learn Fire Bolt, Hellish Rebuke, and Darkness."
-          },
           {
             "id": "abyssal",
             "label": "Abyssal",
-            "tooltip": "Gain Poison Resistance and learn Poison Spray, Ray of Sickness, and Hold Person."
+            "tooltip": "You are resistant to poison damage, and you gain the cantrip Poison Spray.",
+            "detailSummary": "You are resistant to poison damage, and you gain the cantrip Poison Spray. Gain higher level spells at lv 3 and 5.",
+            "detailDescription": "Level 3: You gain the spell Ray of Sickness.\nLevel 5: You gain the spell Hold Person."
           },
           {
             "id": "chthonic",
             "label": "Chthonic",
-            "tooltip": "Gain Necrotic Resistance and learn Chill Touch, False Life, and Ray of Enfeeblement."
+            "tooltip": "You are resistant to necrotic damage, and you gain the cantrip Chill Touch.",
+            "detailSummary": "You are resistant to necrotic damage, and you gain the cantrip Chill Touch. Gain higher level spells at lv 3 and 5.",
+            "detailDescription": "Level 3: You gain the spell False Life.\nLevel 5: You gain the spell Ray of Enfeeblement."
+          },
+          {
+            "id": "infernal",
+            "label": "Infernal",
+            "tooltip": "You are resistant to fire damage, and you gain the cantrip Fire Bolt.",
+            "detailSummary": "You are resistant to fire damage, and you gain the cantrip Fire Bolt. Gain higher level spells at lv 3 and 5.",
+            "detailDescription": "Level 3: You gain the spell Hellish Rebuke.\nLevel 5: You gain the spell Darkness."
+          }
+        ]
+      },
+      {
+        "id": "tiefling-legacy-stat",
+        "label": "Fiendish Legacy Spells",
+        "count": 1,
+        "required": true,
+        "placeholder": "Choose spellcasting ability...",
+        "options": [
+          {
+            "id": "INT",
+            "label": "Intelligence",
+            "tooltip": "Use Intelligence as your spellcasting ability for your Fiendish Legacy spells."
+          },
+          {
+            "id": "WIS",
+            "label": "Wisdom",
+            "tooltip": "Use Wisdom as your spellcasting ability for your Fiendish Legacy spells."
+          },
+          {
+            "id": "CHA",
+            "label": "Charisma",
+            "tooltip": "Use Charisma as your spellcasting ability for your Fiendish Legacy spells."
+          }
+        ]
+      },
+      {
+        "id": "species-language-1",
+        "label": "Language 1",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
+      },
+      {
+        "id": "species-language-2",
+        "label": "Language 2",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
           }
         ]
       }
@@ -281,13 +1018,13 @@
     "size": "Medium",
     "lore": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons, inheriting draconic scales, pride, and elemental breath.",
     "artworkKey": "species-dragonborn",
-    "languages": ["Common", "Draconic"],
+    "languages": ["Common"],
     "features": [
       {
         "id": "dragonborn-breath-weapon",
         "name": "Breath Weapon",
-        "summary": "Exhale destructive energy in a cone or line.",
-        "description": "When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy."
+        "summary": "Use an action to exhale a destructive energy.",
+        "description": "When you use an attack action, you can replace your attack with an exhalation of magical energy in either a 15-foot cone or a line that is 30 feet long and 5 feet wide (you can choose the shape each time you use it).\n\nEach creature in the area must make a Dexterity saving throw (DC 8 + your CON modifier + your proficiency bonus). On a failed save, each creature affected takes 1d10 elemental damage based on your lineage. On a successful save, each creature affected takes half damage.\n\nYou can use your breath weapon a number of times equal to your proficiency bonus, and you regain all uses when you finish a long rest.\n\nDamage for your breath weapon increases at level 5 to 2d10, at level 11 to 3d10, and at level 17 to 4d10."
       },
       {
         "id": "dragonborn-darkvision",
@@ -298,8 +1035,14 @@
       {
         "id": "dragonborn-draconic-flight",
         "name": "Draconic Flight",
-        "summary": "At level 5, sprout spectral wings for 10 minutes once per Long Rest.",
-        "description": "When you reach character level 5, you can channel draconic magic to give yourself temporary flight as a Bonus Action."
+        "summary": "At level 5 sprout spectral wings for 10 minutes - Once pr. long rest.",
+        "description": "At level 5 you can use a bonus action to conjure spectral wings that temporarily give you flight for 10 minutes, until you retract the wings (no action required) or if you are incapacitated. You can use this trait once per long rest, and regain it after finishing a long rest.\n\nYour wings seem to be made of the same elemental energy as your breath weapon.\n\nYour fly speed is equal to your walking speed."
+      },
+      {
+        "id": "dragonborn-language",
+        "name": "Language",
+        "summary": "Common + 2 extra languages of your choice.",
+        "description": "All characters know Common by default and can choose 2 extra languages from the standard language list (including homebrew languages)."
       }
     ],
     "choices": [
@@ -307,10 +1050,46 @@
         "id": "dragonborn-ancestry",
         "label": "Draconic Ancestry",
         "count": 1,
+        "required": true,
         "options": [
+          {
+            "id": "black",
+            "label": "Black (Acid)",
+            "tooltip": "Your Breath Weapon and Damage Resistance use Acid damage."
+          },
+          {
+            "id": "blue",
+            "label": "Blue (Lightning)",
+            "tooltip": "Your Breath Weapon and Damage Resistance use Lightning damage."
+          },
+          {
+            "id": "brass",
+            "label": "Brass (Fire)",
+            "tooltip": "Your Breath Weapon and Damage Resistance use Fire damage."
+          },
+          {
+            "id": "bronze",
+            "label": "Bronze (Lightning)",
+            "tooltip": "Your Breath Weapon and Damage Resistance use Lightning damage."
+          },
+          {
+            "id": "copper",
+            "label": "Copper (Acid)",
+            "tooltip": "Your Breath Weapon and Damage Resistance use Acid damage."
+          },
           {
             "id": "gold",
             "label": "Gold (Fire)",
+            "tooltip": "Your Breath Weapon and Damage Resistance use Fire damage."
+          },
+          {
+            "id": "green",
+            "label": "Green (Poison)",
+            "tooltip": "Your Breath Weapon and Damage Resistance use Poison damage."
+          },
+          {
+            "id": "red",
+            "label": "Red (Fire)",
             "tooltip": "Your Breath Weapon and Damage Resistance use Fire damage."
           },
           {
@@ -319,14 +1098,115 @@
             "tooltip": "Your Breath Weapon and Damage Resistance use Cold damage."
           },
           {
-            "id": "blue",
-            "label": "Blue (Lightning)",
-            "tooltip": "Your Breath Weapon and Damage Resistance use Lightning damage."
+            "id": "white",
+            "label": "White (Cold)",
+            "tooltip": "Your Breath Weapon and Damage Resistance use Cold damage."
+          }
+        ]
+      },
+      {
+        "id": "species-language-1",
+        "label": "Language 1",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
           },
           {
-            "id": "green",
-            "label": "Green (Poison)",
-            "tooltip": "Your Breath Weapon and Damage Resistance use Poison damage."
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
+      },
+      {
+        "id": "species-language-2",
+        "label": "Language 2",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
           }
         ]
       }
@@ -340,7 +1220,7 @@
     "size": "Small",
     "lore": "Gnomes are magical folk created by gods of invention, illusions, and life underground, blessed with sharp wits and boundless curiosity.",
     "artworkKey": null,
-    "languages": ["Common", "Gnomish"],
+    "languages": ["Common"],
     "features": [
       {
         "id": "gnome-darkvision",
@@ -353,6 +1233,18 @@
         "name": "Gnomish Cunning",
         "summary": "Advantage on Intelligence, Wisdom, and Charisma saving throws.",
         "description": "You have Advantage on Intelligence, Wisdom, and Charisma saving throws."
+      },
+      {
+        "id": "gnome-lineage-spells",
+        "name": "Gnomish Lineage Spells",
+        "summary": "Choose Intelligence, Wisdom, or Charisma as your spellcasting ability for lineage spells.",
+        "description": "Choose Intelligence, Wisdom, or Charisma as the spellcasting ability for the spells you gain through your Gnomish Lineage — especially useful if your class does not normally cast spells."
+      },
+      {
+        "id": "gnome-language",
+        "name": "Language",
+        "summary": "Common + 2 extra languages of your choice.",
+        "description": "All characters know Common by default and can choose 2 extra languages from the standard language list (including homebrew languages)."
       }
     ],
     "choices": [
@@ -360,16 +1252,151 @@
         "id": "gnome-lineage",
         "label": "Gnomish Lineage",
         "count": 1,
+        "required": true,
         "options": [
           {
             "id": "forest-gnome",
             "label": "Forest Gnome",
-            "tooltip": "Know Minor Illusion and always have Speak with Animals prepared."
+            "tooltip": "Know Minor Illusion and always have Speak with Animals prepared.",
+            "detailSummary": "You know the cantrip Minor Illusion. You know the spell Speak with Animals.",
+            "detailDescription": "You always have Speak with Animals prepared. You can cast the spell without using a spell slot up to a number of times equal to your proficiency bonus, and you regain all uses after you finish a long rest."
           },
           {
             "id": "rock-gnome",
             "label": "Rock Gnome",
-            "tooltip": "Know Mending and Prestidigitation and craft tiny clockwork devices."
+            "tooltip": "Know Mending and Prestidigitation. You can create a tiny clockwork device with Prestidigitation.",
+            "detailSummary": "You know the cantrips Mending and Prestidigitation. You can spend 10 minutes casting Prestidigitation to create a Tiny Clockwork Device (AC 5, 1 HP).",
+            "detailDescription": "When you create a device, you have to determine its function by choosing one effect from Prestidigitation. The device produces the effect whenever you or another creature use a bonus action to activate it through touch.\n\nYou can have 3 creations in existence at a time. They fall apart either after 8 hours after their creation, or if you dismantle them."
+          }
+        ]
+      },
+      {
+        "id": "gnome-lineage-stat",
+        "label": "Gnomish Lineage Spells",
+        "count": 1,
+        "required": true,
+        "placeholder": "Choose spellcasting ability...",
+        "options": [
+          {
+            "id": "INT",
+            "label": "Intelligence",
+            "tooltip": "Use Intelligence as your spellcasting ability for your Gnomish Lineage spells."
+          },
+          {
+            "id": "WIS",
+            "label": "Wisdom",
+            "tooltip": "Use Wisdom as your spellcasting ability for your Gnomish Lineage spells."
+          },
+          {
+            "id": "CHA",
+            "label": "Charisma",
+            "tooltip": "Use Charisma as your spellcasting ability for your Gnomish Lineage spells."
+          }
+        ]
+      },
+      {
+        "id": "species-language-1",
+        "label": "Language 1",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
+      },
+      {
+        "id": "species-language-2",
+        "label": "Language 2",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
           }
         ]
       }
@@ -383,7 +1410,7 @@
     "size": "Medium",
     "lore": "Towering over most folk, goliaths are distant descendants of giants who carry the elemental might of their giant ancestors.",
     "artworkKey": null,
-    "languages": ["Common", "Giant"],
+    "languages": ["Common"],
     "features": [
       {
         "id": "goliath-powerful-build",
@@ -395,7 +1422,13 @@
         "id": "goliath-large-form",
         "name": "Large Form",
         "summary": "At level 5, grow to Large size for 10 minutes once per Long Rest.",
-        "description": "Starting at character level 5, you can change your size to Large as a Bonus Action for 10 minutes."
+        "description": "At character level 5 you can use a bonus action to change your size to Large, if you are in a big enough space. The transformation lasts for 10 minutes, or until you end it (no action required).\n\nFor the duration of the effect you gain advantage on any checks using Strength, and your speed increases by 10 feet. You can only use this 1 time per long rest, and you regain it after you finish a long rest."
+      },
+      {
+        "id": "goliath-language",
+        "name": "Language",
+        "summary": "Common + 2 extra languages of your choice.",
+        "description": "All characters know Common by default and can choose 2 extra languages from the standard language list (including homebrew languages)."
       }
     ],
     "choices": [
@@ -403,21 +1436,155 @@
         "id": "goliath-ancestry",
         "label": "Giant Ancestry",
         "count": 1,
+        "required": true,
         "options": [
           {
             "id": "cloud-giant",
-            "label": "Cloud's Jaunt",
-            "tooltip": "Teleport up to 30 feet to an unoccupied space you can see as a Bonus Action."
+            "label": "Cloud's Jaunt (Cloud Giant)",
+            "tooltip": "Teleport up to 30 feet to an unoccupied space you can see as a Bonus Action.",
+            "detailSummary": "Bonus Action: Teleport up to 30 feet (Proficiency Bonus uses / Long Rest)",
+            "detailDescription": "As a bonus action, you can magically teleport up to 30 feet to an unoccupied space that you can see.\n\nYou can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest."
           },
           {
-            "id": "stone-giant",
-            "label": "Stone's Endurance",
-            "tooltip": "Use your Reaction to reduce incoming damage with a physical d12 + CON modifier."
+            "id": "fire-giant",
+            "label": "Fire's Burn (Fire Giant)",
+            "tooltip": "Deal an extra 1d10 Fire damage when you hit a target with an attack.",
+            "detailSummary": "On hit: Deal +1d10 Fire damage (Proficiency Bonus uses / Long Rest)",
+            "detailDescription": "When you hit a target with an attack and deal damage to it, you can also deal 1d10 fire damage to the target.\n\nYou can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest."
           },
           {
             "id": "frost-giant",
-            "label": "Frost's Chill",
-            "tooltip": "Deal extra Cold damage on a hit and reduce the target's Speed by 10 feet."
+            "label": "Frost's Chill (Frost Giant)",
+            "tooltip": "Deal extra 1d6 Cold damage on a hit and reduce the target's Speed by 10 feet.",
+            "detailSummary": "On hit: +1d6 Cold damage & -10 ft speed (Proficiency Bonus uses / Long Rest)",
+            "detailDescription": "When you hit a target with an attack and deal damage to it, you can also deal 1d6 cold damage to the target. Frost's Chill also reduces the creature's movement by 10 feet until the start of your next turn.\n\nYou can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest."
+          },
+          {
+            "id": "hill-giant",
+            "label": "Hill's Tumble (Hill Giant)",
+            "tooltip": "Knock a Large or smaller creature Prone when you hit it with an attack.",
+            "detailSummary": "On hit: Knock Large or smaller target Prone (Proficiency Bonus uses / Long Rest)",
+            "detailDescription": "When you hit a Large or smaller creature with an attack and deal damage to it, you can give the target the Prone condition.\n\nYou can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest."
+          },
+          {
+            "id": "stone-giant",
+            "label": "Stone's Endurance (Stone Giant)",
+            "tooltip": "Use your Reaction to reduce incoming damage by 1d12 + your CON modifier.",
+            "detailSummary": "Reaction: Reduce damage by 1d12 + CON mod (Proficiency Bonus uses / Long Rest)",
+            "detailDescription": "When you take damage, you can use your reaction to negate part of the damage taken. Roll 1d12 + your CON modifier, and reduce the damage by that total.\n\nYou can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest."
+          },
+          {
+            "id": "storm-giant",
+            "label": "Storm's Thunder (Storm Giant)",
+            "tooltip": "Use your Reaction to deal 1d8 Thunder damage to a creature within 60 feet that damages you.",
+            "detailSummary": "Reaction: Deal 1d8 Thunder damage within 60 ft (Proficiency Bonus uses / Long Rest)",
+            "detailDescription": "When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature.\n\nYou can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest."
+          }
+        ]
+      },
+      {
+        "id": "species-language-1",
+        "label": "Language 1",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
+      },
+      {
+        "id": "species-language-2",
+        "label": "Language 2",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
           }
         ]
       }
@@ -431,7 +1598,7 @@
     "size": "Small",
     "lore": "Cherished and guided by gods who value life, home, and hearth, halflings gravitate toward bucolic havens yet prove remarkably brave on adventure.",
     "artworkKey": null,
-    "languages": ["Common", "Halfling"],
+    "languages": ["Common"],
     "features": [
       {
         "id": "halfling-brave",
@@ -450,8 +1617,127 @@
         "name": "Halfling Nimbleness",
         "summary": "Move through the space of any creature larger than you.",
         "description": "You can move through the space of any creature that is a size larger than you, though you can't stop in the same space."
+      },
+      {
+        "id": "halfling-naturally-stealthy",
+        "name": "Naturally Stealthy",
+        "summary": "Hide even when obscured only by a creature larger than you.",
+        "description": "You can take the Hide action even when you are obscured only by a creature that is at least one size larger than you."
+      },
+      {
+        "id": "halfling-language",
+        "name": "Language",
+        "summary": "Common + 2 extra languages of your choice.",
+        "description": "All characters know Common by default and can choose 2 extra languages from the standard language list (including homebrew languages)."
       }
     ],
-    "choices": []
+    "choices": [
+      {
+        "id": "species-language-1",
+        "label": "Language 1",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
+      },
+      {
+        "id": "species-language-2",
+        "label": "Language 2",
+        "count": 1,
+        "required": true,
+        "options": [
+          {
+            "id": "common-sign-language",
+            "label": "Common Sign Language",
+            "tooltip": "A widely understood visual language used across settlements and trade routes."
+          },
+          {
+            "id": "draconic",
+            "label": "Draconic",
+            "tooltip": "The ancient tongue of dragons, dragonborn, and arcane scholarship."
+          },
+          {
+            "id": "dwarvish",
+            "label": "Dwarvish",
+            "tooltip": "Spoken by dwarves, known for its crisp consonants and runic script."
+          },
+          {
+            "id": "elvish",
+            "label": "Elvish",
+            "tooltip": "A fluid, melodic language shared by elves and steeped in poetry and magic."
+          },
+          {
+            "id": "giant",
+            "label": "Giant",
+            "tooltip": "The booming language of giants, goliaths, and mountain folk."
+          },
+          {
+            "id": "gnomish",
+            "label": "Gnomish",
+            "tooltip": "A lively language prized by gnomes for technical manuals and folklore."
+          },
+          {
+            "id": "goblin",
+            "label": "Goblin",
+            "tooltip": "Spoken by goblins, hobgoblins, and bugbears across wild frontiers."
+          },
+          {
+            "id": "halfling",
+            "label": "Halfling",
+            "tooltip": "A warm, conversational tongue spoken among halfling communities."
+          },
+          {
+            "id": "orc",
+            "label": "Orc",
+            "tooltip": "A direct, forceful language spoken by orcs and borderland clans."
+          }
+        ]
+      }
+    ]
   }
 ]

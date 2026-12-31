@@ -263,8 +263,9 @@ function createRowanState() {
       deathSaves: { successes: 0, failures: 0 },
       expendedSpellSlots: { '1': 0 },
       expendedFeatures: {},
-      savingThrowProficiencyOverrides: {} as Record<string, boolean>,
-      currency: { gp: 23, sp: 4, cp: 8 },
+      savingThrowProficiencyOverrides: {} as Record<string, boolean | string>,
+      skillProficiencyOverrides: {} as Record<string, string>,
+      currency: { pp: 0, gp: 23, sp: 4, cp: 8 },
       creatureFavorites: { 'riding-horse': false } as Record<string, boolean>,
     },
     derived: {
@@ -324,6 +325,13 @@ function createRowanState() {
   };
 }
 
+function computeTierBonus(pb: number, level: string): number {
+  if (level === 'half') return Math.floor(pb / 2);
+  if (level === 'proficient') return pb;
+  if (level === 'expertise') return pb * 2;
+  return 0;
+}
+
 function recomputeDerived(char: ReturnType<typeof createRowanState>) {
   const pb = Math.ceil(char.level / 4) + 1;
   const maxHp = 10 + 2 + (char.level - 1) * (6 + 2);
@@ -334,13 +342,67 @@ function recomputeDerived(char: ReturnType<typeof createRowanState>) {
   const baseProfs = new Set(['WIS', 'CHA']);
   for (const key of ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'] as const) {
     const override = char.liveState.savingThrowProficiencyOverrides[key];
-    const proficient = override !== undefined ? override : baseProfs.has(key);
+    const level =
+      override === undefined
+        ? baseProfs.has(key)
+          ? 'proficient'
+          : 'none'
+        : typeof override === 'boolean'
+          ? override
+            ? 'proficient'
+            : 'none'
+          : override;
     const mod = char.derived.abilities[key].modifier;
-    char.derived.savingThrows[key] = {
-      proficient,
-      bonus: mod + (proficient ? pb : 0),
+    const savingThrowsMap = char.derived.savingThrows as Record<
+      string,
+      {
+        bonus: number;
+        proficient: boolean;
+        halfProficient?: boolean;
+        expertise?: boolean;
+        proficiencyLevel?: string;
+      }
+    >;
+    savingThrowsMap[key] = {
+      proficient: level === 'proficient' || level === 'expertise',
+      halfProficient: level === 'half',
+      expertise: level === 'expertise',
+      proficiencyLevel: level,
+      bonus: mod + computeTierBonus(pb, level),
     };
   }
+
+  const baseSkillProfs = new Set(['athletics', 'intimidation', 'perception', 'persuasion']);
+  const skillsMap = char.derived.skills as Record<
+    string,
+    {
+      bonus: number;
+      proficient: boolean;
+      halfProficient?: boolean;
+      expertise: boolean;
+      proficiencyLevel?: string;
+      ability: 'STR' | 'DEX' | 'CON' | 'INT' | 'WIS' | 'CHA';
+    }
+  >;
+  for (const [skillId, existingSkill] of Object.entries(skillsMap)) {
+    const override = char.liveState.skillProficiencyOverrides[skillId];
+    const level = override ?? (baseSkillProfs.has(skillId) ? 'proficient' : 'none');
+    const mod = char.derived.abilities[existingSkill.ability].modifier;
+    skillsMap[skillId] = {
+      ...existingSkill,
+      proficient: level === 'proficient' || level === 'expertise',
+      halfProficient: level === 'half',
+      expertise: level === 'expertise',
+      proficiencyLevel: level,
+      bonus: mod + computeTierBonus(pb, level),
+    };
+  }
+
+  char.derived.passiveSenses = {
+    perception: 10 + skillsMap.perception.bonus,
+    investigation: 10 + skillsMap.investigation.bonus,
+    insight: 10 + skillsMap.insight.bonus,
+  };
 }
 
 async function setupStatefulSheetRoutes(
@@ -448,7 +510,13 @@ async function setupStatefulSheetRoutes(
         ) {
           state.liveState.savingThrowProficiencyOverrides = {
             ...state.liveState.savingThrowProficiencyOverrides,
-            ...(ls.savingThrowProficiencyOverrides as Record<string, boolean>),
+            ...(ls.savingThrowProficiencyOverrides as Record<string, boolean | string>),
+          };
+        }
+        if (ls.skillProficiencyOverrides && typeof ls.skillProficiencyOverrides === 'object') {
+          state.liveState.skillProficiencyOverrides = {
+            ...state.liveState.skillProficiencyOverrides,
+            ...(ls.skillProficiencyOverrides as Record<string, string>),
           };
         }
         if (ls.expendedSpellSlots && typeof ls.expendedSpellSlots === 'object') {
@@ -542,7 +610,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('MH-301 / MH-302 / MH-303 / MH-401 â€” Live Character Sheet (1280Ã—840)', () => {
-  test('renders Hoard Dark Gold Tab 1, persists HP/Death Saves/Saving Throw toggle across reload, renders 18-skill table, and scales Level 1 -> 5', async ({
+  test('renders Hoard Dark Gold Tab 1, keeps Saving Throws non-clickable, persists HP/Death Saves across reload, renders 18-skill table, and scales Level 1 -> 5', async ({
     page,
   }) => {
     const state = await setupStatefulSheetRoutes(page);
@@ -575,14 +643,37 @@ test.describe('MH-301 / MH-302 / MH-303 / MH-401 â€” Live Character Sheet (1280Ã
       await expect(page.getByText(skill, { exact: false }).first()).toBeVisible();
     }
 
-    // Saving Throw proficiency toggle (STR)
-    const strSaveToggle = page
-      .getByRole('button', { name: /STR.*Save|Strength.*Save|Saving Throw.*STR/i })
-      .or(page.locator('[data-testid="save-toggle-STR"]'))
-      .first();
-    await expect(strSaveToggle).toBeVisible();
-    await strSaveToggle.click();
-    expect(state.liveState.savingThrowProficiencyOverrides.STR).toBe(true);
+    // Saving Throws are read-only display pills in normal view (clicking does not toggle proficiency)
+    const strSavePill = page.locator('[data-testid="save-toggle-STR"]').first();
+    await expect(strSavePill).toBeVisible();
+    await strSavePill.click();
+    expect(state.liveState.savingThrowProficiencyOverrides.STR).toBeUndefined();
+    await expect(strSavePill).not.toHaveClass(/mh-save-toggle--active/);
+
+    // Manage Proficiencies view lets player set Half Proficient (moon) & Expertise (sun) on saves & skills
+    const manageProfBtn = page.locator('[data-testid="manage-proficiencies-btn"]');
+    await expect(manageProfBtn).toHaveText('Manage Proficiencies');
+    await manageProfBtn.click();
+    await expect(manageProfBtn).toHaveText('Done');
+
+    // Set STR Saving Throw to Half proficient (+3 STR + floor(2/2)=1 -> +4)
+    await page.locator('[data-testid="proficiency-btn-save-STR"]').click();
+    await page.locator('[data-testid="proficiency-option-save-STR-half"]').click();
+    expect(state.liveState.savingThrowProficiencyOverrides.STR).toBe('half');
+    await expect(strSavePill).toContainText('+4');
+    await expect(strSavePill.locator('[data-proficiency-icon="half"]')).toBeVisible();
+
+    // Set Stealth skill to Expertise (+0 DEX + 2*2=4 -> +4)
+    await page.locator('[data-testid="proficiency-btn-skill-stealth"]').click();
+    await page.locator('[data-testid="proficiency-option-skill-stealth-expertise"]').click();
+    expect(state.liveState.skillProficiencyOverrides.stealth).toBe('expertise');
+    await expect(page.locator('[data-testid="skill-bonus-stealth"]')).toHaveText('+4');
+    await expect(
+      page.locator('[data-testid="skill-row-stealth"] [data-proficiency-icon="expertise"]'),
+    ).toBeVisible();
+
+    await manageProfBtn.click();
+    await expect(manageProfBtn).toHaveText('Manage Proficiencies');
 
     // Edit HP down to 0 and click a Death Save circle
     const hpInput = page
@@ -600,7 +691,7 @@ test.describe('MH-301 / MH-302 / MH-303 / MH-401 â€” Live Character Sheet (1280Ã
     await expect(deathSaveSuccess1).toBeVisible();
     await deathSaveSuccess1.click();
 
-    // Reload page and confirm HP=0, Death Saves, and STR Save override persisted in the DOM
+    // Reload page and confirm HP=0 and Death Saves persisted in the DOM
     await page.reload();
     await expect(page.getByText('Rowan Halstead').first()).toBeVisible();
     await expect(
@@ -616,10 +707,13 @@ test.describe('MH-301 / MH-302 / MH-303 / MH-401 â€” Live Character Sheet (1280Ã
     expect(state.liveState.deathSaves.successes).toBe(1);
 
     // Level scaling: Level 1 -> Level 5 updates Max HP (12 -> 44) and PB (+2 -> +3)
+    // Half proficiency on STR Save stays +3 STR + floor(3/2)=1 = +4; Stealth Expertise scales to +0 DEX + 2*3 = +6
     const levelSelectAfter = page.getByRole('combobox', { name: /Level/i }).first();
     await levelSelectAfter.selectOption('5');
     await expect(page.locator('[data-testid="hp-max-value"]')).toHaveText('44');
     await expect(page.locator('[data-testid="combat-stat-prof"]')).toContainText('+3');
+    await expect(page.locator('[data-testid="save-toggle-STR"]')).toContainText('+4');
+    await expect(page.locator('[data-testid="skill-bonus-stealth"]')).toHaveText('+6');
 
     await assertNoDigitalDiceControls(page);
   });
@@ -649,9 +743,14 @@ test.describe('MH-301 / MH-302 / MH-303 / MH-401 â€” Live Character Sheet (1280Ã
     await expect(page.getByText(/Equipped:/i).first()).toBeVisible();
     await expect(page.getByText(/Backpack:/i).first()).toBeVisible();
     await expect(page.getByText('Chain Mail').first()).toBeVisible();
+    await expect(page.getByText(/PP/i).first()).toBeVisible();
     await expect(page.getByText(/GP/i).first()).toBeVisible();
     await expect(page.getByText(/SP/i).first()).toBeVisible();
     await expect(page.getByText(/CP/i).first()).toBeVisible();
+    const coinLabels = await page
+      .locator('.mh-coin-purse--v8 .mh-coin-field span')
+      .allTextContents();
+    expect(coinLabels).toEqual(['PP', 'GP', 'SP', 'CP']);
     await assertNoDigitalDiceControls(page);
 
     // Tab 3 â€” Spells (filter & slot pips)
@@ -843,8 +942,15 @@ test.describe('MH-301 / MH-302 / MH-303 / MH-401 â€” Live Character Sheet (1280Ã
     await expect(page.getByText('Slots (1/2)')).toBeVisible();
     expect(state.liveState.expendedSpellSlots['1']).toBe(1);
 
-    // Tab 2 Inventory: clearing GP input and blurring restores 23 instead of dropping to 0
+    // Tab 2 Inventory: clearing GP input and blurring restores 23 instead of dropping to 0; PP edits persist
     await page.locator('[data-testid="rail-tab-2"]').click();
+    const ppInput = page.getByLabel('Platinum Pieces (PP)');
+    await expect(ppInput).toHaveValue('0');
+    await ppInput.fill('7');
+    await ppInput.blur();
+    await expect(ppInput).toHaveValue('7');
+    expect(state.liveState.currency.pp).toBe(7);
+
     const gpInput = page.getByLabel('Gold Pieces (GP)');
     await gpInput.fill('');
     await gpInput.blur();
@@ -858,8 +964,10 @@ test.describe('MH-301 / MH-302 / MH-303 / MH-401 â€” Live Character Sheet (1280Ã
     await expect(page.getByText('Uses (0/1)')).toBeVisible();
     expect(state.liveState.expendedFeatures['paladin-lay-on-hands']).toBe(1);
 
-    // Reload and confirm learned/prepared spell, expended slot, and expended feature persisted
+    // Reload and confirm learned/prepared spell, expended slot, PP currency, and expended feature persisted
     await page.reload();
+    await page.locator('[data-testid="rail-tab-2"]').click();
+    await expect(page.getByLabel('Platinum Pieces (PP)')).toHaveValue('7');
     await page.locator('[data-testid="rail-tab-3"]').click();
     await expect(page.getByText('Divine Smite').first()).toBeVisible();
     await expect(page.getByText('Slots (1/2)')).toBeVisible();
@@ -867,5 +975,101 @@ test.describe('MH-301 / MH-302 / MH-303 / MH-401 â€” Live Character Sheet (1280Ã
     await expect(page.getByText('Uses (0/1)')).toBeVisible();
 
     await assertNoDigitalDiceControls(page);
+  });
+
+  test('Tab 2 Inventory coin purse keeps PP/GP/SP/CP within bounds across desktop, tablet, and mobile viewports and disables inputs in read-only mode', async ({
+    page,
+  }) => {
+    const state = await setupStatefulSheetRoutes(page);
+    await page.goto(`/characters/${ROWAN_ID}`);
+
+    await page.locator('[data-testid="rail-tab-2"]').click();
+    const ppInput = page.getByLabel('Platinum Pieces (PP)');
+    await expect(ppInput).toBeVisible();
+
+    // Clearing PP restores existing value; overflow value clamps to 32-bit INT max
+    await ppInput.fill('11');
+    await ppInput.press('Enter');
+    await expect(ppInput).toHaveValue('11');
+    expect(state.liveState.currency.pp).toBe(11);
+
+    await ppInput.fill('');
+    await ppInput.blur();
+    await expect(ppInput).toHaveValue('11');
+
+    await ppInput.fill('9999999999');
+    await ppInput.blur();
+    await expect(ppInput).toHaveValue('2147483647');
+    expect(state.liveState.currency.pp).toBe(2147483647);
+
+    // Multi-field sequential edits (PP -> GP -> SP -> CP) persist atomically without losing values
+    const gpInput = page.getByLabel('Gold Pieces (GP)');
+    const spInput = page.getByLabel('Silver Pieces (SP)');
+    const cpInput = page.getByLabel('Copper Pieces (CP)');
+    await ppInput.fill('1234');
+    await gpInput.fill('5678');
+    await spInput.fill('90');
+    await cpInput.fill('12');
+    await cpInput.blur();
+    await expect(ppInput).toHaveValue('1234');
+    await expect(gpInput).toHaveValue('5678');
+    await expect(spInput).toHaveValue('90');
+    await expect(cpInput).toHaveValue('12');
+    expect(state.liveState.currency).toEqual({ pp: 1234, gp: 5678, sp: 90, cp: 12 });
+
+    // Responsive check: coin purse must not overflow center column at desktop, tablet, or mobile
+    // even with 10-digit max platinum value
+    await ppInput.fill('2147483647');
+    await ppInput.blur();
+    await expect(ppInput).toHaveValue('2147483647');
+    const ppClipped = await ppInput.evaluate((el) => el.scrollWidth > el.clientWidth + 2);
+    expect(ppClipped).toBe(false);
+
+    for (const vp of [
+      { width: 1280, height: 840 },
+      { width: 1024, height: 840 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(vp);
+      const overflow = await page.evaluate(() => {
+        const center = document.querySelector('.mh-sheet-center');
+        const purse = document.querySelector('.mh-coin-purse--v8');
+        if (!center || !purse) return true;
+        return purse.getBoundingClientRect().right > center.getBoundingClientRect().right + 1;
+      });
+      expect(overflow, `Coin purse overflowed at ${vp.width}x${vp.height}`).toBe(false);
+    }
+
+    // Failed PATCH reverts coin input to the last persisted value and supports Retry recovery
+    await page.setViewportSize({ width: 1280, height: 840 });
+    let failOnce = true;
+    await page.route(`**/api/characters/${ROWAN_ID}/live-state`, async (route) => {
+      if (failOnce) {
+        failOnce = false;
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'Temporary save error' }),
+        });
+        return;
+      }
+      await route.fallback();
+    });
+    await ppInput.fill('999');
+    await ppInput.blur();
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(ppInput).toHaveValue('2147483647');
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await expect(ppInput).toHaveValue('999');
+    expect(state.liveState.currency.pp).toBe(999);
+
+    // Read-only campaign viewer mode: viewing another player's character disables PP/GP/SP/CP inputs
+    state.userId = '00000000-0000-4000-8000-0000000000bb';
+    await page.reload();
+    await page.locator('[data-testid="rail-tab-2"]').click();
+    await expect(page.getByLabel('Platinum Pieces (PP)')).toBeDisabled();
+    await expect(page.getByLabel('Gold Pieces (GP)')).toBeDisabled();
+    await expect(page.getByLabel('Silver Pieces (SP)')).toBeDisabled();
+    await expect(page.getByLabel('Copper Pieces (CP)')).toBeDisabled();
   });
 });

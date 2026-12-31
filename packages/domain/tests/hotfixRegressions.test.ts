@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   CombatCalculator,
+  MAX_CURRENCY_AMOUNT,
   RestCalculator,
   calculateArmorClass,
   createCharacterRequestSchema,
   createCharacterSchema,
+  currencySchema,
   validatePointBuy,
   type EquipmentEntry,
   type LiveStateDto,
@@ -68,7 +70,7 @@ describe('QA Audit Hotfix Regressions (Domain)', () => {
       },
       equipment: [],
       spells: { knownSpellIds: [], preparedSpellIds: [] },
-      currency: { gp: 23, sp: 0, cp: 0 },
+      currency: { pp: 0, gp: 23, sp: 0, cp: 0 },
     };
 
     expect(
@@ -149,7 +151,7 @@ describe('QA Audit Hotfix Regressions (Domain)', () => {
       expendedSpellSlots: {},
       expendedFeatures: {},
       savingThrowProficiencyOverrides: {},
-      currency: { gp: 0, sp: 0, cp: 0 },
+      currency: { pp: 0, gp: 0, sp: 0, cp: 0 },
     };
     const after = restCalc.applyShortRest({
       liveState: state,
@@ -162,5 +164,19 @@ describe('QA Audit Hotfix Regressions (Domain)', () => {
     });
     expect(after.currentHp).toBe(7);
     expect(after.expendedHitDice).toBe(2);
+  });
+
+  it('requires non-negative 32-bit integer pp in currencySchema alongside gp, sp, cp', () => {
+    expect(currencySchema.safeParse({ pp: 0, gp: 23, sp: 0, cp: 0 }).success).toBe(true);
+    expect(currencySchema.safeParse({ pp: 5, gp: 10, sp: 2, cp: 1 }).success).toBe(true);
+    expect(currencySchema.safeParse({ pp: MAX_CURRENCY_AMOUNT, gp: 0, sp: 0, cp: 0 }).success).toBe(
+      true,
+    );
+    expect(
+      currencySchema.safeParse({ pp: MAX_CURRENCY_AMOUNT + 1, gp: 0, sp: 0, cp: 0 }).success,
+    ).toBe(false);
+    expect(currencySchema.safeParse({ gp: 23, sp: 0, cp: 0 }).success).toBe(false);
+    expect(currencySchema.safeParse({ pp: -1, gp: 0, sp: 0, cp: 0 }).success).toBe(false);
+    expect(currencySchema.safeParse({ pp: 1.5, gp: 0, sp: 0, cp: 0 }).success).toBe(false);
   });
 });

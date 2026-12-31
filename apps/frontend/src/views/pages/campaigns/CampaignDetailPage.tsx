@@ -261,7 +261,10 @@ export function CampaignDetailPage({
                   : 'Players can only view their own character sheet'}
               </span>
             </div>
-            <span className="mh-camp-pill">{campaign.characters.length} Characters</span>
+            <span className="mh-camp-pill">
+              {campaign.characters.length}{' '}
+              {campaign.characters.length === 1 ? 'Character' : 'Characters'}
+            </span>
           </div>
 
           {campaign.characters.length === 0 ? (

@@ -12,6 +12,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BuilderStepBar } from '../../components/BuilderStepBar';
 import { ChoiceDropdown } from '../../components/ChoiceDropdown';
 import { SeamlessCollapsible } from '../../components/SeamlessCollapsible';
+import { SmartScrollBody } from '../../components/SmartScrollBody';
 import { BuilderHpModal } from '../../modals/BuilderHpModal';
 import { BuilderSpellPickerModal } from '../../modals/BuilderSpellPickerModal';
 
@@ -175,52 +176,56 @@ export function ClassDetailView({
               </Link>
             </header>
 
-            <div className="mh-detail-3col mh-detail-3col--equal">
+            <div className="mh-detail-3col mh-detail-3col--equal mh-detail-3col--locked">
               {/* Column 1: Level-filtered Seamless Collapsible Class Features */}
               <section className="mh-panel" aria-label="Class features" data-tour="class-features">
-                <h2 className="mh-panel__heading">Class features</h2>
-                <p className="mh-panel__sub">Open a feature when you want the details.</p>
-
-                <div className="mh-feature-list">
-                  <SeamlessCollapsible
-                    title="Hit Points"
-                    summary={`1d${activeClass.hitDie} per level · ${activeClass.hitDie} + CON modifier at Lv 1`}
-                  >
-                    <p className="mh-feature-list__desc">
-                      Your Hit Die is d{activeClass.hitDie}. At Level 1, your maximum Hit Points
-                      equal {activeClass.hitDie} plus your Constitution modifier.
-                    </p>
-                  </SeamlessCollapsible>
-                  <SeamlessCollapsible
-                    title="Saving Throws"
-                    summary={`Proficient in ${activeClass.savingThrowProficiencies.join(' and ')} saves`}
-                  >
-                    <p className="mh-feature-list__desc">
-                      You add your Proficiency Bonus to{' '}
-                      {activeClass.savingThrowProficiencies.join(' and ')} saving throws. Key stats:{' '}
-                      {activeClass.keyStats.join(', ')}.
-                    </p>
-                  </SeamlessCollapsible>
-                  {unlockedClassFeatures.map(({ feature, source, level }) => (
-                    <SeamlessCollapsible
-                      key={feature.id}
-                      title={feature.name}
-                      summary={feature.summary}
-                      tag={
-                        source === 'subclass' && activeSubclass
-                          ? `Lv ${level} · ${activeSubclass.name}`
-                          : `Lv ${level}`
-                      }
-                    >
-                      <p className="mh-feature-list__desc">{feature.description}</p>
-                    </SeamlessCollapsible>
-                  ))}
+                <div className="mh-panel__header">
+                  <h2 className="mh-panel__heading">Class features</h2>
+                  <p className="mh-panel__sub">Open a feature when you want the details.</p>
                 </div>
-                {subclassUnlockLevel !== null && previewLevel < subclassUnlockLevel && (
-                  <p className="mh-panel__muted mh-subclass-hint">
-                    Subclass unlocks at level {subclassUnlockLevel}.
-                  </p>
-                )}
+
+                <SmartScrollBody>
+                  <div className="mh-feature-list">
+                    <SeamlessCollapsible
+                      title="Hit Points"
+                      summary={`1d${activeClass.hitDie} per level · ${activeClass.hitDie} + CON modifier at Lv 1`}
+                    >
+                      <p className="mh-feature-list__desc">
+                        Your Hit Die is d{activeClass.hitDie}. At Level 1, your maximum Hit Points
+                        equal {activeClass.hitDie} plus your Constitution modifier.
+                      </p>
+                    </SeamlessCollapsible>
+                    <SeamlessCollapsible
+                      title="Saving Throws"
+                      summary={`Proficient in ${activeClass.savingThrowProficiencies.join(' and ')} saves`}
+                    >
+                      <p className="mh-feature-list__desc">
+                        You add your Proficiency Bonus to{' '}
+                        {activeClass.savingThrowProficiencies.join(' and ')} saving throws. Key
+                        stats: {activeClass.keyStats.join(', ')}.
+                      </p>
+                    </SeamlessCollapsible>
+                    {unlockedClassFeatures.map(({ feature, source, level }) => (
+                      <SeamlessCollapsible
+                        key={feature.id}
+                        title={feature.name}
+                        summary={feature.summary}
+                        tag={
+                          source === 'subclass' && activeSubclass
+                            ? `Lv ${level} · ${activeSubclass.name}`
+                            : `Lv ${level}`
+                        }
+                      >
+                        <p className="mh-feature-list__desc">{feature.description}</p>
+                      </SeamlessCollapsible>
+                    ))}
+                  </div>
+                  {subclassUnlockLevel !== null && previewLevel < subclassUnlockLevel && (
+                    <p className="mh-panel__muted mh-subclass-hint">
+                      Subclass unlocks at level {subclassUnlockLevel}.
+                    </p>
+                  )}
+                </SmartScrollBody>
               </section>
 
               {/* Column 2: Class Choices & Starting Spells */}
@@ -229,10 +234,12 @@ export function ClassDetailView({
                 aria-label="Class choices and spells"
                 data-tour="class-choices"
               >
-                <div>
+                <div className="mh-panel__header">
                   <h2 className="mh-panel__heading">Your choices</h2>
                   <p className="mh-panel__sub">Proficiencies, masteries, and starting spells.</p>
+                </div>
 
+                <SmartScrollBody>
                   {activeSubclass && (
                     <div className="mh-choice-group mh-subclass-picker">
                       <label
@@ -345,39 +352,32 @@ export function ClassDetailView({
                               {maxSlotLevel > 0 ? `Lv ${maxSlotLevel}` : 'Cantrips'}.
                             </p>
                           )}
-
-                          <BuilderSpellPickerModal
-                            isOpen={isSpellModalOpen}
-                            className={activeClass.name}
-                            spellcastingAbility={activeClass.spellcastingAbility}
-                            previewLevel={previewLevel}
-                            maxSlotLevel={maxSlotLevel}
-                            eligibleSpells={eligibleSpells}
-                            selectedSpellIds={selectedSpellIds}
-                            onToggleSpell={onToggleSpell}
-                            onClose={() => setIsSpellModalOpen(false)}
-                          />
                         </div>
                       );
                     })()}
-                </div>
+                </SmartScrollBody>
 
-                <p className="mh-panel__footnote">2024 5e Rules · Level 1–20 preview</p>
+                <div className="mh-panel__footer">
+                  <p className="mh-panel__footnote">2024 5e Rules · Level 1–20 preview</p>
+                </div>
               </section>
 
               {/* Column 3: Your calling */}
               <section className="mh-panel mh-panel--stretch" aria-label="Class lore">
-                <div>
+                <div className="mh-panel__header">
                   <h2 className="mh-panel__heading">Your calling</h2>
+                </div>
+
+                <SmartScrollBody>
                   {artUrl && (
                     <div className="mh-lore-portrait">
                       <img src={artUrl} alt="" className="mh-lore-portrait__img" />
                     </div>
                   )}
                   <p className="mh-panel__lore">{activeClass.lore}</p>
-                </div>
+                </SmartScrollBody>
 
-                <div>
+                <div className="mh-panel__footer">
                   <div
                     className={
                       !canContinue
@@ -406,6 +406,21 @@ export function ClassDetailView({
                 </div>
               </section>
             </div>
+            {activeClass.spellcastingAbility &&
+              spellList.length > 0 &&
+              (eligibleSpellsProp ?? spellList).length > 0 && (
+                <BuilderSpellPickerModal
+                  isOpen={isSpellModalOpen}
+                  className={activeClass.name}
+                  spellcastingAbility={activeClass.spellcastingAbility}
+                  previewLevel={previewLevel}
+                  maxSlotLevel={maxSpellSlotLevel}
+                  eligibleSpells={eligibleSpellsProp ?? spellList}
+                  selectedSpellIds={selectedSpellIds}
+                  onToggleSpell={onToggleSpell}
+                  onClose={() => setIsSpellModalOpen(false)}
+                />
+              )}
             {onSetHpMode && onSetHpRoll && (
               <BuilderHpModal
                 isOpen={isHpModalOpen}

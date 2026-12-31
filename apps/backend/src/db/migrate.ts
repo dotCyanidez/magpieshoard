@@ -286,6 +286,7 @@ CREATE TABLE IF NOT EXISTS character_live_state (
   expended_hit_dice SMALLINT NOT NULL DEFAULT 0,
   death_save_successes SMALLINT NOT NULL DEFAULT 0,
   death_save_failures SMALLINT NOT NULL DEFAULT 0,
+  pp INTEGER NOT NULL DEFAULT 0,
   gp INTEGER NOT NULL DEFAULT 0,
   sp INTEGER NOT NULL DEFAULT 0,
   cp INTEGER NOT NULL DEFAULT 0,
@@ -331,7 +332,15 @@ CREATE TABLE IF NOT EXISTS character_save_overrides (
   character_id UUID NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
   ability_score_index VARCHAR(16) NOT NULL REFERENCES ability_scores(index),
   is_proficient BOOLEAN NOT NULL,
+  proficiency_level VARCHAR(16),
   PRIMARY KEY (character_id, ability_score_index)
+);
+
+CREATE TABLE IF NOT EXISTS character_skill_overrides (
+  character_id UUID NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  skill_index VARCHAR(64) NOT NULL,
+  proficiency_level VARCHAR(16) NOT NULL,
+  PRIMARY KEY (character_id, skill_index)
 );
 
 CREATE TABLE IF NOT EXISTS character_creatures (
@@ -380,6 +389,7 @@ ALTER TABLE equipment ALTER COLUMN weight TYPE DOUBLE PRECISION;
 ALTER TABLE character_equipment ALTER COLUMN weight_lb TYPE DOUBLE PRECISION;
 ALTER TABLE characters ADD COLUMN IF NOT EXISTS hp_mode VARCHAR(16) NOT NULL DEFAULT 'fixed';
 ALTER TABLE characters ADD COLUMN IF NOT EXISTS hp_rolls JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE character_live_state ADD COLUMN IF NOT EXISTS pp INTEGER NOT NULL DEFAULT 0;
 
 CREATE TABLE IF NOT EXISTS campaigns (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -436,6 +446,7 @@ CREATE TABLE IF NOT EXISTS campaign_attendance_entries (
 
 ALTER TABLE characters ADD COLUMN IF NOT EXISTS campaign_id UUID REFERENCES campaigns(id) ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS characters_campaign_idx ON characters(campaign_id);
+ALTER TABLE character_save_overrides ADD COLUMN IF NOT EXISTS proficiency_level VARCHAR(16);
 `;
 
 export async function ensureDatabaseSchema(pool: Pool): Promise<void> {
@@ -829,6 +840,7 @@ export async function seedDatabase(
         expendedHitDice: DEMO_CHARACTER_ROWAN_SEED.liveState.expendedHitDice,
         deathSaveSuccesses: DEMO_CHARACTER_ROWAN_SEED.liveState.deathSaves.successes,
         deathSaveFailures: DEMO_CHARACTER_ROWAN_SEED.liveState.deathSaves.failures,
+        pp: DEMO_CHARACTER_ROWAN_SEED.liveState.currency.pp,
         gp: DEMO_CHARACTER_ROWAN_SEED.liveState.currency.gp,
         sp: DEMO_CHARACTER_ROWAN_SEED.liveState.currency.sp,
         cp: DEMO_CHARACTER_ROWAN_SEED.liveState.currency.cp,

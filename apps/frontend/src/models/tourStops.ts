@@ -136,8 +136,8 @@ export const TOUR_STOPS: readonly TourStop[] = Object.freeze([
     chapterLabel: 'Chapter IV · Abilities',
     targetSelector: '[data-tour="abilities-methods"]',
     title: 'Pick How to Set Your 6 Core Stats',
-    body: 'Choose Standard Array for an instant beginner-friendly set of numbers, Point Buy (27) to customize your stats with a fair budget, or Manual / Physical to enter scores from your physical dice at the table.',
-    tip: 'New to D&D? Click Standard Array for a great balanced start in one click!',
+    body: 'Choose Standard Array to assign the classic 8–15 set across your stats, Point Buy (27) to customize your stats with a fair budget, or Manual / Physical to enter scores from your physical dice at the table.',
+    tip: 'New to D&D? Pick Standard Array and assign 15 and 14 to your class’s gold Key Stats!',
     preferredPlacement: 'bottom',
   },
   {
@@ -163,8 +163,8 @@ export const TOUR_STOPS: readonly TourStop[] = Object.freeze([
     routeKey: 'abilities',
     chapterLabel: 'Chapter IV · Abilities',
     targetSelector: '[data-tour="ability-stepper"]',
-    title: 'Adjust Base Scores & Watch Your Budget',
-    body: 'Use − and + to raise or lower each base score. Higher scores (14 and 15) cost 2 points each out of your 27-point budget, and your Total Score updates live.',
+    title: 'Pick Base Scores & Watch Your Budget',
+    body: 'Open the score selector to pick a base score — each option shows how many points it costs or refunds out of your 27-point budget, and your Total Score updates live.',
     preferredPlacement: 'right',
   },
   {

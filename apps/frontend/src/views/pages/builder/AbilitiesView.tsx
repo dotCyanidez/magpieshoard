@@ -2,8 +2,12 @@ import {
   ABILITY_KEYS,
   canDecrementBaseScore,
   canIncrementBaseScore,
+  getAvailableStandardArrayValues,
+  getPointBuyOptions,
   POINT_BUY_BUDGET,
+  STANDARD_ARRAY_VALUES,
   type AbilityKey,
+  type AbilityScoreInput,
   type BackgroundDto,
   type ClassDto,
   type DerivedAbilityScore,
@@ -16,8 +20,11 @@ import { BuilderStepBar } from '../../components/BuilderStepBar';
 
 export interface AbilitiesViewProps {
   abilityMode: AbilityGenerationMode;
+  abilityScores: Record<AbilityKey, AbilityScoreInput>;
   derivedAbilities: Record<AbilityKey, DerivedAbilityScore>;
   pointsRemaining: number;
+  standardArrayAssignedCount: number;
+  standardArrayRemainingValues: number[];
   canContinue: boolean;
   selectedClass: ClassDto | null;
   selectedBackground: BackgroundDto | null;
@@ -25,6 +32,7 @@ export interface AbilitiesViewProps {
   editingCharacterId?: string | null;
   onSetCharacterName?: (name: string) => void;
   onSetAbilityMode: (mode: AbilityGenerationMode) => void;
+  onSetBaseScore: (ability: AbilityKey, value: number) => void;
   onIncrement: (ability: AbilityKey) => void;
   onDecrement: (ability: AbilityKey) => void;
   onSetOtherModifier: (ability: AbilityKey, value: number) => void;
@@ -33,8 +41,11 @@ export interface AbilitiesViewProps {
 
 export function AbilitiesView({
   abilityMode,
+  abilityScores,
   derivedAbilities,
   pointsRemaining,
+  standardArrayAssignedCount,
+  standardArrayRemainingValues,
   canContinue,
   selectedClass,
   selectedBackground,
@@ -42,6 +53,7 @@ export function AbilitiesView({
   editingCharacterId = null,
   onSetCharacterName,
   onSetAbilityMode,
+  onSetBaseScore,
   onIncrement,
   onDecrement,
   onSetOtherModifier,
@@ -56,8 +68,20 @@ export function AbilitiesView({
   const firstBonusStat = ABILITY_KEYS.find((k) => derivedAbilities[k].bonus > 0) ?? 'STR';
   const bonusSourceLabel = selectedBackground?.name ?? null;
   const isManual = abilityMode === 'manual';
+  const isStandard = abilityMode === 'standard';
 
   const shouldHighlightBudget = showMissing && !canContinue;
+
+  const standardArrayStatusText =
+    standardArrayRemainingValues.length > 0
+      ? `Standard Array: ${standardArrayAssignedCount} / ${STANDARD_ARRAY_VALUES.length} Assigned · Remaining: ${standardArrayRemainingValues.join(', ')}`
+      : `Standard Array: ${standardArrayAssignedCount} / ${STANDARD_ARRAY_VALUES.length} Assigned`;
+
+  const missingHintText = isManual
+    ? 'Keep all base scores between 3 and 18'
+    : isStandard
+      ? 'Assign all 6 Standard Array scores (8, 10, 12, 13, 14, 15)'
+      : 'Adjust Point Buy scores within the 27-point budget';
 
   return (
     <div className="mh-builder">
@@ -92,9 +116,7 @@ export function AbilitiesView({
             </div>
             {shouldHighlightBudget && (
               <p className="mh-missing-hint" role="status">
-                {isManual
-                  ? 'Keep all base scores between 3 and 18'
-                  : 'Adjust Point Buy scores within the 27-point budget'}
+                {missingHintText}
               </p>
             )}
           </div>
@@ -111,7 +133,10 @@ export function AbilitiesView({
                   ? 'mh-abilities-tab mh-abilities-tab--active'
                   : 'mh-abilities-tab'
               }
-              onClick={() => onSetAbilityMode('standard')}
+              onClick={() => {
+                setShowMissing(false);
+                onSetAbilityMode('standard');
+              }}
             >
               Standard Array
             </button>
@@ -124,7 +149,10 @@ export function AbilitiesView({
                   ? 'mh-abilities-tab mh-abilities-tab--active'
                   : 'mh-abilities-tab'
               }
-              onClick={() => onSetAbilityMode('point-buy')}
+              onClick={() => {
+                setShowMissing(false);
+                onSetAbilityMode('point-buy');
+              }}
             >
               Point Buy ({POINT_BUY_BUDGET})
             </button>
@@ -137,7 +165,10 @@ export function AbilitiesView({
                   ? 'mh-abilities-tab mh-abilities-tab--active'
                   : 'mh-abilities-tab'
               }
-              onClick={() => onSetAbilityMode('manual')}
+              onClick={() => {
+                setShowMissing(false);
+                onSetAbilityMode('manual');
+              }}
             >
               Manual / Physical
             </button>
@@ -153,7 +184,9 @@ export function AbilitiesView({
             >
               {isManual
                 ? 'Physical Dice Mode (Base 3–18)'
-                : `Points Remaining: ${pointsRemaining} / ${POINT_BUY_BUDGET}`}
+                : isStandard
+                  ? standardArrayStatusText
+                  : `Points Remaining: ${pointsRemaining} / ${POINT_BUY_BUDGET}`}
             </span>
             <span className="mh-abilities-sep" aria-hidden="true">
               |
@@ -172,13 +205,18 @@ export function AbilitiesView({
         {showCalcHelp && (
           <div className="mh-abilities-calc-panel">
             <p>
+              <strong>Standard Array:</strong> Assign each of 8, 10, 12, 13, 14, and 15 once across
+              your six abilities using the score selector on each card.
+            </p>
+            <p>
               <strong>Point Buy Costs:</strong> 8 = 0 · 9 = 1 · 10 = 2 · 11 = 3 · 12 = 4 · 13 = 5 ·
               14 = 7 · 15 = 9 (27 points total).
             </p>
             <p>
               <strong>Modifier Formula:</strong> <code>floor((Total Score − 10) / 2)</code>. Switch
-              to <strong>Manual / Physical</strong> to step base scores freely (3–18) for physical
-              dice results, or use <strong>Override Score</strong> to set any final total (1–30).
+              to <strong>Manual / Physical</strong> to type or step base scores freely (3–18) for
+              physical dice results, or use <strong>Override Score</strong> to set any final total
+              (1–30).
             </p>
           </div>
         )}
@@ -189,6 +227,7 @@ export function AbilitiesView({
             return (
               <AbilityStepper
                 key={key}
+                abilityMode={abilityMode}
                 derived={derived}
                 isKeyStat={keyStats.has(key)}
                 isTourKeyStatTarget={key === firstKeyStat}
@@ -202,8 +241,17 @@ export function AbilitiesView({
                   isManual ? derived.baseScore > 3 : canDecrementBaseScore(derived.baseScore)
                 }
                 bonusSourceLabel={bonusSourceLabel}
+                standardArrayOptions={
+                  isStandard ? getAvailableStandardArrayValues(abilityScores, key) : undefined
+                }
+                pointBuyOptions={
+                  abilityMode === 'point-buy'
+                    ? getPointBuyOptions(derived.baseScore, pointsRemaining)
+                    : undefined
+                }
                 onIncrement={() => onIncrement(key)}
                 onDecrement={() => onDecrement(key)}
+                onChangeBaseScore={(val) => onSetBaseScore(key, val)}
                 onChangeOtherModifier={(val) => onSetOtherModifier(key, val)}
                 onChangeOverrideScore={(val) => onSetOverrideScore(key, val)}
               />

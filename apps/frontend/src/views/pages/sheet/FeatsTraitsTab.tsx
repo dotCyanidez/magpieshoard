@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {
   SRD_SKILLS,
+  resolveDerivedSavingThrowLevel,
+  resolveDerivedSkillLevel,
   type BackgroundDto,
   type ClassDto,
   type DerivedCharacterStatsDto,
@@ -80,12 +82,22 @@ export function FeatsTraitsTab({
   const classFeatures = (classRules?.features ?? []).filter((f) => (f.levelRequired ?? 1) <= level);
   const backgroundFeatures = background?.features ?? [];
 
-  const proficientSkills = SRD_SKILLS.filter((s) => derived.skills[s.id].proficient).map(
-    (s) => s.name,
-  );
+  const proficientSkills = SRD_SKILLS.filter(
+    (s) => resolveDerivedSkillLevel(derived.skills[s.id]) !== 'none',
+  ).map((s) => {
+    const lv = resolveDerivedSkillLevel(derived.skills[s.id]);
+    if (lv === 'expertise') return `${s.name} (Expertise)`;
+    if (lv === 'half') return `${s.name} (Half)`;
+    return s.name;
+  });
   const proficientSaves = Object.entries(derived.savingThrows)
-    .filter(([, val]) => val.proficient)
-    .map(([key]) => key);
+    .filter(([, val]) => resolveDerivedSavingThrowLevel(val) !== 'none')
+    .map(([key, val]) => {
+      const lv = resolveDerivedSavingThrowLevel(val);
+      if (lv === 'expertise') return `${key} (Expertise)`;
+      if (lv === 'half') return `${key} (Half)`;
+      return key;
+    });
 
   const showFeatures = filter !== 'proficiencies';
   const showProficiencies = filter === 'all' || filter === 'proficiencies';

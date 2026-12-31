@@ -18,6 +18,7 @@ import type {
 } from '../../../viewmodels/speciesCreatorViewModel';
 import { HoardDropdown } from '../../components/HoardDropdown';
 import { HomebrewStepBar } from '../../components/HomebrewStepBar';
+import { SmartScrollBody } from '../../components/SmartScrollBody';
 import {
   buildActionSummary,
   ConfigureActionModal,
@@ -407,156 +408,173 @@ export function ItemCreatorPage({
             </div>
           </section>
 
-          <section className="mh-hb-card" aria-label="Charges, Modifiers and Activations">
-            <p className="mh-hb-card__eyebrow">CHARGES, MODIFIERS &amp; ACTIVATIONS</p>
-            <p className="mh-hb-card__subtitle">
-              Configure charge recovery and attach automated sheet mechanics.
-            </p>
+          <section
+            className="mh-hb-card mh-hb-card--fill"
+            aria-label="Charges, Modifiers and Activations"
+          >
+            <div className="mh-hb-card__inner">
+              <div className="mh-panel__header">
+                <p className="mh-hb-card__eyebrow">CHARGES, MODIFIERS &amp; ACTIVATIONS</p>
+                <p className="mh-hb-card__subtitle">
+                  Configure charge recovery and attach automated sheet mechanics.
+                </p>
 
-            <div className="mh-bg-equip-box">
-              <p className="mh-bg-equip-box__eyebrow">LIMITED USE / CHARGES</p>
-              <div className="mh-item-charges-grid">
-                <div className="mh-hb-field mh-hb-field--nested">
-                  <label htmlFor="item-max-charges" className="mh-hb-field__label">
-                    Max Charges
-                  </label>
-                  <input
-                    id="item-max-charges"
-                    type="text"
-                    inputMode="numeric"
-                    className="mh-input"
-                    value={draft.maxCharges}
-                    onChange={(event) =>
-                      onUpdateIdentity({ maxCharges: event.target.value.replace(/[^0-9]/g, '') })
-                    }
-                    placeholder="5"
-                  />
-                </div>
-
-                <div className="mh-hb-field mh-hb-field--nested">
-                  <label
-                    id="item-reset-type-label"
-                    htmlFor="item-reset-type"
-                    className="mh-hb-field__label"
-                  >
-                    Reset Type
-                  </label>
-                  <HoardDropdown
-                    id="item-reset-type"
-                    labelId="item-reset-type-label"
-                    value={draft.resetType}
-                    options={CHARGE_RESET_OPTIONS}
-                    placeholder="Choose option"
-                    onChange={(value) => onUpdateIdentity({ resetType: value })}
-                  />
-                </div>
-
-                <div className="mh-hb-field mh-hb-field--nested">
-                  <label htmlFor="item-recovery-formula" className="mh-hb-field__label">
-                    Recovery Formula (Physical Dice)
-                  </label>
-                  <input
-                    id="item-recovery-formula"
-                    type="text"
-                    className="mh-input"
-                    value={draft.recoveryFormula}
-                    onChange={(event) => onUpdateIdentity({ recoveryFormula: event.target.value })}
-                    placeholder="1d4 + 1"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="mh-hb-attach-list">
-              {ITEM_ATTACHMENT_ROWS.map((row) => {
-                const items = draft.attachments[row.category];
-                const isExpanded = Boolean(expandedCategories[row.category]);
-                const summaryLine =
-                  items.length > 0 ? items.map((item) => item.label).join('  ·  ') : row.emptyHint;
-
-                return (
-                  <div key={row.category} className="mh-hb-attach-row">
-                    <div className="mh-hb-attach-row__top">
-                      <button
-                        type="button"
-                        className="mh-hb-attach-row__info"
-                        onClick={() => toggleCategory(row.category)}
-                        aria-expanded={isExpanded}
-                      >
-                        <span className="mh-hb-attach-row__title">{row.title}</span>
-                        <span className="mh-hb-attach-row__sub">{summaryLine}</span>
-                      </button>
-
-                      <div className="mh-hb-attach-row__controls">
-                        <span
-                          className={
-                            items.length > 0
-                              ? 'mh-hb-attach-row__count mh-hb-attach-row__count--active'
-                              : 'mh-hb-attach-row__count'
-                          }
-                        >
-                          {items.length} added
-                        </span>
-
-                        <button
-                          type="button"
-                          className="mh-hb-add-btn mh-hb-add-btn--sm"
-                          onClick={() => onOpenAttachmentModal(row.category)}
-                        >
-                          + Add
-                        </button>
-
-                        <button
-                          type="button"
-                          className="mh-hb-attach-row__chev"
-                          aria-label={`Toggle ${row.title}`}
-                          aria-expanded={isExpanded}
-                          onClick={() => toggleCategory(row.category)}
-                        >
-                          {isExpanded ? '▴' : '▾'}
-                        </button>
-                      </div>
+                <div className="mh-bg-equip-box">
+                  <p className="mh-bg-equip-box__eyebrow">LIMITED USE / CHARGES</p>
+                  <div className="mh-item-charges-grid">
+                    <div className="mh-hb-field mh-hb-field--nested">
+                      <label htmlFor="item-max-charges" className="mh-hb-field__label">
+                        Max Charges
+                      </label>
+                      <input
+                        id="item-max-charges"
+                        type="text"
+                        inputMode="numeric"
+                        className="mh-input"
+                        value={draft.maxCharges}
+                        onChange={(event) =>
+                          onUpdateIdentity({
+                            maxCharges: event.target.value.replace(/[^0-9]/g, ''),
+                          })
+                        }
+                        placeholder="5"
+                      />
                     </div>
 
-                    {isExpanded && (
-                      <div className="mh-hb-attach-row__items">
-                        {items.length === 0 ? (
-                          <p className="mh-hb-attach-row__empty">
-                            No {row.title.toLowerCase()} attached yet.
-                          </p>
-                        ) : (
-                          items.map((item) => (
-                            <div key={item.id} className="mh-hb-attach-chip">
-                              <div>
-                                <p className="mh-hb-attach-chip__label">{item.label}</p>
-                                {item.detail ? (
-                                  <p className="mh-hb-attach-chip__detail">{item.detail}</p>
-                                ) : null}
-                              </div>
-                              <div className="mh-hb-attach-chip__actions">
-                                <button
-                                  type="button"
-                                  className="mh-hb-inline-edit"
-                                  onClick={() => onOpenEditAttachmentModal(row.category, item.id)}
-                                >
-                                  Edit
-                                </button>
-                                <button
-                                  type="button"
-                                  className="mh-hb-inline-remove"
-                                  onClick={() => onRemoveAttachment(row.category, item.id)}
-                                >
-                                  Remove
-                                </button>
-                              </div>
-                            </div>
-                          ))
+                    <div className="mh-hb-field mh-hb-field--nested">
+                      <label
+                        id="item-reset-type-label"
+                        htmlFor="item-reset-type"
+                        className="mh-hb-field__label"
+                      >
+                        Reset Type
+                      </label>
+                      <HoardDropdown
+                        id="item-reset-type"
+                        labelId="item-reset-type-label"
+                        value={draft.resetType}
+                        options={CHARGE_RESET_OPTIONS}
+                        placeholder="Choose option"
+                        onChange={(value) => onUpdateIdentity({ resetType: value })}
+                      />
+                    </div>
+
+                    <div className="mh-hb-field mh-hb-field--nested">
+                      <label htmlFor="item-recovery-formula" className="mh-hb-field__label">
+                        Recovery Formula (Physical Dice)
+                      </label>
+                      <input
+                        id="item-recovery-formula"
+                        type="text"
+                        className="mh-input"
+                        value={draft.recoveryFormula}
+                        onChange={(event) =>
+                          onUpdateIdentity({ recoveryFormula: event.target.value })
+                        }
+                        placeholder="1d4 + 1"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <SmartScrollBody>
+                <div className="mh-hb-attach-list">
+                  {ITEM_ATTACHMENT_ROWS.map((row) => {
+                    const items = draft.attachments[row.category];
+                    const isExpanded = Boolean(expandedCategories[row.category]);
+                    const summaryLine =
+                      items.length > 0
+                        ? items.map((item) => item.label).join('  ·  ')
+                        : row.emptyHint;
+
+                    return (
+                      <div key={row.category} className="mh-hb-attach-row">
+                        <div className="mh-hb-attach-row__top">
+                          <button
+                            type="button"
+                            className="mh-hb-attach-row__info"
+                            onClick={() => toggleCategory(row.category)}
+                            aria-expanded={isExpanded}
+                          >
+                            <span className="mh-hb-attach-row__title">{row.title}</span>
+                            <span className="mh-hb-attach-row__sub">{summaryLine}</span>
+                          </button>
+
+                          <div className="mh-hb-attach-row__controls">
+                            <span
+                              className={
+                                items.length > 0
+                                  ? 'mh-hb-attach-row__count mh-hb-attach-row__count--active'
+                                  : 'mh-hb-attach-row__count'
+                              }
+                            >
+                              {items.length} added
+                            </span>
+
+                            <button
+                              type="button"
+                              className="mh-hb-add-btn mh-hb-add-btn--sm"
+                              onClick={() => onOpenAttachmentModal(row.category)}
+                            >
+                              + Add
+                            </button>
+
+                            <button
+                              type="button"
+                              className="mh-hb-attach-row__chev"
+                              aria-label={`Toggle ${row.title}`}
+                              aria-expanded={isExpanded}
+                              onClick={() => toggleCategory(row.category)}
+                            >
+                              {isExpanded ? '▴' : '▾'}
+                            </button>
+                          </div>
+                        </div>
+
+                        {isExpanded && (
+                          <div className="mh-hb-attach-row__items">
+                            {items.length === 0 ? (
+                              <p className="mh-hb-attach-row__empty">
+                                No {row.title.toLowerCase()} attached yet.
+                              </p>
+                            ) : (
+                              items.map((item) => (
+                                <div key={item.id} className="mh-hb-attach-chip">
+                                  <div>
+                                    <p className="mh-hb-attach-chip__label">{item.label}</p>
+                                    {item.detail ? (
+                                      <p className="mh-hb-attach-chip__detail">{item.detail}</p>
+                                    ) : null}
+                                  </div>
+                                  <div className="mh-hb-attach-chip__actions">
+                                    <button
+                                      type="button"
+                                      className="mh-hb-inline-edit"
+                                      onClick={() =>
+                                        onOpenEditAttachmentModal(row.category, item.id)
+                                      }
+                                    >
+                                      Edit
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="mh-hb-inline-remove"
+                                      onClick={() => onRemoveAttachment(row.category, item.id)}
+                                    >
+                                      Remove
+                                    </button>
+                                  </div>
+                                </div>
+                              ))
+                            )}
+                          </div>
                         )}
                       </div>
-                    )}
-                  </div>
-                );
-              })}
+                    );
+                  })}
+                </div>
+              </SmartScrollBody>
             </div>
           </section>
         </div>

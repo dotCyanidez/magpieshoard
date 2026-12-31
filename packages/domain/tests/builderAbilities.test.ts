@@ -5,18 +5,24 @@ import {
   POINT_BUY_COSTS,
   POINT_BUY_MAX_SCORE,
   POINT_BUY_MIN_SCORE,
+  STANDARD_ARRAY_VALUES,
   calculateAbilityModifier,
   calculatePointBuyRemaining,
   calculatePointBuySpent,
   canDecrementBaseScore,
   canIncrementBaseScore,
+  canSetPointBuyScore,
   createDefaultAbilityScores,
   deriveAbilityScore,
   deriveAllAbilityScores,
   formatModifier,
+  getAvailableStandardArrayValues,
   getPointBuyCost,
+  getPointBuyOptions,
+  getRemainingStandardArrayValues,
   parseBackgroundAbilityBonuses,
   validatePointBuy,
+  validateStandardArray,
 } from '../src/index.js';
 
 describe('Domain Abilities — Point Buy & Derived Breakdown (MH-104)', () => {
@@ -220,6 +226,86 @@ describe('Domain Abilities — Point Buy & Derived Breakdown (MH-104)', () => {
     it('returns an empty map for undefined or empty input', () => {
       expect(parseBackgroundAbilityBonuses(undefined)).toEqual({});
       expect(parseBackgroundAbilityBonuses('')).toEqual({});
+    });
+  });
+
+  describe('Point Buy dropdown options and affordability', () => {
+    it('lists 8..15 with negative point costs when currentBase is 8 and 27 points remain', () => {
+      const options = getPointBuyOptions(8, 27);
+      expect(options.map((o) => o.label)).toEqual([
+        '8',
+        '9 (-1 Point)',
+        '10 (-2 Points)',
+        '11 (-3 Points)',
+        '12 (-4 Points)',
+        '13 (-5 Points)',
+        '14 (-7 Points)',
+        '15 (-9 Points)',
+      ]);
+      expect(options[0]?.isCurrent).toBe(true);
+      expect(options[7]?.pointDelta).toBe(-9);
+    });
+
+    it('lists 8..15 with positive point refunds when currentBase is 15', () => {
+      const options = getPointBuyOptions(15, 18);
+      expect(options.map((o) => o.label)).toEqual([
+        '8 (+9 Points)',
+        '9 (+8 Points)',
+        '10 (+7 Points)',
+        '11 (+6 Points)',
+        '12 (+5 Points)',
+        '13 (+4 Points)',
+        '14 (+2 Points)',
+        '15',
+      ]);
+      expect(options[7]?.isCurrent).toBe(true);
+      expect(options[0]?.pointDelta).toBe(9);
+    });
+
+    it('hides unaffordable higher scores when remaining points are limited', () => {
+      // Current 12 (cost 4), 2 points left -> 13 costs +1 (ok), 14 costs +3 (hidden), 15 costs +5 (hidden)
+      const options = getPointBuyOptions(12, 2);
+      expect(options.map((o) => o.label)).toEqual([
+        '8 (+4 Points)',
+        '9 (+3 Points)',
+        '10 (+2 Points)',
+        '11 (+1 Point)',
+        '12',
+        '13 (-1 Point)',
+      ]);
+      expect(canSetPointBuyScore(12, 13, 2)).toBe(true);
+      expect(canSetPointBuyScore(12, 14, 2)).toBe(false);
+      expect(canSetPointBuyScore(12, 8, 0)).toBe(true);
+    });
+  });
+
+  describe('Standard Array availability and validation', () => {
+    it('tracks available values per ability and validates full assignment', () => {
+      expect(STANDARD_ARRAY_VALUES).toEqual([8, 10, 12, 13, 14, 15]);
+      const scores = createDefaultAbilityScores();
+      for (const key of ABILITY_KEYS) {
+        scores[key].baseScore = 0;
+      }
+
+      expect(getRemainingStandardArrayValues(scores)).toEqual([8, 10, 12, 13, 14, 15]);
+      expect(validateStandardArray(scores).valid).toBe(false);
+      expect(validateStandardArray(scores).assignedCount).toBe(0);
+
+      scores.STR.baseScore = 10;
+      expect(getAvailableStandardArrayValues(scores, 'STR')).toEqual([8, 10, 12, 13, 14, 15]);
+      expect(getAvailableStandardArrayValues(scores, 'DEX')).toEqual([8, 12, 13, 14, 15]);
+      expect(getRemainingStandardArrayValues(scores)).toEqual([8, 12, 13, 14, 15]);
+
+      scores.DEX.baseScore = 15;
+      scores.CON.baseScore = 14;
+      scores.INT.baseScore = 8;
+      scores.WIS.baseScore = 12;
+      scores.CHA.baseScore = 13;
+
+      const validation = validateStandardArray(scores);
+      expect(validation.valid).toBe(true);
+      expect(validation.assignedCount).toBe(6);
+      expect(validation.remainingValues).toEqual([]);
     });
   });
 });
